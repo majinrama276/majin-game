@@ -1,17 +1,21 @@
 // ---------- Quiz culture G ----------
 Object.assign(VNAME, { quiz: 'Quiz culture G' });
-Object.assign(VDESC, { quiz: '10 questions de culture générale, 10 points par bonne réponse : vise le 100 / 100 ! Seul ou jusqu’à 12 en ligne, tout le monde répond en même temps.' });
+Object.assign(VDESC, { quiz: '10 questions de culture générale : choix multiple, images à deviner et réponses à écrire. Plus tu réponds vite, plus tu gagnes ; une erreur coûte 5 points. Seul ou jusqu’à 12 en ligne.' });
+const QFMT = { mix: 'Mélange', qcm: 'Choix multiple', img: 'Images', txt: 'Réponse écrite' };
 const QCATS = { all: 'Tout', geo: 'Géographie', hist: 'Histoire', sci: 'Sciences', sport: 'Sport', cine: 'Cinéma, séries, jeux', art: 'Arts et musique', nat: 'Nature et animaux', div: 'Divers' };
 PARTY_UI.quiz = {
   solo: true,
   cfgHTML: () => `<div class="grid2"><div class="row"><label for="l-qtime">Temps par question</label><select id="l-qtime"><option value="10">10 s</option><option value="15">15 s</option><option value="20">20 s</option></select></div>
+    <div class="row"><label for="l-qfmt">Type de questions</label><select id="l-qfmt">${Object.entries(QFMT).map(([k, n]) => `<option value="${k}">${n}</option>`).join('')}</select></div>
     <div class="row"><label for="l-qcat">Thème</label><select id="l-qcat">${Object.entries(QCATS).map(([k, n]) => `<option value="${k}">${n}</option>`).join('')}</select></div></div>`,
-  fillCfg: c => { $('#l-qtime').value = c.time || 15; $('#l-qcat').value = c.cat || 'all'; },
-  readCfg: () => ({ time: +$('#l-qtime').value, cat: $('#l-qcat').value }),
-  cfgText: c => `${c.time} s par question, thème : ${QCATS[c.cat] || 'Tout'}.`,
-  rules: `<p>10 questions de culture générale à choix multiple. Chaque bonne réponse rapporte <b>10 points</b> : le maximum est <b>100 / 100</b>.</p>
-    <ul><li>Tout le monde répond en même temps, avant la fin du chrono.</li><li>Une seule réponse par question, impossible de changer d’avis.</li>
-    <li>À égalité, le plus rapide passe devant.</li><li>À plusieurs, le podium rapporte des points au classement général : 3, 2 et 1.</li></ul>`,
+  fillCfg: c => { $('#l-qtime').value = c.time || 15; $('#l-qcat').value = c.cat || 'all'; $('#l-qfmt').value = c.fmt || 'mix'; },
+  readCfg: () => ({ time: +$('#l-qtime').value, cat: $('#l-qcat').value, fmt: $('#l-qfmt').value }),
+  cfgText: c => `${QFMT[c.fmt] || 'Mélange'}, ${c.time} s par question, thème : ${QCATS[c.cat] || 'Tout'}.`,
+  rules: `<p>10 questions de culture générale. Trois types de questions : <b>choix multiple</b>, <b>images</b> (des emojis à décoder) et <b>réponse écrite</b> (les petites fautes d’orthographe sont acceptées).</p>
+    <ul><li>Bonne réponse : <b>de 5 à 10 points</b>. Plus tu réponds vite, plus tu gagnes. Le maximum est donc 100.</li>
+    <li>Mauvaise réponse : <b>−5 points</b>. Ton score peut passer dans le négatif ! Si tu n’es pas sûr, tu peux ne rien répondre (0 point).</li>
+    <li>Une seule réponse par question. Les réponses écrites ont 10 secondes de plus.</li>
+    <li>À plusieurs, le podium rapporte des points au classement général : 3, 2 et 1.</li></ul>`,
   title: v => {
     if (v.ph === 'over') { const w = v.rank[0]; return ['Fin du quiz !', v.pl.length > 1 ? `${v.pl[w].n} gagne avec ${v.pts[w]} / 100` : `Ton score : ${v.pts[0]} / 100`]; }
     return [`Question ${v.q} / ${v.total}`, v.cat];
@@ -22,16 +26,31 @@ PARTY_UI.quiz = {
       return `<div class="qbig">${me >= 0 ? `${v.pts[me]} <small>/ 100</small>` : ''}</div><ol class="qrank">${v.rank.map((i, k) => `<li class="${i === me ? 'mine' : ''}"><b>${k + 1}</b><span>${esc(v.pl[i].n)}</span><em>${v.pts[i]} / 100</em></li>`).join('')}</ol>`;
     }
     const rev = v.ph === 'rev', mine = v.my ? v.my.ans : null;
-    const who = k => rev && v.picks ? Object.keys(v.picks).filter(i => v.picks[i] === k).map(i => esc(v.pl[i].n)).join(', ') : '';
-    const opts = v.opts.map((o, k) => {
-      const cls = [COL[k], mine === k ? 'pick' : '', rev && k === v.k ? 'good' : '', rev && mine === k && k !== v.k ? 'bad' : ''].join(' ');
-      return `<button class="qopt ${cls}" data-qk="${k}" ${mine != null || rev || me < 0 ? 'disabled' : ''}><span class="ql">${L[k]}</span><span>${esc(o)}</span>${who(k) ? `<small>${who(k)}</small>` : ''}</button>`;
-    }).join('');
+    const gainTxt = g => g == null ? '' : g > 0 ? `+${g}` : `${g}`;
+    let body = '';
+    if (v.qt === 'txt') {
+      if (rev) {
+        const rows = v.pl.map((p, i) => v.picks[i] != null ? `<li class="${v.gain[i] > 0 ? 'ok' : 'ko'}"><span>${esc(p.n)}</span><em>${esc(v.picks[i])}</em><b>${gainTxt(v.gain[i])}</b></li>` : `<li class="none"><span>${esc(p.n)}</span><em>pas de réponse</em><b>0</b></li>`).join('');
+        body = `<div class="qanswer">Réponse : <b>${esc(v.good)}</b></div><ul class="qtxt">${rows}</ul>`;
+      } else if (mine != null || me < 0) body = `<p class="qres">${me < 0 ? '' : `Réponse envoyée : « ${esc(mine)} »`}</p>`;
+      else body = `<form id="qtxtform" class="inrow"><input id="qtxtin" maxlength="40" autocomplete="off" placeholder="Écris ta réponse" aria-label="Ta réponse"><button class="go">Valider</button></form>`;
+    } else {
+      const who = k => rev && v.picks ? Object.keys(v.picks).filter(i => v.picks[i] === k).map(i => `${esc(v.pl[i].n)} ${gainTxt(v.gain[i])}`).join(', ') : '';
+      body = `<div class="qopts">${v.opts.map((o, k) => {
+        const cls = [COL[k], mine === k ? 'pick' : '', rev && k === v.k ? 'good' : '', rev && mine === k && k !== v.k ? 'bad' : ''].join(' ');
+        return `<button class="qopt ${cls}" data-qk="${k}" ${mine != null || rev || me < 0 ? 'disabled' : ''}><span class="ql">${L[k]}</span><span>${esc(o)}</span>${who(k) ? `<small>${who(k)}</small>` : ''}</button>`;
+      }).join('')}</div>`;
+    }
     const answered = v.pl.filter(p => p.ans).length;
-    const res = rev ? (mine == null ? '<p class="qres">Temps écoulé !</p>' : mine === v.k ? '<p class="qres ok">Bonne réponse ! +10</p>' : '<p class="qres ko">Raté…</p>') : v.pl.length > 1 ? `<p class="mhint">${answered} / ${v.pl.length} ont répondu</p>` : '';
-    const sc = me >= 0 ? `<div class="qscore"><span>Ton score</span><b>${v.pts[me]} / 100</b><i style="width:${v.pts[me]}%"></i></div>` : '';
-    return `${sc}<div class="qcard"><p>${esc(v.question)}</p></div><div class="qopts">${opts}</div>${res}<div class="qbar"><i id="qbar"></i></div>`;
+    const myGain = rev && v.gain ? v.gain[me] : null;
+    const res = rev && v.qt !== 'txt' ? (mine == null ? '<p class="qres">Pas de réponse : 0 point</p>' : myGain > 0 ? `<p class="qres ok">Bonne réponse ! +${myGain}</p>` : '<p class="qres ko">Raté… −5</p>') :
+      rev ? (mine == null ? '' : myGain > 0 ? `<p class="qres ok">Bonne réponse ! +${myGain}</p>` : '<p class="qres ko">Raté… −5</p>') :
+      v.pl.length > 1 ? `<p class="mhint">${answered} / ${v.pl.length} ont répondu</p>` : '';
+    const sc = me >= 0 ? `<div class="qscore ${v.pts[me] < 0 ? 'neg' : ''}"><span>Ton score</span><b>${v.pts[me]} / 100</b><i style="width:${Math.max(0, v.pts[me])}%"></i></div>` : '';
+    const tag = { qcm: 'Choix multiple', img: 'Image', txt: 'Réponse écrite' }[v.qt];
+    return `${sc}<div class="qcard"><small class="qtag">${tag}</small>${v.pic ? `<div class="qpic" role="img" aria-label="Image de la question">${esc(v.pic)}</div>` : ''}<p>${esc(v.question)}</p></div>${body}${res}<div class="qbar"><i id="qbar"></i></div>`;
   },
-  tick: (v, l) => { const b = document.getElementById('qbar'); if (b) b.style.width = v.ph === 'q' && l != null ? Math.min(100, l / ((v.cfg.time || 15) * 10)) + '%' : '0%'; },
+  tick: (v, l) => { const b = document.getElementById('qbar'); if (b) b.style.width = v.ph === 'q' && l != null ? Math.min(100, l / v.dur * 100) + '%' : '0%'; },
+  submit: f => { if (f.id === 'qtxtform') { const w = clean($('#qtxtin').value.trim(), 40); if (w) send({ a: 'txt', w }); } },
   click: t => { if (t.dataset.qk != null && !t.disabled) { send({ a: 'ans', k: +t.dataset.qk }); document.querySelectorAll('.qopt').forEach(b => { b.disabled = true; }); t.classList.add('pick'); } },
 };
