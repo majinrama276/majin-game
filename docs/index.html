@@ -495,6 +495,66 @@ body:has(#partyview[data-g="chevaux"]:not([hidden])) footer{color:#eaf6dd}
 .cvtarget{animation:cvpulse2 .9s infinite alternate}@keyframes cvpulse2{to{opacity:.15}}
 .cvlast{animation:cvspin 6s linear infinite;transform-box:fill-box;transform-origin:center}@keyframes cvspin{to{transform:rotate(360deg)}}
 @media (max-width:620px){.cvwrap{grid-template-columns:1fr}.cvside{grid-auto-flow:column;align-items:center;justify-content:center}.cvdie{width:78px;height:78px}}
+
+/* ---------- Un univers par jeu de soirée ---------- */
+body.moon:has(#partyview[data-g="quiz"]:not([hidden])){background:radial-gradient(ellipse 40% 60% at 15% -5%,#6f7dff66,transparent 70%),radial-gradient(ellipse 40% 60% at 85% -5%,#ff4fd866,transparent 70%),radial-gradient(ellipse 60% 30% at 50% 105%,#ffd25a33,transparent 70%),linear-gradient(#0a0f3d,#1a0b3d 70%,#2a0b45);background-attachment:fixed}
+body:has(#partyview[data-g="quiz"]:not([hidden])) header{background:linear-gradient(90deg,#120a3d,#3a1fa0 60%,#a0249a)!important;box-shadow:0 3px 0 #0006!important}
+#partyview[data-g="quiz"] .mpanel,#partyview[data-g="quiz"] .mhead,#partyview[data-g="quiz"] .clrow{background:#141a5ccc!important;border:2px solid #ffd25a55!important}
+#partyview[data-g="quiz"] #pscore b,#partyview[data-g="quiz"] .pchip b,#partyview[data-g="quiz"] .clr,#partyview[data-g="quiz"] #pchatlist li.mine b{color:#ffd25a}
+#partyview[data-g="quiz"] .pchip.on{border-color:#ffd25a;background:#ffd25a22}#partyview[data-g="quiz"] #pscore li.mine{background:#ffd25a22}
+#partyview[data-g="quiz"] .pchip,#partyview[data-g="quiz"] .qrank li{background:#141a5ccc}
+#partyview[data-g="quiz"] .pact .go,#partyview[data-g="quiz"] .inrow .go,#partyview[data-g="quiz"] #pchatform .go,#partyview[data-g="quiz"] #pover .go:not(.alt){background:linear-gradient(135deg,#ff3fb4,#7b3fff)}
+#partyview[data-g="quiz"] .moonic{background:conic-gradient(from 0deg,#ffd25a,#fff3b0,#ffb347,#ffd25a);box-shadow:0 0 22px #ffd25a66;display:grid;place-items:center;font:400 24px/1 'Alfa Slab One',Georgia,serif;color:#3a1fa0}
+#partyview[data-g="quiz"] .moonic::after{content:"?"}
+#home .mode[data-game="quiz"]{background:linear-gradient(160deg,#3a1fa0,#a0249a)}
+body.moon:has(#partyview[data-g="pendu"]:not([hidden])){background:repeating-linear-gradient(90deg,#00000014 0 3px,transparent 3px 22px),linear-gradient(#5a3b22,#3d2614);background-attachment:fixed}
+body:has(#partyview[data-g="pendu"]:not([hidden])) header{background:#2c1c0f!important;box-shadow:0 3px 0 #0006!important}
+#partyview[data-g="pendu"] .mpanel,#partyview[data-g="pendu"] .mhead,#partyview[data-g="pendu"] .clrow{background:#23352bf2!important;border:2px solid #b08a58!important}
+#partyview[data-g="pendu"] #pscore b,#partyview[data-g="pendu"] .pchip b,#partyview[data-g="pendu"] .clr,#partyview[data-g="pendu"] #pchatlist li.mine b{color:#f6f0c8}
+#partyview[data-g="pendu"] .pchip.on{border-color:#f6f0c8;background:#f6f0c822}#partyview[data-g="pendu"] #pscore li.mine{background:#f6f0c822}
+#partyview[data-g="pendu"] .pchip,#partyview[data-g="pendu"] .qrank li{background:#23352bf2}
+#partyview[data-g="pendu"] .pact .go,#partyview[data-g="pendu"] .inrow .go,#partyview[data-g="pendu"] #pchatform .go,#partyview[data-g="pendu"] #pover .go:not(.alt){background:#4e6e45}
+#partyview[data-g="pendu"] .moonic{background:radial-gradient(circle,#23352b 55%,#f6f0c8 57% 64%,#23352b 66%);box-shadow:0 0 22px #f6f0c866;display:grid;place-items:center;font:400 24px/1 'Alfa Slab One',Georgia,serif;color:#f6f0c8}
+#partyview[data-g="pendu"] .moonic::after{content:"A"}
+#home .mode[data-game="pendu"]{background:linear-gradient(160deg,#2f4a3a,#1b2b22)}
+body.moon:has(#partyview[data-g="dessin"]:not([hidden])){background:radial-gradient(circle at 12% 20%,#ff6b6b55 0 90px,transparent 91px),radial-gradient(circle at 88% 30%,#4fc3f755 0 120px,transparent 121px),radial-gradient(circle at 25% 85%,#ffd25a55 0 110px,transparent 111px),radial-gradient(circle at 80% 90%,#7be08a55 0 90px,transparent 91px),linear-gradient(#d9c29a,#c4a678);background-attachment:fixed}
+body:has(#partyview[data-g="dessin"]:not([hidden])) header{background:linear-gradient(90deg,#ff6b6b,#ffb347 35%,#7be08a 65%,#4fc3f7)!important;box-shadow:0 3px 0 #0006!important}
+#partyview[data-g="dessin"] .mpanel,#partyview[data-g="dessin"] .mhead,#partyview[data-g="dessin"] .clrow{background:#2b2420eb!important;border:2px solid #ffb34788!important}
+#partyview[data-g="dessin"] #pscore b,#partyview[data-g="dessin"] .pchip b,#partyview[data-g="dessin"] .clr,#partyview[data-g="dessin"] #pchatlist li.mine b{color:#ffb347}
+#partyview[data-g="dessin"] .pchip.on{border-color:#ffb347;background:#ffb34722}#partyview[data-g="dessin"] #pscore li.mine{background:#ffb34722}
+#partyview[data-g="dessin"] .pchip,#partyview[data-g="dessin"] .qrank li{background:#2b2420eb}
+#partyview[data-g="dessin"] .pact .go,#partyview[data-g="dessin"] .inrow .go,#partyview[data-g="dessin"] #pchatform .go,#partyview[data-g="dessin"] #pover .go:not(.alt){background:linear-gradient(135deg,#ff6b6b,#ffb347)}
+#partyview[data-g="dessin"] .moonic{background:conic-gradient(#ff6b6b 0 25%,#ffd25a 0 50%,#7be08a 0 75%,#4fc3f7 0);box-shadow:0 0 22px #ffb34766;display:grid;place-items:center;font:400 24px/1 'Alfa Slab One',Georgia,serif;color:#fff}
+#home .mode[data-game="dessin"]{background:linear-gradient(135deg,#ff6b6b,#ffb347 40%,#4fc3f7)}
+body.moon:has(#partyview[data-g="intrus"]:not([hidden])){background:repeating-linear-gradient(45deg,#d4af3712 0 2px,transparent 2px 40px),repeating-linear-gradient(-45deg,#d4af3712 0 2px,transparent 2px 40px),radial-gradient(ellipse at 50% 0%,#7a1a4a,#2a0920 60%,#14040f);background-attachment:fixed}
+body:has(#partyview[data-g="intrus"]:not([hidden])) header{background:linear-gradient(90deg,#14040f,#5a0f3a 50%,#14040f)!important;box-shadow:0 3px 0 #0006!important}
+#partyview[data-g="intrus"] .mpanel,#partyview[data-g="intrus"] .mhead,#partyview[data-g="intrus"] .clrow{background:#2a0f22eb!important;border:2px solid #d4af3799!important}
+#partyview[data-g="intrus"] #pscore b,#partyview[data-g="intrus"] .pchip b,#partyview[data-g="intrus"] .clr,#partyview[data-g="intrus"] #pchatlist li.mine b{color:#d4af37}
+#partyview[data-g="intrus"] .pchip.on{border-color:#d4af37;background:#d4af3722}#partyview[data-g="intrus"] #pscore li.mine{background:#d4af3722}
+#partyview[data-g="intrus"] .pchip,#partyview[data-g="intrus"] .qrank li{background:#2a0f22eb}
+#partyview[data-g="intrus"] .pact .go,#partyview[data-g="intrus"] .inrow .go,#partyview[data-g="intrus"] #pchatform .go,#partyview[data-g="intrus"] #pover .go:not(.alt){background:linear-gradient(135deg,#a8285e,#5a0f3a)}
+#partyview[data-g="intrus"] .moonic{background:radial-gradient(ellipse 22% 16% at 32% 48%,#2a0f22 98%,transparent),radial-gradient(ellipse 22% 16% at 68% 48%,#2a0f22 98%,transparent),radial-gradient(ellipse 50% 32% at 50% 50%,#f3d77a,#d4af37 70%,transparent 72%);box-shadow:0 0 22px #d4af3766;display:grid;place-items:center;font:400 24px/1 'Alfa Slab One',Georgia,serif;color:#fff}
+#home .mode[data-game="intrus"]{background:linear-gradient(160deg,#7a1a4a,#2a0920)}
+body.moon:has(#partyview[data-g="indics"]:not([hidden])){background:repeating-linear-gradient(0deg,#3ad18a10 0 1px,transparent 1px 40px),repeating-linear-gradient(90deg,#3ad18a10 0 1px,transparent 1px 40px),radial-gradient(circle at 50% 40%,#123a2a,#08120e 70%);background-attachment:fixed}
+body:has(#partyview[data-g="indics"]:not([hidden])) header{background:linear-gradient(90deg,#08120e,#123a2a)!important;box-shadow:0 3px 0 #0006!important}
+#partyview[data-g="indics"] .mpanel,#partyview[data-g="indics"] .mhead,#partyview[data-g="indics"] .clrow{background:#0f1f1aeb!important;border:2px solid #3ad18a55!important}
+#partyview[data-g="indics"] #pscore b,#partyview[data-g="indics"] .pchip b,#partyview[data-g="indics"] .clr,#partyview[data-g="indics"] #pchatlist li.mine b{color:#3ad18a}
+#partyview[data-g="indics"] .pchip.on{border-color:#3ad18a;background:#3ad18a22}#partyview[data-g="indics"] #pscore li.mine{background:#3ad18a22}
+#partyview[data-g="indics"] .pchip,#partyview[data-g="indics"] .qrank li{background:#0f1f1aeb}
+#partyview[data-g="indics"] .pact .go,#partyview[data-g="indics"] .inrow .go,#partyview[data-g="indics"] #pchatform .go,#partyview[data-g="indics"] #pover .go:not(.alt){background:linear-gradient(135deg,#1d7a52,#0f4a32)}
+#partyview[data-g="indics"] .moonic{background:conic-gradient(from 30deg,#3ad18a99,transparent 25%),radial-gradient(circle,#0f1f1a 30%,#3ad18a 32% 36%,#0f1f1a 38% 62%,#3ad18a 64% 68%,#0f1f1a 70%);box-shadow:0 0 22px #3ad18a66;display:grid;place-items:center;font:400 24px/1 'Alfa Slab One',Georgia,serif;color:#fff}
+#partyview[data-g="pendu"] #pphase,#partyview[data-g="pendu"] .mpanel h3{font-family:"Comic Sans MS","Chalkboard SE","Segoe Print",cursive;color:#f6f0c8}
+#partyview[data-g="pendu"] .mpanel,#partyview[data-g="pendu"] .mhead{border-width:5px!important;box-shadow:inset 0 0 30px #0006}
+#partyview[data-g="dessin"] .mpanel,#partyview[data-g="dessin"] .mhead{border-top:6px solid transparent!important;border-image:linear-gradient(90deg,#ff6b6b,#ffd25a,#7be08a,#4fc3f7) 1!important}
+#partyview[data-g="intrus"] #pphase{color:#f3d77a;letter-spacing:1px}
+#partyview[data-g="indics"] #pphase{font-family:"Courier New",monospace;font-weight:900;letter-spacing:2px;text-transform:uppercase;color:#7cf0b8}
+#partyview[data-g="quiz"] #pphase{color:#fff;text-shadow:0 0 12px #ff4fd8aa}
+#partyview[data-g="pendu"] .pbox{background:radial-gradient(ellipse at 30% 30%,#2e4638,#1d2c24);border:6px solid #b08a58;box-shadow:inset 0 0 40px #0008}
+#partyview[data-g="pendu"] .key{background:#e9dcc0;box-shadow:0 3px 0 #8a6338}
+body:has(#partyview[data-g="dessin"]:not([hidden])) header h1{text-shadow:0 2px 6px #0009}
+body:has(#partyview[data-g="dessin"]:not([hidden])) header .tb{background:#0004}
+#partyview[data-g="intrus"] .wcard{background:linear-gradient(160deg,#f7e7b0,#d4af37);box-shadow:0 8px 24px #0009,0 0 0 3px #2a0f22 inset}
+#partyview[data-g="quiz"] .qcard{box-shadow:0 0 0 3px #ffd25a,0 10px 30px #ff4fd855}
 </style>
 </head>
 <body>
