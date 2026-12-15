@@ -357,6 +357,38 @@ body.moon h1 small{color:#cfd8ff}
 .qphoto img{max-width:100%;max-height:clamp(180px,38vh,320px);border-radius:12px;box-shadow:0 4px 12px #0005;background:#fff;object-fit:contain}
 .qphoto figcaption{font-size:11px;color:#5a5a70;text-align:center;max-width:100%;overflow-wrap:anywhere}
 .qphoto a{color:inherit}
+
+.ilogo{width:64px;height:64px;flex:none}
+.ihead{display:flex;align-items:center;gap:12px;color:#fff6d8}.ihead b{display:block;font:400 30px/1 'Alfa Slab One',Georgia,serif}.ihead span{color:#cfd8ff}
+.iteams{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.iteam{border-radius:16px;padding:12px;display:grid;gap:8px;align-content:start;color:#fff}
+.iteam.vert{background:#1d5c40}.iteam.rouge{background:#7a1a2a}
+.iteam h4{margin:0;font:400 20px/1.1 'Alfa Slab One',Georgia,serif}
+.iteam ul{list-style:none;margin:0;padding:0;display:grid;gap:4px}.iteam li.empty{opacity:.6}
+.iteam .go{margin:0;background:#ffffff26}.iteam .go.alt{background:#0b1430aa}
+.iscore{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;background:#0d1330cc;border:1px solid #cfd8ff30;border-radius:14px;padding:10px 14px;color:#eef1ff}
+.iscore .v{color:#7be0a0;font-weight:800}.iscore .r{color:#ff8a9a;font-weight:800}.iscore b{font-size:22px}
+.iscore .clue{text-align:center;font-weight:800;font-size:18px;color:#fff6d8}.iscore .clue b{color:#ffd25a;font-size:22px}.iscore small{color:#cfd8ff;font-weight:600}
+.irole{margin:0;font-weight:700}.irole.vert{color:#7be0a0}.irole.rouge{color:#ff8a9a}
+.igrid{display:grid;grid-template-columns:repeat(5,1fr);gap:clamp(4px,1.2vw,10px)}
+.icard{position:relative;aspect-ratio:3/2;border-radius:10px;border:3px solid transparent;background:linear-gradient(160deg,#f3e9c6,#e2d5a8);color:#0b1430;display:grid;place-items:center;padding:2px;box-shadow:0 3px 0 #b9a46a;cursor:default;overflow:hidden}
+.icard .iw{font-weight:900;font-size:clamp(9px,2.3vw,16px);letter-spacing:.3px;text-align:center;overflow-wrap:anywhere;line-height:1.05;position:relative}
+.icard.can{cursor:pointer}.icard.can:hover{transform:translateY(-2px)}
+.icard.mine{border-color:#ffd25a;box-shadow:0 0 0 3px #ffd25a77}
+.icard .ipins{position:absolute;bottom:2px;left:2px;right:2px;font-size:9px;font-weight:800;color:#3b4fa0;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.icard.key.vert{border-color:#2f9e6a;background:linear-gradient(160deg,#dff3e7,#bfe3cd)}
+.icard.key.rouge{border-color:#d7263d;background:linear-gradient(160deg,#fbe0e3,#f1bcc3)}
+.icard.key.passant{border-color:#9a9aa8}
+.icard.key.taupe{border-color:#111;background:linear-gradient(160deg,#5a5a66,#2a2a33);color:#fff}
+.icard .itag{position:absolute;top:2px;right:4px;font-size:8px;font-weight:900;color:#ff8a9a}
+.icard.rev{color:#fff;box-shadow:none}
+.icard.rev.vert{background:#2f9e6a}.icard.rev.rouge{background:#d7263d}.icard.rev.passant{background:#7b7b8a}.icard.rev.taupe{background:#111}
+.icard.rev .iw{opacity:.95;text-shadow:0 1px 2px #0008}
+.icard .ic{position:absolute;width:45%;height:45%;opacity:.28}
+.icard .iw.long{font-size:clamp(7px,1.9vw,14px);letter-spacing:0}
+.icform{display:grid;grid-template-columns:1fr auto auto;gap:8px}.icform input{border-radius:999px;border:0;padding:12px 16px}.icform select{border-radius:999px}.icform .go{width:auto;margin:0;background:#3b4fa0}
+.mode.in{background:linear-gradient(120deg,#1d5c40 0 50%,#7a1a2a 50% 100%);box-shadow:0 4px 0 #0b1430}
+@media (max-width:520px){.iteams{grid-template-columns:1fr}.icard{aspect-ratio:1/1;border-radius:7px;border-width:2px}.icform{grid-template-columns:1fr auto}.icard .iw{font-size:9px;letter-spacing:0;overflow-wrap:normal}.icard .iw.long{font-size:7.5px}.icform .go{grid-column:1/-1}}
 </style>
 </head>
 <body>
@@ -446,6 +478,7 @@ body.moon h1 small{color:#cfd8ff}
     <button class="mode pa" data-game="quiz"><b>Quiz culture G</b><span>QCM, photos, emojis et réponses écrites. Sur 100.</span></button>
     <button class="mode pa" data-game="pendu"><b>Pendu</b><span>Lettres, mots entiers et points. Seul ou à plusieurs.</span></button>
     <button class="mode pa" data-game="dessin"><b>Dessine et devine</b><span>L’un dessine, les autres devinent. 2 à 12 joueurs.</span></button>
+    <button class="mode in" data-game="indics"><b>Les Indics</b><span>Vert contre Rouge : indices, mots secrets et une Taupe. 4 à 16 joueurs.</span></button>
     <button class="mode pa" data-game="intrus"><b>L’Intrus</b><span>Mot secret, imposteurs et fantôme. 3 à 12 joueurs.</span></button>
   </div>
   <p class="note">D’autres jeux arriveront bientôt.</p>

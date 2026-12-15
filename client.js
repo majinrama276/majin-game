@@ -423,6 +423,7 @@ function onNet(m) {
     mode = null; leaving = true; try { if (ws) ws.close(); sessionStorage.removeItem('majin-current'); } catch (e) {}
     openHome(); homeMsg('Aucune partie avec ce code. Vérifie le code.');
   } else if (m.t === 'error') {
+    if (V && isP(V.game) && !$('#partyview').hidden) { $('#psub').textContent = m.msg; return; }
     if (!$('#lobby').hidden) $('#lobmsg').textContent = m.msg; else flash(m.msg);
   }
 }

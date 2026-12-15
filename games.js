@@ -6,4 +6,5 @@ require('./quiz.js');
 
 require('./pendu.js');
 require('./dessin.js');
+require('./indics.js');
 module.exports = P;

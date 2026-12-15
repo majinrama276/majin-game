@@ -357,6 +357,38 @@ body.moon h1 small{color:#cfd8ff}
 .qphoto img{max-width:100%;max-height:clamp(180px,38vh,320px);border-radius:12px;box-shadow:0 4px 12px #0005;background:#fff;object-fit:contain}
 .qphoto figcaption{font-size:11px;color:#5a5a70;text-align:center;max-width:100%;overflow-wrap:anywhere}
 .qphoto a{color:inherit}
+
+.ilogo{width:64px;height:64px;flex:none}
+.ihead{display:flex;align-items:center;gap:12px;color:#fff6d8}.ihead b{display:block;font:400 30px/1 'Alfa Slab One',Georgia,serif}.ihead span{color:#cfd8ff}
+.iteams{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.iteam{border-radius:16px;padding:12px;display:grid;gap:8px;align-content:start;color:#fff}
+.iteam.vert{background:#1d5c40}.iteam.rouge{background:#7a1a2a}
+.iteam h4{margin:0;font:400 20px/1.1 'Alfa Slab One',Georgia,serif}
+.iteam ul{list-style:none;margin:0;padding:0;display:grid;gap:4px}.iteam li.empty{opacity:.6}
+.iteam .go{margin:0;background:#ffffff26}.iteam .go.alt{background:#0b1430aa}
+.iscore{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;background:#0d1330cc;border:1px solid #cfd8ff30;border-radius:14px;padding:10px 14px;color:#eef1ff}
+.iscore .v{color:#7be0a0;font-weight:800}.iscore .r{color:#ff8a9a;font-weight:800}.iscore b{font-size:22px}
+.iscore .clue{text-align:center;font-weight:800;font-size:18px;color:#fff6d8}.iscore .clue b{color:#ffd25a;font-size:22px}.iscore small{color:#cfd8ff;font-weight:600}
+.irole{margin:0;font-weight:700}.irole.vert{color:#7be0a0}.irole.rouge{color:#ff8a9a}
+.igrid{display:grid;grid-template-columns:repeat(5,1fr);gap:clamp(4px,1.2vw,10px)}
+.icard{position:relative;aspect-ratio:3/2;border-radius:10px;border:3px solid transparent;background:linear-gradient(160deg,#f3e9c6,#e2d5a8);color:#0b1430;display:grid;place-items:center;padding:2px;box-shadow:0 3px 0 #b9a46a;cursor:default;overflow:hidden}
+.icard .iw{font-weight:900;font-size:clamp(9px,2.3vw,16px);letter-spacing:.3px;text-align:center;overflow-wrap:anywhere;line-height:1.05;position:relative}
+.icard.can{cursor:pointer}.icard.can:hover{transform:translateY(-2px)}
+.icard.mine{border-color:#ffd25a;box-shadow:0 0 0 3px #ffd25a77}
+.icard .ipins{position:absolute;bottom:2px;left:2px;right:2px;font-size:9px;font-weight:800;color:#3b4fa0;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.icard.key.vert{border-color:#2f9e6a;background:linear-gradient(160deg,#dff3e7,#bfe3cd)}
+.icard.key.rouge{border-color:#d7263d;background:linear-gradient(160deg,#fbe0e3,#f1bcc3)}
+.icard.key.passant{border-color:#9a9aa8}
+.icard.key.taupe{border-color:#111;background:linear-gradient(160deg,#5a5a66,#2a2a33);color:#fff}
+.icard .itag{position:absolute;top:2px;right:4px;font-size:8px;font-weight:900;color:#ff8a9a}
+.icard.rev{color:#fff;box-shadow:none}
+.icard.rev.vert{background:#2f9e6a}.icard.rev.rouge{background:#d7263d}.icard.rev.passant{background:#7b7b8a}.icard.rev.taupe{background:#111}
+.icard.rev .iw{opacity:.95;text-shadow:0 1px 2px #0008}
+.icard .ic{position:absolute;width:45%;height:45%;opacity:.28}
+.icard .iw.long{font-size:clamp(7px,1.9vw,14px);letter-spacing:0}
+.icform{display:grid;grid-template-columns:1fr auto auto;gap:8px}.icform input{border-radius:999px;border:0;padding:12px 16px}.icform select{border-radius:999px}.icform .go{width:auto;margin:0;background:#3b4fa0}
+.mode.in{background:linear-gradient(120deg,#1d5c40 0 50%,#7a1a2a 50% 100%);box-shadow:0 4px 0 #0b1430}
+@media (max-width:520px){.iteams{grid-template-columns:1fr}.icard{aspect-ratio:1/1;border-radius:7px;border-width:2px}.icform{grid-template-columns:1fr auto}.icard .iw{font-size:9px;letter-spacing:0;overflow-wrap:normal}.icard .iw.long{font-size:7.5px}.icform .go{grid-column:1/-1}}
 </style>
 </head>
 <body>
@@ -446,6 +478,7 @@ body.moon h1 small{color:#cfd8ff}
     <button class="mode pa" data-game="quiz"><b>Quiz culture G</b><span>QCM, photos, emojis et réponses écrites. Sur 100.</span></button>
     <button class="mode pa" data-game="pendu"><b>Pendu</b><span>Lettres, mots entiers et points. Seul ou à plusieurs.</span></button>
     <button class="mode pa" data-game="dessin"><b>Dessine et devine</b><span>L’un dessine, les autres devinent. 2 à 12 joueurs.</span></button>
+    <button class="mode in" data-game="indics"><b>Les Indics</b><span>Vert contre Rouge : indices, mots secrets et une Taupe. 4 à 16 joueurs.</span></button>
     <button class="mode pa" data-game="intrus"><b>L’Intrus</b><span>Mot secret, imposteurs et fantôme. 3 à 12 joueurs.</span></button>
   </div>
   <p class="note">D’autres jeux arriveront bientôt.</p>
@@ -2336,6 +2369,128 @@ class DessinRoom extends P.PartyRoom {
 P.games.dessin = DessinRoom;
 })(typeof module !== 'undefined' && module.exports ? require('./party.js') : window.MajinParty);
 
+// Majin Game · Les Indics : deux réseaux (Vert et Rouge), un chef donne un indice, ses agents retrouvent les mots.
+(function (P) {
+const { now, clean, shuffle, norm } = P.util;
+const WORDS = ('ABEILLE AIGLE ALBUM ALLUMETTE AMBULANCE ANCRE ANGE ANNEAU ARAIGNÉE ARBRE ARC ARGENT ASPIRATEUR ASTRONAUTE AVION AVOCAT BAGUETTE BALEINE BALLON BANANE BANQUE BARBE BATEAU BATTERIE BÉBÉ BIBLIOTHÈQUE BIJOU BISCUIT BOTTE BOUCHE BOUGIE BOUSSOLE BOUTEILLE BOXE BRAS BRIQUE BROSSE BUREAU CACTUS CADEAU CAFÉ CAGE CAMÉRA CAMION CANARD CANON CAPE CAROTTE CARTE CASQUE CASTOR CAVE CERISE CERVEAU CHAÎNE CHAISE CHAMPIGNON CHAPEAU CHÂTEAU CHAUSSETTE CHEMINÉE CHEVAL CHEVALIER CHOCOLAT CIRQUE CITRON CLÉ CLOCHE CLOWN CŒUR COFFRE COLLE COMÈTE CORDE CORNE COUPE COURONNE COUTEAU CRABE CRAYON CRISTAL CROCODILE CUISINE CYCLONE DAUPHIN DÉ DENT DÉSERT DIAMANT DINOSAURE DOCTEUR DOUCHE DRAGON DRAPEAU ÉCHELLE ÉCLAIR ÉCOLE ÉCRAN ÉGLISE ÉLÉPHANT ENVELOPPE ÉPÉE ÉPONGE ESCALIER ESPION ÉTOILE FANTÔME FARINE FÉE FENÊTRE FER FEU FEUILLE FILET FLAMME FLÈCHE FLEUR FORÊT FOUR FOURMI FRAISE FROMAGE FUSÉE GALAXIE GANT GARAGE GÂTEAU GÉANT GLACE GLOBE GOMME GORILLE GRENOUILLE GROTTE GUITARE HACHE HÉLICOPTÈRE HERBE HIBOU HÔPITAL HORLOGE HÔTEL ÎLE INSECTE JARDIN JOURNAL JUNGLE KANGOUROU LAIT LAMPE LAPIN LASER LIGNE LION LIT LIVRE LOUP LUNE LUNETTES MACHINE MAGICIEN MAIN MAISON MARCHÉ MARTEAU MASQUE MÉDAILLE MÉTRO MICRO MIEL MINE MIROIR MOMIE MONTAGNE MONTRE MOTO MOULIN MOUSTACHE MUR MUSÉE NAGE NEIGE NID NINJA NOTE NUAGE NUIT OCÉAN ŒIL ŒUF OISEAU OMBRE OR ORAGE ORANGE OREILLE ORGUE OS PAIN PALAIS PANDA PAPIER PAPILLON PARACHUTE PARAPLUIE PARC PATIN PÊCHE PEINTURE PERLE PIANO PIED PIERRE PILE PILOTE PINGOUIN PIRATE PISCINE PISTE PLAGE PLANÈTE PLUME PNEU POCHE POISON POISSON POLICE POMME PONT PORTE POTION POULE PRINCESSE PRISON PYRAMIDE QUEUE RADIO RAISIN RAQUETTE REINE REQUIN RÉSEAU RIVIÈRE ROBOT ROCHER ROI ROSE ROUE RUBAN SABLE SAC SAPIN SATELLITE SAVON SERPENT SIFFLET SIRÈNE SOLEIL SORCIÈRE SOURIS STADE STATUE SUCRE TABLE TAMBOUR TAPIS TÉLÉPHONE TEMPLE TENNIS TENTE TERRE TIGRE TIMBRE TOILE TOMATE TONNERRE TORTUE TOUR TRAIN TRÉSOR TROMPETTE TUNNEL USINE VACHE VAGUE VALISE VAMPIRE VASE VÉLO VENT VERRE VIOLON VIRUS VOLCAN WAGON YAOURT ZÈBRE').split(' ');
+const TEAMS = ['vert', 'rouge'];
+class IndicsRoom extends P.PartyRoom {
+  constructor(code) { super(code, 'indics'); this.teamOf = {}; this.used = new Set(); }
+  get min() { return 4; }
+  get max() { return 16; }
+  get minMsg() { return 'Il faut au moins 4 joueurs (2 par réseau).'; }
+  cleanCfg(c) { return { timer: [0, 60, 90, 120].includes(+c.timer) ? +c.timer : 0 }; }
+  pkey(i) { return this.seats[i].pid; }
+  begin() {
+    const st = this.st;
+    st.phase = 'setup'; st.team = this.seats.map((s, i) => this.teamOf[s.pid] || null); st.chef = { vert: -1, rouge: -1 };
+    // Les anciennes équipes sont gardées ; les chefs se choisissent à nouveau
+    this.say('Choisissez votre réseau (Vert ou Rouge) et un chef par réseau.');
+  }
+  members(t) { return this.st.team.map((x, i) => x === t ? i : -1).filter(i => i >= 0); }
+  ready() { const st = this.st; return TEAMS.every(t => st.chef[t] >= 0 && this.members(t).length >= 2); }
+  deal() {
+    const st = this.st;
+    let fresh = WORDS.filter(w => !this.used.has(w)); if (fresh.length < 25) { this.used.clear(); fresh = WORDS.slice(); }
+    const words = shuffle(fresh.slice()).slice(0, 25); words.forEach(w => this.used.add(w));
+    const first = TEAMS[Math.floor(Math.random() * 2)], other = first === 'vert' ? 'rouge' : 'vert';
+    const keys = shuffle([...Array(9).fill(first), ...Array(8).fill(other), ...Array(7).fill('passant'), 'taupe']);
+    st.board = words.map((w, i) => ({ w, k: keys[i], r: 0, by: null }));
+    st.turn = first; st.first = first; st.clue = null; st.left = 0; st.guessed = 0; st.pins = {}; st.hist = [];
+    this.say(`Le réseau ${first === 'vert' ? 'Vert' : 'Rouge'} commence : il a 9 mots à trouver, l’autre 8.`);
+    this.clueTurn();
+  }
+  clueTurn() {
+    const st = this.st;
+    st.phase = 'clue'; st.clue = null; st.pins = {}; st.guessed = 0;
+    st.deadline = this.cfg.timer ? now() + this.cfg.timer * 1000 : 0;
+  }
+  remain(t) { return this.st.board.filter(c => c.k === t && !c.r).length; }
+  endTurn() { const st = this.st; st.turn = st.turn === 'vert' ? 'rouge' : 'vert'; this.clueTurn(); }
+  win(t, why) {
+    const st = this.st;
+    st.winner = t; st.why = why;
+    this.members(t).forEach(i => this.addScore(i, 3));
+    this.say(why);
+    this.finish();
+  }
+  reveal(p, idx) {
+    const st = this.st, c = st.board[idx], t = st.turn, o = t === 'vert' ? 'rouge' : 'vert';
+    c.r = 1; c.by = t; st.guessed++; st.pins = {};
+    const N = t === 'vert' ? 'Vert' : 'Rouge', ON = o === 'vert' ? 'Vert' : 'Rouge';
+    st.hist.push({ t, w: c.w, k: c.k });
+    if (c.k === 'taupe') return this.win(o, `${this.name(p)} a retourné ${c.w} : c’était la Taupe ! Le réseau ${ON} gagne.`);
+    if (c.k === t) {
+      this.say(`${c.w} : bien joué, c’est un mot ${N}.`);
+      if (!this.remain(t)) return this.win(t, `Le réseau ${N} a retrouvé tous ses mots !`);
+      st.left--;
+      if (st.left <= 0) { this.say('Plus d’essai pour ce tour.'); return this.endTurn(); }
+      return;
+    }
+    if (c.k === o) {
+      this.say(`${c.w} : raté, c’est un mot ${ON} ! Le tour s’arrête.`);
+      if (!this.remain(o)) return this.win(o, `Le réseau ${ON} a retrouvé tous ses mots (grâce à l’adversaire) !`);
+      return this.endTurn();
+    }
+    this.say(`${c.w} : simple passant. Le tour s’arrête.`);
+    this.endTurn();
+  }
+  act(p, a) {
+    const st = this.st;
+    if (!st || st.phase === 'over' || p < 0 || !a) return;
+    const me = st.team[p];
+    if (st.phase === 'setup') {
+      if (a.a === 'team' && TEAMS.includes(a.t)) { if (st.chef[me] === p) st.chef[me] = -1; st.team[p] = a.t; this.teamOf[this.pkey(p)] = a.t; }
+      else if (a.a === 'chef' && me) { st.chef[me] = st.chef[me] === p ? -1 : p; }
+      else if (a.a === 'shuffle' && this.isOwnerSeat(p)) {
+        const order = shuffle(this.seats.map((s, i) => i));
+        order.forEach((i, k) => { st.team[i] = TEAMS[k % 2]; this.teamOf[this.pkey(i)] = st.team[i]; });
+        st.chef = { vert: this.members('vert')[0] ?? -1, rouge: this.members('rouge')[0] ?? -1 };
+      } else if (a.a === 'go' && this.isOwnerSeat(p) && this.ready()) return void (this.deal(), this.after());
+      else return;
+      return this.after();
+    }
+    if (st.phase === 'clue' && a.a === 'clue' && st.chef[st.turn] === p) {
+      const w = clean(a.w, 24).replace(/\s+/g, ''), n = Number(a.n);
+      if (!w || !(n >= 0 && n <= 9)) return;
+      if (st.board.some(c => !c.r && (norm(c.w).includes(norm(w)) || norm(w).includes(norm(c.w))))) return this.tell(p, { t: 'error', msg: 'Indice interdit : il ressemble à un mot de la grille.' });
+      st.clue = { w, n, t: st.turn }; st.left = n === 0 ? 25 : n + 1; st.phase = 'guess'; st.guessed = 0;
+      st.deadline = this.cfg.timer ? now() + this.cfg.timer * 1000 : 0;
+      this.say(`Indice du chef ${st.turn === 'vert' ? 'Vert' : 'Rouge'} : « ${w} » en ${n === 0 ? '0 (illimité)' : n}.`);
+      return this.after();
+    }
+    if (st.phase === 'guess' && me === st.turn && st.chef[me] !== p) {
+      if (a.a === 'pin') { const i = Number(a.i); if (!st.board[i] || st.board[i].r) return; const cur = st.pins[p]; st.pins[p] = cur === i ? null : i; return this.after(); }
+      if (a.a === 'reveal') { const i = Number(a.i); if (!st.board[i] || st.board[i].r) return; this.reveal(p, i); return this.after(); }
+      if (a.a === 'stop' && st.guessed > 0) { this.say(`Le réseau ${st.turn === 'vert' ? 'Vert' : 'Rouge'} s’arrête là.`); this.endTurn(); return this.after(); }
+    }
+  }
+  isOwnerSeat(p) { const s = this.seats[p], pl = s && this.players.find(x => x.pid === s.pid); return !!(pl && pl.owner); }
+  timeout() {
+    const st = this.st;
+    if (st.phase === 'clue') { this.say('Le chef n’a pas donné d’indice à temps : le tour passe.'); this.endTurn(); }
+    else if (st.phase === 'guess') { this.say('Temps écoulé : le tour passe.'); this.endTurn(); }
+  }
+  view(seat) {
+    const st = this.st, v = this.baseView(seat), over = st.phase === 'over';
+    const mine = seat >= 0 ? st.team[seat] : null, chef = mine && st.chef[mine] === seat;
+    Object.assign(v, { team: st.team, chef: st.chef, turn: st.turn, clue: st.clue, left: st.left, guessed: st.guessed, winner: st.winner, why: st.why, cfg: this.cfg, owner: this.isOwnerSeat(seat), ready: st.phase === 'setup' ? this.ready() : true });
+    if (st.board) {
+      v.board = st.board.map(c => ({ w: c.w, r: c.r ? c.k : null, k: chef || over ? c.k : null }));
+      v.remain = { vert: this.remain('vert'), rouge: this.remain('rouge') };
+      v.hist = st.hist.slice(-10);
+      if (mine && mine === st.turn && !chef) {
+        const pins = {}; for (const [i, c] of Object.entries(st.pins)) if (c != null) (pins[c] = pins[c] || []).push(this.name(+i));
+        v.pins = pins;
+      }
+    }
+    v.turnKey = st.phase + '|' + (st.hist ? st.hist.length : 0) + '|' + st.turn;
+    return v;
+  }
+}
+P.games.indics = IndicsRoom;
+})(typeof module !== 'undefined' && module.exports ? require('./party.js') : window.MajinParty);
+
 // Majin Game : salons et déroulement des parties en ligne (serveur ou navigateur hôte)
 (function (E, Moon, Party) {
 // ---------- Outils ----------
@@ -3022,6 +3177,7 @@ function onNet(m) {
     mode = null; leaving = true; try { if (ws) ws.close(); sessionStorage.removeItem('majin-current'); } catch (e) {}
     openHome(); homeMsg('Aucune partie avec ce code. Vérifie le code.');
   } else if (m.t === 'error') {
+    if (V && isP(V.game) && !$('#partyview').hidden) { $('#psub').textContent = m.msg; return; }
     if (!$('#lobby').hidden) $('#lobmsg').textContent = m.msg; else flash(m.msg);
   }
 }
@@ -3982,6 +4138,75 @@ PARTY_UI.dessin = {
 };
 // Pendant le tracé, on redessine seulement le dernier morceau
 function dRedrawLast() { const s = dCur, x = dCtx(); if (!x || !s) return; const n = s.p.length; x.strokeStyle = s.c; x.lineWidth = s.w; x.lineCap = 'round'; x.beginPath(); x.moveTo(s.p[n - 4], s.p[n - 3] * 0.75); x.lineTo(s.p[n - 2], s.p[n - 1] * 0.75); x.stroke(); }
+
+// ---------- Les Indics ----------
+Object.assign(VNAME, { indics: 'Les Indics' });
+Object.assign(VDESC, { indics: 'Deux réseaux d’indics s’affrontent, Vert contre Rouge. Ton chef donne un indice d’un seul mot et un nombre ; à toi de retrouver les bons mots sur la grille de 25… sans tomber sur la Taupe ! De 4 à 16 joueurs, en ligne.' });
+const IN = { vert: 'Vert', rouge: 'Rouge' };
+const ILOGO = `<svg class="ilogo" viewBox="0 0 120 120" aria-hidden="true"><rect x="10" y="18" width="62" height="84" rx="10" fill="#2f9e6a" transform="rotate(-10 41 60)"/><rect x="44" y="18" width="62" height="84" rx="10" fill="#d7263d" transform="rotate(10 75 60)"/><circle cx="58" cy="56" r="24" fill="#fff6d8" stroke="#0b1430" stroke-width="7"/><path d="M75 73 L98 96" stroke="#0b1430" stroke-width="10" stroke-linecap="round"/><path d="M48 56 q10 -12 20 0" fill="none" stroke="#0b1430" stroke-width="4"/></svg>`;
+const IICON = {
+  vert: '<svg viewBox="0 0 40 40" class="ic"><path d="M20 4 C30 10 34 20 20 36 C6 20 10 10 20 4Z" fill="#fff" opacity=".9"/><path d="M20 10 V32" stroke="#2f9e6a" stroke-width="2"/></svg>',
+  rouge: '<svg viewBox="0 0 40 40" class="ic"><path d="M20 4 C26 14 32 16 30 26 C28 34 12 36 10 26 C8 18 16 16 20 4Z" fill="#fff" opacity=".9"/><circle cx="20" cy="26" r="5" fill="#d7263d"/></svg>',
+  passant: '<svg viewBox="0 0 40 40" class="ic"><circle cx="20" cy="12" r="6" fill="#fff" opacity=".85"/><path d="M10 36 Q20 16 30 36Z" fill="#fff" opacity=".85"/></svg>',
+  taupe: '<svg viewBox="0 0 40 40" class="ic"><ellipse cx="20" cy="22" rx="13" ry="11" fill="#6b5a4a"/><circle cx="15" cy="20" r="2.5" fill="#fff"/><circle cx="25" cy="20" r="2.5" fill="#fff"/><path d="M13 14 l4 4 m0 -4 l-4 4 M23 14 l4 4 m0 -4 l-4 4" stroke="#ff4d5e" stroke-width="2"/><ellipse cx="20" cy="27" rx="4" ry="3" fill="#ff9aa8"/></svg>',
+};
+PARTY_UI.indics = {
+  cfgHTML: () => `<div class="grid2"><div class="row"><label for="l-itimer">Chrono par tour</label><select id="l-itimer"><option value="0">Sans</option><option value="60">1 min</option><option value="90">1 min 30</option><option value="120">2 min</option></select></div></div><p class="note">Les équipes et les chefs se choisissent au début de la partie.</p>`,
+  fillCfg: c => { $('#l-itimer').value = c.timer || 0; },
+  readCfg: () => ({ timer: +$('#l-itimer').value }),
+  cfgText: c => c.timer ? `Chrono : ${c.timer} s par tour.` : 'Sans chrono.',
+  rules: `${ILOGO}<p>Deux réseaux, <b>Vert</b> et <b>Rouge</b>. Chaque réseau a un <b>chef</b> ; les autres sont des <b>agents</b>. Sur la table : 25 mots. Seuls les chefs voient la carte secrète : à qui appartient chaque mot.</p>
+    <ul><li>Le réseau qui commence a <b>9 mots</b>, l’autre 8. Il y a aussi <b>7 passants</b> (neutres) et <b>1 Taupe</b>.</li>
+    <li>À son tour, le chef donne un <b>indice</b> : un seul mot et un nombre. Exemple : « Mer 2 » pour BALEINE et VAGUE.</li>
+    <li>Les agents discutent dans le chat, proposent des cartes, puis en retournent une. Ils ont droit au nombre + 1 essais.</li>
+    <li>Mot de son réseau : on continue. Passant : fin du tour. Mot adverse : fin du tour, et c’est un point pour l’adversaire.</li>
+    <li><b>La Taupe</b> : le réseau qui la retourne perd tout de suite !</li>
+    <li>Le premier réseau qui retrouve tous ses mots gagne. On peut finir son tour après au moins un essai.</li>
+    <li>L’indice ne peut pas ressembler à un mot de la grille. Nombre 0 : essais illimités.</li></ul>`,
+  title: v => {
+    if (v.ph === 'setup') return ['Les Indics', 'Formez les deux réseaux et choisissez un chef de chaque côté.'];
+    if (v.ph === 'over') return [`Le réseau ${IN[v.winner]} gagne !`, v.why];
+    const t = IN[v.turn], myTeam = me >= 0 ? v.team[me] : null, chef = myTeam && v.chef[myTeam] === me;
+    if (v.ph === 'clue') return [`Tour du réseau ${t}`, chef && myTeam === v.turn ? 'À toi : donne un indice (un mot + un nombre).' : `Le chef ${t} réfléchit à son indice…`];
+    return [`Tour du réseau ${t}`, myTeam === v.turn && !chef ? 'Touche une carte pour la proposer, touche-la encore pour la retourner.' : `Les agents ${t} cherchent…`];
+  },
+  main: v => {
+    const myTeam = me >= 0 ? v.team[me] : null, chef = myTeam && v.chef[myTeam] === me;
+    if (v.ph === 'setup') {
+      const col = t => `<div class="iteam ${t}"><h4>Réseau ${IN[t]}</h4><ul>${v.pl.map((p, i) => v.team[i] === t ? `<li>${esc(p.n)}${v.chef[t] === i ? ' <b class="tg dy">Chef</b>' : ''}${i === me ? ' <b class="tg me">toi</b>' : ''}</li>` : '').join('') || '<li class="empty">Personne</li>'}</ul>
+        <button class="go" data-iteam="${t}" ${myTeam === t ? 'disabled' : ''}>Rejoindre ${IN[t]}</button>${myTeam === t ? `<button class="go alt" id="ichef">${v.chef[t] === me ? 'Ne plus être chef' : v.chef[t] >= 0 ? 'Prendre la place de chef' : 'Devenir chef'}</button>` : ''}</div>`;
+      const none = v.pl.map((p, i) => v.team[i] ? '' : esc(p.n)).filter(Boolean);
+      return `<div class="ihead">${ILOGO}<div><b>Les Indics</b><span>Vert contre Rouge</span></div></div><div class="iteams">${col('vert')}${col('rouge')}</div>
+        ${none.length ? `<p class="mhint">Sans réseau : ${none.join(', ')}</p>` : ''}
+        ${v.owner ? `<div class="row2"><button class="go alt" id="ishuffle">Équipes au hasard</button><button class="go" id="igo" ${v.ready ? '' : 'disabled'}>Commencer</button></div>${v.ready ? '' : '<p class="mhint">Il faut au moins 2 joueurs et un chef dans chaque réseau.</p>'}` : '<p class="mhint">L’hôte lancera la partie quand les réseaux seront prêts.</p>'}`;
+    }
+    const can = v.ph === 'guess' && myTeam === v.turn && !chef;
+    const pins = v.pins || {};
+    const cards = v.board.map((c, i) => {
+      const cls = ['icard', c.r ? 'rev ' + c.r : '', !c.r && c.k ? 'key ' + c.k : '', can && !c.r ? 'can' : '', pState.pin === i ? 'mine' : ''].join(' ');
+      return `<button class="${cls}" data-ic="${i}" ${can && !c.r ? '' : 'tabindex="-1"'}>${c.r ? IICON[c.r] : ''}<span class="iw${c.w.length > 9 ? ' long' : ''}">${esc(c.w)}</span>${pins[i] ? `<span class="ipins">${pins[i].map(esc).join(', ')}</span>` : ''}${!c.r && c.k === 'taupe' ? '<span class="itag">TAUPE</span>' : ''}</button>`;
+    }).join('');
+    const score = `<div class="iscore"><span class="v">Vert <b>${v.remain.vert}</b></span><span class="clue">${v.clue ? `« ${esc(v.clue.w)} » <b>${v.clue.n === 0 ? '∞' : v.clue.n}</b>${v.ph === 'guess' ? ` <small>${v.left > 20 ? '' : v.left + ' essai' + (v.left > 1 ? 's' : '')}</small>` : ''}` : v.ph === 'over' ? 'Fin' : 'En attente de l’indice…'}</span><span class="r">Rouge <b>${v.remain.rouge}</b></span></div>`;
+    let act = '';
+    if (v.ph === 'clue' && chef && myTeam === v.turn) act = `<form id="icform" class="icform"><input id="icw" maxlength="24" autocomplete="off" placeholder="Indice (un seul mot)" aria-label="Indice"><select id="icn" aria-label="Nombre">${[1, 2, 3, 4, 5, 6, 7, 8, 9, 0].map(n => `<option value="${n}">${n === 0 ? '0 (∞)' : n}</option>`).join('')}</select><button class="go">Donner</button></form>`;
+    else if (can && v.guessed > 0) act = `<button class="go alt" id="istop">Terminer notre tour</button>`;
+    const role = myTeam ? `<p class="irole ${myTeam}">Tu es ${chef ? 'chef' : 'agent'} du réseau ${IN[myTeam]}${chef ? ' : tu vois la carte secrète (bordures de couleur).' : '.'}</p>` : '';
+    return `${score}${role}<div class="igrid ${chef ? 'chefv' : ''}">${cards}</div><div class="pact">${act}</div>`;
+  },
+  click: t => {
+    if (t.dataset.iteam) return send({ a: 'team', t: t.dataset.iteam });
+    if (t.id === 'ichef') return send({ a: 'chef' });
+    if (t.id === 'ishuffle') return send({ a: 'shuffle' });
+    if (t.id === 'igo') return send({ a: 'go' });
+    if (t.id === 'istop') return send({ a: 'stop' });
+    if (t.dataset.ic != null && t.classList.contains('can')) {
+      const i = +t.dataset.ic;
+      if (pState.pin === i) { pState.pin = null; return send({ a: 'reveal', i }); }
+      pState.pin = i; send({ a: 'pin', i }); return renderParty();
+    }
+  },
+  submit: f => { if (f.id === 'icform') { const w = clean($('#icw').value.trim(), 24); if (!w) return; if (/\s/.test(w)) { $('#psub').textContent = 'Un seul mot, sans espace !'; return; } send({ a: 'clue', w, n: +$('#icn').value }); } },
+};
 
 
 // Reprise d'une partie solo après rechargement
