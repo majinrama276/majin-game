@@ -244,6 +244,50 @@ body.moon h1 small{color:#cfd8ff}
 .mcards .mcard{width:92px;height:138px;flex:none}
 #lobmoon[hidden],#lob8[hidden]{display:none}
 @media (max-width:760px){#moonview{grid-template-columns:1fr}.mcard{width:96px;height:144px}#mplayers{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}}
+
+/* ---------- Jeux de soirée ---------- */
+#partyview{flex:1;max-width:1100px;width:100%;margin:0 auto;padding:12px max(16px,2vw);display:grid;grid-template-columns:minmax(0,1fr) minmax(260px,330px);gap:16px;align-content:start}
+#partyview[hidden]{display:none}
+#partyview .mhead{grid-column:1/-1}
+#pphase{font:400 24px/1.1 'Alfa Slab One',Georgia,serif;color:#fff6d8;margin:0}
+#psub{margin:2px 0 0;color:#cfd8ff}
+#ptimer{font-weight:900;font-size:20px;color:#fff6d8;min-width:56px;text-align:right}
+#ptimer.hot{color:#ff6b7a}
+#pmain{display:grid;gap:14px;align-content:start}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.pact .go{background:#3b4fa0}
+.wcard{background:linear-gradient(160deg,#f3e9c6,#e2d5a8);color:#0b1430;border-radius:18px;padding:16px 18px;display:grid;gap:4px;text-align:center;box-shadow:0 8px 20px #0007}
+.wcard b{font:400 clamp(26px,5vw,38px)/1.1 'Alfa Slab One',Georgia,serif}
+.wcard small{font-size:14px;color:#3a3a55}
+.wcard.fant{background:linear-gradient(160deg,#3a3346,#1d1830);color:#fff6d8}.wcard.fant small{color:#cfd8ff}
+.cltable{display:grid;gap:6px}
+.clrow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;background:#0d1330cc;border:1px solid #cfd8ff22;border-radius:14px;padding:8px}
+.clr{font-weight:900;color:#ffd25a;margin-right:4px}
+.clue{background:#ffffff14;border-radius:999px;padding:4px 12px;color:#fff;font-weight:700}
+.clue i{font-style:normal;font-weight:400;color:#9aa6d6;margin-right:4px;font-size:13px}
+.clue.wait{opacity:.5}
+.inrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+.inrow input{border-radius:999px;border:0;padding:12px 16px}
+.inrow .go{width:auto;margin:0;background:#3b4fa0}
+#pscore{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+#pscore li{display:flex;justify-content:space-between;color:#eef1ff;padding:4px 8px;border-radius:8px}
+#pscore li.mine{background:#ffd25a22}
+#pscore li.off{opacity:.5}
+#pscore b{color:#ffd25a}
+#plog{list-style:none;margin:0;padding:0;max-height:180px;overflow:auto;font-size:14px;color:#dfe5ff}
+#plog li{padding:3px 0;border-bottom:1px solid #ffffff10}
+#pchatlist{list-style:none;margin:0 0 8px;padding:0;max-height:220px;min-height:80px;overflow:auto;font-size:14px;color:#eef1ff}
+#pchatlist li{padding:3px 0}
+#pchatlist li.mine b{color:#ffd25a}
+#pchatlist li.sys{color:#7be0a0}
+#pchatlist .empty{color:#9aa6d6}
+#pchatform{display:flex;gap:6px}
+#pchatin{flex:1;border-radius:999px;border:0;padding:10px 14px;font:inherit}
+#pchatform .go{width:auto;margin:0;padding:10px 16px;font-size:16px;background:#3b4fa0}
+#pover:empty{display:none}
+#lobparty[hidden]{display:none}
+.mode.pa{background:linear-gradient(160deg,#6b2a7a,#2a0f3a);box-shadow:0 4px 0 #1a0826}
+@media (max-width:760px){#partyview{grid-template-columns:1fr}.pgrid{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}}
 </style>
 </head>
 <body>
@@ -290,6 +334,15 @@ body.moon h1 small{color:#cfd8ff}
     <div class="mpanel"><div id="mtabs"></div><ul id="mchatlist"></ul><form id="mchatform"><input id="mchatin" maxlength="160" autocomplete="off" aria-label="Message"><button class="go">Envoyer</button></form></div>
   </div>
 </section>
+<section id="partyview" hidden aria-label="Jeu">
+  <div class="mhead"><span class="moonic" aria-hidden="true"></span><div><p id="pphase"></p><p id="psub"></p></div><span id="ptimer" aria-live="off"></span></div>
+  <div><div id="pmain"></div><div id="pover"></div></div>
+  <div class="mright">
+    <div class="mpanel"><h3>Scores</h3><ul id="pscore"></ul></div>
+    <div class="mpanel"><h3>Ce qui se passe</h3><ul id="plog"></ul></div>
+    <div class="mpanel"><h3>Chat</h3><ul id="pchatlist"></ul><form id="pchatform"><input id="pchatin" maxlength="160" autocomplete="off" aria-label="Message"><button class="go">Envoyer</button></form></div>
+  </div>
+</section>
 <footer>© 2026 Majin Game · by <b>Majin</b></footer>
 
 <div class="dlg" id="setup" hidden><div class="box">
@@ -319,6 +372,10 @@ body.moon h1 small{color:#cfd8ff}
   <div class="modes">
     <button class="mode mn" data-game="moon"><b>Moon</b><span>5 à 18 joueurs. La nuit, les Tueurs frappent ; le jour, le village vote.</span></button>
   </div>
+  <h3 class="sect">Jeux de soirée</h3>
+  <div class="modes" id="partytiles">
+    <button class="mode pa" data-game="intrus"><b>L’Intrus</b><span>Mot secret, imposteurs et fantôme. 3 à 12 joueurs.</span></button>
+  </div>
   <p class="note">D’autres jeux arriveront bientôt.</p>
   <div class="sep">Tu as un code ?</div>
   <div class="joinrow"><input id="h-code" maxlength="4" placeholder="Code" autocapitalize="characters" autocomplete="off" aria-label="Code de la partie"><button class="go alt" id="h-join">Rejoindre</button></div>
@@ -347,6 +404,7 @@ body.moon h1 small{color:#cfd8ff}
       <div class="row"><label for="l-mbots">Robots en plus</label><select id="l-mbots"></select></div>
       <div class="row"><label for="l-debate">Durée du débat</label><select id="l-debate"><option value="60">1 min</option><option value="120">2 min</option><option value="180">3 min</option><option value="300">5 min</option></select></div>
     </div><label class="chk"><input type="checkbox" id="l-reveal" checked> Montrer le rôle des morts</label></div>
+    <div id="lobparty" hidden></div>
     <div id="lob8"><div class="grid2">
       <div class="row"><label for="l-bots">Robots en plus</label><select id="l-bots"><option value="0">Aucun</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option></select></div>
       <div class="row"><label for="l-decks">Paquets</label><select id="l-decks"><option value="1">1 jeu</option><option value="2">2 jeux</option></select></div>
@@ -426,6 +484,12 @@ body.moon h1 small{color:#cfd8ff}
   <h3>Mode Classique</h3>
   <p>Mêmes règles que l’Extrême, mais avec 32 cartes seulement : 7, 8, 9, 10, Valet, Dame, Roi et As. Il n’y a donc pas de Joker, de 5, de 4 ni de 3 ♥. À 5 joueurs on reçoit 5 cartes, à 6 joueurs 4 cartes (avec un seul paquet).</p>
   <button class="go" id="rulesx">Compris</button>
+</div></div>
+
+<div class="dlg" id="grulesdlg" hidden><div class="box">
+  <h2 id="grulestitle">Règles</h2>
+  <div id="grulesbody"></div>
+  <button class="go" id="grulesx">Compris</button>
 </div></div>
 
 <div class="dlg" id="mrulesdlg" hidden><div class="box">
@@ -1263,8 +1327,266 @@ const api = { MoonRoom, ROLES, compose };
 if (typeof module !== 'undefined' && module.exports) module.exports = api; else window.MajinMoon = api;
 })();
 
+// Majin Game : base commune des jeux de soirée en ligne (salon, joueurs, chat, scores, chrono)
+(function () {
+const now = () => Date.now();
+const send = (ws, m) => { if (ws && ws.readyState === 1) ws.send(JSON.stringify(m)); };
+const clean = (s, n) => String(s == null ? '' : s).replace(/[\u0000-\u001f\u007f-\u009f​-‏‪-‮⁠-⁤﻿]/g, '').trim().slice(0, n);
+const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const pick = a => a[Math.floor(Math.random() * a.length)];
+// Pour comparer des mots sans tenir compte des accents, majuscules et espaces
+const norm = s => clean(s, 80).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]/g, '');
+
+class PartyRoom {
+  constructor(code, game) {
+    this.code = code; this.game = game; this.variant = game;
+    this.players = []; this.seats = []; this.st = null;
+    this.cfg = this.cleanCfg({});
+    this.tick = null; this.botTimer = null; this.emptySince = 0;
+    this.scores = {};
+  }
+  get min() { return 3; }
+  get max() { return 12; }
+  get minMsg() { return `Il faut au moins ${this.min} joueurs.`; }
+  cleanCfg(c) { return {}; }
+  seatOf(pid) { return this.seats.findIndex(s => s.pid === pid); }
+  isBot(i) { return this.seats[i] && this.seats[i].k === 'bot'; }
+  owner() { return this.players.find(p => p.owner); }
+  name(i) { return this.seats[i] ? this.seats[i].name : '?'; }
+  lobby() {
+    const players = this.players.filter(p => p.online).map(p => ({ n: p.name, o: p.owner ? 1 : 0 }));
+    for (const p of this.players) send(p.ws, { t: 'lobby', code: this.code, va: this.game, game: this.game, cfg: this.cfg, players, owner: p.owner ? 1 : 0, playing: this.st && this.st.phase !== 'over' ? 1 : 0, min: this.min, max: this.max });
+  }
+  setCfg(c) { this.cfg = this.cleanCfg(c || {}); this.lobby(); }
+  bots() { return []; }
+  start() {
+    const humans = this.players.filter(p => p.online).slice(0, this.max);
+    this.seats = humans.map(p => ({ k: 'remote', name: p.name, pid: p.pid }));
+    for (const b of this.bots()) if (this.seats.length < this.max) this.seats.push({ k: 'bot', name: b });
+    if (this.seats.length < this.min) return false;
+    this.st = { phase: '', deadline: 0, log: [] };
+    clearInterval(this.tick);
+    this.tick = setInterval(() => this.onTick(), 400);
+    this.begin();
+    this.after();
+    return true;
+  }
+  begin() {}
+  say(t) { this.st.log.push(t); if (this.st.log.length > 30) this.st.log.shift(); }
+  addScore(i, pts) { const s = this.seats[i]; if (!s) return; const k = s.pid || 'bot:' + s.name; this.scores[k] = (this.scores[k] || 0) + pts; }
+  scoreOf(i) { const s = this.seats[i]; return s ? this.scores[s.pid || 'bot:' + s.name] || 0 : 0; }
+  finish() { this.st.phase = 'over'; this.st.deadline = 0; clearInterval(this.tick); this.tick = null; clearTimeout(this.botTimer); }
+  onTick() {
+    const st = this.st;
+    if (!st || st.phase === 'over') return;
+    if (st.deadline && now() > st.deadline) { st.deadline = 0; this.timeout(); this.after(); }
+  }
+  timeout() {}
+  act() {}
+  botMove() { return false; }
+  schedule() {
+    clearTimeout(this.botTimer);
+    if (!this.st || this.st.phase === 'over' || !this.seats.some(s => s.k === 'bot')) return;
+    this.botTimer = setTimeout(() => { if (this.botMove()) this.after(); else this.schedule(); }, 900 + Math.random() * 1300);
+  }
+  baseView(seat) {
+    const st = this.st;
+    return {
+      game: this.game, me: seat, ph: st.phase, log: st.log.slice(-8),
+      tl: st.deadline ? Math.max(0, st.deadline - now()) : null,
+      pl: this.seats.map((s, i) => ({ n: s.name, b: s.k === 'bot' ? 1 : 0, sc: this.scoreOf(i), on: s.k === 'bot' || !!(this.players.find(p => p.pid === s.pid) || {}).online })),
+    };
+  }
+  view(seat) { return this.baseView(seat); }
+  after() {
+    if (!this.st) return;
+    for (const p of this.players) if (p.online) send(p.ws, { t: 'view', v: this.view(this.seatOf(p.pid)) });
+    this.schedule();
+  }
+  broadcast() { this.after(); }
+  // Le chat : un jeu peut l'intercepter (par exemple pour deviner un mot)
+  onChat(i, text) { return false; }
+  chat(pl, text) {
+    const t = clean(text, 160);
+    if (!t || now() - (pl.lastChat || 0) < 350) return;
+    pl.lastChat = now();
+    const i = this.seatOf(pl.pid);
+    if (this.st && this.st.phase !== 'over' && i >= 0 && this.onChat(i, t, pl)) return this.after();
+    for (const p of this.players) if (p.online) send(p.ws, { t: 'chat', n: pl.name, text: t, mine: p === pl ? 1 : 0, ch: 'village' });
+  }
+  sysChat(text) { for (const p of this.players) if (p.online) send(p.ws, { t: 'chat', n: '★', text, mine: 0, ch: 'village' }); }
+  leave(pl, forGood) {
+    pl.online = false; pl.goneAt = now(); pl.ws = null;
+    const playing = this.st && this.st.phase !== 'over' && this.seatOf(pl.pid) >= 0;
+    if (!playing) this.players = this.players.filter(p => p !== pl);
+    if (pl.owner && (forGood || !playing)) { pl.owner = false; const n = this.players.find(p => p.online); if (n) n.owner = true; }
+    if (!this.players.some(p => p.online)) this.emptySince = now();
+    this.lobby();
+    if (playing) this.after();
+  }
+  close() { clearInterval(this.tick); clearTimeout(this.botTimer); }
+}
+
+const api = { PartyRoom, games: {}, util: { now, clean, shuffle, pick, norm } };
+if (typeof module !== 'undefined' && module.exports) module.exports = api; else window.MajinParty = api;
+})();
+
+// Majin Game · L'Intrus : chacun reçoit un mot secret, les imposteurs ont un mot voisin.
+(function (P) {
+const { now, clean, shuffle, pick, norm } = P.util;
+const PAIRS = [
+  ['Chat', 'Chien'], ['Pizza', 'Burger'], ['Plage', 'Piscine'], ['Avion', 'Hélicoptère'], ['Café', 'Thé'], ['Football', 'Rugby'],
+  ['Guitare', 'Violon'], ['Pomme', 'Poire'], ['Soleil', 'Lune'], ['Montagne', 'Colline'], ['Train', 'Métro'], ['Lion', 'Tigre'],
+  ['Neige', 'Glace'], ['Livre', 'Magazine'], ['Cinéma', 'Théâtre'], ['Docteur', 'Infirmier'], ['Vélo', 'Trottinette'], ['Croissant', 'Pain au chocolat'],
+  ['Mer', 'Océan'], ['Fourchette', 'Cuillère'], ['Téléphone', 'Tablette'], ['Requin', 'Dauphin'], ['Château', 'Palais'], ['Pluie', 'Orage'],
+  ['Banane', 'Mangue'], ['Basket', 'Volley'], ['Chocolat', 'Caramel'], ['Pirate', 'Corsaire'], ['Prison', 'Commissariat'], ['Fromage', 'Yaourt'],
+  ['Mariage', 'Anniversaire'], ['Noël', 'Nouvel An'], ['Vampire', 'Zombie'], ['Sorcière', 'Fée'], ['Robot', 'Cyborg'], ['Fusée', 'Satellite'],
+  ['Hôpital', 'Pharmacie'], ['École', 'Université'], ['Boulanger', 'Pâtissier'], ['Taxi', 'Bus'], ['Forêt', 'Jungle'], ['Désert', 'Savane'],
+  ['Ski', 'Snowboard'], ['Tennis', 'Badminton'], ['Piano', 'Orgue'], ['Rap', 'Rock'], ['Netflix', 'YouTube'], ['Instagram', 'TikTok'],
+  ['Moustache', 'Barbe'], ['Lunettes', 'Lentilles'], ['Chapeau', 'Casquette'], ['Chaussette', 'Chaussure'], ['Pyjama', 'Peignoir'], ['Parapluie', 'Imperméable'],
+  ['Crêpe', 'Gaufre'], ['Sushi', 'Maki'], ['Kebab', 'Tacos'], ['Frites', 'Chips'], ['Glace', 'Sorbet'], ['Jus d’orange', 'Limonade'],
+  ['Abeille', 'Guêpe'], ['Papillon', 'Libellule'], ['Cheval', 'Âne'], ['Vache', 'Chèvre'], ['Poule', 'Canard'], ['Serpent', 'Lézard'],
+  ['Pompier', 'Policier'], ['Professeur', 'Directeur'], ['Chanteur', 'Danseur'], ['Footballeur', 'Basketteur'], ['Président', 'Roi'], ['Magicien', 'Clown'],
+  ['Paris', 'Londres'], ['Marseille', 'Lyon'], ['Maroc', 'Algérie'], ['Espagne', 'Portugal'], ['New York', 'Los Angeles'], ['Japon', 'Chine'],
+  ['Lit', 'Canapé'], ['Douche', 'Baignoire'], ['Frigo', 'Congélateur'], ['Four', 'Micro-ondes'], ['Lampe', 'Bougie'], ['Fenêtre', 'Porte'],
+  ['Stylo', 'Crayon'], ['Cahier', 'Classeur'], ['Ciseaux', 'Couteau'], ['Clé', 'Cadenas'], ['Montre', 'Horloge'], ['Sac à dos', 'Valise'],
+  ['Voiture', 'Moto'], ['Bateau', 'Sous-marin'], ['Camion', 'Tracteur'], ['Ambulance', 'Camion de pompiers'], ['Parking', 'Garage'], ['Autoroute', 'Route'],
+  ['Mario', 'Sonic'], ['Fortnite', 'Minecraft'], ['PlayStation', 'Xbox'], ['Manette', 'Clavier'], ['Wi-Fi', 'Bluetooth'], ['Ordinateur', 'Console'],
+  ['Halloween', 'Carnaval'], ['Vacances', 'Week-end'], ['Camping', 'Hôtel'], ['Restaurant', 'Fast-food'], ['Supermarché', 'Marché'], ['Banque', 'Distributeur'],
+  ['Médaille', 'Coupe'], ['Arbitre', 'Entraîneur'], ['Stade', 'Gymnase'], ['Boxe', 'Karaté'], ['Natation', 'Plongée'], ['Course', 'Marathon'],
+  ['Rêve', 'Cauchemar'], ['Fantôme', 'Esprit'], ['Ange', 'Démon'], ['Dragon', 'Dinosaure'], ['Licorne', 'Pégase'], ['Trésor', 'Coffre-fort'],
+  ['Miel', 'Confiture'], ['Sel', 'Poivre'], ['Ketchup', 'Mayonnaise'], ['Beurre', 'Margarine'], ['Riz', 'Pâtes'], ['Soupe', 'Salade'],
+];
+const ROLE = { civil: 'Civil', imp: 'Imposteur', fant: 'Fantôme' };
+
+class IntrusRoom extends P.PartyRoom {
+  constructor(code) { super(code, 'intrus'); }
+  get min() { return 3; }
+  get max() { return 12; }
+  get minMsg() { return 'Il faut au moins 3 joueurs pour L’Intrus.'; }
+  cleanCfg(c) { return { clue: [20, 30, 45, 60].includes(+c.clue) ? +c.clue : 30, fant: c.fant !== false }; }
+  begin() {
+    const st = this.st, n = this.seats.length;
+    const imp = n <= 6 ? 1 : n <= 9 ? 2 : 3, fant = this.cfg.fant && n >= 5 ? 1 : 0;
+    const roles = shuffle([...Array(imp).fill('imp'), ...Array(fant).fill('fant'), ...Array(n - imp - fant).fill('civil')]);
+    const pair = shuffle(pick(PAIRS).slice());
+    Object.assign(st, { roles, words: { civil: pair[0], imp: pair[1] }, alive: roles.map(() => true), round: 0, clues: [], votes: {}, cands: null, revote: false, winner: null, out: -1, start: Math.floor(Math.random() * n) });
+    this.say('Chacun a reçu son mot secret. Attention, certains ont un mot différent…');
+    this.newRound();
+  }
+  alive() { return this.st.alive.map((a, i) => a ? i : -1).filter(i => i >= 0); }
+  newRound() {
+    const st = this.st, n = this.seats.length;
+    st.round++;
+    let order = [];
+    for (let k = 0; k < n; k++) { const i = (st.start + st.round - 1 + k) % n; if (st.alive[i]) order.push(i); }
+    // Le Fantôme ne commence jamais
+    while (st.roles[order[0]] === 'fant' && order.length > 1) order.push(order.shift());
+    st.order = order; st.ti = 0; st.clues.push(order.map(p => ({ p, w: null })));
+    st.phase = 'clue'; st.deadline = now() + this.cfg.clue * 1000;
+    this.say(`Manche ${st.round} : chacun donne un indice, à tour de rôle.`);
+  }
+  turn() { const st = this.st; return st.phase === 'clue' ? st.order[st.ti] : -1; }
+  giveClue(p, w) {
+    const st = this.st, row = st.clues[st.clues.length - 1];
+    row[st.ti].w = w;
+    st.ti++;
+    if (st.ti >= st.order.length) this.startVote(this.alive(), false);
+    else st.deadline = now() + this.cfg.clue * 1000;
+  }
+  startVote(cands, revote) {
+    const st = this.st;
+    st.phase = 'vote'; st.votes = {}; st.cands = cands; st.revote = revote; st.deadline = now() + 60000;
+    this.say(revote ? 'Égalité ! Nouveau vote entre les ex aequo.' : 'Place au vote : qui est l’intrus ?');
+  }
+  endVote() {
+    const st = this.st, t = {};
+    for (const c of Object.values(st.votes)) t[c] = (t[c] || 0) + 1;
+    const max = Math.max(0, ...Object.values(t)), top = Object.keys(t).filter(k => t[k] === max).map(Number);
+    if (top.length !== 1) {
+      if (top.length > 1 && !st.revote) return this.startVote(top, true);
+      this.say(top.length ? 'Encore une égalité : personne n’est éliminé.' : 'Personne n’a voté.');
+      return this.newRound();
+    }
+    this.eliminate(top[0]);
+  }
+  eliminate(i) {
+    const st = this.st;
+    st.alive[i] = false; st.out = i;
+    this.say(`${this.name(i)} est éliminé : c’était ${st.roles[i] === 'imp' ? 'un Imposteur' : st.roles[i] === 'fant' ? 'le Fantôme' : 'un Civil'}.`);
+    if (st.roles[i] === 'fant') { st.phase = 'guess'; st.deadline = now() + 40000; this.say(`${this.name(i)} a une dernière chance : deviner le mot des Civils.`); return; }
+    this.checkWin() || this.newRound();
+  }
+  checkWin() {
+    const st = this.st, al = this.alive();
+    const bad = al.filter(i => st.roles[i] !== 'civil').length, good = al.length - bad;
+    if (bad === 0) return this.end('civil');
+    if (good <= 1) return this.end('intrus');
+    return false;
+  }
+  end(w) {
+    const st = this.st;
+    st.winner = w;
+    st.roles.forEach((r, i) => {
+      if (w === 'civil' && r === 'civil') this.addScore(i, 2);
+      if (w === 'intrus' && r === 'imp') this.addScore(i, 10);
+      if (w === 'intrus' && r === 'fant' && st.alive[i]) this.addScore(i, 6);
+      if (w === 'fant' && r === 'fant') this.addScore(i, 12);
+    });
+    this.say({ civil: 'Tous les intrus sont démasqués : les Civils gagnent !', intrus: 'Les intrus ont tenu jusqu’au bout : ils gagnent !', fant: 'Le Fantôme a trouvé le mot : il gagne seul !' }[w]);
+    this.say(`Le mot des Civils était « ${st.words.civil} », celui des Imposteurs « ${st.words.imp} ».`);
+    this.finish();
+    return true;
+  }
+  act(p, a) {
+    const st = this.st;
+    if (!st || st.phase === 'over' || p < 0 || !a) return;
+    if (st.phase === 'clue' && a.a === 'clue' && this.turn() === p) {
+      const w = clean(a.w, 30);
+      if (!w) return;
+      const mine = st.roles[p] === 'imp' ? st.words.imp : st.roles[p] === 'civil' ? st.words.civil : '';
+      if (mine && norm(w) === norm(mine)) return;
+      this.giveClue(p, w);
+    } else if (st.phase === 'vote' && a.a === 'vote' && st.alive[p] && st.votes[p] == null) {
+      const t = Number(a.id);
+      if (!st.cands.includes(t) || t === p) return;
+      st.votes[p] = t;
+      if (this.alive().every(i => st.votes[i] != null || !st.cands.some(c => c !== i))) this.endVote();
+    } else if (st.phase === 'guess' && a.a === 'guess' && st.out === p) {
+      const w = clean(a.w, 40);
+      if (!w) return;
+      this.say(`${this.name(p)} propose « ${w} ».`);
+      if (norm(w) === norm(st.words.civil)) return void this.end('fant');
+      this.say('Raté !');
+      this.checkWin() || this.newRound();
+    } else return;
+    this.after();
+  }
+  timeout() {
+    const st = this.st;
+    if (st.phase === 'clue') { this.say(`${this.name(this.turn())} n’a rien dit à temps.`); this.giveClue(this.turn(), '…'); }
+    else if (st.phase === 'vote') this.endVote();
+    else if (st.phase === 'guess') { this.say('Le Fantôme n’a rien proposé.'); this.checkWin() || this.newRound(); }
+  }
+  view(seat) {
+    const st = this.st, v = this.baseView(seat), over = st.phase === 'over';
+    v.round = st.round; v.turn = this.turn(); v.clues = st.clues; v.cands = st.phase === 'vote' ? st.cands : null; v.revote = st.revote;
+    v.out = st.out; v.winner = st.winner; v.cfg = this.cfg;
+    v.pl.forEach((q, i) => { q.a = st.alive[i] ? 1 : 0; q.vt = st.votes[i] != null && st.phase === 'vote' ? 1 : 0; if (over || !st.alive[i]) q.r = st.roles[i]; });
+    if (over) v.words = st.words;
+    if (seat >= 0) {
+      const r = st.roles[seat];
+      v.my = { word: r === 'fant' ? null : r === 'imp' ? st.words.imp : st.words.civil, fant: r === 'fant' ? 1 : 0, vote: st.votes[seat] ?? null };
+    }
+    return v;
+  }
+}
+P.games.intrus = IntrusRoom;
+P.INTRUS_PAIRS = PAIRS;
+})(typeof module !== 'undefined' && module.exports ? require('./party.js') : window.MajinParty);
+
 // Majin Game : salons et déroulement des parties en ligne (serveur ou navigateur hôte)
-(function (E, Moon) {
+(function (E, Moon, Party) {
 // ---------- Outils ----------
 const now = () => Date.now();
 const clean = (s, n) => String(s == null ? '' : s).replace(/[\u0000-\u001f\u007f-\u009f​-‏‪-‮⁠-⁤﻿]/g, '').trim().slice(0, n);
@@ -1484,7 +1806,7 @@ function connect(ws, opts = {}) {
       const name = clean(m.name, 16) || 'Joueur';
       if (m.t === 'create') {
         if (rooms.size >= 500) return send(ws, { t: 'error', msg: 'Trop de parties en cours, réessaie plus tard.' });
-        { const c = opts.code && !rooms.has(opts.code) ? opts.code : newCode(); room = m.game === 'moon' ? new Moon.MoonRoom(c) : new Room(c, m.va); }
+        { const c = opts.code && !rooms.has(opts.code) ? opts.code : newCode(); room = m.game === 'moon' ? new Moon.MoonRoom(c) : Party && Party.games[m.game] ? new Party.games[m.game](c) : new Room(c, m.va); }
         rooms.set(room.code, room);
       } else {
         room = rooms.get(clean(m.code, 8).toUpperCase());
@@ -1508,7 +1830,7 @@ function connect(ws, opts = {}) {
     }
     if (!room || !me) return;
     if (m.t === 'config' && me.owner && (!room.st || room.st.phase === 'over')) return room.setCfg(m.cfg || {});
-    if (m.t === 'start' && me.owner && (!room.st || room.st.phase === 'over')) { if (!room.start()) send(ws, { t: 'error', msg: room.game === 'moon' ? 'Il faut au moins 5 joueurs (ajoute des robots).' : 'Il faut au moins 2 joueurs (ajoute des robots).' }); room.lobby(); return; }
+    if (m.t === 'start' && me.owner && (!room.st || room.st.phase === 'over')) { if (!room.start()) send(ws, { t: 'error', msg: room.minMsg ? room.minMsg : room.game === 'moon' ? 'Il faut au moins 5 joueurs (ajoute des robots).' : 'Il faut au moins 2 joueurs (ajoute des robots).' }); room.lobby(); return; }
     if (m.t === 'act') return room.act(room.seatOf(me.pid), m.a);
     if (m.t === 'chat') return room.chat(me, m.text, m.ch);
     if (m.t === 'leave') { room.leave(me, true); room = null; me = null; }
@@ -1519,7 +1841,7 @@ function connect(ws, opts = {}) {
 
 const api = { Room, connect, rooms };
 if (typeof module !== 'undefined' && module.exports) module.exports = api; else window.MajinHub = api;
-})(...(typeof module !== 'undefined' && module.exports ? [require('./engine.js'), require('./moon.js')] : [E, window.MajinMoon]));
+})(...(typeof module !== 'undefined' && module.exports ? [require('./engine.js'), require('./moon.js'), require('./games.js')] : [E, window.MajinMoon, window.MajinParty]));
 
 window.MAJIN_TRANSPORT = 'relay';
 </script>
@@ -1703,6 +2025,8 @@ function publish() {}
 const TRANSPORT = window.MAJIN_TRANSPORT || 'ws';
 const PEER_PREFIX = 'majin-game-v1-';
 let peer = null, hostConn = null, localHub = null, lostTries = 0, localOnly = false, curGame = '8a';
+const isP = g => typeof PARTY_UI !== 'undefined' && !!PARTY_UI[g];
+const ownView = () => V && (V.game === 'moon' || isP(V.game));
 const peerOpts = () => window.MAJIN_PEER || { debug: 0 };
 const makeCode = () => Array.from({ length: 4 }, () => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[Math.floor(Math.random() * 32)]).join('');
 function dropPeer() { try { if (peer) peer.destroy(); } catch (e) {} peer = null; hostConn = null; localHub = null; }
@@ -1921,14 +2245,15 @@ function onNet(m) {
     if (localOnly) wsSend({ t: 'config', cfg: readLobbyCfg() });
   } else if (m.t === 'lobby') {
     lastLobby = m; isOwner = !!m.owner;
-    const moonV = V && V.game === 'moon';
+    const moonV = ownView();
     if (!m.playing && (!V || (V.ph === 'over' && !moonV)) && $('#overdlg').hidden) showLobby();
     renderLobby();
     if (V && !moonV) renderOver();
   } else if (m.t === 'view') {
     V = { ...m.v, at: now() }; me = V.me;
     if (V.game === 'moon') { $('#lobby').hidden = true; $('#overdlg').hidden = true; $('#chatbtn').hidden = true; $('#chat').hidden = true; return renderMoon(); }
-    if (document.body.classList.contains('moon')) leaveMoonView();
+    if (isP(V.game)) { $('#lobby').hidden = true; $('#overdlg').hidden = true; $('#chatbtn').hidden = true; $('#chat').hidden = true; return renderParty(); }
+    if (document.body.classList.contains('moon')) { leaveMoonView(); leavePartyView(); }
     const hand = me >= 0 ? V.pl[me].h : [];
     sel = sel.filter(id => hand.includes(id)); giveSel = giveSel.filter(id => hand.includes(id));
     $('#lobby').hidden = true;
@@ -1937,6 +2262,7 @@ function onNet(m) {
     chatLog.push({ n: clean(m.n, 16), t: clean(m.text, 160), mine: !!m.mine, ch: m.ch || 'village' });
     chatLog = chatLog.slice(-120);
     if (V && V.game === 'moon') return renderMoonChat();
+    if (V && isP(V.game)) return renderPartyChat();
     if (!chatOpen && !m.mine) unread++;
     renderChat();
   } else if (m.t === 'nogame') {
@@ -1952,7 +2278,7 @@ function enterRoom(c, asHost, solo) {
   homeMsg('Connexion…');
   let old = null; try { old = sessionStorage.getItem('majin-pid-' + c); } catch (e) {}
   code = c || '';
-  const hello = asHost ? { t: 'create', name: settings.name, va: settings.variant, game: curGame === 'moon' ? 'moon' : undefined } : null;
+  const hello = asHost ? { t: 'create', name: settings.name, va: settings.variant, game: curGame !== '8a' ? curGame : undefined } : null;
   if (asHost && solo) return startLocal(hello);
   connect(asHost ? hello : { t: 'join', code: c, name: settings.name, pid: old || undefined });
 }
@@ -1963,7 +2289,7 @@ function leaveRoom() {
   try { if (ws) ws.close(); } catch (e) {}
   if (localHub) { const MH = window.MajinHub; for (const [c, r] of MH.rooms) { r.close(); MH.rooms.delete(c); } }
   setTimeout(() => { dropPeer(); dropRelay(); relaySend = relayRejoin = null; relayJoined = false; }, 300); localOnly = false;
-  if (typeof leaveMoonView === 'function') leaveMoonView();
+  if (typeof leaveMoonView === 'function') { leaveMoonView(); leavePartyView(); }
   ws = null; mode = null; isOwner = false; $('#chatbtn').hidden = true; $('#chat').hidden = true; chatOpen = false;
 }
 
@@ -1983,13 +2309,20 @@ function renderLobby() {
   const m = lastLobby;
   if (!m) return;
   $('#lobcode').textContent = m.code;
-  const moon = m.game === 'moon';
-  $('#lobmode').textContent = VNAME[moon ? 'moon' : m.va] || '';
+  const moon = m.game === 'moon', party = isP(m.game);
+  $('#lobmode').textContent = VNAME[moon || party ? m.game : m.va] || '';
   $('#lobhost').hidden = !isOwner;
-  $('#lobmoon').hidden = !moon; $('#lob8').hidden = moon;
+  $('#lobmoon').hidden = !moon; $('#lob8').hidden = moon || party; $('#lobparty').hidden = !party;
+  if (party && $('#lobparty').dataset.g !== m.game) { $('#lobparty').dataset.g = m.game; $('#lobparty').innerHTML = PARTY_UI[m.game].cfgHTML(); PARTY_UI[m.game].fillCfg && PARTY_UI[m.game].fillCfg(m.cfg); }
   $('#lobplayers').innerHTML = m.players.map(p => `<li>${esc(p.n)}${p.o ? ' <small>hôte</small>' : ''}</li>`).join('') || '<li>…</li>';
   $('#lobmsg').textContent = isOwner ? 'Tes amis scannent le QR code ou ouvrent le lien, ou choisissent « Rejoindre » et tapent le code.' : 'En attente que l’hôte lance la partie…';
   if (localOnly) $('#lobmsg').textContent = 'Choisis le nombre de robots, puis lance la partie.';
+  if (party) {
+    const n = m.players.length;
+    if (!isOwner) $('#lobmsg').textContent += ' ' + (PARTY_UI[m.game].cfgText ? PARTY_UI[m.game].cfgText(m.cfg) : '');
+    else { $('#lobgo').disabled = n < m.min; $('#lobcount').textContent = `${n} joueur${n > 1 ? 's' : ''} (de ${m.min} à ${m.max}).`; }
+    return;
+  }
   if (!isOwner) {
     const c = m.cfg;
     $('#lobmsg').textContent += moon ? ` Robots : ${c.bots}, débat : ${Math.round(c.debate / 60)} min.` : ` Robots : ${c.bots}, chrono : ${c.chrono ? c.chrono + ' s' : 'sans'}.`;
@@ -2004,6 +2337,8 @@ function renderLobby() {
   }
 }
 function readLobbyCfg() {
+  const g = lastLobby ? lastLobby.game : curGame;
+  if (isP(g)) return PARTY_UI[g].readCfg();
   if (lastLobby && lastLobby.game === 'moon' || curGame === 'moon') {
     settings.mbots = +$('#l-mbots').value; settings.debate = +$('#l-debate').value; settings.reveal = $('#l-reveal').checked; saveSettings();
     return { bots: settings.mbots, debate: settings.debate, reveal: settings.reveal };
@@ -2014,6 +2349,7 @@ function readLobbyCfg() {
 }
 function hostLaunch() { wsSend({ t: 'config', cfg: readLobbyCfg() }); wsSend({ t: 'start' }); }
 ['#l-bots', '#l-decks', '#l-chrono', '#l-strict', '#l-level', '#l-mbots', '#l-debate', '#l-reveal'].forEach(s => $(s).addEventListener('change', () => { if (isOwner) wsSend({ t: 'config', cfg: readLobbyCfg() }); renderLobby(); }));
+$('#lobparty').addEventListener('change', () => { if (isOwner) wsSend({ t: 'config', cfg: readLobbyCfg() }); });
 
 // QR code : le lien du site avec le code de la partie
 const joinUrl = () => location.origin + location.pathname + '#j-' + code.toLowerCase();
@@ -2215,6 +2551,7 @@ setInterval(() => {
   }
   if (!V) return;
   if (V.game === 'moon') return renderMoonTime();
+  if (isP(V.game)) return renderPartyTime();
   if (fullKey() !== lastFull) render(); else renderTime();
 }, 250);
 
@@ -2234,8 +2571,9 @@ function openHome() {
   renderHome();
 }
 function openMode(v) {
-  curGame = v === 'moon' ? 'moon' : '8a';
-  if (v !== 'moon') { settings.variant = v; saveSettings(); }
+  curGame = v === 'moon' || isP(v) ? v : '8a';
+  if (curGame === '8a') { settings.variant = v; saveSettings(); }
+  $('#h-solo').hidden = isP(v) && !PARTY_UI[v].solo;
   $('#h-solo').textContent = v === 'moon' ? 'Jouer avec des robots' : 'Jouer contre l’ordinateur';
   $('#modename').textContent = VNAME[v]; $('#modedesc').textContent = VDESC[v];
   $('#home').hidden = true; $('#modedlg').hidden = false; renderHome();
@@ -2297,7 +2635,7 @@ document.addEventListener('click', e => {
   if (t.dataset.v) { if (readName()) openMode(t.dataset.v); return; }
   if (t.id === 'modeback') { $('#modedlg').hidden = true; $('#home').hidden = false; return; }
   if (t.dataset.game) { if (readName()) openMode(t.dataset.game); return; }
-  if (t.id === 'h-solo') return curGame === 'moon' ? enterRoom('', true, true) : openSetup();
+  if (t.id === 'h-solo') return curGame !== '8a' ? enterRoom('', true, true) : openSetup();
   if (t.id === 'h-create') return enterRoom('', true);
   if (t.id === 'h-join') {
     if (!readName()) return;
@@ -2311,10 +2649,13 @@ document.addEventListener('click', e => {
   if (t.id === 'lobquit') { leaveRoom(); return openHome(); }
   if (t.id === 'copycode') { navigator.clipboard?.writeText(joinUrl()).then(() => { t.textContent = 'Copié'; }, () => {}); return; }
   if (t.id === 'rules') {
-    if ((V && V.game === 'moon') || (!V && curGame === 'moon')) { $('#mrulecards').innerHTML = Object.keys(MROLES).map(r => moonCard(r)).join(''); return ($('#mrulesdlg').hidden = false); }
+    const g = V ? V.game : curGame;
+    if (isP(g)) { $('#grulestitle').textContent = 'Règles : ' + VNAME[g]; $('#grulesbody').innerHTML = PARTY_UI[g].rules; return ($('#grulesdlg').hidden = false); }
+    if (g === 'moon') { $('#mrulecards').innerHTML = Object.keys(MROLES).map(r => moonCard(r)).join(''); return ($('#mrulesdlg').hidden = false); }
     return ($('#rulesdlg').hidden = false);
   }
   if (t.id === 'mrulesx') return ($('#mrulesdlg').hidden = true);
+  if (t.id === 'grulesx') return ($('#grulesdlg').hidden = true);
   if (t.id === 'rulesx') return ($('#rulesdlg').hidden = true);
   if (t.id === 'chatbtn') { chatOpen = $('#chat').hidden; $('#chat').hidden = !chatOpen; if (chatOpen) { unread = 0; renderChat(); $('#chatin').focus(); } return; }
   if (t.id === 'chatx') { chatOpen = false; $('#chat').hidden = true; return; }
@@ -2536,6 +2877,145 @@ $('#mchatform').addEventListener('submit', e => {
   $('#mchatin').value = '';
   wsSend({ t: 'chat', text: t, ch: mTab });
 });
+
+// =====================================================================
+// Jeux de soirée : écran commun (en-tête, scores, chronique, chat)
+// =====================================================================
+const PARTY_UI = {};
+let pState = {}; // état local de l'écran du jeu (sélection, saisie…)
+let pLastKey = '';
+function renderParty() {
+  const v = V, ui = PARTY_UI[v.game];
+  document.body.classList.add('moon');
+  $('#partyview').hidden = false; $('#moonview').hidden = true;
+  $('#partyview').dataset.g = v.game;
+  $('#gamename').textContent = VNAME[v.game] || '';
+  const key = v.game + '|' + v.ph + '|' + (v.round || '') + '|' + (v.q || '') + '|' + (v.turn ?? '');
+  if (key !== pLastKey) { pLastKey = key; pState = {}; }
+  const [t1, t2] = ui.title(v);
+  $('#pphase').textContent = t1; $('#psub').textContent = t2;
+  // On garde ce qui est en cours de saisie
+  const ae = document.activeElement, keep = ae && ae.closest && ae.closest('#pmain') && ae.id ? { id: ae.id, val: ae.value, s: ae.selectionStart } : null;
+  if (!ui.keepMain || !ui.keepMain(v)) $('#pmain').innerHTML = ui.main(v);
+  if (keep) { const el = document.getElementById(keep.id); if (el) { el.value = keep.val; el.focus(); try { el.setSelectionRange(keep.s, keep.s); } catch (e) {} } }
+  if (ui.after) ui.after(v);
+  const order = v.pl.map((p, i) => i).sort((a, b) => v.pl[b].sc - v.pl[a].sc);
+  $('#pscore').innerHTML = order.map(i => `<li class="${i === me ? 'mine' : ''} ${v.pl[i].on ? '' : 'off'}"><span>${esc(v.pl[i].n)}</span><b>${v.pl[i].sc}</b></li>`).join('');
+  $('#plog').innerHTML = (v.log || []).slice().reverse().map(l => `<li>${esc(l)}</li>`).join('');
+  $('#pover').innerHTML = v.ph === 'over' ? `<div class="row2">${isOwner ? '<button class="go" id="pagain">Rejouer</button>' : '<p>En attente de l’hôte pour rejouer…</p>'}<button class="go alt" id="pmenu">Menu</button></div>` : '';
+  renderPartyChat(); renderPartyTime();
+}
+function renderPartyChat() {
+  const box = $('#pchatlist');
+  box.innerHTML = chatLog.map(m => `<li class="${m.mine ? 'mine' : ''} ${m.n === '★' ? 'sys' : ''}"><b>${esc(m.n)}</b> ${esc(m.t)}</li>`).join('') || '<li class="empty">Pas encore de message.</li>';
+  box.scrollTop = box.scrollHeight;
+  const ui = V && PARTY_UI[V.game];
+  $('#pchatin').placeholder = ui && ui.chatHint ? ui.chatHint(V) : 'Écris un message…';
+}
+function renderPartyTime() {
+  const l = left();
+  $('#ptimer').textContent = l == null ? '' : Math.ceil(l / 1000) + ' s';
+  $('#ptimer').classList.toggle('hot', l != null && l < 8000);
+  const ui = V && PARTY_UI[V.game];
+  if (ui && ui.tick) ui.tick(V, l);
+}
+function leavePartyView() { $('#partyview').hidden = true; pLastKey = ''; pState = {}; }
+$('#partyview').addEventListener('click', e => {
+  const t = e.target.closest('button,[data-pp]');
+  if (!t) return;
+  if (t.id === 'pagain') return wsSend({ t: 'start' });
+  if (t.id === 'pmenu') { leaveRoom(); leavePartyView(); document.body.classList.remove('moon'); V = null; return openHome(); }
+  const ui = V && PARTY_UI[V.game];
+  if (ui && ui.click) ui.click(t, e);
+});
+$('#partyview').addEventListener('submit', e => {
+  e.preventDefault();
+  if (e.target.id === 'pchatform') {
+    const t = clean($('#pchatin').value.trim(), 160);
+    if (!t) return;
+    $('#pchatin').value = '';
+    return wsSend({ t: 'chat', text: t });
+  }
+  const ui = V && PARTY_UI[V.game];
+  if (ui && ui.submit) ui.submit(e.target);
+});
+// Petit outil : liste des joueurs cliquables
+function pPlayers(v, opts = {}) {
+  return v.pl.map((q, i) => {
+    const can = opts.can ? opts.can(i) : false, tags = opts.tags ? opts.tags(i) : [];
+    if (i === me) tags.unshift('<b class="tg me">toi</b>');
+    return `<button class="mp ${q.a === 0 ? 'dead' : ''} ${can ? 'can' : ''} ${pState.sel === i ? 'sel' : ''}" data-pp="${i}" ${can ? '' : 'tabindex="-1"'}>
+      <span class="av">${esc((q.n || '?').replace(/^Robot /, '').slice(0, 1).toUpperCase())}</span>
+      <span class="mn">${esc(q.n)}</span><span class="tags">${tags.join('')}</span></button>`;
+  }).join('');
+}
+
+// ---------- L'Intrus ----------
+Object.assign(VNAME, { intrus: 'L’Intrus' });
+Object.assign(VDESC, { intrus: 'Chacun reçoit un mot secret… mais les Imposteurs ont un mot voisin, et le Fantôme n’en a pas. Donnez un indice chacun votre tour, puis votez pour éliminer l’intrus. De 3 à 12 joueurs, en ligne.' });
+PARTY_UI.intrus = {
+  cfgHTML: () => `<div class="grid2"><div class="row"><label for="l-clue">Temps par indice</label><select id="l-clue"><option value="20">20 s</option><option value="30">30 s</option><option value="45">45 s</option><option value="60">1 min</option></select></div></div>
+    <label class="chk"><input type="checkbox" id="l-fant"> Avec le Fantôme (dès 5 joueurs)</label>`,
+  fillCfg: c => { $('#l-clue').value = c.clue || 30; $('#l-fant').checked = c.fant !== false; },
+  readCfg: () => ({ clue: +$('#l-clue').value, fant: $('#l-fant').checked }),
+  cfgText: c => `Indice : ${c.clue} s${c.fant ? ', avec le Fantôme' : ''}.`,
+  rules: `<p>Chaque joueur reçoit un mot secret. La plupart sont des <b>Civils</b> et ont le même mot. Les <b>Imposteurs</b> ont un mot proche (par exemple Chat / Chien), et ne savent pas qu’ils sont Imposteurs ! Le <b>Fantôme</b> n’a pas de mot du tout et doit bluffer.</p>
+    <ul><li>À tour de rôle, chacun donne <b>un indice</b> sur son mot, sans le dire.</li>
+    <li>Puis tout le monde <b>vote</b> pour éliminer un joueur. Son rôle est révélé.</li>
+    <li>Si le Fantôme est éliminé, il peut gagner seul en devinant le mot des Civils.</li>
+    <li>Les Civils gagnent quand tous les intrus sont éliminés. Les intrus gagnent s’il ne reste plus qu’un Civil.</li></ul>
+    <p><b>Points</b> : victoire des Civils +2 par Civil ; victoire des intrus +10 par Imposteur, +6 au Fantôme s’il est en vie ; Fantôme qui trouve le mot +12.</p>
+    <p>Imposteurs : 1 jusqu’à 6 joueurs, 2 de 7 à 9, 3 au-delà.</p>`,
+  title: v => {
+    const R = { civil: 'Civil', imp: 'Imposteur', fant: 'Fantôme' };
+    if (v.ph === 'over') return [{ civil: 'Les Civils gagnent !', intrus: 'Les intrus gagnent !', fant: 'Le Fantôme gagne !' }[v.winner], `Mot des Civils : ${v.words.civil} · Mot des Imposteurs : ${v.words.imp}`];
+    if (v.ph === 'clue') return [`Manche ${v.round} · Indices`, v.turn === me ? 'À toi : donne un indice sur ton mot.' : `${v.pl[v.turn].n} réfléchit à son indice…`];
+    if (v.ph === 'vote') return [`Manche ${v.round} · Vote`, v.revote ? 'Égalité : on revote entre les ex aequo.' : 'Qui est l’intrus ? Touche un joueur pour voter.'];
+    if (v.ph === 'guess') return ['Dernière chance', v.out === me ? 'Tu es démasqué ! Devine le mot des Civils pour gagner.' : `${v.pl[v.out].n} (Fantôme) tente de deviner le mot…`];
+    return ['L’Intrus', ''];
+  },
+  main: v => {
+    const R = { civil: 'Civil', imp: 'Imposteur', fant: 'Fantôme' };
+    const my = v.my;
+    let card = '';
+    if (my) card = `<div class="wcard ${my.fant ? 'fant' : ''}"><small>${my.fant ? 'Tu es' : 'Ton mot secret'}</small><b>${esc(my.fant ? 'le Fantôme' : my.word)}</b><small>${my.fant ? 'Tu n’as pas de mot : écoute les autres et bluffe.' : 'Ne le dis jamais. Les Imposteurs ont un mot proche…'}</small></div>`;
+    const canVote = i => v.ph === 'vote' && my && v.pl[me].a && my.vote == null && v.cands.includes(i) && i !== me;
+    const players = pPlayers(v, { can: canVote, tags: i => {
+      const q = v.pl[i], t = [];
+      if (q.r) t.push(`<b class="tg ${q.r === 'civil' ? 'ok' : 'wf'}">${R[q.r]}</b>`);
+      if (v.ph === 'clue' && v.turn === i) t.push('<b class="tg dy">✎ indice</b>');
+      if (q.vt) t.push('<b class="tg">a voté</b>');
+      return t;
+    } });
+    // Les indices de chaque manche
+    const rows = v.clues.map((row, k) => `<div class="clrow"><span class="clr">M${k + 1}</span>${row.map(c => `<span class="clue ${c.w == null ? 'wait' : ''}"><i>${esc(v.pl[c.p].n)}</i> ${c.w == null ? '…' : esc(c.w)}</span>`).join('')}</div>`).join('');
+    let act = '';
+    if (v.ph === 'clue' && v.turn === me) act = `<form id="iclueform" class="inrow"><input id="iclue" maxlength="30" autocomplete="off" placeholder="Ton indice (un mot ou deux)" aria-label="Ton indice"><button class="go">Valider</button></form><p class="mhint" id="iwarn"></p>`;
+    else if (v.ph === 'vote' && my && v.pl[me].a) act = my.vote != null ? `<p class="mhint">Tu as voté contre ${esc(v.pl[my.vote].n)}. Attends les autres…</p>` : `<button class="go" id="ivote" ${pState.sel != null ? '' : 'disabled'}>${pState.sel != null ? esc('Éliminer ' + v.pl[pState.sel].n) : 'Touche un joueur'}</button>`;
+    else if (v.ph === 'guess' && v.out === me) act = `<form id="iguessform" class="inrow"><input id="iguess" maxlength="40" autocomplete="off" placeholder="Le mot des Civils" aria-label="Le mot des Civils"><button class="go">Deviner</button></form>`;
+    return `${card}<div class="cltable">${rows}</div><div id="mplayers" class="pgrid">${players}</div><div class="pact">${act}</div>`;
+  },
+  keepMain: v => false,
+  click: (t) => {
+    if (t.dataset.pp != null) {
+      const i = +t.dataset.pp;
+      if (!t.classList.contains('can')) return;
+      pState.sel = i; return renderParty();
+    }
+    if (t.id === 'ivote' && pState.sel != null) { send({ a: 'vote', id: pState.sel }); pState.sel = null; }
+  },
+  submit: f => {
+    if (f.id === 'iclueform') {
+      const w = clean($('#iclue').value.trim(), 30);
+      if (!w) return;
+      const mine = V.my && V.my.word;
+      const n = x => x.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]/g, '');
+      if (mine && n(w) === n(mine)) { $('#iwarn').textContent = 'Tu ne peux pas donner ton mot lui-même !'; return; }
+      send({ a: 'clue', w });
+    }
+    if (f.id === 'iguessform') { const w = clean($('#iguess').value.trim(), 40); if (w) send({ a: 'guess', w }); }
+  },
+};
 
 
 // Reprise d'une partie solo après rechargement

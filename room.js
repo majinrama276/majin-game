@@ -1,5 +1,5 @@
 // Majin Game : salons et déroulement des parties en ligne (serveur ou navigateur hôte)
-(function (E, Moon) {
+(function (E, Moon, Party) {
 // ---------- Outils ----------
 const now = () => Date.now();
 const clean = (s, n) => String(s == null ? '' : s).replace(/[\u0000-\u001f\u007f-\u009f​-‏‪-‮⁠-⁤﻿]/g, '').trim().slice(0, n);
@@ -219,7 +219,7 @@ function connect(ws, opts = {}) {
       const name = clean(m.name, 16) || 'Joueur';
       if (m.t === 'create') {
         if (rooms.size >= 500) return send(ws, { t: 'error', msg: 'Trop de parties en cours, réessaie plus tard.' });
-        { const c = opts.code && !rooms.has(opts.code) ? opts.code : newCode(); room = m.game === 'moon' ? new Moon.MoonRoom(c) : new Room(c, m.va); }
+        { const c = opts.code && !rooms.has(opts.code) ? opts.code : newCode(); room = m.game === 'moon' ? new Moon.MoonRoom(c) : Party && Party.games[m.game] ? new Party.games[m.game](c) : new Room(c, m.va); }
         rooms.set(room.code, room);
       } else {
         room = rooms.get(clean(m.code, 8).toUpperCase());
@@ -243,7 +243,7 @@ function connect(ws, opts = {}) {
     }
     if (!room || !me) return;
     if (m.t === 'config' && me.owner && (!room.st || room.st.phase === 'over')) return room.setCfg(m.cfg || {});
-    if (m.t === 'start' && me.owner && (!room.st || room.st.phase === 'over')) { if (!room.start()) send(ws, { t: 'error', msg: room.game === 'moon' ? 'Il faut au moins 5 joueurs (ajoute des robots).' : 'Il faut au moins 2 joueurs (ajoute des robots).' }); room.lobby(); return; }
+    if (m.t === 'start' && me.owner && (!room.st || room.st.phase === 'over')) { if (!room.start()) send(ws, { t: 'error', msg: room.minMsg ? room.minMsg : room.game === 'moon' ? 'Il faut au moins 5 joueurs (ajoute des robots).' : 'Il faut au moins 2 joueurs (ajoute des robots).' }); room.lobby(); return; }
     if (m.t === 'act') return room.act(room.seatOf(me.pid), m.a);
     if (m.t === 'chat') return room.chat(me, m.text, m.ch);
     if (m.t === 'leave') { room.leave(me, true); room = null; me = null; }
@@ -254,4 +254,4 @@ function connect(ws, opts = {}) {
 
 const api = { Room, connect, rooms };
 if (typeof module !== 'undefined' && module.exports) module.exports = api; else window.MajinHub = api;
-})(...(typeof module !== 'undefined' && module.exports ? [require('./engine.js'), require('./moon.js')] : [E, window.MajinMoon]));
+})(...(typeof module !== 'undefined' && module.exports ? [require('./engine.js'), require('./moon.js'), require('./games.js')] : [E, window.MajinMoon, window.MajinParty]));

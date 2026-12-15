@@ -244,6 +244,50 @@ body.moon h1 small{color:#cfd8ff}
 .mcards .mcard{width:92px;height:138px;flex:none}
 #lobmoon[hidden],#lob8[hidden]{display:none}
 @media (max-width:760px){#moonview{grid-template-columns:1fr}.mcard{width:96px;height:144px}#mplayers{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}}
+
+/* ---------- Jeux de soirée ---------- */
+#partyview{flex:1;max-width:1100px;width:100%;margin:0 auto;padding:12px max(16px,2vw);display:grid;grid-template-columns:minmax(0,1fr) minmax(260px,330px);gap:16px;align-content:start}
+#partyview[hidden]{display:none}
+#partyview .mhead{grid-column:1/-1}
+#pphase{font:400 24px/1.1 'Alfa Slab One',Georgia,serif;color:#fff6d8;margin:0}
+#psub{margin:2px 0 0;color:#cfd8ff}
+#ptimer{font-weight:900;font-size:20px;color:#fff6d8;min-width:56px;text-align:right}
+#ptimer.hot{color:#ff6b7a}
+#pmain{display:grid;gap:14px;align-content:start}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.pact .go{background:#3b4fa0}
+.wcard{background:linear-gradient(160deg,#f3e9c6,#e2d5a8);color:#0b1430;border-radius:18px;padding:16px 18px;display:grid;gap:4px;text-align:center;box-shadow:0 8px 20px #0007}
+.wcard b{font:400 clamp(26px,5vw,38px)/1.1 'Alfa Slab One',Georgia,serif}
+.wcard small{font-size:14px;color:#3a3a55}
+.wcard.fant{background:linear-gradient(160deg,#3a3346,#1d1830);color:#fff6d8}.wcard.fant small{color:#cfd8ff}
+.cltable{display:grid;gap:6px}
+.clrow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;background:#0d1330cc;border:1px solid #cfd8ff22;border-radius:14px;padding:8px}
+.clr{font-weight:900;color:#ffd25a;margin-right:4px}
+.clue{background:#ffffff14;border-radius:999px;padding:4px 12px;color:#fff;font-weight:700}
+.clue i{font-style:normal;font-weight:400;color:#9aa6d6;margin-right:4px;font-size:13px}
+.clue.wait{opacity:.5}
+.inrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+.inrow input{border-radius:999px;border:0;padding:12px 16px}
+.inrow .go{width:auto;margin:0;background:#3b4fa0}
+#pscore{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+#pscore li{display:flex;justify-content:space-between;color:#eef1ff;padding:4px 8px;border-radius:8px}
+#pscore li.mine{background:#ffd25a22}
+#pscore li.off{opacity:.5}
+#pscore b{color:#ffd25a}
+#plog{list-style:none;margin:0;padding:0;max-height:180px;overflow:auto;font-size:14px;color:#dfe5ff}
+#plog li{padding:3px 0;border-bottom:1px solid #ffffff10}
+#pchatlist{list-style:none;margin:0 0 8px;padding:0;max-height:220px;min-height:80px;overflow:auto;font-size:14px;color:#eef1ff}
+#pchatlist li{padding:3px 0}
+#pchatlist li.mine b{color:#ffd25a}
+#pchatlist li.sys{color:#7be0a0}
+#pchatlist .empty{color:#9aa6d6}
+#pchatform{display:flex;gap:6px}
+#pchatin{flex:1;border-radius:999px;border:0;padding:10px 14px;font:inherit}
+#pchatform .go{width:auto;margin:0;padding:10px 16px;font-size:16px;background:#3b4fa0}
+#pover:empty{display:none}
+#lobparty[hidden]{display:none}
+.mode.pa{background:linear-gradient(160deg,#6b2a7a,#2a0f3a);box-shadow:0 4px 0 #1a0826}
+@media (max-width:760px){#partyview{grid-template-columns:1fr}.pgrid{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}}
 </style>
 </head>
 <body>
@@ -290,6 +334,15 @@ body.moon h1 small{color:#cfd8ff}
     <div class="mpanel"><div id="mtabs"></div><ul id="mchatlist"></ul><form id="mchatform"><input id="mchatin" maxlength="160" autocomplete="off" aria-label="Message"><button class="go">Envoyer</button></form></div>
   </div>
 </section>
+<section id="partyview" hidden aria-label="Jeu">
+  <div class="mhead"><span class="moonic" aria-hidden="true"></span><div><p id="pphase"></p><p id="psub"></p></div><span id="ptimer" aria-live="off"></span></div>
+  <div><div id="pmain"></div><div id="pover"></div></div>
+  <div class="mright">
+    <div class="mpanel"><h3>Scores</h3><ul id="pscore"></ul></div>
+    <div class="mpanel"><h3>Ce qui se passe</h3><ul id="plog"></ul></div>
+    <div class="mpanel"><h3>Chat</h3><ul id="pchatlist"></ul><form id="pchatform"><input id="pchatin" maxlength="160" autocomplete="off" aria-label="Message"><button class="go">Envoyer</button></form></div>
+  </div>
+</section>
 <footer>© 2026 Majin Game · by <b>Majin</b></footer>
 
 <div class="dlg" id="setup" hidden><div class="box">
@@ -319,6 +372,10 @@ body.moon h1 small{color:#cfd8ff}
   <div class="modes">
     <button class="mode mn" data-game="moon"><b>Moon</b><span>5 à 18 joueurs. La nuit, les Tueurs frappent ; le jour, le village vote.</span></button>
   </div>
+  <h3 class="sect">Jeux de soirée</h3>
+  <div class="modes" id="partytiles">
+    <button class="mode pa" data-game="intrus"><b>L’Intrus</b><span>Mot secret, imposteurs et fantôme. 3 à 12 joueurs.</span></button>
+  </div>
   <p class="note">D’autres jeux arriveront bientôt.</p>
   <div class="sep">Tu as un code ?</div>
   <div class="joinrow"><input id="h-code" maxlength="4" placeholder="Code" autocapitalize="characters" autocomplete="off" aria-label="Code de la partie"><button class="go alt" id="h-join">Rejoindre</button></div>
@@ -347,6 +404,7 @@ body.moon h1 small{color:#cfd8ff}
       <div class="row"><label for="l-mbots">Robots en plus</label><select id="l-mbots"></select></div>
       <div class="row"><label for="l-debate">Durée du débat</label><select id="l-debate"><option value="60">1 min</option><option value="120">2 min</option><option value="180">3 min</option><option value="300">5 min</option></select></div>
     </div><label class="chk"><input type="checkbox" id="l-reveal" checked> Montrer le rôle des morts</label></div>
+    <div id="lobparty" hidden></div>
     <div id="lob8"><div class="grid2">
       <div class="row"><label for="l-bots">Robots en plus</label><select id="l-bots"><option value="0">Aucun</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option></select></div>
       <div class="row"><label for="l-decks">Paquets</label><select id="l-decks"><option value="1">1 jeu</option><option value="2">2 jeux</option></select></div>
@@ -426,6 +484,12 @@ body.moon h1 small{color:#cfd8ff}
   <h3>Mode Classique</h3>
   <p>Mêmes règles que l’Extrême, mais avec 32 cartes seulement : 7, 8, 9, 10, Valet, Dame, Roi et As. Il n’y a donc pas de Joker, de 5, de 4 ni de 3 ♥. À 5 joueurs on reçoit 5 cartes, à 6 joueurs 4 cartes (avec un seul paquet).</p>
   <button class="go" id="rulesx">Compris</button>
+</div></div>
+
+<div class="dlg" id="grulesdlg" hidden><div class="box">
+  <h2 id="grulestitle">Règles</h2>
+  <div id="grulesbody"></div>
+  <button class="go" id="grulesx">Compris</button>
 </div></div>
 
 <div class="dlg" id="mrulesdlg" hidden><div class="box">

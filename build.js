@@ -5,7 +5,8 @@ const fs = require('fs');
 const path = require('path');
 const R = f => fs.readFileSync(path.join(__dirname, f), 'utf8');
 const page = R('page.html');
-const engine = R('engine.js'), room = R('moon.js') + '\n' + R('room.js'), client = R('client.js').replace('/*MOONUI*/', () => R('moon-ui.js'));
+const engine = R('engine.js'), PARTY = ['intrus'];
+const room = [R('moon.js'), R('party.js'), ...PARTY.map(g => R(g + '.js')), R('room.js')].join('\n'), client = R('client.js').replace('/*MOONUI*/', () => [R('moon-ui.js'), R('party-ui.js'), ...PARTY.map(g => R(g + '-ui.js'))].join('\n'));
 
 function make(target) {
   const p2p = target === 'p2p';

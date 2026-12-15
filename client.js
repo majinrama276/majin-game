@@ -177,6 +177,8 @@ function publish() {}
 const TRANSPORT = window.MAJIN_TRANSPORT || 'ws';
 const PEER_PREFIX = 'majin-game-v1-';
 let peer = null, hostConn = null, localHub = null, lostTries = 0, localOnly = false, curGame = '8a';
+const isP = g => typeof PARTY_UI !== 'undefined' && !!PARTY_UI[g];
+const ownView = () => V && (V.game === 'moon' || isP(V.game));
 const peerOpts = () => window.MAJIN_PEER || { debug: 0 };
 const makeCode = () => Array.from({ length: 4 }, () => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[Math.floor(Math.random() * 32)]).join('');
 function dropPeer() { try { if (peer) peer.destroy(); } catch (e) {} peer = null; hostConn = null; localHub = null; }
@@ -395,14 +397,15 @@ function onNet(m) {
     if (localOnly) wsSend({ t: 'config', cfg: readLobbyCfg() });
   } else if (m.t === 'lobby') {
     lastLobby = m; isOwner = !!m.owner;
-    const moonV = V && V.game === 'moon';
+    const moonV = ownView();
     if (!m.playing && (!V || (V.ph === 'over' && !moonV)) && $('#overdlg').hidden) showLobby();
     renderLobby();
     if (V && !moonV) renderOver();
   } else if (m.t === 'view') {
     V = { ...m.v, at: now() }; me = V.me;
     if (V.game === 'moon') { $('#lobby').hidden = true; $('#overdlg').hidden = true; $('#chatbtn').hidden = true; $('#chat').hidden = true; return renderMoon(); }
-    if (document.body.classList.contains('moon')) leaveMoonView();
+    if (isP(V.game)) { $('#lobby').hidden = true; $('#overdlg').hidden = true; $('#chatbtn').hidden = true; $('#chat').hidden = true; return renderParty(); }
+    if (document.body.classList.contains('moon')) { leaveMoonView(); leavePartyView(); }
     const hand = me >= 0 ? V.pl[me].h : [];
     sel = sel.filter(id => hand.includes(id)); giveSel = giveSel.filter(id => hand.includes(id));
     $('#lobby').hidden = true;
@@ -411,6 +414,7 @@ function onNet(m) {
     chatLog.push({ n: clean(m.n, 16), t: clean(m.text, 160), mine: !!m.mine, ch: m.ch || 'village' });
     chatLog = chatLog.slice(-120);
     if (V && V.game === 'moon') return renderMoonChat();
+    if (V && isP(V.game)) return renderPartyChat();
     if (!chatOpen && !m.mine) unread++;
     renderChat();
   } else if (m.t === 'nogame') {
@@ -426,7 +430,7 @@ function enterRoom(c, asHost, solo) {
   homeMsg('Connexion…');
   let old = null; try { old = sessionStorage.getItem('majin-pid-' + c); } catch (e) {}
   code = c || '';
-  const hello = asHost ? { t: 'create', name: settings.name, va: settings.variant, game: curGame === 'moon' ? 'moon' : undefined } : null;
+  const hello = asHost ? { t: 'create', name: settings.name, va: settings.variant, game: curGame !== '8a' ? curGame : undefined } : null;
   if (asHost && solo) return startLocal(hello);
   connect(asHost ? hello : { t: 'join', code: c, name: settings.name, pid: old || undefined });
 }
@@ -437,7 +441,7 @@ function leaveRoom() {
   try { if (ws) ws.close(); } catch (e) {}
   if (localHub) { const MH = window.MajinHub; for (const [c, r] of MH.rooms) { r.close(); MH.rooms.delete(c); } }
   setTimeout(() => { dropPeer(); dropRelay(); relaySend = relayRejoin = null; relayJoined = false; }, 300); localOnly = false;
-  if (typeof leaveMoonView === 'function') leaveMoonView();
+  if (typeof leaveMoonView === 'function') { leaveMoonView(); leavePartyView(); }
   ws = null; mode = null; isOwner = false; $('#chatbtn').hidden = true; $('#chat').hidden = true; chatOpen = false;
 }
 
@@ -457,13 +461,20 @@ function renderLobby() {
   const m = lastLobby;
   if (!m) return;
   $('#lobcode').textContent = m.code;
-  const moon = m.game === 'moon';
-  $('#lobmode').textContent = VNAME[moon ? 'moon' : m.va] || '';
+  const moon = m.game === 'moon', party = isP(m.game);
+  $('#lobmode').textContent = VNAME[moon || party ? m.game : m.va] || '';
   $('#lobhost').hidden = !isOwner;
-  $('#lobmoon').hidden = !moon; $('#lob8').hidden = moon;
+  $('#lobmoon').hidden = !moon; $('#lob8').hidden = moon || party; $('#lobparty').hidden = !party;
+  if (party && $('#lobparty').dataset.g !== m.game) { $('#lobparty').dataset.g = m.game; $('#lobparty').innerHTML = PARTY_UI[m.game].cfgHTML(); PARTY_UI[m.game].fillCfg && PARTY_UI[m.game].fillCfg(m.cfg); }
   $('#lobplayers').innerHTML = m.players.map(p => `<li>${esc(p.n)}${p.o ? ' <small>hôte</small>' : ''}</li>`).join('') || '<li>…</li>';
   $('#lobmsg').textContent = isOwner ? 'Tes amis scannent le QR code ou ouvrent le lien, ou choisissent « Rejoindre » et tapent le code.' : 'En attente que l’hôte lance la partie…';
   if (localOnly) $('#lobmsg').textContent = 'Choisis le nombre de robots, puis lance la partie.';
+  if (party) {
+    const n = m.players.length;
+    if (!isOwner) $('#lobmsg').textContent += ' ' + (PARTY_UI[m.game].cfgText ? PARTY_UI[m.game].cfgText(m.cfg) : '');
+    else { $('#lobgo').disabled = n < m.min; $('#lobcount').textContent = `${n} joueur${n > 1 ? 's' : ''} (de ${m.min} à ${m.max}).`; }
+    return;
+  }
   if (!isOwner) {
     const c = m.cfg;
     $('#lobmsg').textContent += moon ? ` Robots : ${c.bots}, débat : ${Math.round(c.debate / 60)} min.` : ` Robots : ${c.bots}, chrono : ${c.chrono ? c.chrono + ' s' : 'sans'}.`;
@@ -478,6 +489,8 @@ function renderLobby() {
   }
 }
 function readLobbyCfg() {
+  const g = lastLobby ? lastLobby.game : curGame;
+  if (isP(g)) return PARTY_UI[g].readCfg();
   if (lastLobby && lastLobby.game === 'moon' || curGame === 'moon') {
     settings.mbots = +$('#l-mbots').value; settings.debate = +$('#l-debate').value; settings.reveal = $('#l-reveal').checked; saveSettings();
     return { bots: settings.mbots, debate: settings.debate, reveal: settings.reveal };
@@ -488,6 +501,7 @@ function readLobbyCfg() {
 }
 function hostLaunch() { wsSend({ t: 'config', cfg: readLobbyCfg() }); wsSend({ t: 'start' }); }
 ['#l-bots', '#l-decks', '#l-chrono', '#l-strict', '#l-level', '#l-mbots', '#l-debate', '#l-reveal'].forEach(s => $(s).addEventListener('change', () => { if (isOwner) wsSend({ t: 'config', cfg: readLobbyCfg() }); renderLobby(); }));
+$('#lobparty').addEventListener('change', () => { if (isOwner) wsSend({ t: 'config', cfg: readLobbyCfg() }); });
 
 // QR code : le lien du site avec le code de la partie
 const joinUrl = () => location.origin + location.pathname + '#j-' + code.toLowerCase();
@@ -689,6 +703,7 @@ setInterval(() => {
   }
   if (!V) return;
   if (V.game === 'moon') return renderMoonTime();
+  if (isP(V.game)) return renderPartyTime();
   if (fullKey() !== lastFull) render(); else renderTime();
 }, 250);
 
@@ -708,8 +723,9 @@ function openHome() {
   renderHome();
 }
 function openMode(v) {
-  curGame = v === 'moon' ? 'moon' : '8a';
-  if (v !== 'moon') { settings.variant = v; saveSettings(); }
+  curGame = v === 'moon' || isP(v) ? v : '8a';
+  if (curGame === '8a') { settings.variant = v; saveSettings(); }
+  $('#h-solo').hidden = isP(v) && !PARTY_UI[v].solo;
   $('#h-solo').textContent = v === 'moon' ? 'Jouer avec des robots' : 'Jouer contre l’ordinateur';
   $('#modename').textContent = VNAME[v]; $('#modedesc').textContent = VDESC[v];
   $('#home').hidden = true; $('#modedlg').hidden = false; renderHome();
@@ -771,7 +787,7 @@ document.addEventListener('click', e => {
   if (t.dataset.v) { if (readName()) openMode(t.dataset.v); return; }
   if (t.id === 'modeback') { $('#modedlg').hidden = true; $('#home').hidden = false; return; }
   if (t.dataset.game) { if (readName()) openMode(t.dataset.game); return; }
-  if (t.id === 'h-solo') return curGame === 'moon' ? enterRoom('', true, true) : openSetup();
+  if (t.id === 'h-solo') return curGame !== '8a' ? enterRoom('', true, true) : openSetup();
   if (t.id === 'h-create') return enterRoom('', true);
   if (t.id === 'h-join') {
     if (!readName()) return;
@@ -785,10 +801,13 @@ document.addEventListener('click', e => {
   if (t.id === 'lobquit') { leaveRoom(); return openHome(); }
   if (t.id === 'copycode') { navigator.clipboard?.writeText(joinUrl()).then(() => { t.textContent = 'Copié'; }, () => {}); return; }
   if (t.id === 'rules') {
-    if ((V && V.game === 'moon') || (!V && curGame === 'moon')) { $('#mrulecards').innerHTML = Object.keys(MROLES).map(r => moonCard(r)).join(''); return ($('#mrulesdlg').hidden = false); }
+    const g = V ? V.game : curGame;
+    if (isP(g)) { $('#grulestitle').textContent = 'Règles : ' + VNAME[g]; $('#grulesbody').innerHTML = PARTY_UI[g].rules; return ($('#grulesdlg').hidden = false); }
+    if (g === 'moon') { $('#mrulecards').innerHTML = Object.keys(MROLES).map(r => moonCard(r)).join(''); return ($('#mrulesdlg').hidden = false); }
     return ($('#rulesdlg').hidden = false);
   }
   if (t.id === 'mrulesx') return ($('#mrulesdlg').hidden = true);
+  if (t.id === 'grulesx') return ($('#grulesdlg').hidden = true);
   if (t.id === 'rulesx') return ($('#rulesdlg').hidden = true);
   if (t.id === 'chatbtn') { chatOpen = $('#chat').hidden; $('#chat').hidden = !chatOpen; if (chatOpen) { unread = 0; renderChat(); $('#chatin').focus(); } return; }
   if (t.id === 'chatx') { chatOpen = false; $('#chat').hidden = true; return; }

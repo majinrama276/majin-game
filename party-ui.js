@@ -1,0 +1,71 @@
+// =====================================================================
+// Jeux de soirée : écran commun (en-tête, scores, chronique, chat)
+// =====================================================================
+const PARTY_UI = {};
+let pState = {}; // état local de l'écran du jeu (sélection, saisie…)
+let pLastKey = '';
+function renderParty() {
+  const v = V, ui = PARTY_UI[v.game];
+  document.body.classList.add('moon');
+  $('#partyview').hidden = false; $('#moonview').hidden = true;
+  $('#partyview').dataset.g = v.game;
+  $('#gamename').textContent = VNAME[v.game] || '';
+  const key = v.game + '|' + v.ph + '|' + (v.round || '') + '|' + (v.q || '') + '|' + (v.turn ?? '');
+  if (key !== pLastKey) { pLastKey = key; pState = {}; }
+  const [t1, t2] = ui.title(v);
+  $('#pphase').textContent = t1; $('#psub').textContent = t2;
+  // On garde ce qui est en cours de saisie
+  const ae = document.activeElement, keep = ae && ae.closest && ae.closest('#pmain') && ae.id ? { id: ae.id, val: ae.value, s: ae.selectionStart } : null;
+  if (!ui.keepMain || !ui.keepMain(v)) $('#pmain').innerHTML = ui.main(v);
+  if (keep) { const el = document.getElementById(keep.id); if (el) { el.value = keep.val; el.focus(); try { el.setSelectionRange(keep.s, keep.s); } catch (e) {} } }
+  if (ui.after) ui.after(v);
+  const order = v.pl.map((p, i) => i).sort((a, b) => v.pl[b].sc - v.pl[a].sc);
+  $('#pscore').innerHTML = order.map(i => `<li class="${i === me ? 'mine' : ''} ${v.pl[i].on ? '' : 'off'}"><span>${esc(v.pl[i].n)}</span><b>${v.pl[i].sc}</b></li>`).join('');
+  $('#plog').innerHTML = (v.log || []).slice().reverse().map(l => `<li>${esc(l)}</li>`).join('');
+  $('#pover').innerHTML = v.ph === 'over' ? `<div class="row2">${isOwner ? '<button class="go" id="pagain">Rejouer</button>' : '<p>En attente de l’hôte pour rejouer…</p>'}<button class="go alt" id="pmenu">Menu</button></div>` : '';
+  renderPartyChat(); renderPartyTime();
+}
+function renderPartyChat() {
+  const box = $('#pchatlist');
+  box.innerHTML = chatLog.map(m => `<li class="${m.mine ? 'mine' : ''} ${m.n === '★' ? 'sys' : ''}"><b>${esc(m.n)}</b> ${esc(m.t)}</li>`).join('') || '<li class="empty">Pas encore de message.</li>';
+  box.scrollTop = box.scrollHeight;
+  const ui = V && PARTY_UI[V.game];
+  $('#pchatin').placeholder = ui && ui.chatHint ? ui.chatHint(V) : 'Écris un message…';
+}
+function renderPartyTime() {
+  const l = left();
+  $('#ptimer').textContent = l == null ? '' : Math.ceil(l / 1000) + ' s';
+  $('#ptimer').classList.toggle('hot', l != null && l < 8000);
+  const ui = V && PARTY_UI[V.game];
+  if (ui && ui.tick) ui.tick(V, l);
+}
+function leavePartyView() { $('#partyview').hidden = true; pLastKey = ''; pState = {}; }
+$('#partyview').addEventListener('click', e => {
+  const t = e.target.closest('button,[data-pp]');
+  if (!t) return;
+  if (t.id === 'pagain') return wsSend({ t: 'start' });
+  if (t.id === 'pmenu') { leaveRoom(); leavePartyView(); document.body.classList.remove('moon'); V = null; return openHome(); }
+  const ui = V && PARTY_UI[V.game];
+  if (ui && ui.click) ui.click(t, e);
+});
+$('#partyview').addEventListener('submit', e => {
+  e.preventDefault();
+  if (e.target.id === 'pchatform') {
+    const t = clean($('#pchatin').value.trim(), 160);
+    if (!t) return;
+    $('#pchatin').value = '';
+    return wsSend({ t: 'chat', text: t });
+  }
+  const ui = V && PARTY_UI[V.game];
+  if (ui && ui.submit) ui.submit(e.target);
+});
+// Petit outil : liste des joueurs cliquables
+function pPlayers(v, opts = {}) {
+  return v.pl.map((q, i) => {
+    const can = opts.can ? opts.can(i) : false, tags = opts.tags ? opts.tags(i) : [];
+    if (i === me) tags.unshift('<b class="tg me">toi</b>');
+    return `<button class="mp ${q.a === 0 ? 'dead' : ''} ${can ? 'can' : ''} ${pState.sel === i ? 'sel' : ''}" data-pp="${i}" ${can ? '' : 'tabindex="-1"'}>
+      <span class="av">${esc((q.n || '?').replace(/^Robot /, '').slice(0, 1).toUpperCase())}</span>
+      <span class="mn">${esc(q.n)}</span><span class="tags">${tags.join('')}</span></button>`;
+  }).join('');
+}
