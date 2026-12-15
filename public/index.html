@@ -389,6 +389,8 @@ body.moon h1 small{color:#cfd8ff}
 .icform{display:grid;grid-template-columns:1fr auto auto;gap:8px}.icform input{border-radius:999px;border:0;padding:12px 16px}.icform select{border-radius:999px}.icform .go{width:auto;margin:0;background:#3b4fa0}
 .mode.in{background:linear-gradient(120deg,#1d5c40 0 50%,#7a1a2a 50% 100%);box-shadow:0 4px 0 #0b1430}
 @media (max-width:520px){.iteams{grid-template-columns:1fr}.icard{aspect-ratio:1/1;border-radius:7px;border-width:2px}.icform{grid-template-columns:1fr auto}.icard .iw{font-size:9px;letter-spacing:0;overflow-wrap:normal}.icard .iw.long{font-size:7.5px}.icform .go{grid-column:1/-1}}
+#toast{position:fixed;left:50%;top:14px;transform:translate(-50%,-20px);opacity:0;z-index:200;background:#0b1430;color:#fff;border:1px solid #ffd25a;padding:10px 18px;border-radius:999px;font-weight:700;box-shadow:0 6px 20px #0007;transition:.3s;max-width:92vw;text-align:center}
+#toast.show{opacity:1;transform:translate(-50%,0)}
 </style>
 </head>
 <body>
@@ -466,7 +468,7 @@ body.moon h1 small{color:#cfd8ff}
   <div class="row"><label for="h-name">Ton prénom</label><input id="h-name" maxlength="16" autocomplete="nickname"></div>
   <h3 class="sect">8 Américain</h3>
   <div class="modes">
-    <button class="mode" data-v="classic"><b>Classique</b><span>32 cartes, du 7 à l’As</span></button>
+    <button class="mode" data-v="classic"><b>Classique</b><span>32 cartes, du 7 à l’As, sans doubles</span></button>
     <button class="mode ex" data-v="extreme"><b>Extrême</b><span>54 cartes, jokers et cartes spéciales</span></button>
   </div>
   <h3 class="sect">Moon</h3>
@@ -590,7 +592,7 @@ body.moon h1 small{color:#cfd8ff}
     <li>2, 3 ♠♦♣, 6, 9, Roi, Dame ♥♠♦ : rien de spécial.</li>
   </ul>
   <h3>Mode Classique</h3>
-  <p>Mêmes règles que l’Extrême, mais avec 32 cartes seulement : 7, 8, 9, 10, Valet, Dame, Roi et As. Il n’y a donc pas de Joker, de 5, de 4 ni de 3 ♥. À 5 joueurs on reçoit 5 cartes, à 6 joueurs 4 cartes (avec un seul paquet).</p>
+  <p>Mêmes règles que l’Extrême, mais avec 32 cartes seulement : 7, 8, 9, 10, Valet, Dame, Roi et As. Il n’y a donc pas de Joker, de 5, de 4 ni de 3 ♥. Les doubles sont interdits : on pose une seule carte à la fois. À 5 joueurs on reçoit 5 cartes, à 6 joueurs 4 cartes (avec un seul paquet).</p>
   <button class="go" id="rulesx">Compris</button>
 </div></div>
 
@@ -750,6 +752,7 @@ const E = (() => {
     const hand = st.players[p].hand;
     const cards = ids.map(id => hand.find(c => c.id === id));
     if (!cards.length || cards.some(c => !c)) return 'Choisis au moins une carte.';
+    if (st.variant === 'classic' && cards.length > 1) return 'En Classique, on pose une seule carte à la fois (pas de doubles).';
     if (cards.some(c => c.r !== cards[0].r)) return 'On ne peut poser ensemble que des cartes de même valeur.';
     if (!canStart(st, cards[0])) return st.pending ? 'Tu dois contrer ou prendre les cartes.' : `${label(cards[0])} ne peut pas être posé ici.`;
     if (cards[0].r === '8' && cards.length === hand.length) return 'On ne finit jamais avec un 8.';
@@ -901,7 +904,7 @@ const E = (() => {
       const group = byRank[r];
       const first = group.find(c => canStart(st, c));
       if (!first) continue;
-      let set = r === '8' ? [first] : [first, ...group.filter(c => c !== first)];
+      let set = r === '8' || st.variant === 'classic' ? [first] : [first, ...group.filter(c => c !== first)];
       if (r === '8' && hand.length === 1) continue;
       const rest = hand.filter(c => !set.includes(c));
       let sc = set.length * 10;
@@ -1996,9 +1999,118 @@ P.QUIZ_PHOTO = [
 ];
 })(typeof module !== 'undefined' && module.exports ? require('./party.js') : window.MajinParty);
 
+// Majin Game · Quiz : niveaux de difficulté (1 débutant, 2 intermédiaire, 3 expert) et questions expert
+(function (P) {
+// Pour chaque banque : numéros des questions intermédiaires et expertes (les autres sont débutantes)
+const LV = {
+  qcm: { 2: [0, 1, 3, 4, 6, 12, 13, 18, 19, 22, 26, 28, 29, 30, 31, 34, 35, 37, 39, 40, 41, 44, 45, 50, 52, 55, 56, 72, 74, 75, 78, 79, 87, 92, 93, 96, 99, 100, 101, 105, 106, 107, 108, 110, 116, 120, 122, 125, 126, 127, 128, 132, 135, 136],
+         3: [21, 43, 49, 51, 54, 57, 59, 103, 115, 123] },
+  img: { 2: [5, 10, 11, 15, 23, 28, 32, 35], 3: [31, 33] },
+  txt: { 2: [1, 3, 4, 5, 10, 11, 13, 18, 25, 26, 29], 3: [] },
+  photo: { 2: [3, 5, 7, 8, 9, 10, 11, 12, 13, 14, 15, 22, 24, 25, 27, 28, 30, 31, 32, 37, 38, 41, 43, 46, 47, 50, 51, 52, 53, 54], 3: [6, 20, 34, 36, 48, 49] },
+};
+const SRC = { qcm: P.QUIZ, img: P.QUIZ_IMG, txt: P.QUIZ_TXT, photo: P.QUIZ_PHOTO };
+P.QUIZ_LV = {};
+for (const k in SRC) {
+  P.QUIZ_LV[k] = SRC[k].map(() => 1);
+  for (const l of [2, 3]) LV[k][l].forEach(i => { P.QUIZ_LV[k][i] = l; });
+}
+const add = (k, l, list) => list.forEach(q => { SRC[k].push(q); P.QUIZ_LV[k].push(l); });
+
+add('qcm', 3, [
+['geo', 'Quelle est la capitale de la Nouvelle-Zélande ?', 'Wellington', 'Auckland', 'Christchurch', 'Hamilton'],
+['geo', 'Quelle est la capitale du Kazakhstan ?', 'Astana', 'Almaty', 'Bichkek', 'Tachkent'],
+['geo', 'Quel pays compte le plus de fuseaux horaires, territoires d’outre-mer compris ?', 'La France', 'La Russie', 'Les États-Unis', 'Le Royaume-Uni'],
+['geo', 'Quelle est la capitale du Burkina Faso ?', 'Ouagadougou', 'Bamako', 'Niamey', 'Bobo-Dioulasso'],
+['geo', 'Quel est le lac le plus profond du monde ?', 'Le lac Baïkal', 'Le lac Tanganyika', 'Le lac Supérieur', 'Le lac Victoria'],
+['geo', 'Quel est le point culminant de l’Afrique ?', 'Le Kilimandjaro', 'Le mont Kenya', 'Le Toubkal', 'Le mont Stanley'],
+['geo', 'Quelle est la capitale de l’Équateur ?', 'Quito', 'Guayaquil', 'Lima', 'Bogota'],
+['geo', 'Quel détroit sépare l’Espagne du Maroc ?', 'Le détroit de Gibraltar', 'Le Bosphore', 'Le détroit de Messine', 'Le détroit d’Ormuz'],
+['geo', 'Quelle est la capitale du Brésil ?', 'Brasília', 'Rio de Janeiro', 'São Paulo', 'Salvador'],
+['geo', 'Quel pays n’a aucune frontière terrestre avec la France métropolitaine ?', 'Le Portugal', 'Andorre', 'Le Luxembourg', 'Monaco'],
+['hist', 'En quelle année Charlemagne a-t-il été couronné empereur ?', '800', '768', '814', '843'],
+['hist', 'Quelle victoire de Napoléon est appelée la bataille des Trois Empereurs ?', 'Austerlitz', 'Waterloo', 'Iéna', 'Wagram'],
+['hist', 'Quel roi a signé l’édit de Nantes en 1598 ?', 'Henri IV', 'Louis XIII', 'François Ier', 'Louis XIV'],
+['hist', 'En quelle année Constantinople est-elle tombée aux mains des Ottomans ?', '1453', '1492', '1204', '1515'],
+['hist', 'Qui a été le premier être humain à aller dans l’espace ?', 'Youri Gagarine', 'Neil Armstrong', 'Buzz Aldrin', 'Alan Shepard'],
+['hist', 'Quel traité a mis fin à la Première Guerre mondiale avec l’Allemagne ?', 'Le traité de Versailles', 'Le traité de Paris', 'Le traité de Vienne', 'Le traité de Rome'],
+['hist', 'De quel pharaon a-t-on découvert la tombe presque intacte en 1922 ?', 'Toutânkhamon', 'Ramsès II', 'Khéops', 'Akhenaton'],
+['hist', 'En quelle année a eu lieu la révolution d’Octobre en Russie ?', '1917', '1905', '1922', '1914'],
+['hist', 'Qui fut le premier empereur de la Chine unifiée ?', 'Qin Shi Huang', 'Kubilai Khan', 'Gengis Khan', 'Confucius'],
+['hist', 'En quelle année a eu lieu la bataille de Marignan ?', '1515', '1415', '1610', '1492'],
+['sci', 'Quel est le symbole chimique du potassium ?', 'K', 'P', 'Po', 'Pt'],
+['sci', 'Quelle unité mesure la résistance électrique ?', 'L’ohm', 'Le volt', 'L’ampère', 'Le watt'],
+['sci', 'Quel est l’élément le plus abondant dans l’Univers ?', 'L’hydrogène', 'L’hélium', 'L’oxygène', 'Le carbone'],
+['sci', 'Quel est l’os le plus long du corps humain ?', 'Le fémur', 'Le tibia', 'L’humérus', 'Le péroné'],
+['sci', 'Qui a découvert la pénicilline ?', 'Alexander Fleming', 'Louis Pasteur', 'Robert Koch', 'Edward Jenner'],
+['sci', 'Quel organe produit l’insuline ?', 'Le pancréas', 'Le foie', 'Les reins', 'La rate'],
+['sci', 'Quel gaz est le plus présent dans l’air que l’on respire ?', 'L’azote', 'L’oxygène', 'Le dioxyde de carbone', 'L’argon'],
+['sci', 'Dans quelle couche de l’atmosphère vivons-nous ?', 'La troposphère', 'La stratosphère', 'La mésosphère', 'La thermosphère'],
+['sci', 'Quel est le plus petit nombre premier ?', '2', '1', '3', '0'],
+['sci', 'Combien vaut 2 puissance 10 ?', '1 024', '1 000', '2 048', '512'],
+['sport', 'Quel pays a remporté le plus de Coupes du monde de football ?', 'Le Brésil', 'L’Allemagne', 'L’Italie', 'L’Argentine'],
+['sport', 'Quel joueur détient le record de titres du Grand Chelem en simple messieurs ?', 'Novak Djokovic', 'Rafael Nadal', 'Roger Federer', 'Pete Sampras'],
+['sport', 'Quelle ville française a accueilli les Jeux olympiques d’hiver de 1992 ?', 'Albertville', 'Grenoble', 'Chamonix', 'Annecy'],
+['sport', 'Combien de temps dure un round de boxe professionnelle ?', '3 minutes', '2 minutes', '4 minutes', '5 minutes'],
+['sport', 'À quelle hauteur se trouve un panier de basket ?', '3,05 m', '2,80 m', '3,20 m', '2,95 m'],
+['sport', 'Dans quel sport réalise-t-on un « albatros » ?', 'Le golf', 'Le surf', 'Le cricket', 'La voile'],
+['sport', 'Quel pays a remporté la première Coupe du monde de football, en 1930 ?', 'L’Uruguay', 'Le Brésil', 'L’Argentine', 'L’Italie'],
+['cine', 'Qui a réalisé « Pulp Fiction » ?', 'Quentin Tarantino', 'Martin Scorsese', 'Steven Spielberg', 'Christopher Nolan'],
+['cine', 'Qui a créé le manga « Dragon Ball » ?', 'Akira Toriyama', 'Eiichirō Oda', 'Masashi Kishimoto', 'Hayao Miyazaki'],
+['cine', 'Quel studio a produit « Mon voisin Totoro » ?', 'Le studio Ghibli', 'Pixar', 'Toei Animation', 'DreamWorks'],
+['cine', 'Dans quelle ville vit Batman ?', 'Gotham City', 'Metropolis', 'Star City', 'Central City'],
+['cine', 'Dans quelle ville vivent les Simpson ?', 'Springfield', 'Shelbyville', 'Quahog', 'South Park'],
+['cine', 'Qui porte l’Anneau jusqu’à la montagne du Destin dans « Le Seigneur des anneaux » ?', 'Frodon', 'Aragorn', 'Gandalf', 'Legolas'],
+['art', 'Qui a peint « Guernica » ?', 'Pablo Picasso', 'Salvador Dalí', 'Joan Miró', 'Henri Matisse'],
+['art', 'Qui a écrit « L’Étranger » ?', 'Albert Camus', 'Jean-Paul Sartre', 'André Gide', 'André Malraux'],
+['art', 'Qui a composé « Les Quatre Saisons » ?', 'Vivaldi', 'Mozart', 'Bach', 'Chopin'],
+['art', 'Qui a sculpté « Le Penseur » ?', 'Auguste Rodin', 'Camille Claudel', 'Michel-Ange', 'Bartholdi'],
+['art', 'À quel mouvement appartient le peintre Claude Monet ?', 'L’impressionnisme', 'Le cubisme', 'Le surréalisme', 'Le fauvisme'],
+['art', 'Qui a écrit « Germinal » ?', 'Émile Zola', 'Honoré de Balzac', 'Guy de Maupassant', 'Gustave Flaubert'],
+['nat', 'Quel est le plus grand félin du monde ?', 'Le tigre', 'Le lion', 'Le jaguar', 'Le léopard'],
+['nat', 'Combien de compartiments compte l’estomac d’une vache ?', '4', '2', '3', '1'],
+['nat', 'Quel oiseau est capable de voler en arrière ?', 'Le colibri', 'Le martinet', 'L’hirondelle', 'Le moineau'],
+['nat', 'Quel mammifère terrestre a la plus longue gestation ?', 'L’éléphant', 'La girafe', 'Le rhinocéros', 'Le cheval'],
+['div', 'Quelle est la monnaie de l’Inde ?', 'La roupie', 'Le dinar', 'Le baht', 'Le yuan'],
+['div', 'Combien de cases compte un échiquier ?', '64', '48', '81', '100'],
+['div', 'Quelle langue compte le plus de locuteurs natifs au monde ?', 'Le mandarin', 'L’anglais', 'L’espagnol', 'L’hindi'],
+['div', 'Que vaut MCM en chiffres romains ?', '1900', '1100', '2100', '1400'],
+['div', 'Quel pays a inventé le papier ?', 'La Chine', 'L’Égypte', 'La Grèce', 'L’Inde'],
+['div', 'Quelle est la monnaie de la Suisse ?', 'Le franc suisse', 'L’euro', 'La couronne', 'Le mark'],
+]);
+
+add('img', 3, [
+['cine', '🧑‍🚀🌽🕳️⏳', 'Quel film ?', 'Interstellar', 'Gravity', 'Seul sur Mars', 'Apollo 13'],
+['cine', '💍🌋🧙‍♂️', 'Quel film ?', 'Le Seigneur des anneaux', 'Harry Potter', 'Narnia', 'Eragon'],
+['art', '🕰️🐇🎩🍵', 'Quel livre ?', 'Alice au pays des merveilles', 'Peter Pan', 'Le Magicien d’Oz', 'Pinocchio'],
+['geo', '🗿🌊🏝️', 'Quelle île ?', 'L’île de Pâques', 'Hawaï', 'Tahiti', 'Madagascar'],
+['hist', '🚀🌕👨‍🚀🇺🇸', 'Quelle mission ?', 'Apollo 11', 'Spoutnik', 'Gemini 4', 'Artemis'],
+['cine', '🦈🏖️🚤', 'Quel film ?', 'Les Dents de la mer', 'Free Willy', 'Le Monde de Nemo', 'Moby Dick'],
+]);
+
+add('txt', 3, [
+['geo', 'Quelle est la capitale de l’Islande ?', ['Reykjavik']],
+['geo', 'Quelle est la capitale du Canada ?', ['Ottawa']],
+['geo', 'Quelle est la capitale de l’Australie ?', ['Canberra']],
+['geo', 'Quel est le plus haut sommet des Alpes ?', ['Mont Blanc', 'Mont-Blanc']],
+['sci', 'Quel est le symbole chimique du fer ?', ['Fe']],
+['sci', 'Combien font 13 × 17 ?', ['221']],
+['sci', 'Quelle est la racine carrée de 144 ?', ['12', 'douze']],
+['sci', 'Quelle est la planète la plus éloignée du Soleil ?', ['Neptune']],
+['hist', 'En quelle année est tombé le mur de Berlin ?', ['1989']],
+['hist', 'Qui fut le premier président de la Ve République ? (nom)', ['De Gaulle', 'Charles de Gaulle', 'Gaulle']],
+['art', 'Qui a écrit « Notre-Dame de Paris » ? (nom)', ['Victor Hugo', 'Hugo']],
+['art', 'Quel peintre a réalisé « La Nuit étoilée » ? (nom)', ['Van Gogh', 'Vincent van Gogh']],
+['art', 'Comment s’appelle le héros de « L’Odyssée » d’Homère ?', ['Ulysse']],
+['sport', 'Combien de joueurs compte une équipe de rugby à XV sur le terrain ?', ['15', 'quinze']],
+['sport', 'Quel pays a gagné l’Euro de football 2016 ?', ['Portugal']],
+]);
+})(typeof module !== 'undefined' && module.exports ? require('./party.js') : window.MajinParty);
+
 // Majin Game · Quiz culture G : 10 questions, jusqu'à 10 points chacune (plus tu es rapide, plus tu gagnes), −5 si faux
 (function (P) {
 const { now, shuffle, norm, clean } = P.util;
+const LVL = { mix: 'Mélange', 1: 'Débutant', 2: 'Intermédiaire', 3: 'Expert' };
 const FMT = { mix: 'Mélange', qcm: 'Choix multiple', photo: 'Photos', img: 'Images emojis', txt: 'Réponse écrite' };
 const strip = h => String(h || '').replace(/<[^>]*>/g, '').replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#039;|&#39;/g, "'").replace(/\s+/g, ' ').trim().slice(0, 120);
 // Cherche la photo principale de chaque article Wikipédia, puis son auteur et sa licence sur Wikimedia Commons
@@ -2038,13 +2150,22 @@ class QuizRoom extends P.PartyRoom {
   get min() { return 1; }
   get max() { return 12; }
   get minMsg() { return 'Il faut au moins 1 joueur.'; }
-  cleanCfg(c) { return { time: [10, 15, 20].includes(+c.time) ? +c.time : 15, cat: P.QUIZ_CATS[c.cat] ? c.cat : 'all', fmt: FMT[c.fmt] ? c.fmt : 'mix' }; }
+  cleanCfg(c) { return { time: [10, 15, 20].includes(+c.time) ? +c.time : 15, cat: P.QUIZ_CATS[c.cat] ? c.cat : 'all', fmt: FMT[c.fmt] ? c.fmt : 'mix', lvl: LVL[c.lvl] ? String(c.lvl) : 'mix' }; }
   pool(kind, n) {
     const cat = this.cfg.cat, src = kind === 'qcm' ? P.QUIZ : kind === 'img' ? P.QUIZ_IMG : kind === 'photo' ? P.QUIZ_PHOTO : P.QUIZ_TXT;
-    let ids = src.map((q, i) => i).filter(i => cat === 'all' || src[i][0] === cat);
-    let fresh = ids.filter(i => !this.used.has(kind + i));
-    if (fresh.length < n) { ids.forEach(i => this.used.delete(kind + i)); fresh = ids; }
-    return shuffle(fresh.slice()).slice(0, n).map(i => {
+    const lv = (P.QUIZ_LV && P.QUIZ_LV[kind]) || [], want = this.cfg.lvl;
+    const all = src.map((q, i) => i).filter(i => cat === 'all' || src[i][0] === cat);
+    // Niveau choisi d'abord ; s'il manque des questions, on complète avec le niveau le plus proche
+    const near = want === 'mix' ? [null] : want === '1' ? ['1', '2', '3'] : want === '3' ? ['3', '2', '1'] : ['2', '1', '3'];
+    const picked = [];
+    for (const l of near) {
+      if (picked.length >= n) break;
+      const ids = all.filter(i => !l || String(lv[i] || 1) === l);
+      let fresh = ids.filter(i => !this.used.has(kind + i));
+      if (fresh.length < n - picked.length && l === near[0]) { ids.forEach(i => this.used.delete(kind + i)); fresh = ids; }
+      picked.push(...shuffle(fresh.slice()).slice(0, n - picked.length));
+    }
+    return picked.map(i => {
       this.used.add(kind + i);
       const q = src[i];
       if (kind === 'qcm') { const o = shuffle(q.slice(2)); return { t: 'qcm', c: q[0], q: q[1], o, k: o.indexOf(q[2]) }; }
@@ -2122,6 +2243,7 @@ class QuizRoom extends P.PartyRoom {
 }
 P.games.quiz = QuizRoom;
 P.QUIZ_FMT = FMT;
+P.QUIZ_LVLS = LVL;
 })(typeof module !== 'undefined' && module.exports ? require('./party.js') : window.MajinParty);
 
 // Majin Game · Pendu à points : chacun son tour propose une lettre, ou le mot entier.
@@ -2698,6 +2820,11 @@ class Room {
 
 
 // ---------- Connexions (serveur WebSocket ou hôte dans le navigateur) ----------
+// Message à tous les joueurs (arrivées, départs)
+function notice(room, text, but) {
+  for (const p of room.players) if (p.online && p !== but) send(p.ws, { t: 'notice', text });
+  for (const p of room.players) if (p.online && p !== but) send(p.ws, { t: 'chat', n: '★', text, mine: 0, ch: 'village' });
+}
 // conn : { readyState, send(texte), close() }
 function connect(ws, opts = {}) {
   let room = null, me = null;
@@ -2710,7 +2837,7 @@ function connect(ws, opts = {}) {
     let m; try { m = JSON.parse(raw); } catch (e) { return; }
     if (!m || typeof m !== 'object') return;
     if (m.t === 'create' || m.t === 'join') {
-      if (room && me) room.leave(me, true);
+      if (room && me) { const r = room, n = me.name; room.leave(me, true); notice(r, `${n} a quitté la partie.`); }
       const name = clean(m.name, 16) || 'Joueur';
       if (m.t === 'create') {
         if (rooms.size >= 500) return send(ws, { t: 'error', msg: 'Trop de parties en cours, réessaie plus tard.' });
@@ -2722,10 +2849,11 @@ function connect(ws, opts = {}) {
       }
       // Retour d'un joueur (rechargement de la page, téléphone en veille)
       me = m.pid && room.players.find(p => p.pid === m.pid);
-      if (me) { if (me.ws && me.ws !== ws) { try { me.ws.close(); } catch (e) {} } me.ws = ws; me.online = true; me.goneAt = 0; me.name = name; }
+      if (me) { if (me.ws && me.ws !== ws) { try { me.ws.close(); } catch (e) {} } me.ws = ws; me.online = true; me.goneAt = 0; me.name = name; if (me.lostSaid) { me.lostSaid = false; notice(room, `${name} est de retour.`, me); } }
       else {
         if (room.players.filter(p => p.online).length >= 12) { room = null; return send(ws, { t: 'error', msg: 'Ce salon est plein.' }); }
         me = { pid: rid(16), name, ws, online: true, owner: !room.players.some(p => p.owner && p.online) };
+        if (room.players.some(p => p.online)) notice(room, `${name} a rejoint la partie.`);
         room.players.push(me);
       }
       const back = room.seatOf(me.pid);
@@ -2741,9 +2869,21 @@ function connect(ws, opts = {}) {
     if (m.t === 'start' && me.owner && (!room.st || room.st.phase === 'over')) { if (!room.start()) send(ws, { t: 'error', msg: room.minMsg ? room.minMsg : room.game === 'moon' ? 'Il faut au moins 5 joueurs (ajoute des robots).' : 'Il faut au moins 2 joueurs (ajoute des robots).' }); room.lobby(); return; }
     if (m.t === 'act') return room.act(room.seatOf(me.pid), m.a);
     if (m.t === 'chat') return room.chat(me, m.text, m.ch);
-    if (m.t === 'leave') { room.leave(me, true); room = null; me = null; }
+    if (m.t === 'leave') { const r = room, n = me.name; room.leave(me, true); notice(r, `${n} a quitté la partie.`); room = null; me = null; return; }
+    if (m.t === 'away') return close(true);
   };
-  const close = () => { if (room && me && me.ws === ws) room.leave(me, false); };
+  // Connexion perdue : on prévient les autres si le joueur ne revient pas vite
+  const close = closed => {
+    if (!(room && me && me.ws === ws)) return;
+    const r = room, pl = me;
+    r.leave(pl, false);
+    setTimeout(() => {
+      if (pl.online || r.players.some(p => p.online && (p === pl || p.name === pl.name))) return;
+      if (!r.players.some(p => p.online)) return;
+      pl.lostSaid = true;
+      notice(r, closed === true ? `${pl.name} a quitté la partie.` : `${pl.name} a perdu la connexion.`);
+    }, 8000);
+  };
   return { message, close };
 }
 
@@ -3172,6 +3312,8 @@ function onNet(m) {
     if (V && isP(V.game)) return renderPartyChat();
     if (!chatOpen && !m.mine) unread++;
     renderChat();
+  } else if (m.t === 'notice') {
+    toast(clean(m.text, 120));
   } else if (m.t === 'pdraw') {
     if (typeof dessinOnDraw === 'function') dessinOnDraw(m);
   } else if (m.t === 'nogame') {
@@ -3451,6 +3593,20 @@ function renderOver() {
 }
 
 function flash(m) { $('#status').textContent = m; }
+let toastTimer = 0;
+function toast(m) {
+  const t = $('#toast'); if (!t || !m) return;
+  t.textContent = m; t.hidden = false; t.classList.remove('show'); void t.offsetWidth; t.classList.add('show');
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => { t.classList.remove('show'); t.hidden = true; }, 4500);
+}
+// Page fermée : on prévient tout de suite les autres joueurs
+window.addEventListener('pagehide', () => {
+  if (mode !== 'net' || localOnly) return;
+  try {
+    if (localHub && TRANSPORT === 'relay') localHub.message(JSON.stringify({ t: 'leave' }));
+    else if (TRANSPORT === 'relay' && relaySend) relaySend({ t: 'away' });
+  } catch (e) {}
+});
 function netMsg(m) { flash(m); if (!$('#lobby').hidden) $('#lobmsg').textContent = m; }
 
 // Horloge : chrono, fin des annonces, bulles
@@ -3518,7 +3674,7 @@ document.addEventListener('click', e => {
     if (!myTurn()) return;
     const id = +t.dataset.id, k = sel.indexOf(id);
     if (k >= 0) sel.splice(k, 1);
-    else { if (sel.length && C(sel[0]).r !== C(id).r) sel = []; sel.push(id); }
+    else { if (sel.length && (C(sel[0]).r !== C(id).r || V.va === 'classic')) sel = []; sel.push(id); }
     return render();
   }
   if (t.id === 'play') { if (!myTurn() || !sel.length) return; const ids = sel.slice(); sel = []; send({ a: 'play', ids }); return render(); }
@@ -3936,10 +4092,11 @@ PARTY_UI.quiz = {
   solo: true,
   cfgHTML: () => `<div class="grid2"><div class="row"><label for="l-qtime">Temps par question</label><select id="l-qtime"><option value="10">10 s</option><option value="15">15 s</option><option value="20">20 s</option></select></div>
     <div class="row"><label for="l-qfmt">Type de questions</label><select id="l-qfmt">${Object.entries(QFMT).map(([k, n]) => `<option value="${k}">${n}</option>`).join('')}</select></div>
+    <div class="row"><label for="l-qlvl">Difficulté</label><select id="l-qlvl">${[['1', 'Débutant'], ['2', 'Intermédiaire'], ['3', 'Expert'], ['mix', 'Mélange']].map(([k, n]) => `<option value="${k}">${n}</option>`).join('')}</select></div>
     <div class="row"><label for="l-qcat">Thème</label><select id="l-qcat">${Object.entries(QCATS).map(([k, n]) => `<option value="${k}">${n}</option>`).join('')}</select></div></div>`,
-  fillCfg: c => { $('#l-qtime').value = c.time || 15; $('#l-qcat').value = c.cat || 'all'; $('#l-qfmt').value = c.fmt || 'mix'; },
-  readCfg: () => ({ time: +$('#l-qtime').value, cat: $('#l-qcat').value, fmt: $('#l-qfmt').value }),
-  cfgText: c => `${QFMT[c.fmt] || 'Mélange'}, ${c.time} s par question, thème : ${QCATS[c.cat] || 'Tout'}.`,
+  fillCfg: c => { $('#l-qtime').value = c.time || 15; $('#l-qcat').value = c.cat || 'all'; $('#l-qfmt').value = c.fmt || 'mix'; $('#l-qlvl').value = c.lvl || 'mix'; },
+  readCfg: () => ({ time: +$('#l-qtime').value, cat: $('#l-qcat').value, fmt: $('#l-qfmt').value, lvl: $('#l-qlvl').value }),
+  cfgText: c => `${QFMT[c.fmt] || 'Mélange'}, niveau ${({ 1: 'débutant', 2: 'intermédiaire', 3: 'expert' })[c.lvl] || 'mélangé'}, ${c.time} s par question, thème : ${QCATS[c.cat] || 'Tout'}.`,
   rules: `<p>10 questions de culture générale. Quatre types de questions : <b>choix multiple</b>, <b>photos</b> (qui est-ce ? quel monument ? quel drapeau ?), <b>images emojis</b> à décoder et <b>réponse écrite</b> (les petites fautes d’orthographe sont acceptées).</p>
     <ul><li>Bonne réponse : <b>de 5 à 10 points</b>. Plus tu réponds vite, plus tu gagnes. Le maximum est donc 100.</li>
     <li>Mauvaise réponse : <b>−5 points</b>. Ton score peut passer dans le négatif ! Si tu n’es pas sûr, tu peux ne rien répondre (0 point).</li>
@@ -4225,5 +4382,6 @@ window.claude?.hot?.ready ? window.claude.hot.ready(boot) : boot(window.claude?.
 }
 
 </script>
+<div id="toast" role="status" aria-live="polite" hidden></div>
 </body>
 </html>

@@ -417,6 +417,8 @@ function onNet(m) {
     if (V && isP(V.game)) return renderPartyChat();
     if (!chatOpen && !m.mine) unread++;
     renderChat();
+  } else if (m.t === 'notice') {
+    toast(clean(m.text, 120));
   } else if (m.t === 'pdraw') {
     if (typeof dessinOnDraw === 'function') dessinOnDraw(m);
   } else if (m.t === 'nogame') {
@@ -696,6 +698,20 @@ function renderOver() {
 }
 
 function flash(m) { $('#status').textContent = m; }
+let toastTimer = 0;
+function toast(m) {
+  const t = $('#toast'); if (!t || !m) return;
+  t.textContent = m; t.hidden = false; t.classList.remove('show'); void t.offsetWidth; t.classList.add('show');
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => { t.classList.remove('show'); t.hidden = true; }, 4500);
+}
+// Page fermée : on prévient tout de suite les autres joueurs
+window.addEventListener('pagehide', () => {
+  if (mode !== 'net' || localOnly) return;
+  try {
+    if (localHub && TRANSPORT === 'relay') localHub.message(JSON.stringify({ t: 'leave' }));
+    else if (TRANSPORT === 'relay' && relaySend) relaySend({ t: 'away' });
+  } catch (e) {}
+});
 function netMsg(m) { flash(m); if (!$('#lobby').hidden) $('#lobmsg').textContent = m; }
 
 // Horloge : chrono, fin des annonces, bulles
@@ -763,7 +779,7 @@ document.addEventListener('click', e => {
     if (!myTurn()) return;
     const id = +t.dataset.id, k = sel.indexOf(id);
     if (k >= 0) sel.splice(k, 1);
-    else { if (sel.length && C(sel[0]).r !== C(id).r) sel = []; sel.push(id); }
+    else { if (sel.length && (C(sel[0]).r !== C(id).r || V.va === 'classic')) sel = []; sel.push(id); }
     return render();
   }
   if (t.id === 'play') { if (!myTurn() || !sel.length) return; const ids = sel.slice(); sel = []; send({ a: 'play', ids }); return render(); }

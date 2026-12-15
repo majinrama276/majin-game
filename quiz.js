@@ -1,6 +1,7 @@
 // Majin Game · Quiz culture G : 10 questions, jusqu'à 10 points chacune (plus tu es rapide, plus tu gagnes), −5 si faux
 (function (P) {
 const { now, shuffle, norm, clean } = P.util;
+const LVL = { mix: 'Mélange', 1: 'Débutant', 2: 'Intermédiaire', 3: 'Expert' };
 const FMT = { mix: 'Mélange', qcm: 'Choix multiple', photo: 'Photos', img: 'Images emojis', txt: 'Réponse écrite' };
 const strip = h => String(h || '').replace(/<[^>]*>/g, '').replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#039;|&#39;/g, "'").replace(/\s+/g, ' ').trim().slice(0, 120);
 // Cherche la photo principale de chaque article Wikipédia, puis son auteur et sa licence sur Wikimedia Commons
@@ -40,13 +41,22 @@ class QuizRoom extends P.PartyRoom {
   get min() { return 1; }
   get max() { return 12; }
   get minMsg() { return 'Il faut au moins 1 joueur.'; }
-  cleanCfg(c) { return { time: [10, 15, 20].includes(+c.time) ? +c.time : 15, cat: P.QUIZ_CATS[c.cat] ? c.cat : 'all', fmt: FMT[c.fmt] ? c.fmt : 'mix' }; }
+  cleanCfg(c) { return { time: [10, 15, 20].includes(+c.time) ? +c.time : 15, cat: P.QUIZ_CATS[c.cat] ? c.cat : 'all', fmt: FMT[c.fmt] ? c.fmt : 'mix', lvl: LVL[c.lvl] ? String(c.lvl) : 'mix' }; }
   pool(kind, n) {
     const cat = this.cfg.cat, src = kind === 'qcm' ? P.QUIZ : kind === 'img' ? P.QUIZ_IMG : kind === 'photo' ? P.QUIZ_PHOTO : P.QUIZ_TXT;
-    let ids = src.map((q, i) => i).filter(i => cat === 'all' || src[i][0] === cat);
-    let fresh = ids.filter(i => !this.used.has(kind + i));
-    if (fresh.length < n) { ids.forEach(i => this.used.delete(kind + i)); fresh = ids; }
-    return shuffle(fresh.slice()).slice(0, n).map(i => {
+    const lv = (P.QUIZ_LV && P.QUIZ_LV[kind]) || [], want = this.cfg.lvl;
+    const all = src.map((q, i) => i).filter(i => cat === 'all' || src[i][0] === cat);
+    // Niveau choisi d'abord ; s'il manque des questions, on complète avec le niveau le plus proche
+    const near = want === 'mix' ? [null] : want === '1' ? ['1', '2', '3'] : want === '3' ? ['3', '2', '1'] : ['2', '1', '3'];
+    const picked = [];
+    for (const l of near) {
+      if (picked.length >= n) break;
+      const ids = all.filter(i => !l || String(lv[i] || 1) === l);
+      let fresh = ids.filter(i => !this.used.has(kind + i));
+      if (fresh.length < n - picked.length && l === near[0]) { ids.forEach(i => this.used.delete(kind + i)); fresh = ids; }
+      picked.push(...shuffle(fresh.slice()).slice(0, n - picked.length));
+    }
+    return picked.map(i => {
       this.used.add(kind + i);
       const q = src[i];
       if (kind === 'qcm') { const o = shuffle(q.slice(2)); return { t: 'qcm', c: q[0], q: q[1], o, k: o.indexOf(q[2]) }; }
@@ -124,4 +134,5 @@ class QuizRoom extends P.PartyRoom {
 }
 P.games.quiz = QuizRoom;
 P.QUIZ_FMT = FMT;
+P.QUIZ_LVLS = LVL;
 })(typeof module !== 'undefined' && module.exports ? require('./party.js') : window.MajinParty);

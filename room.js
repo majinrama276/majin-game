@@ -203,6 +203,11 @@ class Room {
 
 
 // ---------- Connexions (serveur WebSocket ou hôte dans le navigateur) ----------
+// Message à tous les joueurs (arrivées, départs)
+function notice(room, text, but) {
+  for (const p of room.players) if (p.online && p !== but) send(p.ws, { t: 'notice', text });
+  for (const p of room.players) if (p.online && p !== but) send(p.ws, { t: 'chat', n: '★', text, mine: 0, ch: 'village' });
+}
 // conn : { readyState, send(texte), close() }
 function connect(ws, opts = {}) {
   let room = null, me = null;
@@ -215,7 +220,7 @@ function connect(ws, opts = {}) {
     let m; try { m = JSON.parse(raw); } catch (e) { return; }
     if (!m || typeof m !== 'object') return;
     if (m.t === 'create' || m.t === 'join') {
-      if (room && me) room.leave(me, true);
+      if (room && me) { const r = room, n = me.name; room.leave(me, true); notice(r, `${n} a quitté la partie.`); }
       const name = clean(m.name, 16) || 'Joueur';
       if (m.t === 'create') {
         if (rooms.size >= 500) return send(ws, { t: 'error', msg: 'Trop de parties en cours, réessaie plus tard.' });
@@ -227,10 +232,11 @@ function connect(ws, opts = {}) {
       }
       // Retour d'un joueur (rechargement de la page, téléphone en veille)
       me = m.pid && room.players.find(p => p.pid === m.pid);
-      if (me) { if (me.ws && me.ws !== ws) { try { me.ws.close(); } catch (e) {} } me.ws = ws; me.online = true; me.goneAt = 0; me.name = name; }
+      if (me) { if (me.ws && me.ws !== ws) { try { me.ws.close(); } catch (e) {} } me.ws = ws; me.online = true; me.goneAt = 0; me.name = name; if (me.lostSaid) { me.lostSaid = false; notice(room, `${name} est de retour.`, me); } }
       else {
         if (room.players.filter(p => p.online).length >= 12) { room = null; return send(ws, { t: 'error', msg: 'Ce salon est plein.' }); }
         me = { pid: rid(16), name, ws, online: true, owner: !room.players.some(p => p.owner && p.online) };
+        if (room.players.some(p => p.online)) notice(room, `${name} a rejoint la partie.`);
         room.players.push(me);
       }
       const back = room.seatOf(me.pid);
@@ -246,9 +252,21 @@ function connect(ws, opts = {}) {
     if (m.t === 'start' && me.owner && (!room.st || room.st.phase === 'over')) { if (!room.start()) send(ws, { t: 'error', msg: room.minMsg ? room.minMsg : room.game === 'moon' ? 'Il faut au moins 5 joueurs (ajoute des robots).' : 'Il faut au moins 2 joueurs (ajoute des robots).' }); room.lobby(); return; }
     if (m.t === 'act') return room.act(room.seatOf(me.pid), m.a);
     if (m.t === 'chat') return room.chat(me, m.text, m.ch);
-    if (m.t === 'leave') { room.leave(me, true); room = null; me = null; }
+    if (m.t === 'leave') { const r = room, n = me.name; room.leave(me, true); notice(r, `${n} a quitté la partie.`); room = null; me = null; return; }
+    if (m.t === 'away') return close(true);
   };
-  const close = () => { if (room && me && me.ws === ws) room.leave(me, false); };
+  // Connexion perdue : on prévient les autres si le joueur ne revient pas vite
+  const close = closed => {
+    if (!(room && me && me.ws === ws)) return;
+    const r = room, pl = me;
+    r.leave(pl, false);
+    setTimeout(() => {
+      if (pl.online || r.players.some(p => p.online && (p === pl || p.name === pl.name))) return;
+      if (!r.players.some(p => p.online)) return;
+      pl.lostSaid = true;
+      notice(r, closed === true ? `${pl.name} a quitté la partie.` : `${pl.name} a perdu la connexion.`);
+    }, 8000);
+  };
   return { message, close };
 }
 

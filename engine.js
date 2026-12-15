@@ -120,6 +120,7 @@ const E = (() => {
     const hand = st.players[p].hand;
     const cards = ids.map(id => hand.find(c => c.id === id));
     if (!cards.length || cards.some(c => !c)) return 'Choisis au moins une carte.';
+    if (st.variant === 'classic' && cards.length > 1) return 'En Classique, on pose une seule carte à la fois (pas de doubles).';
     if (cards.some(c => c.r !== cards[0].r)) return 'On ne peut poser ensemble que des cartes de même valeur.';
     if (!canStart(st, cards[0])) return st.pending ? 'Tu dois contrer ou prendre les cartes.' : `${label(cards[0])} ne peut pas être posé ici.`;
     if (cards[0].r === '8' && cards.length === hand.length) return 'On ne finit jamais avec un 8.';
@@ -271,7 +272,7 @@ const E = (() => {
       const group = byRank[r];
       const first = group.find(c => canStart(st, c));
       if (!first) continue;
-      let set = r === '8' ? [first] : [first, ...group.filter(c => c !== first)];
+      let set = r === '8' || st.variant === 'classic' ? [first] : [first, ...group.filter(c => c !== first)];
       if (r === '8' && hand.length === 1) continue;
       const rest = hand.filter(c => !set.includes(c));
       let sc = set.length * 10;

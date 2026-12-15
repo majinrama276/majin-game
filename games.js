@@ -2,6 +2,7 @@
 const P = require('./party.js');
 require('./intrus.js');
 require('./quiz-data.js');
+require('./quiz-levels.js');
 require('./quiz.js');
 
 require('./pendu.js');
