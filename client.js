@@ -697,6 +697,15 @@ function renderOver() {
   $('#overwait').hidden = !(mode === 'net' && !isOwner);
 }
 
+function viewLabel() { const b = $('#h-view'); if (b) b.textContent = document.documentElement.classList.contains('mobile') ? 'téléphone (passer en ordinateur)' : 'ordinateur (passer en téléphone)'; }
+document.addEventListener('click', e => {
+  if (e.target.id !== 'h-view') return;
+  const d = document.documentElement, m = !d.classList.contains('mobile');
+  d.classList.toggle('mobile', m); d.classList.toggle('pc', !m);
+  try { localStorage.setItem('majin-view', m ? 'mobile' : 'pc'); } catch (x) {}
+  viewLabel();
+});
+setTimeout(viewLabel, 0);
 function flash(m) { $('#status').textContent = m; }
 let toastTimer = 0;
 function toast(m) {

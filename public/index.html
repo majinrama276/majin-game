@@ -1,6 +1,9 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
+<script>(function(){var d=document.documentElement,f=null;try{f=localStorage.getItem('majin-view')}catch(e){}
+var m=f?f==='mobile':(/Android|iPhone|iPod|Mobile|Windows Phone/i.test(navigator.userAgent)||(matchMedia('(pointer:coarse)').matches&&Math.min(screen.width,screen.height)<=820));
+d.classList.add(m?'mobile':'pc');})();</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Majin Game</title>
@@ -391,6 +394,43 @@ body.moon h1 small{color:#cfd8ff}
 @media (max-width:520px){.iteams{grid-template-columns:1fr}.icard{aspect-ratio:1/1;border-radius:7px;border-width:2px}.icform{grid-template-columns:1fr auto}.icard .iw{font-size:9px;letter-spacing:0;overflow-wrap:normal}.icard .iw.long{font-size:7.5px}.icform .go{grid-column:1/-1}}
 #toast{position:fixed;left:50%;top:14px;transform:translate(-50%,-20px);opacity:0;z-index:200;background:#0b1430;color:#fff;border:1px solid #ffd25a;padding:10px 18px;border-radius:999px;font-weight:700;box-shadow:0 6px 20px #0007;transition:.3s;max-width:92vw;text-align:center}
 #toast.show{opacity:1;transform:translate(-50%,0)}
+
+/* ---------- Interface ordinateur / téléphone ---------- */
+.mobile #opps{flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;gap:6px;padding-bottom:4px;scrollbar-width:none}
+.mobile #opps::-webkit-scrollbar{display:none}
+.mobile .opp{flex:0 0 auto;min-width:84px;padding:5px 8px 6px;font-size:13px}
+.mobile .fan{height:34px;padding-left:14px}.mobile .fan .card{margin-left:-14px;width:24px!important;height:34px!important;min-width:0}
+.mobile #center{padding:4px 0;gap:12px}
+.mobile #me{position:sticky;bottom:0;z-index:5;background:linear-gradient(#0a2a1cee,#021a10f5);backdrop-filter:blur(4px)}
+.pc main{max-width:1240px}
+
+.linkbtn{background:none;border:0;padding:0;color:var(--felt2);font-weight:800;text-decoration:underline;cursor:pointer}
+.hview{font-size:13px;opacity:.8;margin-top:6px!important}
+.htag{margin:0!important;opacity:.75;font-weight:600}
+.hsec .modes{margin-bottom:4px}
+.pc #home{background:radial-gradient(ellipse at 30% 0%,#0f6b45 0%,#053d27 45%,#021a10 100%);padding:2vh 2vw}
+.pc #home .homebox{max-width:1240px;width:100%;max-height:96vh;padding:30px 36px;display:grid;grid-template-columns:minmax(0,1fr) 330px;grid-template-areas:"brand brand" "games name" "games join" "games .";grid-template-rows:auto auto auto 1fr;gap:12px 32px;align-items:start}
+.pc .hbrand{grid-area:brand;display:flex;align-items:baseline;gap:18px;border-bottom:2px solid #0b5a3a22;padding-bottom:12px}
+.pc .hbrand .brand{font-size:46px!important;margin:0}
+.pc .hname{grid-area:name}.pc .hjoin{grid-area:join}
+.pc .hname,.pc .hjoin{background:#fff;border-radius:16px;padding:16px 18px;box-shadow:0 2px 0 #0002}
+.pc .hjoin .sep{margin-top:0}
+.pc .hgames{grid-area:games;display:grid;grid-template-columns:1fr 1fr;gap:6px 22px}
+.pc .hsec.wide,.pc .hsoon{grid-column:1/-1}
+.pc #partytiles{grid-template-columns:repeat(4,1fr)}
+.pc .mode{min-height:120px;padding:18px 20px;transition:transform .15s,box-shadow .15s;cursor:pointer}
+.pc .mode:hover{transform:translateY(-4px);box-shadow:0 10px 18px #0004}
+.pc .mode b{font-size:24px}
+.pc #lobby .box,.pc #modedlg .box{max-width:640px}
+.mobile #home{padding:0;place-items:stretch}
+.mobile #home .homebox{max-width:none;max-height:none;height:100%;border-radius:0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:6px}
+.mobile .hbrand .brand{margin:0 0 2px}.mobile .htag{font-size:14px;margin-bottom:6px!important}
+.mobile .hgames .modes{grid-template-columns:1fr 1fr}
+.mobile .hgames .mode.mn,.mobile .hgames .mode.in{grid-column:1/-1}
+.mobile .mode{min-height:88px;padding:14px}.mobile .mode b{font-size:19px}.mobile .mode span{font-size:13px}
+.mobile .hbrand{order:0}.mobile .hname{order:1}.mobile .hjoin{order:2;background:#fff;border-radius:14px;padding:10px 12px;margin:4px 0}.mobile .hgames{order:3}.mobile .hjoin .sep{margin:0 0 6px}.mobile .hjoin #h-online:empty{display:none}.mobile .hview{text-align:center}
+.mobile button,.mobile .go{min-height:44px}
+.mobile input,.mobile select{font-size:16px}
 </style>
 </head>
 <body>
@@ -463,33 +503,38 @@ body.moon h1 small{color:#cfd8ff}
   <button class="link" id="setupback">Retour</button>
 </div></div>
 
-<div class="dlg" id="home" hidden><div class="box">
-  <h2 class="brand">Majin <b>Game</b></h2>
-  <div class="row"><label for="h-name">Ton prénom</label><input id="h-name" maxlength="16" autocomplete="nickname"></div>
-  <h3 class="sect">8 Américain</h3>
+<div class="dlg" id="home" hidden><div class="box homebox">
+  <div class="hbrand"><h2 class="brand">Majin <b>Game</b></h2><p class="htag">Des jeux à plusieurs, en ligne avec un simple code.</p></div>
+  <div class="hname"><div class="row"><label for="h-name">Ton prénom</label><input id="h-name" maxlength="16" autocomplete="nickname"></div></div>
+  <div class="hgames">
+  <section class="hsec"><h3 class="sect">8 Américain</h3>
   <div class="modes">
     <button class="mode" data-v="classic"><b>Classique</b><span>32 cartes, du 7 à l’As, sans doubles</span></button>
     <button class="mode ex" data-v="extreme"><b>Extrême</b><span>54 cartes, jokers et cartes spéciales</span></button>
-  </div>
-  <h3 class="sect">Moon</h3>
+  </div></section>
+  <section class="hsec"><h3 class="sect">Moon</h3>
   <div class="modes">
     <button class="mode mn" data-game="moon"><b>Moon</b><span>5 à 18 joueurs. La nuit, les Tueurs frappent ; le jour, le village vote.</span></button>
-  </div>
-  <h3 class="sect">Jeux de soirée</h3>
+  </div></section>
+  <section class="hsec wide"><h3 class="sect">Jeux de soirée</h3>
   <div class="modes" id="partytiles">
     <button class="mode pa" data-game="quiz"><b>Quiz culture G</b><span>Photos, QCM et réponses écrites, 4 niveaux. Sur 100.</span></button>
     <button class="mode pa" data-game="pendu"><b>Pendu</b><span>Lettres, mots entiers et points. Seul ou à plusieurs.</span></button>
     <button class="mode pa" data-game="dessin"><b>Dessine et devine</b><span>L’un dessine, les autres devinent. 2 à 12 joueurs.</span></button>
     <button class="mode pa" data-game="intrus"><b>L’Intrus</b><span>Mot secret, imposteurs et fantôme. 3 à 12 joueurs.</span></button>
-  </div>
-  <h3 class="sect">Jeux d’équipe</h3>
+  </div></section>
+  <section class="hsec"><h3 class="sect">Jeux d’équipe</h3>
   <div class="modes">
     <button class="mode in" data-game="indics"><b>Les Indics</b><span>Vert contre Rouge : indices, mots secrets et une Taupe. 4 à 16 joueurs.</span></button>
+  </div></section>
+  <p class="note hsoon">D’autres jeux arriveront bientôt.</p>
   </div>
-  <p class="note">D’autres jeux arriveront bientôt.</p>
+  <div class="hjoin">
   <div class="sep">Tu as un code ?</div>
   <div class="joinrow"><input id="h-code" maxlength="4" placeholder="Code" autocapitalize="characters" autocomplete="off" aria-label="Code de la partie"><button class="go alt" id="h-join">Rejoindre</button></div>
   <p id="h-online" class="note" role="status"></p>
+  <p class="hview">Affichage : <button type="button" class="linkbtn" id="h-view"></button></p>
+  </div>
 </div></div>
 
 <div class="dlg" id="modedlg" hidden><div class="box">
@@ -3666,6 +3711,15 @@ function renderOver() {
   $('#overwait').hidden = !(mode === 'net' && !isOwner);
 }
 
+function viewLabel() { const b = $('#h-view'); if (b) b.textContent = document.documentElement.classList.contains('mobile') ? 'téléphone (passer en ordinateur)' : 'ordinateur (passer en téléphone)'; }
+document.addEventListener('click', e => {
+  if (e.target.id !== 'h-view') return;
+  const d = document.documentElement, m = !d.classList.contains('mobile');
+  d.classList.toggle('mobile', m); d.classList.toggle('pc', !m);
+  try { localStorage.setItem('majin-view', m ? 'mobile' : 'pc'); } catch (x) {}
+  viewLabel();
+});
+setTimeout(viewLabel, 0);
 function flash(m) { $('#status').textContent = m; }
 let toastTimer = 0;
 function toast(m) {
