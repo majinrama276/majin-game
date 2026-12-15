@@ -224,9 +224,14 @@ function joinHost(hello) {
   if (!window.Peer) return homeMsg('Le jeu en ligne n’a pas pu se charger. Vérifie ta connexion.');
   const p = peer = new Peer(peerOpts());
   let opened = false;
+  setTimeout(() => { if (peer === p && !p.open && mode !== 'net') { dropPeer(); homeMsg('Le service de connexion ne répond pas. Réessaie dans un instant.'); } }, 12000);
   p.on('open', () => {
     const conn = hostConn = p.connect(PEER_PREFIX + String(hello.code).toLowerCase(), { reliable: true });
-    setTimeout(() => { if (!opened && peer === p) lost(); }, 15000);
+    setTimeout(() => {
+      if (opened || peer !== p) return;
+      if (mode === 'net') return lost();
+      dropPeer(); homeMsg('La partie existe, mais la connexion directe avec l’hôte n’a pas pu s’établir (réseau trop strict, souvent en 4G). Essayez tous les deux sur le même Wi-Fi.');
+    }, 15000);
     conn.on('open', () => { opened = true; lostTries = 0; conn.send(JSON.stringify(joinMsg)); });
     conn.on('data', d => { let m; try { m = typeof d === 'string' ? JSON.parse(d) : d; } catch (e) { return; } onNet(m); });
     conn.on('close', () => { if (peer === p) lost(); });
