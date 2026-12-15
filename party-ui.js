@@ -4,12 +4,32 @@
 const PARTY_UI = {};
 let pState = {}; // état local de l'écran du jeu (sélection, saisie…)
 let pLastKey = '';
+// Réglage « nombre de manches » : choix rapides ou nombre personnalisé
+function roundsField(id, label, opts, max) {
+  return `<div class="row"><label for="${id}">${label}</label><div class="rsel"><select id="${id}">${opts.map(o => `<option value="${o}">${o}</option>`).join('')}<option value="c">Personnalisé…</option></select><input type="number" id="${id}-c" min="1" max="${max}" inputmode="numeric" placeholder="1 à ${max}" hidden aria-label="${label} (personnalisé)"></div></div>`;
+}
+function fillRounds(id, v, opts) {
+  const s = $('#' + id), c = $('#' + id + '-c'); if (!s) return;
+  if (opts.includes(+v)) { s.value = String(v); c.hidden = true; } else { s.value = 'c'; c.hidden = false; c.value = v; }
+}
+function readRounds(id, max, d) {
+  const s = $('#' + id); if (!s) return d;
+  const n = s.value === 'c' ? +$('#' + id + '-c').value : +s.value;
+  return Math.max(1, Math.min(max, Math.round(n) || d));
+}
+document.addEventListener('change', e => {
+  const s = e.target;
+  if (s.tagName === 'SELECT' && s.parentElement && s.parentElement.classList.contains('rsel')) {
+    const c = document.getElementById(s.id + '-c'); c.hidden = s.value !== 'c';
+    if (s.value === 'c' && !c.value) { c.value = c.max > 12 ? 7 : 4; c.focus(); }
+  }
+}, true);
 function renderParty() {
   const v = V, ui = PARTY_UI[v.game];
   document.body.classList.add('moon');
   $('#partyview').hidden = false; $('#moonview').hidden = true;
   $('#partyview').dataset.g = v.game;
-  $('#gamename').textContent = VNAME[v.game] || '';
+  $('#gamename').textContent = (VNAME[v.game] || '') + (v.set && v.set.of > 1 ? ` · Manche ${v.set.n} / ${v.set.of}` : '');
   const key = v.game + '|' + v.ph + '|' + (v.round || '') + '|' + (v.q || '') + '|' + (v.turn ?? '');
   if (key !== pLastKey) { pLastKey = key; pState = {}; }
   const [t1, t2] = ui.title(v);
@@ -22,7 +42,9 @@ function renderParty() {
   const order = v.pl.map((p, i) => i).sort((a, b) => v.pl[b].sc - v.pl[a].sc);
   $('#pscore').innerHTML = order.map(i => `<li class="${i === me ? 'mine' : ''} ${v.pl[i].on ? '' : 'off'}"><span>${esc(v.pl[i].n)}</span><b>${v.pl[i].sc}</b></li>`).join('');
   $('#plog').innerHTML = (v.log || []).slice().reverse().map(l => `<li>${esc(l)}</li>`).join('');
-  $('#pover').innerHTML = v.ph === 'over' ? `<div class="row2">${isOwner ? '<button class="go" id="pagain">Rejouer</button>' : '<p>En attente de l’hôte pour rejouer…</p>'}<button class="go alt" id="pmenu">Menu</button></div>` : '';
+  const nextSet = v.set && v.set.next > 0;
+  $('#pover').innerHTML = v.ph === 'over' ? (nextSet ? `<p class="pnext">Manche ${v.set.n + 1} / ${v.set.of} dans quelques secondes… Les points s’additionnent.</p>` : `<div class="row2">${isOwner ? '<button class="go" id="pagain">Rejouer</button>' : '<p>En attente de l’hôte pour rejouer…</p>'}<button class="go alt" id="pmenu">Menu</button></div>`) : '';
+  if (me < 0 && v.ph !== 'over') $('#psub').textContent = 'Tu regardes la partie : tu joueras à la prochaine manche.';
   renderPartyChat(); renderPartyTime();
 }
 function renderPartyChat() {

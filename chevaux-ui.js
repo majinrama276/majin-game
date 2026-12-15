@@ -53,11 +53,11 @@ function cvBoard(v) {
 }
 PARTY_UI.chevaux = {
   solo: true, soloLabel: 'Jouer contre des robots',
-  cfgHTML: () => `<div class="grid2"><div class="row"><label for="l-cvbots">Robots</label><select id="l-cvbots"><option value="auto">Automatique</option><option value="0">Aucun</option><option value="1">1 robot</option><option value="2">2 robots</option><option value="3">3 robots</option></select></div>
+  cfgHTML: () => `${roundsField('l-sets', 'Nombre de manches', [1, 3, 5, 10], 20)}<div class="grid2"><div class="row"><label for="l-cvbots">Robots</label><select id="l-cvbots"><option value="auto">Automatique</option><option value="0">Aucun</option><option value="1">1 robot</option><option value="2">2 robots</option><option value="3">3 robots</option></select></div>
     <div class="row"><label for="l-cvh">Chevaux par écurie</label><select id="l-cvh"><option value="4">4 (partie complète)</option><option value="2">2 (partie rapide)</option></select></div>
     <div class="row"><label for="l-cvt">Temps par tour</label><select id="l-cvt"><option value="10">10 s</option><option value="20">20 s</option><option value="30">30 s</option></select></div></div>`,
-  fillCfg: c => { $('#l-cvbots').value = c.bots || 'auto'; $('#l-cvh').value = c.horses || 4; $('#l-cvt').value = c.time || 20; },
-  readCfg: () => ({ bots: $('#l-cvbots').value, horses: +$('#l-cvh').value, time: +$('#l-cvt').value }),
+  fillCfg: c => { fillRounds('l-sets', c.sets || 1, [1, 3, 5, 10]); $('#l-cvbots').value = c.bots || 'auto'; $('#l-cvh').value = c.horses || 4; $('#l-cvt').value = c.time || 20; },
+  readCfg: () => ({ sets: readRounds('l-sets', 20, 1), bots: $('#l-cvbots').value, horses: +$('#l-cvh').value, time: +$('#l-cvt').value }),
   cfgText: c => `${c.horses} chevaux par écurie, robots : ${c.bots === 'auto' ? 'automatique (3 si tu es seul)' : c.bots}.`,
   rules: `<p>Chaque joueur a une écurie de chevaux de sa couleur. Le premier à rentrer tous ses chevaux dans son couloir d’arrivée gagne.</p>
     <ul><li>Lance le dé à ton tour. Il faut un <b>6</b> pour sortir un cheval de l’écurie sur sa case de départ (la flèche de ta couleur).</li>

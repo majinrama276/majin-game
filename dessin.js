@@ -20,7 +20,7 @@ class DessinRoom extends P.PartyRoom {
   get min() { return 2; }
   get max() { return 12; }
   get minMsg() { return 'Il faut au moins 2 joueurs pour Dessine et devine.'; }
-  cleanCfg(c) { return { rounds: [1, 2, 3].includes(+c.rounds) ? +c.rounds : 2, time: [60, 80, 100].includes(+c.time) ? +c.time : 80 }; }
+  cleanCfg(c) { return { rounds: P.util.clampN(c.rounds, 10, 2), time: [60, 80, 100].includes(+c.time) ? +c.time : 80 }; }
   begin() {
     const st = this.st, n = this.seats.length;
     st.order = shuffle(this.seats.map((s, i) => i)); st.k = -1; st.total = n * this.cfg.rounds; st.pts = this.seats.map(() => 0);

@@ -556,6 +556,44 @@ body:has(#partyview[data-g="dessin"]:not([hidden])) header h1{text-shadow:0 2px 
 body:has(#partyview[data-g="dessin"]:not([hidden])) header .tb{background:#0004}
 #partyview[data-g="intrus"] .wcard{background:linear-gradient(160deg,#f7e7b0,#d4af37);box-shadow:0 8px 24px #0009,0 0 0 3px #2a0f22 inset}
 #partyview[data-g="quiz"] .qcard{box-shadow:0 0 0 3px #ffd25a,0 10px 30px #ff4fd855}
+.rsel{display:flex;gap:6px}.rsel select{flex:1}.rsel input{width:90px}
+.pnext{font-weight:800;color:#ffd25a;text-align:center;margin:8px 0}
+
+/* ---------- Avatars, son, joueurs connectés, soirée, thème clair / sombre ---------- */
+.avlab{margin:8px 0 4px!important;font-weight:700;font-size:14px}
+.avrow{display:flex;flex-wrap:wrap;gap:4px}
+.av{width:36px;height:36px;min-height:0!important;padding:0;border-radius:10px;border:2px solid transparent;background:#0000000d;font-size:20px;line-height:1;display:grid;place-items:center}
+.av.on{border-color:#ff8a3d;background:#ff8a3d33;transform:scale(1.08)}
+.tb.off{opacity:.6;text-decoration:line-through}
+.hlive{display:flex;align-items:center;gap:8px;font-weight:800;font-size:14px;margin:8px 0 0!important}
+.hlive i{width:10px;height:10px;border-radius:50%;background:#2fd06b;box-shadow:0 0 0 0 #2fd06b88;animation:livep 1.6s infinite}
+@keyframes livep{70%{box-shadow:0 0 0 8px #2fd06b00}100%{box-shadow:0 0 0 0 #2fd06b00}}
+.hsoiree{font-size:13px;margin:6px 0 0!important}.hsoiree:empty{display:none}
+ol.soiree{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:6px;max-height:50vh;overflow:auto}
+ol.soiree li{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;background:#7a2d5e14;border-radius:10px;padding:8px 12px}
+ol.soiree li b{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,#ff8a3d,#d81f44);color:#fff}
+ol.soiree li:first-child b{background:linear-gradient(135deg,#ffd25a,#e0a200)}
+ol.soiree li.empty{display:block;opacity:.7}
+#soireedlg .box{background:linear-gradient(170deg,#fff8ee,#fdebd6);color:#2a163f}
+#soireedlg h2{color:#7a2d5e}
+/* Thème sombre des menus */
+html.dark #modedlg .box,html.dark #lobby .box,html.dark #setup .box,html.dark #soireedlg .box{background:linear-gradient(170deg,#2a1d45,#160f28);color:#f3e9ff;border-color:#ffd29a44}
+html.dark #modedlg .box h2,html.dark #lobby .box h2,html.dark #setup .box h2,html.dark #soireedlg h2,html.dark #lobby .sect{color:#ffd29a}
+html.dark #modedlg input,html.dark #lobby input,html.dark #setup input,html.dark #modedlg select,html.dark #lobby select,html.dark #setup select{background:#2d2245;color:#fff;border-color:#6b4f8a!important}
+html.dark #modedlg .link,html.dark #lobby .link,html.dark #setup .link,html.dark #soireedlg .link,html.dark .linkbtn{color:#ffb98a}
+html.dark .note{color:#d9c8ef}
+html.dark ol.soiree li{background:#ffffff12}
+html.dark .hname,html.dark .hjoin{background:#241a3af0!important;color:#f3e9ff!important}
+html.dark .hname input,html.dark .hjoin input{background:#2d2245!important;color:#fff!important;border-color:#8a6bb0!important}
+html.dark .hjoin .sep{color:#ffd29a!important}html.dark .hjoin .linkbtn{color:#ffb98a!important}
+html.dark .av{background:#ffffff14}
+html.dark.mobile .hgames{background:#1d1533e8!important;color:#f3e9ff}
+html.dark.mobile .hgames .sect{color:#ffd29a}
+/* Thème clair : l'accueil sur ordinateur devient crème */
+html.light.pc #home .homebox{background:#fff8eee8!important;color:#2a163f!important;border-color:#ffd29a88!important}
+html.light.pc #home .brand{color:#2a163f!important}html.light.pc #home .sect{color:#7a2d5e!important}
+html.light.pc #home .htag,html.light.pc #home .hsoon{color:#6b4a6a!important}
+html.light.pc .hbrand{border-bottom-color:#7a2d5e22!important}
 </style>
 </head>
 <body>
@@ -602,6 +640,7 @@ body:has(#partyview[data-g="dessin"]:not([hidden])) header .tb{background:#0004}
 <circle cx="32" cy="32" r="30" fill="none" stroke="#f6c27a" stroke-width="2.5"/>
 </svg><h1>Majin <b>Game</b><small id="gamename"></small></h1>
   <button class="tb" id="chatbtn" hidden>Chat</button>
+  <button class="tb" id="sndbtn" aria-pressed="true">Son</button>
   <button class="tb" id="rules">Règles</button>
   <button class="tb" id="new">Menu</button>
 </header>
@@ -662,6 +701,7 @@ body:has(#partyview[data-g="dessin"]:not([hidden])) header .tb{background:#0004}
   <div class="row"><label for="f-level">Niveau des robots</label><select id="f-level"><option value="easy">Débutant</option><option value="mid">Intermédiaire</option><option value="pro">Pro</option></select></div>
   <div class="row"><label for="f-chrono">Chrono par tour</label>
     <select id="f-chrono"><option value="0">Sans chrono</option><option value="15">15 secondes</option><option value="30">30 secondes</option><option value="45">45 secondes</option><option value="60">1 minute</option></select></div>
+  <div class="row"><label for="f-sets">Nombre de manches</label><div class="rsel"><select id="f-sets"><option value="1">1</option><option value="3">3</option><option value="5">5</option><option value="10">10</option><option value="c">Personnalisé…</option></select><input type="number" id="f-sets-c" min="1" max="20" inputmode="numeric" placeholder="1 à 20" hidden aria-label="Nombre de manches (personnalisé)"></div></div>
   <label class="chk"><input type="checkbox" id="f-help"> Entourer les cartes jouables</label>
   <label class="chk"><input type="checkbox" id="f-strict"> Pénalité de 2 cartes pour un coup interdit</label>
   <button class="go" id="go">Distribuer</button>
@@ -683,7 +723,7 @@ body:has(#partyview[data-g="dessin"]:not([hidden])) header .tb{background:#0004}
 </g>
 <circle cx="32" cy="32" r="30" fill="none" stroke="#f6c27a" stroke-width="2.5"/>
 </svg><h2 class="brand">Majin <b>Game</b></h2><p class="htag">Des jeux à plusieurs, en ligne avec un simple code.</p></div>
-  <div class="hname"><div class="row"><label for="h-name">Ton prénom</label><input id="h-name" maxlength="16" autocomplete="nickname"></div></div>
+  <div class="hname"><div class="row"><label for="h-name">Ton prénom</label><input id="h-name" maxlength="16" autocomplete="nickname"></div><p class="avlab">Ton avatar</p><div class="avrow" id="h-av"></div></div>
   <div class="hgames">
   <section class="hsec"><h3 class="sect">8 Américain</h3>
   <div class="modes">
@@ -715,6 +755,9 @@ body:has(#partyview[data-g="dessin"]:not([hidden])) header .tb{background:#0004}
   <div class="sep">Tu as un code ?</div>
   <div class="joinrow"><input id="h-code" maxlength="4" placeholder="Code" autocapitalize="characters" autocomplete="off" aria-label="Code de la partie"><button class="go alt" id="h-join">Rejoindre</button></div>
   <p id="h-online" class="note" role="status"></p>
+  <p class="hlive" id="h-live" hidden></p>
+  <p class="hsoiree" id="h-soiree"></p>
+  <p class="hview">Thème : <button type="button" class="linkbtn" id="h-theme"></button></p>
   <p class="hview">Affichage : <button type="button" class="linkbtn" id="h-view"></button></p>
   </div>
 </div></div>
@@ -740,7 +783,7 @@ body:has(#partyview[data-g="dessin"]:not([hidden])) header .tb{background:#0004}
     <div id="lobmoon" hidden><div class="grid2">
       <div class="row"><label for="l-mbots">Robots en plus</label><select id="l-mbots"></select></div>
       <div class="row"><label for="l-debate">Durée du débat</label><select id="l-debate"><option value="60">1 min</option><option value="120">2 min</option><option value="180">3 min</option><option value="300">5 min</option></select></div>
-    </div><label class="chk"><input type="checkbox" id="l-reveal" checked> Montrer le rôle des morts</label></div>
+    </div><div class="row"><label for="l-msets">Nombre de manches</label><div class="rsel"><select id="l-msets"><option value="1">1</option><option value="3">3</option><option value="5">5</option><option value="10">10</option><option value="c">Personnalisé…</option></select><input type="number" id="l-msets-c" min="1" max="20" inputmode="numeric" placeholder="1 à 20" hidden aria-label="Nombre de manches (personnalisé)"></div></div><label class="chk"><input type="checkbox" id="l-reveal" checked> Montrer le rôle des morts</label></div>
     <div id="lobparty" hidden></div>
     <div id="lob8"><div class="grid2">
       <div class="row"><label for="l-bots">Robots en plus</label><select id="l-bots"><option value="0">Aucun</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option></select></div>
@@ -748,6 +791,7 @@ body:has(#partyview[data-g="dessin"]:not([hidden])) header .tb{background:#0004}
       <div class="row"><label for="l-level">Niveau robots</label><select id="l-level"><option value="easy">Débutant</option><option value="mid">Intermédiaire</option><option value="pro">Pro</option></select></div>
       <div class="row"><label for="l-chrono">Chrono</label><select id="l-chrono"><option value="0">Sans</option><option value="15">15 s</option><option value="30">30 s</option><option value="45">45 s</option><option value="60">1 min</option></select></div>
     </div>
+    <div class="row"><label for="l-sets8">Nombre de manches</label><div class="rsel"><select id="l-sets8"><option value="1">1</option><option value="3">3</option><option value="5">5</option><option value="10">10</option><option value="c">Personnalisé…</option></select><input type="number" id="l-sets8-c" min="1" max="20" inputmode="numeric" placeholder="1 à 20" hidden aria-label="Nombre de manches (personnalisé)"></div></div>
     <label class="chk"><input type="checkbox" id="l-strict"> Pénalité de 2 cartes pour un coup interdit</label></div>
     <p id="lobcount" class="note"></p>
     <button class="go" id="lobgo" disabled>Lancer la partie</button>
@@ -782,8 +826,17 @@ body:has(#partyview[data-g="dessin"]:not([hidden])) header .tb{background:#0004}
   <button class="go" id="giveok" disabled>Donner</button>
 </div></div>
 
+<div class="dlg" id="soireedlg" hidden><div class="box">
+  <h2>Classement de la soirée</h2>
+  <p class="note">Les points de tous les jeux s’additionnent : 3, 2 et 1 point pour le podium, ou les points marqués dans les jeux de soirée. Les robots ne comptent pas.</p>
+  <ol class="soiree" id="soireelist"></ol>
+  <button class="go" id="soireeclose">Fermer</button>
+  <button class="link" id="soireereset">Remettre la soirée à zéro</button>
+</div></div>
+
 <div class="dlg" id="overdlg" hidden><div class="box">
   <h2 id="overt"></h2>
+  <p id="overset" class="note" hidden></p>
   <ol id="rank"></ol>
   <p id="overwait" class="note">En attente de l’hôte pour une revanche…</p>
   <button class="go" id="again">Rejouer</button>
@@ -1265,10 +1318,12 @@ class MoonRoom {
   }
   setCfg(c) {
     const b = Math.max(0, Math.min(17, parseInt(c.bots, 10) || 0));
-    this.cfg = { bots: b, debate: [60, 120, 180, 300].includes(+c.debate) ? +c.debate : 120, reveal: c.reveal !== false };
+    this.cfg = { bots: b, debate: [60, 120, 180, 300].includes(+c.debate) ? +c.debate : 120, reveal: c.reveal !== false, sets: Math.round(+c.sets) >= 1 && Math.round(+c.sets) <= 20 ? Math.round(+c.sets) : 1 };
     this.lobby();
   }
-  start() {
+  start(keep) {
+    if (!keep) this.setNo = 1;
+    clearTimeout(this.nextTimer); this.nextTimer = null; this.nextAt = 0;
     const humans = this.players.filter(p => p.online).slice(0, 18);
     this.seats = humans.map(p => ({ k: 'remote', name: p.name, pid: p.pid }));
     for (let i = 0; i < this.cfg.bots && this.seats.length < 18; i++) this.seats.push({ k: 'bot', name: BOTS[i] });
@@ -1406,6 +1461,11 @@ class MoonRoom {
     st.phase = 'over'; st.deadline = 0;
     this.say({ village: 'Tous les Tueurs sont morts : le village gagne !', tueurs: 'Les Tueurs sont aussi nombreux que les habitants : les Tueurs gagnent !', amoureux: 'Les deux amoureux sont les derniers en vie : l’amour gagne !', personne: 'Il ne reste personne…' }[st.winner]);
     clearInterval(this.tick); this.tick = null;
+    if ((this.setNo || 1) < (this.cfg.sets || 1)) {
+      this.nextAt = now() + 15000;
+      this.say(`Manche ${(this.setNo || 1) + 1} / ${this.cfg.sets} dans 15 secondes, avec de nouveaux rôles…`);
+      this.nextTimer = setTimeout(() => { this.nextTimer = null; if (this.st && this.st.phase === 'over') { this.setNo = (this.setNo || 1) + 1; this.start(true); } }, 15000);
+    }
     this.after();
     return true;
   }
@@ -1595,7 +1655,7 @@ class MoonRoom {
     const over = st.phase === 'over', mine = me ? me.role : null;
     const showRole = i => over || i === seat || (!st.players[i].alive && this.cfg.reveal) || (mine === 'tueur' && st.players[i].role === 'tueur') || (me && !me.alive && this.cfg.reveal);
     const v = {
-      game: 'moon', me: seat, ph: st.phase, day: st.day, night: st.night, log: st.log.slice(-6), winner: st.winner,
+      game: 'moon', me: seat, ph: st.phase, set: { n: this.setNo || 1, of: this.cfg.sets || 1, next: this.nextAt ? Math.max(0, this.nextAt - t) : 0 }, day: st.day, night: st.night, log: st.log.slice(-6), winner: st.winner,
       tl: st.deadline ? Math.max(0, st.deadline - t) : null, doyen: st.doyen, comp: st.comp,
       pl: st.players.map((p, i) => ({ n: p.name, a: p.alive ? 1 : 0, r: showRole(i) ? p.role : null, b: this.isBot(i) ? 1 : 0, rd: st.ready[i] ? 1 : 0, vt: st.votes[i] != null ? 1 : 0 })),
       actor: st.actor, cands: st.phase === 'vote' ? st.cands : null, revote: st.revote,
@@ -1657,7 +1717,7 @@ class MoonRoom {
     if (!this.players.some(p => p.online)) this.emptySince = now();
     this.lobby();
   }
-  close() { clearInterval(this.tick); clearTimeout(this.botTimer); }
+  close() { clearInterval(this.tick); clearTimeout(this.botTimer); clearTimeout(this.nextTimer); }
 }
 
 const api = { MoonRoom, ROLES, compose };
@@ -1672,13 +1732,15 @@ const clean = (s, n) => String(s == null ? '' : s).replace(/[\u0000-\u001f\u007f
 const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const pick = a => a[Math.floor(Math.random() * a.length)];
 // Pour comparer des mots sans tenir compte des accents, majuscules et espaces
+// Nombre entre 1 et max (manches, questions…), sinon la valeur par défaut
+const clampN = (v, max, d) => { v = Math.round(+v); return v >= 1 && v <= max ? v : d; };
 const norm = s => clean(s, 80).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]/g, '');
 
 class PartyRoom {
   constructor(code, game) {
     this.code = code; this.game = game; this.variant = game;
     this.players = []; this.seats = []; this.st = null;
-    this.cfg = this.cleanCfg({});
+    this.cfg = this.fullCfg({}); this.setNo = 1;
     this.tick = null; this.botTimer = null; this.emptySince = 0;
     this.scores = {};
   }
@@ -1686,6 +1748,9 @@ class PartyRoom {
   get max() { return 12; }
   get minMsg() { return `Il faut au moins ${this.min} joueurs.`; }
   cleanCfg(c) { return {}; }
+  // Jeux où une « manche » est une partie complète : on enchaîne plusieurs manches et les points s'additionnent
+  get chain() { return false; }
+  fullCfg(c) { const o = this.cleanCfg(c); if (this.chain) o.sets = clampN(c.sets, 20, 1); return o; }
   seatOf(pid) { return this.seats.findIndex(s => s.pid === pid); }
   isBot(i) { return this.seats[i] && this.seats[i].k === 'bot'; }
   owner() { return this.players.find(p => p.owner); }
@@ -1694,13 +1759,17 @@ class PartyRoom {
     const players = this.players.filter(p => p.online).map(p => ({ n: p.name, o: p.owner ? 1 : 0 }));
     for (const p of this.players) send(p.ws, { t: 'lobby', code: this.code, va: this.game, game: this.game, cfg: this.cfg, players, owner: p.owner ? 1 : 0, playing: this.st && this.st.phase !== 'over' ? 1 : 0, min: this.min, max: this.max });
   }
-  setCfg(c) { this.cfg = this.cleanCfg(c || {}); this.lobby(); }
+  setCfg(c) { this.cfg = this.fullCfg(c || {}); this.lobby(); }
   bots() { return []; }
-  start() {
+  seatUp() {
     const humans = this.players.filter(p => p.online).slice(0, this.max);
     this.seats = humans.map(p => ({ k: 'remote', name: p.name, pid: p.pid }));
     for (const b of this.bots()) if (this.seats.length < this.max) this.seats.push({ k: 'bot', name: b });
+  }
+  start() {
+    this.seatUp();
     if (this.seats.length < this.min) return false;
+    this.setNo = 1;
     this.st = { phase: '', deadline: 0, log: [] };
     clearInterval(this.tick);
     this.tick = setInterval(() => this.onTick(), 400);
@@ -1712,10 +1781,30 @@ class PartyRoom {
   say(t) { this.st.log.push(t); if (this.st.log.length > 30) this.st.log.shift(); }
   addScore(i, pts) { const s = this.seats[i]; if (!s) return; const k = s.pid || 'bot:' + s.name; this.scores[k] = (this.scores[k] || 0) + pts; }
   scoreOf(i) { const s = this.seats[i]; return s ? this.scores[s.pid || 'bot:' + s.name] || 0 : 0; }
-  finish() { this.st.phase = 'over'; this.st.deadline = 0; clearInterval(this.tick); this.tick = null; clearTimeout(this.botTimer); }
+  finish() {
+    const st = this.st;
+    st.phase = 'over'; st.deadline = 0; clearTimeout(this.botTimer);
+    if (this.chain && this.setNo < (this.cfg.sets || 1)) {
+      st.nextAt = now() + 10000; st.deadline = st.nextAt;
+      this.say(`Manche ${this.setNo + 1} / ${this.cfg.sets} dans 10 secondes…`);
+      return;
+    }
+    if (this.chain && this.cfg.sets > 1) this.say(`Fin des ${this.cfg.sets} manches !`);
+    clearInterval(this.tick); this.tick = null;
+  }
+  // Manche suivante : les joueurs arrivés entre-temps prennent place
+  nextSet() {
+    this.setNo++;
+    const humans = this.players.filter(p => p.online).length;
+    this.seatUp();
+    if (this.seats.length < this.min || !humans) { this.st.nextAt = 0; this.st.deadline = 0; clearInterval(this.tick); this.tick = null; return; }
+    this.st = { phase: '', deadline: 0, log: [] };
+    this.begin();
+  }
   onTick() {
     const st = this.st;
-    if (!st || st.phase === 'over') return;
+    if (!st) return;
+    if (st.phase === 'over') { if (st.nextAt && now() > st.nextAt) { st.nextAt = 0; this.nextSet(); this.after(); } return; }
     if (st.deadline && now() > st.deadline) { st.deadline = 0; this.timeout(); this.after(); }
   }
   timeout() {}
@@ -1730,6 +1819,7 @@ class PartyRoom {
     const st = this.st;
     return {
       game: this.game, me: seat, ph: st.phase, log: st.log.slice(-8),
+      set: { n: this.setNo, of: this.chain ? this.cfg.sets || 1 : 1, next: st.nextAt ? Math.max(0, st.nextAt - now()) : 0 },
       tl: st.deadline ? Math.max(0, st.deadline - now()) : null,
       pl: this.seats.map((s, i) => ({ n: s.name, b: s.k === 'bot' ? 1 : 0, sc: this.scoreOf(i), on: s.k === 'bot' || !!(this.players.find(p => p.pid === s.pid) || {}).online })),
     };
@@ -1766,7 +1856,7 @@ class PartyRoom {
   close() { clearInterval(this.tick); clearTimeout(this.botTimer); }
 }
 
-const api = { PartyRoom, games: {}, util: { now, clean, shuffle, pick, norm } };
+const api = { PartyRoom, games: {}, util: { now, clean, shuffle, pick, norm, clampN } };
 if (typeof module !== 'undefined' && module.exports) module.exports = api; else window.MajinParty = api;
 })();
 
@@ -1799,6 +1889,7 @@ const PAIRS = [
 const ROLE = { civil: 'Civil', imp: 'Imposteur', fant: 'Fantôme' };
 
 class IntrusRoom extends P.PartyRoom {
+  get chain() { return true; }
   constructor(code) { super(code, 'intrus'); }
   get min() { return 3; }
   get max() { return 12; }
@@ -2399,7 +2490,7 @@ add('txt', 3, [
 
 // Majin Game · Quiz culture G : 10 questions, jusqu'à 10 points chacune (plus tu es rapide, plus tu gagnes), −5 si faux
 (function (P) {
-const { now, shuffle, norm, clean } = P.util;
+const { now, shuffle, norm, clean, clampN } = P.util;
 const LVL = { mix: 'Mélange', 1: 'Débutant', 2: 'Intermédiaire', 3: 'Expert' };
 const FMT = { mix: 'Mélange', qcm: 'Choix multiple', photo: 'Photos', txt: 'Réponse écrite' };
 const strip = h => String(h || '').replace(/<[^>]*>/g, '').replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#039;|&#39;/g, "'").replace(/\s+/g, ' ').trim().slice(0, 120);
@@ -2440,7 +2531,7 @@ class QuizRoom extends P.PartyRoom {
   get min() { return 1; }
   get max() { return 12; }
   get minMsg() { return 'Il faut au moins 1 joueur.'; }
-  cleanCfg(c) { return { time: [10, 15, 20].includes(+c.time) ? +c.time : 15, cat: P.QUIZ_CATS[c.cat] ? c.cat : 'all', fmt: FMT[c.fmt] ? c.fmt : 'mix', lvl: LVL[c.lvl] ? String(c.lvl) : 'mix' }; }
+  cleanCfg(c) { return { time: [10, 15, 20].includes(+c.time) ? +c.time : 15, cat: P.QUIZ_CATS[c.cat] ? c.cat : 'all', fmt: FMT[c.fmt] ? c.fmt : 'mix', lvl: LVL[c.lvl] ? String(c.lvl) : 'mix', nq: clampN(c.nq, 30, 10) }; }
   pool(kind, n) {
     const cat = this.cfg.cat, src = kind === 'qcm' ? P.QUIZ : kind === 'photo' ? P.QUIZ_PHOTO : P.QUIZ_TXT;
     const lv = (P.QUIZ_LV && P.QUIZ_LV[kind]) || [], want = this.cfg.lvl;
@@ -2478,19 +2569,20 @@ class QuizRoom extends P.PartyRoom {
   begin() {
     const st = this.st, f = this.cfg.fmt;
     let qs, photos = [];
-    if (f === 'mix') { photos = this.pool('photo', 10); qs = [...this.pool('qcm', 4), ...this.pool('txt', 2)]; }
-    else if (f === 'photo') { photos = this.pool('photo', 16); qs = []; }
-    else { qs = this.pool(f, 10); }
+    const N = this.cfg.nq, nPh = Math.round(N * 0.4), nTx = Math.round(N * 0.2);
+    if (f === 'mix') { photos = this.pool('photo', Math.ceil(nPh * 1.6) + 2); qs = [...this.pool('qcm', N - nPh - nTx), ...this.pool('txt', nTx)]; }
+    else if (f === 'photo') { photos = this.pool('photo', Math.ceil(N * 1.6)); qs = []; }
+    else { qs = this.pool(f, N); }
     st.n = -1; st.pts = this.seats.map(() => 0); st.ok = this.seats.map(() => 0); st.time = this.seats.map(() => 0);
-    const want = f === 'mix' ? 4 : f === 'photo' ? 10 : 0;
+    const want = f === 'mix' ? nPh : f === 'photo' ? N : 0;
     const finish = got => {
       if (!this.st || this.st !== st || st.phase !== 'load') return;
       const ph = photos.filter(p => got[p.w]).slice(0, want).map(p => Object.assign(p, got[p.w]));
       photos.filter(p => !ph.includes(p)).forEach(p => this.used.delete(p.id));
       qs = shuffle([...qs, ...ph]);
-      if (qs.length < 10) qs.push(...this.pool('qcm', 10 - qs.length));
-      st.qs = qs.slice(0, 10);
-      this.say('10 questions. Bonne réponse : de 5 à 10 points selon ta rapidité. Mauvaise réponse : −5. Qui fera 100 ?');
+      if (qs.length < N) qs.push(...this.pool('qcm', N - qs.length));
+      st.qs = qs.slice(0, N);
+      this.say(`${N} questions. Bonne réponse : de 5 à 10 points selon ta rapidité. Mauvaise réponse : −5. Qui fera ${N * 10} ?`);
       this.next(); this.after();
     };
     st.qs = [{ t: 'qcm', c: 'div', q: '', o: [] }];
@@ -2515,7 +2607,7 @@ class QuizRoom extends P.PartyRoom {
     const order = this.seats.map((s, i) => i).sort((a, b) => st.pts[b] - st.pts[a] || st.time[a] - st.time[b]);
     st.rank = order;
     if (this.seats.length > 1) order.slice(0, 3).forEach((i, k) => this.addScore(i, 3 - k));
-    this.say(`Fin du quiz ! ${this.name(order[0])} termine avec ${st.pts[order[0]]} / 100.`);
+    this.say(`Fin du quiz ! ${this.name(order[0])} termine avec ${st.pts[order[0]]} / ${st.qs.length * 10}.`);
     this.finish();
   }
   act(p, a) {
@@ -2549,7 +2641,7 @@ P.QUIZ_LVLS = LVL;
 
 // Majin Game · Pendu à points : chacun son tour propose une lettre, ou le mot entier.
 (function (P) {
-const { now, clean, shuffle, norm } = P.util;
+const { now, clean, shuffle, norm, clampN } = P.util;
 const W = {
   animaux: 'ELEPHANT GIRAFE CROCODILE KANGOUROU HIPPOPOTAME RHINOCEROS PAPILLON ESCARGOT TORTUE DAUPHIN BALEINE REQUIN PIEUVRE MEDUSE PINGOUIN AUTRUCHE PERROQUET HIBOU CHOUETTE AIGLE ECUREUIL HERISSON LAPIN CHAMEAU DROMADAIRE GORILLE CHIMPANZE PANTHERE LEOPARD GUEPARD JAGUAR ZEBRE ANTILOPE GAZELLE SERPENT LEZARD CAMELEON GRENOUILLE COCCINELLE ABEILLE FOURMI SAUTERELLE ARAIGNEE SCORPION FLAMANT CYGNE CANARD POUSSIN MOUTON COCHON',
   pays: 'FRANCE MAROC ALGERIE TUNISIE SENEGAL ESPAGNE PORTUGAL ITALIE ALLEMAGNE BELGIQUE SUISSE ANGLETERRE IRLANDE ECOSSE GRECE TURQUIE EGYPTE BRESIL ARGENTINE MEXIQUE CANADA JAPON CHINE INDE RUSSIE AUSTRALIE NORVEGE SUEDE FINLANDE DANEMARK POLOGNE CROATIE CAMEROUN NIGERIA KENYA MADAGASCAR COLOMBIE PEROU CHILI VENEZUELA INDONESIE THAILANDE VIETNAM',
@@ -2567,7 +2659,7 @@ class PenduRoom extends P.PartyRoom {
   get min() { return 1; }
   get max() { return 10; }
   get minMsg() { return 'Il faut au moins 1 joueur.'; }
-  cleanCfg(c) { return { rounds: [3, 5, 8].includes(+c.rounds) ? +c.rounds : 5, cat: CATS[c.cat] ? c.cat : 'tout', time: [15, 20, 30].includes(+c.time) ? +c.time : 20 }; }
+  cleanCfg(c) { return { rounds: clampN(c.rounds, 20, 5), cat: CATS[c.cat] ? c.cat : 'tout', time: [15, 20, 30].includes(+c.time) ? +c.time : 20 }; }
   begin() {
     const st = this.st;
     st.round = 0; st.pts = this.seats.map(() => 0); st.first = Math.floor(Math.random() * this.seats.length);
@@ -2681,7 +2773,7 @@ class DessinRoom extends P.PartyRoom {
   get min() { return 2; }
   get max() { return 12; }
   get minMsg() { return 'Il faut au moins 2 joueurs pour Dessine et devine.'; }
-  cleanCfg(c) { return { rounds: [1, 2, 3].includes(+c.rounds) ? +c.rounds : 2, time: [60, 80, 100].includes(+c.time) ? +c.time : 80 }; }
+  cleanCfg(c) { return { rounds: P.util.clampN(c.rounds, 10, 2), time: [60, 80, 100].includes(+c.time) ? +c.time : 80 }; }
   begin() {
     const st = this.st, n = this.seats.length;
     st.order = shuffle(this.seats.map((s, i) => i)); st.k = -1; st.total = n * this.cfg.rounds; st.pts = this.seats.map(() => 0);
@@ -2800,6 +2892,7 @@ const { now, clean, shuffle, norm } = P.util;
 const WORDS = ('ABEILLE AIGLE ALBUM ALLUMETTE AMBULANCE ANCRE ANGE ANNEAU ARAIGNÉE ARBRE ARC ARGENT ASPIRATEUR ASTRONAUTE AVION AVOCAT BAGUETTE BALEINE BALLON BANANE BANQUE BARBE BATEAU BATTERIE BÉBÉ BIBLIOTHÈQUE BIJOU BISCUIT BOTTE BOUCHE BOUGIE BOUSSOLE BOUTEILLE BOXE BRAS BRIQUE BROSSE BUREAU CACTUS CADEAU CAFÉ CAGE CAMÉRA CAMION CANARD CANON CAPE CAROTTE CARTE CASQUE CASTOR CAVE CERISE CERVEAU CHAÎNE CHAISE CHAMPIGNON CHAPEAU CHÂTEAU CHAUSSETTE CHEMINÉE CHEVAL CHEVALIER CHOCOLAT CIRQUE CITRON CLÉ CLOCHE CLOWN CŒUR COFFRE COLLE COMÈTE CORDE CORNE COUPE COURONNE COUTEAU CRABE CRAYON CRISTAL CROCODILE CUISINE CYCLONE DAUPHIN DÉ DENT DÉSERT DIAMANT DINOSAURE DOCTEUR DOUCHE DRAGON DRAPEAU ÉCHELLE ÉCLAIR ÉCOLE ÉCRAN ÉGLISE ÉLÉPHANT ENVELOPPE ÉPÉE ÉPONGE ESCALIER ESPION ÉTOILE FANTÔME FARINE FÉE FENÊTRE FER FEU FEUILLE FILET FLAMME FLÈCHE FLEUR FORÊT FOUR FOURMI FRAISE FROMAGE FUSÉE GALAXIE GANT GARAGE GÂTEAU GÉANT GLACE GLOBE GOMME GORILLE GRENOUILLE GROTTE GUITARE HACHE HÉLICOPTÈRE HERBE HIBOU HÔPITAL HORLOGE HÔTEL ÎLE INSECTE JARDIN JOURNAL JUNGLE KANGOUROU LAIT LAMPE LAPIN LASER LIGNE LION LIT LIVRE LOUP LUNE LUNETTES MACHINE MAGICIEN MAIN MAISON MARCHÉ MARTEAU MASQUE MÉDAILLE MÉTRO MICRO MIEL MINE MIROIR MOMIE MONTAGNE MONTRE MOTO MOULIN MOUSTACHE MUR MUSÉE NAGE NEIGE NID NINJA NOTE NUAGE NUIT OCÉAN ŒIL ŒUF OISEAU OMBRE OR ORAGE ORANGE OREILLE ORGUE OS PAIN PALAIS PANDA PAPIER PAPILLON PARACHUTE PARAPLUIE PARC PATIN PÊCHE PEINTURE PERLE PIANO PIED PIERRE PILE PILOTE PINGOUIN PIRATE PISCINE PISTE PLAGE PLANÈTE PLUME PNEU POCHE POISON POISSON POLICE POMME PONT PORTE POTION POULE PRINCESSE PRISON PYRAMIDE QUEUE RADIO RAISIN RAQUETTE REINE REQUIN RÉSEAU RIVIÈRE ROBOT ROCHER ROI ROSE ROUE RUBAN SABLE SAC SAPIN SATELLITE SAVON SERPENT SIFFLET SIRÈNE SOLEIL SORCIÈRE SOURIS STADE STATUE SUCRE TABLE TAMBOUR TAPIS TÉLÉPHONE TEMPLE TENNIS TENTE TERRE TIGRE TIMBRE TOILE TOMATE TONNERRE TORTUE TOUR TRAIN TRÉSOR TROMPETTE TUNNEL USINE VACHE VAGUE VALISE VAMPIRE VASE VÉLO VENT VERRE VIOLON VIRUS VOLCAN WAGON YAOURT ZÈBRE').split(' ');
 const TEAMS = ['vert', 'rouge'];
 class IndicsRoom extends P.PartyRoom {
+  get chain() { return true; }
   constructor(code) { super(code, 'indics'); this.teamOf = {}; this.used = new Set(); }
   get min() { return 4; }
   get max() { return 16; }
@@ -2926,6 +3019,7 @@ const COLORS = ['rouge', 'bleu', 'jaune', 'vert'];
 const BOTS = ['Robot Éclair', 'Robot Tornade', 'Robot Comète'];
 
 class ChevauxRoom extends P.PartyRoom {
+  get chain() { return true; }
   constructor(code) { super(code, 'chevaux'); }
   get min() { return 1; }
   get max() { return 4; }
@@ -3109,12 +3203,14 @@ class Room {
     const pick = (v, ok, d) => ok.includes(v) ? v : d;
     this.cfg = {
       bots: pick(+c.bots, [0, 1, 2, 3, 4, 5], 0), decks: pick(+c.decks, [1, 2], 1), chrono: pick(+c.chrono, [0, 15, 30, 45, 60], 30),
-      strict: c.strict !== false, level: pick(c.level, ['easy', 'mid', 'pro'], 'mid'),
+      strict: c.strict !== false, level: pick(c.level, ['easy', 'mid', 'pro'], 'mid'), sets: Math.round(+c.sets) >= 1 && Math.round(+c.sets) <= 20 ? Math.round(+c.sets) : 1,
     };
     if (['classic', 'extreme'].includes(c.va)) this.variant = c.va;
     this.lobby();
   }
-  start() {
+  start(keep) {
+    if (!keep) this.setNo = 1;
+    clearTimeout(this.nextTimer); this.nextTimer = null; this.nextAt = 0;
     const humans = this.players.filter(p => p.online).slice(0, 6);
     this.seats = humans.map(p => ({ k: 'remote', name: p.name, pid: p.pid }));
     const names = E.BOT_NAMES.slice();
@@ -3198,7 +3294,14 @@ class Room {
       this.turnKey = key;
       st.deadline = this.cfg.chrono && st.phase !== 'over' && !this.isBot(a) && !st.players[a].out ? now() + this.cfg.chrono * 1000 + (st.win ? st.win.dur : 0) : 0;
     }
-    if (st.phase === 'over') { clearInterval(this.tick); this.tick = null; }
+    if (st.phase === 'over') {
+      clearInterval(this.tick); this.tick = null;
+      // Manches : la suivante démarre toute seule ; ceux qui ont rejoint entre-temps prennent place
+      if (!this.nextTimer && (this.setNo || 1) < (this.cfg.sets || 1)) {
+        this.nextAt = now() + 10000;
+        this.nextTimer = setTimeout(() => { this.nextTimer = null; if (this.st && this.st.phase === 'over') { this.setNo = (this.setNo || 1) + 1; this.start(true); } }, 10000);
+      }
+    }
     this.broadcast(); this.schedule();
   }
   schedule() {
@@ -3241,6 +3344,7 @@ class Room {
       top: st.discard.slice(-3).map(c => c.id), dk: st.deck.length, s: st.suit, dir: st.dir, t: st.turn,
       pd: st.pending, ph: st.phase, cp: st.cont ? st.cont.p : null, gv: st.give, fin: st.finished,
       log: st.log.slice(-3), rp: st.replayTurn ? 1 : 0, va: st.variant,
+      set: { n: this.setNo || 1, of: this.cfg.sets || 1, next: this.nextAt ? Math.max(0, this.nextAt - t) : 0 },
       w: st.win ? { p: st.win.p, it: st.win.items, g: Math.max(0, st.win.start + st.win.grace - t), r: Math.max(0, st.win.start + st.win.dur - t) } : null,
       tl: st.deadline ? Math.max(0, st.deadline - t) : null, ch: this.cfg.chrono,
       bub: this.bubs.filter(b => b.until > t).map(b => ({ p: b.p, t: b.t, r: b.until - t })),
@@ -3272,7 +3376,7 @@ class Room {
     if (!this.players.some(p => p.online)) this.emptySince = now();
     this.lobby();
   }
-  close() { clearInterval(this.tick); clearTimeout(this.botTimer); clearTimeout(this.winTimer); }
+  close() { clearInterval(this.tick); clearTimeout(this.botTimer); clearTimeout(this.winTimer); clearTimeout(this.nextTimer); }
 }
 
 
@@ -3295,7 +3399,7 @@ function connect(ws, opts = {}) {
     if (!m || typeof m !== 'object') return;
     if (m.t === 'create' || m.t === 'join') {
       if (room && me) { const r = room, n = me.name; room.leave(me, true); notice(r, `${n} a quitté la partie.`); }
-      const name = clean(m.name, 16) || 'Joueur';
+      const name = clean(m.name, 22) || 'Joueur';
       if (m.t === 'create') {
         if (rooms.size >= 500) return send(ws, { t: 'error', msg: 'Trop de parties en cours, réessaie plus tard.' });
         { const c = opts.code && !rooms.has(opts.code) ? opts.code : newCode(); room = m.game === 'moon' ? new Moon.MoonRoom(c) : Party && Party.games[m.game] ? new Party.games[m.game](c) : new Room(c, m.va); }
@@ -3360,7 +3464,8 @@ const C = id => E.cardOf(id);
 const now = () => Date.now();
 const clean = (s, n) => String(s == null ? '' : s).replace(/[\u0000-\u001f\u007f-\u009f​-‏‪-‮⁠-⁤﻿]/g, '').slice(0, n);
 
-let settings = { name: '', players: 4, decks: 1, help: true, strict: true, chrono: 30, bots: 0, level: 'mid', variant: 'extreme' };
+let settings = { name: '', players: 4, decks: 1, help: true, strict: true, chrono: 30, bots: 0, level: 'mid', variant: 'extreme', sets: 1 };
+let setNo = 1, localNext = 0, localNextAt = 0;
 const VNAME = { classic: '8 Américain · Classique', extreme: '8 Américain · Extrême', moon: 'Moon' };
 const VDESC = { moon: 'Un village dans la forêt, des Tueurs cachés parmi vous. La nuit, ils frappent ; le jour, tout le monde débat et vote. Le site mène la partie. De 5 à 18 joueurs, robots compris.', classic: '32 cartes, du 7 à l’As. Mêmes règles que l’Extrême, sans Joker, 5, 4 ni 3 ♥.', extreme: '54 cartes avec les jokers : As +2, Joker +4, Dame ♣ +3, 5 qui donne, 3 ♥ qui fait tourner les jeux…' };
 const LV = { easy: { forget: 0.4, catchBot: 0.3, catchMe: 0.5 }, mid: { forget: 0.2, catchBot: 0.5, catchMe: 1 }, pro: { forget: 0.03, catchBot: 0.9, catchMe: 1 } };
@@ -3403,7 +3508,9 @@ const actor = () => st.phase === 'play' ? st.turn : st.cont ? st.cont.p : st.tur
 const say = (p, t) => bubs.push({ p, t, until: now() + 1900 });
 const pen = (p, x) => E.penalty(st, p, x.t === '4' ? 2 : 1, x.t === '4' ? 'a oublié de dire « 4 »' : 'a oublié de dire « carte »');
 
-function hostNew() {
+function hostNew(keep) {
+  if (!keep) setNo = 1;
+  clearTimeout(localNext); localNext = 0; localNextAt = 0;
   st = E.newGame({ seats: seats.map(s => ({ name: s.name, human: s.k !== 'bot', lvl: settings.level })), decks: settings.decks, strict: settings.strict, variant: settings.variant });
   st.win = null; st.deadline = 0; turnKey = ''; bubs = [];
   sel = []; giveSel = []; giveTo = null;
@@ -3481,7 +3588,12 @@ function hostAfter() {
     st.deadline = settings.chrono && st.phase !== 'over' && !isBot(a) && !st.players[a].out
       ? now() + settings.chrono * 1000 + (st.win ? st.win.dur : 0) : 0;
   }
-  V = makeView(); V.at = now();
+  // Manches : la suivante démarre toute seule
+  if (st.phase === 'over' && mode === 'solo' && !localNext && setNo < (settings.sets || 1)) {
+    localNextAt = now() + 10000;
+    localNext = setTimeout(() => { localNext = 0; if (mode === 'solo' && st && st.phase === 'over') { setNo++; $('#overdlg').hidden = true; hostNew(true); } }, 10000);
+  }
+  V = makeView(); V.at = now(); fxView(V);
   render(); publish(); schedule();
 }
 
@@ -3492,6 +3604,7 @@ function makeView() {
     top: st.discard.slice(-3).map(c => c.id), dk: st.deck.length, s: st.suit, dir: st.dir, t: st.turn,
     pd: st.pending, ph: st.phase, cp: st.cont ? st.cont.p : null, gv: st.give, fin: st.finished,
     log: st.log.slice(-3), rp: st.replayTurn ? 1 : 0, va: st.variant,
+    set: { n: setNo, of: settings.sets || 1, next: localNextAt ? Math.max(0, localNextAt - t) : 0 },
     w: st.win ? { p: st.win.p, it: st.win.items, g: Math.max(0, st.win.start + st.win.grace - t), r: Math.max(0, st.win.start + st.win.dur - t) } : null,
     tl: st.deadline ? Math.max(0, st.deadline - t) : null, ch: settings.chrono,
     bub: bubs.filter(b => b.until > t).map(b => ({ p: b.p, t: b.t, r: b.until - t })),
@@ -3608,7 +3721,7 @@ function lost() {
   if (++lostTries > 6) { flash('La partie est terminée : l’hôte a quitté.'); if (!$('#lobby').hidden) $('#lobmsg').textContent = 'La partie est terminée : l’hôte a quitté.'; return; }
   flash('Connexion perdue… reconnexion.');
   if (!$('#lobby').hidden) $('#lobmsg').textContent = 'Connexion perdue… reconnexion.';
-  setTimeout(() => { if (!leaving && mode === 'net') { joinMsg = { t: 'join', code, pid, name: settings.name }; joinHost(joinMsg); } }, 1500 * lostTries);
+  setTimeout(() => { if (!leaving && mode === 'net') { joinMsg = { t: 'join', code, pid, name: netName() }; joinHost(joinMsg); } }, 1500 * lostTries);
 }
 
 
@@ -3702,12 +3815,12 @@ function relayJoin(hello) {
     let m; try { m = JSON.parse(buf.toString()); } catch (e) { return; }
     if (m.t === 'joined') { relayJoined = true; clearInterval(relayJoinTimer); }
     if (m.t === 'nogame') { clearInterval(relayJoinTimer); dropRelay(); }
-    if (m.t === 'rejoin') { if (!pid) return; relayJoined = false; joinMsg = { t: 'join', code, pid, name: settings.name }; return startAsk(); }
+    if (m.t === 'rejoin') { if (!pid) return; relayJoined = false; joinMsg = { t: 'join', code, pid, name: netName() }; return startAsk(); }
     onNet(m);
   });
   clearInterval(relayPing);
   relayPing = setInterval(() => { if (mq === c && relayJoined) up({ t: 'ping' }); }, 15000);
-  relayRejoin = () => { if (relayJoined && pid) { relayJoined = false; joinMsg = { t: 'join', code, pid, name: settings.name }; startAsk(); } };
+  relayRejoin = () => { if (relayJoined && pid) { relayJoined = false; joinMsg = { t: 'join', code, pid, name: netName() }; startAsk(); } };
   relaySend = m => { if (m.t === 'leave') { up(m); try { mq.publish(base + '/up', JSON.stringify({ f: myCid, bye: 1 })); } catch (e) {} return; } up(m); };
 }
 let relaySend = null, relayRejoin = null;
@@ -3726,7 +3839,7 @@ function connect(hello) {
     if (leaving || mode !== 'net') return;
     flash('Connexion perdue… reconnexion.');
     if (!$('#lobby').hidden) $('#lobmsg').textContent = 'Connexion perdue… reconnexion.';
-    setTimeout(() => { if (!leaving && mode === 'net') connect({ t: 'join', code, pid, name: settings.name }); }, Math.min(8000, 1000 * ++retry));
+    setTimeout(() => { if (!leaving && mode === 'net') connect({ t: 'join', code, pid, name: netName() }); }, Math.min(8000, 1000 * ++retry));
   };
 }
 function wsSend(m) {
@@ -3754,7 +3867,7 @@ function onNet(m) {
     renderLobby();
     if (V && !moonV) renderOver();
   } else if (m.t === 'view') {
-    V = { ...m.v, at: now() }; me = V.me;
+    V = { ...m.v, at: now() }; me = V.me; fxView(V);
     if (V.game === 'moon') { $('#lobby').hidden = true; $('#overdlg').hidden = true; $('#chatbtn').hidden = true; $('#chat').hidden = true; return renderMoon(); }
     if (isP(V.game)) { $('#lobby').hidden = true; $('#overdlg').hidden = true; $('#chatbtn').hidden = true; $('#chat').hidden = true; return renderParty(); }
     if (document.body.classList.contains('moon')) { leaveMoonView(); leavePartyView(); }
@@ -3763,14 +3876,14 @@ function onNet(m) {
     $('#lobby').hidden = true;
     render();
   } else if (m.t === 'chat') {
-    chatLog.push({ n: clean(m.n, 16), t: clean(m.text, 160), mine: !!m.mine, ch: m.ch || 'village' });
+    chatLog.push({ n: clean(m.n, 22), t: clean(m.text, 160), mine: !!m.mine, ch: m.ch || 'village' });
     chatLog = chatLog.slice(-120);
     if (V && V.game === 'moon') return renderMoonChat();
     if (V && isP(V.game)) return renderPartyChat();
     if (!chatOpen && !m.mine) unread++;
     renderChat();
   } else if (m.t === 'notice') {
-    toast(clean(m.text, 120));
+    toast(clean(m.text, 120)); sfx('join');
   } else if (m.t === 'pdraw') {
     if (typeof dessinOnDraw === 'function') dessinOnDraw(m);
   } else if (m.t === 'nogame') {
@@ -3787,9 +3900,9 @@ function enterRoom(c, asHost, solo) {
   homeMsg('Connexion…');
   let old = null; try { old = sessionStorage.getItem('majin-pid-' + c); } catch (e) {}
   code = c || '';
-  const hello = asHost ? { t: 'create', name: settings.name, va: settings.variant, game: curGame !== '8a' ? curGame : undefined } : null;
+  const hello = asHost ? { t: 'create', name: netName(), va: settings.variant, game: curGame !== '8a' ? curGame : undefined } : null;
   if (asHost && solo) return startLocal(hello);
-  connect(asHost ? hello : { t: 'join', code: c, name: settings.name, pid: old || undefined });
+  connect(asHost ? hello : { t: 'join', code: c, name: netName(), pid: old || undefined });
 }
 
 function leaveRoom() {
@@ -3807,10 +3920,10 @@ function showLobby() {
   $('#lobcode').textContent = code;
   const mb = $('#l-mbots');
   if (!mb.options.length) mb.innerHTML = Array.from({ length: 18 }, (_, i) => `<option value="${i}">${i || 'Aucun'}</option>`).join('');
-  mb.value = settings.mbots == null ? 7 : settings.mbots; $('#l-debate').value = settings.debate || 120; $('#l-reveal').checked = settings.reveal !== false;
+  mb.value = settings.mbots == null ? 7 : settings.mbots; $('#l-debate').value = settings.debate || 120; $('#l-reveal').checked = settings.reveal !== false; fillRounds('l-msets', settings.msets || 1, [1, 3, 5, 10]);
   $('#lobby .code').hidden = localOnly;
   if (localOnly) { $('#qr').hidden = true; $('#lobby h2').textContent = 'Partie contre les robots'; } else $('#lobby h2').textContent = 'Salon';
-  $('#l-bots').value = settings.bots; $('#l-decks').value = settings.decks; $('#l-chrono').value = settings.chrono; $('#l-strict').checked = settings.strict; $('#l-level').value = settings.level;
+  $('#l-bots').value = settings.bots; $('#l-decks').value = settings.decks; $('#l-chrono').value = settings.chrono; $('#l-strict').checked = settings.strict; $('#l-level').value = settings.level; fillRounds('l-sets8', settings.sets8 || 1, [1, 3, 5, 10]);
   renderLobby(); if (!localOnly) renderQR();
 }
 
@@ -3850,14 +3963,15 @@ function readLobbyCfg() {
   if (isP(g)) return $('#lobparty').dataset.g === g ? PARTY_UI[g].readCfg() : {};
   if (lastLobby && lastLobby.game === 'moon' || curGame === 'moon') {
     settings.mbots = +$('#l-mbots').value; settings.debate = +$('#l-debate').value; settings.reveal = $('#l-reveal').checked; saveSettings();
-    return { bots: settings.mbots, debate: settings.debate, reveal: settings.reveal };
+    settings.msets = readRounds('l-msets', 20, 1);
+    return { bots: settings.mbots, debate: settings.debate, reveal: settings.reveal, sets: settings.msets };
   }
   settings.bots = +$('#l-bots').value; settings.decks = +$('#l-decks').value; settings.chrono = +$('#l-chrono').value;
-  settings.strict = $('#l-strict').checked; settings.level = $('#l-level').value; saveSettings();
-  return { bots: settings.bots, decks: settings.decks, chrono: settings.chrono, strict: settings.strict, level: settings.level };
+  settings.strict = $('#l-strict').checked; settings.level = $('#l-level').value; settings.sets8 = readRounds('l-sets8', 20, 1); saveSettings();
+  return { bots: settings.bots, decks: settings.decks, chrono: settings.chrono, strict: settings.strict, level: settings.level, sets: settings.sets8 };
 }
 function hostLaunch() { wsSend({ t: 'config', cfg: readLobbyCfg() }); wsSend({ t: 'start' }); }
-['#l-bots', '#l-decks', '#l-chrono', '#l-strict', '#l-level', '#l-mbots', '#l-debate', '#l-reveal'].forEach(s => $(s).addEventListener('change', () => { if (isOwner) wsSend({ t: 'config', cfg: readLobbyCfg() }); renderLobby(); }));
+['#l-bots', '#l-decks', '#l-chrono', '#l-strict', '#l-level', '#l-mbots', '#l-debate', '#l-reveal', '#l-sets8', '#l-sets8-c', '#l-msets', '#l-msets-c'].forEach(s => $(s).addEventListener('change', () => { if (isOwner) wsSend({ t: 'config', cfg: readLobbyCfg() }); renderLobby(); }));
 $('#lobparty').addEventListener('change', () => { if (isOwner) wsSend({ t: 'config', cfg: readLobbyCfg() }); });
 
 // QR code : le lien du site avec le code de la partie
@@ -3922,7 +4036,7 @@ function status() {
   if (V.ph === 'over') return 'Partie terminée.';
   const w = V.w;
   if (w) return w.p === me ? 'Annonce vite !' : `${V.pl[w.p].n} doit annoncer…`;
-  if (me < 0) return `Tu regardes la partie. Au tour de ${V.pl[vActor()].n}.`;
+  if (me < 0) return `Tu regardes la partie (tu joueras à la prochaine manche). Au tour de ${V.pl[vActor()].n}.`;
   const mine = V.pl[me];
   if (V.ph === 'suit' && V.cp === me) return 'Choisis la couleur.';
   if (V.ph === 'give' && V.gv.from === me) return 'Choisis les cartes à donner.';
@@ -4045,8 +4159,11 @@ function renderOver() {
   const mp = me >= 0 ? V.pl[me] : null;
   $('#overt').textContent = !mp ? 'Partie terminée' : mp.pl === 1 ? 'Tu as gagné !' : `Tu finis ${ord(mp.pl)}.`;
   $('#rank').innerHTML = V.fin.map((i, k) => `<li><b>${k + 1}</b> ${esc(V.pl[i].n)}</li>`).join('');
-  $('#again').hidden = mode === 'net' && !isOwner;
-  $('#overwait').hidden = !(mode === 'net' && !isOwner);
+  const S = V.set || { n: 1, of: 1, next: 0 }, more = S.of > 1 && S.next > 0;
+  $('#overset').hidden = S.of <= 1;
+  $('#overset').textContent = more ? `Manche ${S.n} / ${S.of} terminée. La manche ${S.n + 1} démarre dans quelques secondes…` : `Fin des ${S.of} manches !`;
+  $('#again').hidden = more || (mode === 'net' && !isOwner);
+  $('#overwait').hidden = more || !(mode === 'net' && !isOwner);
 }
 
 function viewLabel() { const b = $('#h-view'); if (b) b.textContent = document.documentElement.classList.contains('mobile') ? 'téléphone (passer en ordinateur)' : 'ordinateur (passer en téléphone)'; }
@@ -4117,16 +4234,16 @@ function readName() {
 }
 function openSetup() {
   $('#f-players').value = settings.players; $('#f-decks').value = settings.decks;
-  $('#f-help').checked = settings.help; $('#f-strict').checked = settings.strict; $('#f-chrono').value = settings.chrono; $('#f-level').value = settings.level;
+  $('#f-help').checked = settings.help; $('#f-strict').checked = settings.strict; $('#f-chrono').value = settings.chrono; $('#f-level').value = settings.level; fillRounds('f-sets', settings.sets || 1, [1, 3, 5, 10]);
   $('#modedlg').hidden = true; $('#setup').hidden = false;
   $('#setuptitle').textContent = VNAME[settings.variant] + ' · contre l’ordinateur';
 }
 function startSolo() {
   settings.players = +$('#f-players').value; settings.decks = +$('#f-decks').value;
-  settings.help = $('#f-help').checked; settings.strict = $('#f-strict').checked; settings.chrono = +$('#f-chrono').value; settings.level = $('#f-level').value;
+  settings.help = $('#f-help').checked; settings.strict = $('#f-strict').checked; settings.chrono = +$('#f-chrono').value; settings.level = $('#f-level').value; settings.sets = readRounds('f-sets', 20, 1);
   saveSettings();
   const names = E.BOT_NAMES.slice().sort(() => Math.random() - .5);
-  seats = [{ k: 'local', name: settings.name }];
+  seats = [{ k: 'local', name: netName() }];
   for (let i = 1; i < settings.players; i++) seats.push({ k: 'bot', name: names[i - 1] });
   mode = 'solo'; me = 0; $('#setup').hidden = true;
   hostNew();
@@ -4160,7 +4277,7 @@ document.addEventListener('click', e => {
   if (t.id === 'quityes') { $('#quitdlg').hidden = true; leaveRoom(); st = null; V = null; clearTimeout(botTimer); return openHome(); }
   if (t.id === 'again') {
     if (mode === 'net') { $('#overdlg').hidden = true; return wsSend({ t: 'start' }); }
-    if (mode === 'solo') { $('#overdlg').hidden = true; return hostNew(); }
+    if (mode === 'solo') { $('#overdlg').hidden = true; return hostNew(false); }
     return openHome();
   }
   if (t.id === 'overhome') { if (mode === 'net') leaveRoom(); st = null; V = null; return openHome(); }
@@ -4313,11 +4430,11 @@ function renderMoon() {
   $('#mycard').innerHTML = role && (mShow || v.ph === 'over') ? moonCard(role) : moonCard('', 'back');
   $('#mreveal').textContent = mShow ? 'Cacher ma carte' : 'Voir ma carte';
   $('#mreveal').hidden = !role || v.ph === 'over';
-  $('#mrole').textContent = role && (mShow || v.ph === 'over') ? MROLES[role].d : (p ? 'Ta carte est cachée. Touche « Voir ma carte » à l’abri des regards.' : 'Tu regardes la partie.');
+  $('#mrole').textContent = role && (mShow || v.ph === 'over') ? MROLES[role].d : (p ? 'Ta carte est cachée. Touche « Voir ma carte » à l’abri des regards.' : 'Tu regardes la partie : tu joueras à la prochaine manche.');
   const extra = [];
   if (p && !p.a) extra.push('Tu es mort.');
   if (role === 'mage') extra.push(`Potion de vie : ${v.my.life ? 'oui' : 'utilisée'} · Potion de mort : ${v.my.death ? 'oui' : 'utilisée'}`);
-  if (v.doyen === me) extra.push('Tu es le Chef (voix double).');
+  if (me >= 0 && v.doyen === me) extra.push('Tu es le Chef (voix double).');
   if (v.my && v.my.note) extra.push(v.my.note);
   $('#mextra').textContent = extra.join(' ');
   // Joueurs
@@ -4350,6 +4467,7 @@ function renderMoon() {
   else if (v.ph === 'mage' && role === 'mage' && p.a) act = `${v.my.life && v.my.victim >= 0 ? `<label class="mchk"><input type="checkbox" id="mlife"> Potion de vie : sauver ${esc(v.pl[v.my.victim].n)}</label>` : ''}${v.my.death ? `<p class="mhint">Potion de mort : ${mSel >= 0 ? esc(`empoisonner ${v.pl[mSel].n}`) + ' (touche-le encore pour annuler)' : 'touche un joueur si tu veux l’empoisonner'}</p>` : ''}<button class="go" id="mmage">Valider</button>`;
   else if (targets.length) act = `<button class="go" id="mok" ${mSel >= 0 && targets.includes(mSel) ? '' : 'disabled'}>${mSel >= 0 ? esc(`${mVerb()} ${v.pl[mSel].n}`) : 'Touche un joueur'}</button>`;
   else if (v.ph === 'debate' && p && p.a) act = `<button class="go ${v.pl[me].rd ? 'alt' : ''}" id="mready">${v.pl[me].rd ? 'Prêt ✓ (annuler)' : 'Je suis prêt à voter'}</button>`;
+  else if (v.ph === 'over' && v.set && v.set.next > 0) act = `<p class="pnext">Manche ${v.set.n + 1} / ${v.set.of} dans quelques secondes, avec de nouveaux rôles…</p>`;
   else if (v.ph === 'over') act = `<div class="row2">${isOwner ? '<button class="go" id="magain">Rejouer</button>' : '<p>En attente de l’hôte pour rejouer…</p>'}<button class="go alt" id="mmenu">Menu</button></div>`;
   $('#mactions').innerHTML = act;
   $('#mlog').innerHTML = v.log.map(l => `<li>${esc(l)}</li>`).join('');
@@ -4416,12 +4534,32 @@ $('#mchatform').addEventListener('submit', e => {
 const PARTY_UI = {};
 let pState = {}; // état local de l'écran du jeu (sélection, saisie…)
 let pLastKey = '';
+// Réglage « nombre de manches » : choix rapides ou nombre personnalisé
+function roundsField(id, label, opts, max) {
+  return `<div class="row"><label for="${id}">${label}</label><div class="rsel"><select id="${id}">${opts.map(o => `<option value="${o}">${o}</option>`).join('')}<option value="c">Personnalisé…</option></select><input type="number" id="${id}-c" min="1" max="${max}" inputmode="numeric" placeholder="1 à ${max}" hidden aria-label="${label} (personnalisé)"></div></div>`;
+}
+function fillRounds(id, v, opts) {
+  const s = $('#' + id), c = $('#' + id + '-c'); if (!s) return;
+  if (opts.includes(+v)) { s.value = String(v); c.hidden = true; } else { s.value = 'c'; c.hidden = false; c.value = v; }
+}
+function readRounds(id, max, d) {
+  const s = $('#' + id); if (!s) return d;
+  const n = s.value === 'c' ? +$('#' + id + '-c').value : +s.value;
+  return Math.max(1, Math.min(max, Math.round(n) || d));
+}
+document.addEventListener('change', e => {
+  const s = e.target;
+  if (s.tagName === 'SELECT' && s.parentElement && s.parentElement.classList.contains('rsel')) {
+    const c = document.getElementById(s.id + '-c'); c.hidden = s.value !== 'c';
+    if (s.value === 'c' && !c.value) { c.value = c.max > 12 ? 7 : 4; c.focus(); }
+  }
+}, true);
 function renderParty() {
   const v = V, ui = PARTY_UI[v.game];
   document.body.classList.add('moon');
   $('#partyview').hidden = false; $('#moonview').hidden = true;
   $('#partyview').dataset.g = v.game;
-  $('#gamename').textContent = VNAME[v.game] || '';
+  $('#gamename').textContent = (VNAME[v.game] || '') + (v.set && v.set.of > 1 ? ` · Manche ${v.set.n} / ${v.set.of}` : '');
   const key = v.game + '|' + v.ph + '|' + (v.round || '') + '|' + (v.q || '') + '|' + (v.turn ?? '');
   if (key !== pLastKey) { pLastKey = key; pState = {}; }
   const [t1, t2] = ui.title(v);
@@ -4434,7 +4572,9 @@ function renderParty() {
   const order = v.pl.map((p, i) => i).sort((a, b) => v.pl[b].sc - v.pl[a].sc);
   $('#pscore').innerHTML = order.map(i => `<li class="${i === me ? 'mine' : ''} ${v.pl[i].on ? '' : 'off'}"><span>${esc(v.pl[i].n)}</span><b>${v.pl[i].sc}</b></li>`).join('');
   $('#plog').innerHTML = (v.log || []).slice().reverse().map(l => `<li>${esc(l)}</li>`).join('');
-  $('#pover').innerHTML = v.ph === 'over' ? `<div class="row2">${isOwner ? '<button class="go" id="pagain">Rejouer</button>' : '<p>En attente de l’hôte pour rejouer…</p>'}<button class="go alt" id="pmenu">Menu</button></div>` : '';
+  const nextSet = v.set && v.set.next > 0;
+  $('#pover').innerHTML = v.ph === 'over' ? (nextSet ? `<p class="pnext">Manche ${v.set.n + 1} / ${v.set.of} dans quelques secondes… Les points s’additionnent.</p>` : `<div class="row2">${isOwner ? '<button class="go" id="pagain">Rejouer</button>' : '<p>En attente de l’hôte pour rejouer…</p>'}<button class="go alt" id="pmenu">Menu</button></div>`) : '';
+  if (me < 0 && v.ph !== 'over') $('#psub').textContent = 'Tu regardes la partie : tu joueras à la prochaine manche.';
   renderPartyChat(); renderPartyTime();
 }
 function renderPartyChat() {
@@ -4486,10 +4626,10 @@ function pPlayers(v, opts = {}) {
 Object.assign(VNAME, { intrus: 'L’Intrus' });
 Object.assign(VDESC, { intrus: 'Chacun reçoit un mot secret… mais les Imposteurs ont un mot voisin, et le Fantôme n’en a pas. Donnez un indice chacun votre tour, puis votez pour éliminer l’intrus. De 3 à 12 joueurs, en ligne.' });
 PARTY_UI.intrus = {
-  cfgHTML: () => `<div class="grid2"><div class="row"><label for="l-clue">Temps par indice</label><select id="l-clue"><option value="20">20 s</option><option value="30">30 s</option><option value="45">45 s</option><option value="60">1 min</option></select></div></div>
+  cfgHTML: () => `${roundsField('l-sets', 'Nombre de manches', [1, 3, 5, 10], 20)}<div class="grid2"><div class="row"><label for="l-clue">Temps par indice</label><select id="l-clue"><option value="20">20 s</option><option value="30">30 s</option><option value="45">45 s</option><option value="60">1 min</option></select></div></div>
     <label class="chk"><input type="checkbox" id="l-fant"> Avec le Fantôme (dès 5 joueurs)</label>`,
-  fillCfg: c => { $('#l-clue').value = c.clue || 30; $('#l-fant').checked = c.fant !== false; },
-  readCfg: () => ({ clue: +$('#l-clue').value, fant: $('#l-fant').checked }),
+  fillCfg: c => { fillRounds('l-sets', c.sets || 1, [1, 3, 5, 10]); $('#l-clue').value = c.clue || 30; $('#l-fant').checked = c.fant !== false; },
+  readCfg: () => ({ sets: readRounds('l-sets', 20, 1), clue: +$('#l-clue').value, fant: $('#l-fant').checked }),
   cfgText: c => `Indice : ${c.clue} s${c.fant ? ', avec le Fantôme' : ''}.`,
   rules: `<p>Chaque joueur reçoit un mot secret. La plupart sont des <b>Civils</b> et ont le même mot. Les <b>Imposteurs</b> ont un mot proche (par exemple Chat / Chien), et ne savent pas qu’ils sont Imposteurs ! Le <b>Fantôme</b> n’a pas de mot du tout et doit bluffer.</p>
     <ul><li>À tour de rôle, chacun donne <b>un indice</b> sur son mot, sans le dire.</li>
@@ -4556,28 +4696,28 @@ const QFMT = { mix: 'Mélange', qcm: 'Choix multiple', photo: 'Photos', txt: 'R�
 const QCATS = { all: 'Tout', geo: 'Géographie', hist: 'Histoire', sci: 'Sciences', sport: 'Sport', cine: 'Cinéma, séries, jeux', art: 'Arts et musique', nat: 'Nature et animaux', div: 'Divers' };
 PARTY_UI.quiz = {
   solo: true,
-  cfgHTML: () => `<div class="grid2"><div class="row"><label for="l-qtime">Temps par question</label><select id="l-qtime"><option value="10">10 s</option><option value="15">15 s</option><option value="20">20 s</option></select></div>
+  cfgHTML: () => `<div class="grid2">${roundsField('l-qnq', 'Nombre de questions', [5, 10, 15, 20], 30)}<div class="row"><label for="l-qtime">Temps par question</label><select id="l-qtime"><option value="10">10 s</option><option value="15">15 s</option><option value="20">20 s</option></select></div>
     <div class="row"><label for="l-qfmt">Type de questions</label><select id="l-qfmt">${Object.entries(QFMT).map(([k, n]) => `<option value="${k}">${n}</option>`).join('')}</select></div>
     <div class="row"><label for="l-qlvl">Difficulté</label><select id="l-qlvl">${[['1', 'Débutant'], ['2', 'Intermédiaire'], ['3', 'Expert'], ['mix', 'Mélange']].map(([k, n]) => `<option value="${k}">${n}</option>`).join('')}</select></div>
     <div class="row"><label for="l-qcat">Thème</label><select id="l-qcat">${Object.entries(QCATS).map(([k, n]) => `<option value="${k}">${n}</option>`).join('')}</select></div></div>`,
-  fillCfg: c => { $('#l-qtime').value = c.time || 15; $('#l-qcat').value = c.cat || 'all'; $('#l-qfmt').value = c.fmt || 'mix'; $('#l-qlvl').value = c.lvl || 'mix'; },
-  readCfg: () => ({ time: +$('#l-qtime').value, cat: $('#l-qcat').value, fmt: $('#l-qfmt').value, lvl: $('#l-qlvl').value }),
-  cfgText: c => `${QFMT[c.fmt] || 'Mélange'}, niveau ${({ 1: 'débutant', 2: 'intermédiaire', 3: 'expert' })[c.lvl] || 'mélangé'}, ${c.time} s par question, thème : ${QCATS[c.cat] || 'Tout'}.`,
+  fillCfg: c => { $('#l-qtime').value = c.time || 15; $('#l-qcat').value = c.cat || 'all'; $('#l-qfmt').value = c.fmt || 'mix'; $('#l-qlvl').value = c.lvl || 'mix'; fillRounds('l-qnq', c.nq || 10, [5, 10, 15, 20]); },
+  readCfg: () => ({ time: +$('#l-qtime').value, cat: $('#l-qcat').value, fmt: $('#l-qfmt').value, lvl: $('#l-qlvl').value, nq: readRounds('l-qnq', 30, 10) }),
+  cfgText: c => `${c.nq || 10} questions, ${QFMT[c.fmt] || 'Mélange'}, niveau ${({ 1: 'débutant', 2: 'intermédiaire', 3: 'expert' })[c.lvl] || 'mélangé'}, ${c.time} s par question, thème : ${QCATS[c.cat] || 'Tout'}.`,
   rules: `<p>10 questions de culture générale. Trois types de questions : <b>choix multiple</b>, <b>photos</b> (qui est-ce ? quel monument ? quel animal ? quel drapeau ?) et <b>réponse écrite</b> (les petites fautes d’orthographe sont acceptées). Les photos se jouent avec 4 choix en Débutant, en réponse écrite en Expert, et un peu des deux sinon.</p>
-    <ul><li>Bonne réponse : <b>de 5 à 10 points</b>. Plus tu réponds vite, plus tu gagnes. Le maximum est donc 100.</li>
+    <ul><li>Bonne réponse : <b>de 5 à 10 points</b>. Plus tu réponds vite, plus tu gagnes. Le maximum est donc 10 fois le nombre de questions (100 pour 10 questions).</li>
     <li>Mauvaise réponse : <b>−5 points</b>. Ton score peut passer dans le négatif ! Si tu n’es pas sûr, tu peux ne rien répondre (0 point).</li>
     <li>Une seule réponse par question. Les réponses écrites ont 10 secondes de plus.</li>
     <li>Les photos viennent de Wikipédia et Wikimedia Commons (images libres). L’auteur et la licence sont affichés sous chaque photo.</li>
     <li>À plusieurs, le podium rapporte des points au classement général : 3, 2 et 1.</li></ul>`,
   title: v => {
-    if (v.ph === 'over') { const w = v.rank[0]; return ['Fin du quiz !', v.pl.length > 1 ? `${v.pl[w].n} gagne avec ${v.pts[w]} / 100` : `Ton score : ${v.pts[0]} / 100`]; }
+    if (v.ph === 'over') { const w = v.rank[0]; return ['Fin du quiz !', v.pl.length > 1 ? `${v.pl[w].n} gagne avec ${v.pts[w]} / ${v.total * 10}` : `Ton score : ${v.pts[0]} / ${v.total * 10}`]; }
     if (v.ph === 'load') return ['Quiz culture G', 'Préparation des questions…'];
     return [`Question ${v.q} / ${v.total}`, v.cat];
   },
   main: v => {
     const COL = ['qa', 'qb', 'qc', 'qd'], L = ['A', 'B', 'C', 'D'];
     if (v.ph === 'over') {
-      return `<div class="qbig">${me >= 0 ? `${v.pts[me]} <small>/ 100</small>` : ''}</div><ol class="qrank">${v.rank.map((i, k) => `<li class="${i === me ? 'mine' : ''}"><b>${k + 1}</b><span>${esc(v.pl[i].n)}</span><em>${v.pts[i]} / 100</em></li>`).join('')}</ol>`;
+      return `<div class="qbig">${me >= 0 ? `${v.pts[me]} <small>/ ${v.total * 10}</small>` : ''}</div><ol class="qrank">${v.rank.map((i, k) => `<li class="${i === me ? 'mine' : ''}"><b>${k + 1}</b><span>${esc(v.pl[i].n)}</span><em>${v.pts[i]} / ${v.total * 10}</em></li>`).join('')}</ol>`;
     }
     if (v.ph === 'load') return '<div class="qcard"><p>Préparation des questions et des photos…</p></div>';
     const rev = v.ph === 'rev', mine = v.my ? v.my.ans : null;
@@ -4601,7 +4741,7 @@ PARTY_UI.quiz = {
     const res = rev && v.qt !== 'txt' ? (mine == null ? '<p class="qres">Pas de réponse : 0 point</p>' : myGain > 0 ? `<p class="qres ok">Bonne réponse ! +${myGain}</p>` : '<p class="qres ko">Raté… −5</p>') :
       rev ? (mine == null ? '' : myGain > 0 ? `<p class="qres ok">Bonne réponse ! +${myGain}</p>` : '<p class="qres ko">Raté… −5</p>') :
       v.pl.length > 1 ? `<p class="mhint">${answered} / ${v.pl.length} ont répondu</p>` : '';
-    const sc = me >= 0 ? `<div class="qscore ${v.pts[me] < 0 ? 'neg' : ''}"><span>Ton score</span><b>${v.pts[me]} / 100</b><i style="width:${Math.max(0, v.pts[me])}%"></i></div>` : '';
+    const sc = me >= 0 ? `<div class="qscore ${v.pts[me] < 0 ? 'neg' : ''}"><span>Ton score</span><b>${v.pts[me]} / ${v.total * 10}</b><i style="width:${Math.max(0, Math.min(100, v.pts[me] / v.total * 10))}%"></i></div>` : '';
     const tag = { qcm: 'Choix multiple', pq: 'Photo · choix multiple', txt: 'Réponse écrite', photo: 'Photo · réponse écrite' }[v.qt];
     return `${sc}<div class="qcard"><small class="qtag">${tag}</small>${v.photo ? `<figure class="qphoto"><img src="${esc(v.photo.src)}" alt="Photo de la question" referrerpolicy="no-referrer"><figcaption><a href="${esc(v.photo.page)}" target="_blank" rel="noopener">${esc(v.photo.credit)}</a></figcaption></figure>` : ''}<p>${esc(v.question)}</p></div>${body}${res}<div class="qbar"><i id="qbar"></i></div>`;
   },
@@ -4623,11 +4763,11 @@ function penduSVG(err) {
 }
 PARTY_UI.pendu = {
   solo: true,
-  cfgHTML: () => `<div class="grid2"><div class="row"><label for="l-prounds">Nombre de mots</label><select id="l-prounds"><option value="3">3</option><option value="5">5</option><option value="8">8</option></select></div>
+  cfgHTML: () => `<div class="grid2">${roundsField('l-prounds', 'Nombre de mots (manches)', [3, 5, 10], 20)}
     <div class="row"><label for="l-pcat">Thème</label><select id="l-pcat">${Object.entries(PCATS).map(([k, n]) => `<option value="${k}">${n}</option>`).join('')}</select></div>
     <div class="row"><label for="l-ptime">Temps par tour</label><select id="l-ptime"><option value="15">15 s</option><option value="20">20 s</option><option value="30">30 s</option></select></div></div>`,
-  fillCfg: c => { $('#l-prounds').value = c.rounds || 5; $('#l-pcat').value = c.cat || 'tout'; $('#l-ptime').value = c.time || 20; },
-  readCfg: () => ({ rounds: +$('#l-prounds').value, cat: $('#l-pcat').value, time: +$('#l-ptime').value }),
+  fillCfg: c => { fillRounds('l-prounds', c.rounds || 5, [3, 5, 10]); $('#l-pcat').value = c.cat || 'tout'; $('#l-ptime').value = c.time || 20; },
+  readCfg: () => ({ rounds: readRounds('l-prounds', 20, 5), cat: $('#l-pcat').value, time: +$('#l-ptime').value }),
   cfgText: c => `${c.rounds} mots, thème : ${PCATS[c.cat] || 'Tout'}.`,
   rules: `<p>Un mot est caché. Chacun son tour, propose une lettre ou tente le mot entier.</p>
     <ul><li>Lettre présente : <b>+10 points par lettre</b> dans le mot, et tu rejoues.</li><li>Lettre absente : <b>−5 points</b>, le pendu avance et c’est au suivant.</li>
@@ -4690,10 +4830,10 @@ function dFlush() {
   send({ a: 'draw', s: dBuf.splice(0) });
 }
 PARTY_UI.dessin = {
-  cfgHTML: () => `<div class="grid2"><div class="row"><label for="l-drounds">Tours (chacun dessine)</label><select id="l-drounds"><option value="1">1 fois</option><option value="2">2 fois</option><option value="3">3 fois</option></select></div>
+  cfgHTML: () => `<div class="grid2">${roundsField('l-drounds', 'Manches (chacun dessine une fois par manche)', [1, 2, 3, 5], 10)}
     <div class="row"><label for="l-dtime">Temps pour dessiner</label><select id="l-dtime"><option value="60">60 s</option><option value="80">80 s</option><option value="100">100 s</option></select></div></div>`,
-  fillCfg: c => { $('#l-drounds').value = c.rounds || 2; $('#l-dtime').value = c.time || 80; },
-  readCfg: () => ({ rounds: +$('#l-drounds').value, time: +$('#l-dtime').value }),
+  fillCfg: c => { fillRounds('l-drounds', c.rounds || 2, [1, 2, 3, 5]); $('#l-dtime').value = c.time || 80; },
+  readCfg: () => ({ rounds: readRounds('l-drounds', 10, 2), time: +$('#l-dtime').value }),
   cfgText: c => `Chacun dessine ${c.rounds} fois, ${c.time} s par dessin.`,
   rules: `<p>À chaque tour, un joueur choisit un mot parmi trois et le <b>dessine</b>. Les autres tapent leurs propositions dans le <b>chat</b>.</p>
     <ul><li>Bonne réponse : de 5 à 18 points, selon ta rapidité (+3 au premier qui trouve).</li><li>Le dessinateur gagne 3 points par joueur qui trouve (10 au maximum).</li>
@@ -4775,9 +4915,9 @@ const IICON = {
   taupe: '<svg viewBox="0 0 40 40" class="ic"><ellipse cx="20" cy="22" rx="13" ry="11" fill="#6b5a4a"/><circle cx="15" cy="20" r="2.5" fill="#fff"/><circle cx="25" cy="20" r="2.5" fill="#fff"/><path d="M13 14 l4 4 m0 -4 l-4 4 M23 14 l4 4 m0 -4 l-4 4" stroke="#ff4d5e" stroke-width="2"/><ellipse cx="20" cy="27" rx="4" ry="3" fill="#ff9aa8"/></svg>',
 };
 PARTY_UI.indics = {
-  cfgHTML: () => `<div class="grid2"><div class="row"><label for="l-itimer">Chrono par tour</label><select id="l-itimer"><option value="0">Sans</option><option value="60">1 min</option><option value="90">1 min 30</option><option value="120">2 min</option></select></div></div><p class="note">Les équipes et les chefs se choisissent au début de la partie.</p>`,
-  fillCfg: c => { $('#l-itimer').value = c.timer || 0; },
-  readCfg: () => ({ timer: +$('#l-itimer').value }),
+  cfgHTML: () => `${roundsField('l-sets', 'Nombre de manches', [1, 3, 5, 10], 20)}<div class="grid2"><div class="row"><label for="l-itimer">Chrono par tour</label><select id="l-itimer"><option value="0">Sans</option><option value="60">1 min</option><option value="90">1 min 30</option><option value="120">2 min</option></select></div></div><p class="note">Les équipes et les chefs se choisissent au début de la partie.</p>`,
+  fillCfg: c => { fillRounds('l-sets', c.sets || 1, [1, 3, 5, 10]); $('#l-itimer').value = c.timer || 0; },
+  readCfg: () => ({ sets: readRounds('l-sets', 20, 1), timer: +$('#l-itimer').value }),
   cfgText: c => c.timer ? `Chrono : ${c.timer} s par tour.` : 'Sans chrono.',
   rules: `${ILOGO}<p>Deux réseaux, <b>Vert</b> et <b>Rouge</b>. Chaque réseau a un <b>chef</b> ; les autres sont des <b>agents</b>. Sur la table : 25 mots. Seuls les chefs voient la carte secrète : à qui appartient chaque mot.</p>
     <ul><li>Le réseau qui commence a <b>9 mots</b>, l’autre 8. Il y a aussi <b>7 passants</b> (neutres) et <b>1 Taupe</b>.</li>
@@ -4887,11 +5027,11 @@ function cvBoard(v) {
 }
 PARTY_UI.chevaux = {
   solo: true, soloLabel: 'Jouer contre des robots',
-  cfgHTML: () => `<div class="grid2"><div class="row"><label for="l-cvbots">Robots</label><select id="l-cvbots"><option value="auto">Automatique</option><option value="0">Aucun</option><option value="1">1 robot</option><option value="2">2 robots</option><option value="3">3 robots</option></select></div>
+  cfgHTML: () => `${roundsField('l-sets', 'Nombre de manches', [1, 3, 5, 10], 20)}<div class="grid2"><div class="row"><label for="l-cvbots">Robots</label><select id="l-cvbots"><option value="auto">Automatique</option><option value="0">Aucun</option><option value="1">1 robot</option><option value="2">2 robots</option><option value="3">3 robots</option></select></div>
     <div class="row"><label for="l-cvh">Chevaux par écurie</label><select id="l-cvh"><option value="4">4 (partie complète)</option><option value="2">2 (partie rapide)</option></select></div>
     <div class="row"><label for="l-cvt">Temps par tour</label><select id="l-cvt"><option value="10">10 s</option><option value="20">20 s</option><option value="30">30 s</option></select></div></div>`,
-  fillCfg: c => { $('#l-cvbots').value = c.bots || 'auto'; $('#l-cvh').value = c.horses || 4; $('#l-cvt').value = c.time || 20; },
-  readCfg: () => ({ bots: $('#l-cvbots').value, horses: +$('#l-cvh').value, time: +$('#l-cvt').value }),
+  fillCfg: c => { fillRounds('l-sets', c.sets || 1, [1, 3, 5, 10]); $('#l-cvbots').value = c.bots || 'auto'; $('#l-cvh').value = c.horses || 4; $('#l-cvt').value = c.time || 20; },
+  readCfg: () => ({ sets: readRounds('l-sets', 20, 1), bots: $('#l-cvbots').value, horses: +$('#l-cvh').value, time: +$('#l-cvt').value }),
   cfgText: c => `${c.horses} chevaux par écurie, robots : ${c.bots === 'auto' ? 'automatique (3 si tu es seul)' : c.bots}.`,
   rules: `<p>Chaque joueur a une écurie de chevaux de sa couleur. Le premier à rentrer tous ses chevaux dans son couloir d’arrivée gagne.</p>
     <ul><li>Lance le dé à ton tour. Il faut un <b>6</b> pour sortir un cheval de l’écurie sur sa case de départ (la flèche de ta couleur).</li>
@@ -4925,6 +5065,128 @@ PARTY_UI.chevaux = {
 
 // Reprise d'une partie solo après rechargement
 window.claude?.hot?.snapshot?.(() => (mode === 'solo' ? { st, seats, settings } : { settings }));
+// ---------- Avatars, sons, thème, joueurs connectés et classement de la soirée ----------
+const AVATARS = ['🦁', '🐯', '🦊', '🐼', '🐸', '🐙', '🦄', '🐲', '🦅', '🐺', '🐬', '🐢', '🌵', '🌙', '⭐', '🔥', '⚡', '🎩', '👑', '🍀'];
+function netName() { return (settings.av ? settings.av + ' ' : '') + settings.name; }
+function renderAvatars() {
+  const box = $('#h-av'); if (!box) return;
+  box.innerHTML = AVATARS.map(a => `<button type="button" class="av ${settings.av === a ? 'on' : ''}" data-av="${a}" aria-label="Avatar ${a}" aria-pressed="${settings.av === a}">${a}</button>`).join('');
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-av]'); if (!b) return;
+  settings.av = settings.av === b.dataset.av ? '' : b.dataset.av; saveSettings(); renderAvatars();
+});
+// Sons (générés, sans fichier) et vibrations
+let actx = null;
+function sfx(kind) {
+  if (settings.sound === false) return;
+  try {
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    if (actx.state === 'suspended') actx.resume();
+    const N = { turn: [[660, .1], [880, .14]], ok: [[523, .08], [659, .08], [784, .14]], bad: [[247, .12], [196, .2]], join: [[880, .07]], tick: [[740, .06]], over: [[523, .1], [659, .1], [784, .1], [1047, .3]] }[kind] || [];
+    let t = actx.currentTime;
+    for (const [f, d] of N) {
+      const o = actx.createOscillator(), g = actx.createGain();
+      o.type = kind === 'bad' ? 'sawtooth' : 'triangle'; o.frequency.value = f;
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.18, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+      o.connect(g); g.connect(actx.destination); o.start(t); o.stop(t + d + 0.02); t += d * 0.9;
+    }
+  } catch (e) {}
+  if (navigator.vibrate && (kind === 'turn' || kind === 'over' || kind === 'bad')) try { navigator.vibrate(kind === 'turn' ? [70, 50, 70] : kind === 'bad' ? 120 : [60, 40, 60, 40, 120]); } catch (e) {}
+}
+function soundLabel() { const b = $('#sndbtn'); if (b) { const on = settings.sound !== false; b.textContent = on ? 'Son' : 'Muet'; b.classList.toggle('off', !on); b.setAttribute('aria-pressed', on); } }
+document.addEventListener('click', e => { if (e.target.id === 'sndbtn') { settings.sound = settings.sound === false; saveSettings(); soundLabel(); if (settings.sound) sfx('join'); } });
+// Repère les moments importants dans ce qui arrive : à toi de jouer, bonne ou mauvaise réponse, fin de partie
+let fxLast = {};
+function fxView(v) {
+  if (!v) return;
+  const g = v.game || '8a';
+  let turn = false;
+  if (g === '8a') { const a = v.ph === 'play' ? v.t : v.cp != null ? v.cp : v.t; turn = me >= 0 && a === me && v.ph !== 'over'; }
+  else if (g === 'indics') turn = (v.ph === 'clue' && v.chef && v.team === v.turn) || (v.ph === 'guess' && !v.chef && v.team === v.turn);
+  else if (g === 'dessin') turn = v.drawer === me && me >= 0 && v.ph !== 'over';
+  else if (g !== 'moon' && g !== 'quiz') turn = me >= 0 && v.turn === me && v.ph !== 'over';
+  if (turn && !fxLast.turn) sfx('turn');
+  if (g === 'quiz') {
+    const qk = v.q + '|' + v.ph;
+    if (v.ph === 'q' && fxLast.qk !== qk) sfx('tick');
+    if (v.ph === 'rev' && fxLast.qk !== qk && v.gain && me >= 0 && v.gain[me] != null) sfx(v.gain[me] > 0 ? 'ok' : 'bad');
+    fxLast.qk = qk;
+  }
+  if (v.ph === 'over' && fxLast.ph !== 'over' && fxLast.ph) sfx('over');
+  fxLast.turn = turn; fxLast.ph = v.ph;
+  soireeRecord(v);
+}
+// Thème des menus : clair ou sombre
+function applyTheme() {
+  const d = document.documentElement, dark = settings.theme ? settings.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+  d.classList.toggle('dark', dark); d.classList.toggle('light', !dark);
+  const b = $('#h-theme'); if (b) b.textContent = dark ? 'sombre (passer en clair)' : 'clair (passer en sombre)';
+}
+document.addEventListener('click', e => { if (e.target.id === 'h-theme') { settings.theme = document.documentElement.classList.contains('dark') ? 'light' : 'dark'; saveSettings(); applyTheme(); } });
+// Joueurs connectés en direct (toutes les pages ouvertes du site)
+let liveC = null; const liveSeen = new Map(); const liveId = randId();
+function liveStart() {
+  if (TRANSPORT !== 'relay' || !window.mqtt || liveC) return;
+  const topic = 'majin-game/v2/_online';
+  try {
+    liveC = window.mqtt.connect(RELAY_URL(), { clientId: 'majin-live-' + liveId, keepalive: 30, reconnectPeriod: 5000, connectTimeout: 10000, clean: true });
+  } catch (e) { return; }
+  const ping = h => { try { liveC.publish(topic, JSON.stringify({ i: liveId, h: h ? 1 : 0 })); } catch (e) {} };
+  liveC.on('connect', () => { liveC.subscribe(topic, { qos: 0 }, () => ping(true)); });
+  liveC.on('message', (tp, buf) => {
+    let m; try { m = JSON.parse(buf.toString()); } catch (e) { return; }
+    if (!m || typeof m.i !== 'string' || m.i.length > 20) return;
+    if (m.bye) liveSeen.delete(m.i); else liveSeen.set(m.i, Date.now());
+    if (m.h && m.i !== liveId) setTimeout(() => ping(false), 200 + Math.random() * 2500);
+    liveShow();
+  });
+  liveC.on('error', () => {});
+  setInterval(() => { ping(false); liveShow(); }, 25000);
+  window.addEventListener('pagehide', () => { try { liveC.publish(topic, JSON.stringify({ i: liveId, bye: 1 })); } catch (e) {} });
+}
+function liveShow() {
+  const t = Date.now(); for (const [k, at] of liveSeen) if (t - at > 60000) liveSeen.delete(k);
+  liveSeen.set(liveId, t);
+  const n = liveSeen.size, el = $('#h-live'); if (!el) return;
+  el.hidden = false; el.innerHTML = `<i></i>${n} joueur${n > 1 ? 's' : ''} connecté${n > 1 ? 's' : ''} en ce moment`;
+}
+// Classement de la soirée : les points de tous les jeux s'additionnent (gardé sur cet appareil)
+function soireeGet() { try { return JSON.parse(localStorage.getItem('majin-soiree') || '{}'); } catch (e) { return {}; } }
+function soireeSave(s) { try { localStorage.setItem('majin-soiree', JSON.stringify(s)); } catch (e) {} }
+function soireeRecord(v) {
+  if (v.ph !== 'over' || !v.pl) return;
+  const s = soireeGet(); s.pts = s.pts || {}; s.last = s.last || {}; s.seen = s.seen || {};
+  const g = v.game || '8a', room = (mode === 'net' ? code : 'solo') + '|' + g;
+  const add = (n, x) => { if (!n || !x) return; s.pts[n] = (s.pts[n] || 0) + x; };
+  if (isP(g)) {
+    const last = s.last[room] || {};
+    v.pl.forEach(p => { if (p.b) return; const d = (p.sc || 0) - (last[p.n] || 0); if (d > 0) add(p.n, d); last[p.n] = p.sc || 0; });
+    s.last[room] = last;
+  } else {
+    const key = room + '|' + (v.set ? v.set.n : 1) + '|' + JSON.stringify(g === 'moon' ? v.pl.map(p => p.r) : v.fin);
+    if (s.seen[key]) return;
+    s.seen[key] = 1;
+    if (g === 'moon') {
+      v.pl.forEach(p => { if (p.b || !p.r) return; const w = v.winner === 'village' ? p.r !== 'tueur' : v.winner === 'tueurs' ? p.r === 'tueur' : false; if (w) add(p.n, 3); });
+    } else if (v.fin && v.pl.length > 1) v.fin.slice(0, 3).forEach((i, k) => { const p = v.pl[i]; if (p && !p.b) add(p.n, 3 - k); });
+  }
+  const keys = Object.keys(s.seen); if (keys.length > 300) keys.slice(0, 100).forEach(k => delete s.seen[k]);
+  soireeSave(s); soireeShow();
+}
+function soireeShow() {
+  const s = soireeGet(), list = Object.entries(s.pts || {}).sort((a, b) => b[1] - a[1]);
+  const html = list.length ? list.map(([n, x], k) => `<li><b>${k + 1}</b><span>${esc(n)}</span><em>${x} pt${x > 1 ? 's' : ''}</em></li>`).join('') : '<li class="empty">Pas encore de points : jouez une partie !</li>';
+  const a = $('#soireelist'); if (a) a.innerHTML = html;
+  const top = $('#h-soiree'); if (top) top.innerHTML = list.length ? `<b>Soirée :</b> ${list.slice(0, 3).map(([n, x]) => `${esc(n)} ${x}`).join(' · ')} <button type="button" class="linkbtn" id="h-soireeopen">tout voir</button>` : '';
+}
+document.addEventListener('click', e => {
+  if (e.target.id === 'h-soireeopen' || e.target.id === 'soireebtn') { soireeShow(); $('#soireedlg').hidden = false; }
+  if (e.target.id === 'soireeclose') $('#soireedlg').hidden = true;
+  if (e.target.id === 'soireereset') { soireeSave({}); soireeShow(); }
+});
+setTimeout(() => { renderAvatars(); soundLabel(); applyTheme(); soireeShow(); liveStart(); }, 0);
+
 const boot = d => {
   if (d && d.settings) Object.assign(settings, d.settings);
   if (readHash()) { openHome(); return tryAutoJoin(); }

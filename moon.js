@@ -51,10 +51,12 @@ class MoonRoom {
   }
   setCfg(c) {
     const b = Math.max(0, Math.min(17, parseInt(c.bots, 10) || 0));
-    this.cfg = { bots: b, debate: [60, 120, 180, 300].includes(+c.debate) ? +c.debate : 120, reveal: c.reveal !== false };
+    this.cfg = { bots: b, debate: [60, 120, 180, 300].includes(+c.debate) ? +c.debate : 120, reveal: c.reveal !== false, sets: Math.round(+c.sets) >= 1 && Math.round(+c.sets) <= 20 ? Math.round(+c.sets) : 1 };
     this.lobby();
   }
-  start() {
+  start(keep) {
+    if (!keep) this.setNo = 1;
+    clearTimeout(this.nextTimer); this.nextTimer = null; this.nextAt = 0;
     const humans = this.players.filter(p => p.online).slice(0, 18);
     this.seats = humans.map(p => ({ k: 'remote', name: p.name, pid: p.pid }));
     for (let i = 0; i < this.cfg.bots && this.seats.length < 18; i++) this.seats.push({ k: 'bot', name: BOTS[i] });
@@ -192,6 +194,11 @@ class MoonRoom {
     st.phase = 'over'; st.deadline = 0;
     this.say({ village: 'Tous les Tueurs sont morts : le village gagne !', tueurs: 'Les Tueurs sont aussi nombreux que les habitants : les Tueurs gagnent !', amoureux: 'Les deux amoureux sont les derniers en vie : l’amour gagne !', personne: 'Il ne reste personne…' }[st.winner]);
     clearInterval(this.tick); this.tick = null;
+    if ((this.setNo || 1) < (this.cfg.sets || 1)) {
+      this.nextAt = now() + 15000;
+      this.say(`Manche ${(this.setNo || 1) + 1} / ${this.cfg.sets} dans 15 secondes, avec de nouveaux rôles…`);
+      this.nextTimer = setTimeout(() => { this.nextTimer = null; if (this.st && this.st.phase === 'over') { this.setNo = (this.setNo || 1) + 1; this.start(true); } }, 15000);
+    }
     this.after();
     return true;
   }
@@ -381,7 +388,7 @@ class MoonRoom {
     const over = st.phase === 'over', mine = me ? me.role : null;
     const showRole = i => over || i === seat || (!st.players[i].alive && this.cfg.reveal) || (mine === 'tueur' && st.players[i].role === 'tueur') || (me && !me.alive && this.cfg.reveal);
     const v = {
-      game: 'moon', me: seat, ph: st.phase, day: st.day, night: st.night, log: st.log.slice(-6), winner: st.winner,
+      game: 'moon', me: seat, ph: st.phase, set: { n: this.setNo || 1, of: this.cfg.sets || 1, next: this.nextAt ? Math.max(0, this.nextAt - t) : 0 }, day: st.day, night: st.night, log: st.log.slice(-6), winner: st.winner,
       tl: st.deadline ? Math.max(0, st.deadline - t) : null, doyen: st.doyen, comp: st.comp,
       pl: st.players.map((p, i) => ({ n: p.name, a: p.alive ? 1 : 0, r: showRole(i) ? p.role : null, b: this.isBot(i) ? 1 : 0, rd: st.ready[i] ? 1 : 0, vt: st.votes[i] != null ? 1 : 0 })),
       actor: st.actor, cands: st.phase === 'vote' ? st.cands : null, revote: st.revote,
@@ -443,7 +450,7 @@ class MoonRoom {
     if (!this.players.some(p => p.online)) this.emptySince = now();
     this.lobby();
   }
-  close() { clearInterval(this.tick); clearTimeout(this.botTimer); }
+  close() { clearInterval(this.tick); clearTimeout(this.botTimer); clearTimeout(this.nextTimer); }
 }
 
 const api = { MoonRoom, ROLES, compose };

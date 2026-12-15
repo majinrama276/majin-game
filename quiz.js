@@ -1,6 +1,6 @@
 // Majin Game · Quiz culture G : 10 questions, jusqu'à 10 points chacune (plus tu es rapide, plus tu gagnes), −5 si faux
 (function (P) {
-const { now, shuffle, norm, clean } = P.util;
+const { now, shuffle, norm, clean, clampN } = P.util;
 const LVL = { mix: 'Mélange', 1: 'Débutant', 2: 'Intermédiaire', 3: 'Expert' };
 const FMT = { mix: 'Mélange', qcm: 'Choix multiple', photo: 'Photos', txt: 'Réponse écrite' };
 const strip = h => String(h || '').replace(/<[^>]*>/g, '').replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#039;|&#39;/g, "'").replace(/\s+/g, ' ').trim().slice(0, 120);
@@ -41,7 +41,7 @@ class QuizRoom extends P.PartyRoom {
   get min() { return 1; }
   get max() { return 12; }
   get minMsg() { return 'Il faut au moins 1 joueur.'; }
-  cleanCfg(c) { return { time: [10, 15, 20].includes(+c.time) ? +c.time : 15, cat: P.QUIZ_CATS[c.cat] ? c.cat : 'all', fmt: FMT[c.fmt] ? c.fmt : 'mix', lvl: LVL[c.lvl] ? String(c.lvl) : 'mix' }; }
+  cleanCfg(c) { return { time: [10, 15, 20].includes(+c.time) ? +c.time : 15, cat: P.QUIZ_CATS[c.cat] ? c.cat : 'all', fmt: FMT[c.fmt] ? c.fmt : 'mix', lvl: LVL[c.lvl] ? String(c.lvl) : 'mix', nq: clampN(c.nq, 30, 10) }; }
   pool(kind, n) {
     const cat = this.cfg.cat, src = kind === 'qcm' ? P.QUIZ : kind === 'photo' ? P.QUIZ_PHOTO : P.QUIZ_TXT;
     const lv = (P.QUIZ_LV && P.QUIZ_LV[kind]) || [], want = this.cfg.lvl;
@@ -79,19 +79,20 @@ class QuizRoom extends P.PartyRoom {
   begin() {
     const st = this.st, f = this.cfg.fmt;
     let qs, photos = [];
-    if (f === 'mix') { photos = this.pool('photo', 10); qs = [...this.pool('qcm', 4), ...this.pool('txt', 2)]; }
-    else if (f === 'photo') { photos = this.pool('photo', 16); qs = []; }
-    else { qs = this.pool(f, 10); }
+    const N = this.cfg.nq, nPh = Math.round(N * 0.4), nTx = Math.round(N * 0.2);
+    if (f === 'mix') { photos = this.pool('photo', Math.ceil(nPh * 1.6) + 2); qs = [...this.pool('qcm', N - nPh - nTx), ...this.pool('txt', nTx)]; }
+    else if (f === 'photo') { photos = this.pool('photo', Math.ceil(N * 1.6)); qs = []; }
+    else { qs = this.pool(f, N); }
     st.n = -1; st.pts = this.seats.map(() => 0); st.ok = this.seats.map(() => 0); st.time = this.seats.map(() => 0);
-    const want = f === 'mix' ? 4 : f === 'photo' ? 10 : 0;
+    const want = f === 'mix' ? nPh : f === 'photo' ? N : 0;
     const finish = got => {
       if (!this.st || this.st !== st || st.phase !== 'load') return;
       const ph = photos.filter(p => got[p.w]).slice(0, want).map(p => Object.assign(p, got[p.w]));
       photos.filter(p => !ph.includes(p)).forEach(p => this.used.delete(p.id));
       qs = shuffle([...qs, ...ph]);
-      if (qs.length < 10) qs.push(...this.pool('qcm', 10 - qs.length));
-      st.qs = qs.slice(0, 10);
-      this.say('10 questions. Bonne réponse : de 5 à 10 points selon ta rapidité. Mauvaise réponse : −5. Qui fera 100 ?');
+      if (qs.length < N) qs.push(...this.pool('qcm', N - qs.length));
+      st.qs = qs.slice(0, N);
+      this.say(`${N} questions. Bonne réponse : de 5 à 10 points selon ta rapidité. Mauvaise réponse : −5. Qui fera ${N * 10} ?`);
       this.next(); this.after();
     };
     st.qs = [{ t: 'qcm', c: 'div', q: '', o: [] }];
@@ -116,7 +117,7 @@ class QuizRoom extends P.PartyRoom {
     const order = this.seats.map((s, i) => i).sort((a, b) => st.pts[b] - st.pts[a] || st.time[a] - st.time[b]);
     st.rank = order;
     if (this.seats.length > 1) order.slice(0, 3).forEach((i, k) => this.addScore(i, 3 - k));
-    this.say(`Fin du quiz ! ${this.name(order[0])} termine avec ${st.pts[order[0]]} / 100.`);
+    this.say(`Fin du quiz ! ${this.name(order[0])} termine avec ${st.pts[order[0]]} / ${st.qs.length * 10}.`);
     this.finish();
   }
   act(p, a) {

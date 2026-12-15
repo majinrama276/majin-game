@@ -8,7 +8,8 @@ const C = id => E.cardOf(id);
 const now = () => Date.now();
 const clean = (s, n) => String(s == null ? '' : s).replace(/[\u0000-\u001f\u007f-\u009f​-‏‪-‮⁠-⁤﻿]/g, '').slice(0, n);
 
-let settings = { name: '', players: 4, decks: 1, help: true, strict: true, chrono: 30, bots: 0, level: 'mid', variant: 'extreme' };
+let settings = { name: '', players: 4, decks: 1, help: true, strict: true, chrono: 30, bots: 0, level: 'mid', variant: 'extreme', sets: 1 };
+let setNo = 1, localNext = 0, localNextAt = 0;
 const VNAME = { classic: '8 Américain · Classique', extreme: '8 Américain · Extrême', moon: 'Moon' };
 const VDESC = { moon: 'Un village dans la forêt, des Tueurs cachés parmi vous. La nuit, ils frappent ; le jour, tout le monde débat et vote. Le site mène la partie. De 5 à 18 joueurs, robots compris.', classic: '32 cartes, du 7 à l’As. Mêmes règles que l’Extrême, sans Joker, 5, 4 ni 3 ♥.', extreme: '54 cartes avec les jokers : As +2, Joker +4, Dame ♣ +3, 5 qui donne, 3 ♥ qui fait tourner les jeux…' };
 const LV = { easy: { forget: 0.4, catchBot: 0.3, catchMe: 0.5 }, mid: { forget: 0.2, catchBot: 0.5, catchMe: 1 }, pro: { forget: 0.03, catchBot: 0.9, catchMe: 1 } };
@@ -51,7 +52,9 @@ const actor = () => st.phase === 'play' ? st.turn : st.cont ? st.cont.p : st.tur
 const say = (p, t) => bubs.push({ p, t, until: now() + 1900 });
 const pen = (p, x) => E.penalty(st, p, x.t === '4' ? 2 : 1, x.t === '4' ? 'a oublié de dire « 4 »' : 'a oublié de dire « carte »');
 
-function hostNew() {
+function hostNew(keep) {
+  if (!keep) setNo = 1;
+  clearTimeout(localNext); localNext = 0; localNextAt = 0;
   st = E.newGame({ seats: seats.map(s => ({ name: s.name, human: s.k !== 'bot', lvl: settings.level })), decks: settings.decks, strict: settings.strict, variant: settings.variant });
   st.win = null; st.deadline = 0; turnKey = ''; bubs = [];
   sel = []; giveSel = []; giveTo = null;
@@ -129,7 +132,12 @@ function hostAfter() {
     st.deadline = settings.chrono && st.phase !== 'over' && !isBot(a) && !st.players[a].out
       ? now() + settings.chrono * 1000 + (st.win ? st.win.dur : 0) : 0;
   }
-  V = makeView(); V.at = now();
+  // Manches : la suivante démarre toute seule
+  if (st.phase === 'over' && mode === 'solo' && !localNext && setNo < (settings.sets || 1)) {
+    localNextAt = now() + 10000;
+    localNext = setTimeout(() => { localNext = 0; if (mode === 'solo' && st && st.phase === 'over') { setNo++; $('#overdlg').hidden = true; hostNew(true); } }, 10000);
+  }
+  V = makeView(); V.at = now(); fxView(V);
   render(); publish(); schedule();
 }
 
@@ -140,6 +148,7 @@ function makeView() {
     top: st.discard.slice(-3).map(c => c.id), dk: st.deck.length, s: st.suit, dir: st.dir, t: st.turn,
     pd: st.pending, ph: st.phase, cp: st.cont ? st.cont.p : null, gv: st.give, fin: st.finished,
     log: st.log.slice(-3), rp: st.replayTurn ? 1 : 0, va: st.variant,
+    set: { n: setNo, of: settings.sets || 1, next: localNextAt ? Math.max(0, localNextAt - t) : 0 },
     w: st.win ? { p: st.win.p, it: st.win.items, g: Math.max(0, st.win.start + st.win.grace - t), r: Math.max(0, st.win.start + st.win.dur - t) } : null,
     tl: st.deadline ? Math.max(0, st.deadline - t) : null, ch: settings.chrono,
     bub: bubs.filter(b => b.until > t).map(b => ({ p: b.p, t: b.t, r: b.until - t })),
@@ -256,7 +265,7 @@ function lost() {
   if (++lostTries > 6) { flash('La partie est terminée : l’hôte a quitté.'); if (!$('#lobby').hidden) $('#lobmsg').textContent = 'La partie est terminée : l’hôte a quitté.'; return; }
   flash('Connexion perdue… reconnexion.');
   if (!$('#lobby').hidden) $('#lobmsg').textContent = 'Connexion perdue… reconnexion.';
-  setTimeout(() => { if (!leaving && mode === 'net') { joinMsg = { t: 'join', code, pid, name: settings.name }; joinHost(joinMsg); } }, 1500 * lostTries);
+  setTimeout(() => { if (!leaving && mode === 'net') { joinMsg = { t: 'join', code, pid, name: netName() }; joinHost(joinMsg); } }, 1500 * lostTries);
 }
 
 
@@ -350,12 +359,12 @@ function relayJoin(hello) {
     let m; try { m = JSON.parse(buf.toString()); } catch (e) { return; }
     if (m.t === 'joined') { relayJoined = true; clearInterval(relayJoinTimer); }
     if (m.t === 'nogame') { clearInterval(relayJoinTimer); dropRelay(); }
-    if (m.t === 'rejoin') { if (!pid) return; relayJoined = false; joinMsg = { t: 'join', code, pid, name: settings.name }; return startAsk(); }
+    if (m.t === 'rejoin') { if (!pid) return; relayJoined = false; joinMsg = { t: 'join', code, pid, name: netName() }; return startAsk(); }
     onNet(m);
   });
   clearInterval(relayPing);
   relayPing = setInterval(() => { if (mq === c && relayJoined) up({ t: 'ping' }); }, 15000);
-  relayRejoin = () => { if (relayJoined && pid) { relayJoined = false; joinMsg = { t: 'join', code, pid, name: settings.name }; startAsk(); } };
+  relayRejoin = () => { if (relayJoined && pid) { relayJoined = false; joinMsg = { t: 'join', code, pid, name: netName() }; startAsk(); } };
   relaySend = m => { if (m.t === 'leave') { up(m); try { mq.publish(base + '/up', JSON.stringify({ f: myCid, bye: 1 })); } catch (e) {} return; } up(m); };
 }
 let relaySend = null, relayRejoin = null;
@@ -374,7 +383,7 @@ function connect(hello) {
     if (leaving || mode !== 'net') return;
     flash('Connexion perdue… reconnexion.');
     if (!$('#lobby').hidden) $('#lobmsg').textContent = 'Connexion perdue… reconnexion.';
-    setTimeout(() => { if (!leaving && mode === 'net') connect({ t: 'join', code, pid, name: settings.name }); }, Math.min(8000, 1000 * ++retry));
+    setTimeout(() => { if (!leaving && mode === 'net') connect({ t: 'join', code, pid, name: netName() }); }, Math.min(8000, 1000 * ++retry));
   };
 }
 function wsSend(m) {
@@ -402,7 +411,7 @@ function onNet(m) {
     renderLobby();
     if (V && !moonV) renderOver();
   } else if (m.t === 'view') {
-    V = { ...m.v, at: now() }; me = V.me;
+    V = { ...m.v, at: now() }; me = V.me; fxView(V);
     if (V.game === 'moon') { $('#lobby').hidden = true; $('#overdlg').hidden = true; $('#chatbtn').hidden = true; $('#chat').hidden = true; return renderMoon(); }
     if (isP(V.game)) { $('#lobby').hidden = true; $('#overdlg').hidden = true; $('#chatbtn').hidden = true; $('#chat').hidden = true; return renderParty(); }
     if (document.body.classList.contains('moon')) { leaveMoonView(); leavePartyView(); }
@@ -411,14 +420,14 @@ function onNet(m) {
     $('#lobby').hidden = true;
     render();
   } else if (m.t === 'chat') {
-    chatLog.push({ n: clean(m.n, 16), t: clean(m.text, 160), mine: !!m.mine, ch: m.ch || 'village' });
+    chatLog.push({ n: clean(m.n, 22), t: clean(m.text, 160), mine: !!m.mine, ch: m.ch || 'village' });
     chatLog = chatLog.slice(-120);
     if (V && V.game === 'moon') return renderMoonChat();
     if (V && isP(V.game)) return renderPartyChat();
     if (!chatOpen && !m.mine) unread++;
     renderChat();
   } else if (m.t === 'notice') {
-    toast(clean(m.text, 120));
+    toast(clean(m.text, 120)); sfx('join');
   } else if (m.t === 'pdraw') {
     if (typeof dessinOnDraw === 'function') dessinOnDraw(m);
   } else if (m.t === 'nogame') {
@@ -435,9 +444,9 @@ function enterRoom(c, asHost, solo) {
   homeMsg('Connexion…');
   let old = null; try { old = sessionStorage.getItem('majin-pid-' + c); } catch (e) {}
   code = c || '';
-  const hello = asHost ? { t: 'create', name: settings.name, va: settings.variant, game: curGame !== '8a' ? curGame : undefined } : null;
+  const hello = asHost ? { t: 'create', name: netName(), va: settings.variant, game: curGame !== '8a' ? curGame : undefined } : null;
   if (asHost && solo) return startLocal(hello);
-  connect(asHost ? hello : { t: 'join', code: c, name: settings.name, pid: old || undefined });
+  connect(asHost ? hello : { t: 'join', code: c, name: netName(), pid: old || undefined });
 }
 
 function leaveRoom() {
@@ -455,10 +464,10 @@ function showLobby() {
   $('#lobcode').textContent = code;
   const mb = $('#l-mbots');
   if (!mb.options.length) mb.innerHTML = Array.from({ length: 18 }, (_, i) => `<option value="${i}">${i || 'Aucun'}</option>`).join('');
-  mb.value = settings.mbots == null ? 7 : settings.mbots; $('#l-debate').value = settings.debate || 120; $('#l-reveal').checked = settings.reveal !== false;
+  mb.value = settings.mbots == null ? 7 : settings.mbots; $('#l-debate').value = settings.debate || 120; $('#l-reveal').checked = settings.reveal !== false; fillRounds('l-msets', settings.msets || 1, [1, 3, 5, 10]);
   $('#lobby .code').hidden = localOnly;
   if (localOnly) { $('#qr').hidden = true; $('#lobby h2').textContent = 'Partie contre les robots'; } else $('#lobby h2').textContent = 'Salon';
-  $('#l-bots').value = settings.bots; $('#l-decks').value = settings.decks; $('#l-chrono').value = settings.chrono; $('#l-strict').checked = settings.strict; $('#l-level').value = settings.level;
+  $('#l-bots').value = settings.bots; $('#l-decks').value = settings.decks; $('#l-chrono').value = settings.chrono; $('#l-strict').checked = settings.strict; $('#l-level').value = settings.level; fillRounds('l-sets8', settings.sets8 || 1, [1, 3, 5, 10]);
   renderLobby(); if (!localOnly) renderQR();
 }
 
@@ -498,14 +507,15 @@ function readLobbyCfg() {
   if (isP(g)) return $('#lobparty').dataset.g === g ? PARTY_UI[g].readCfg() : {};
   if (lastLobby && lastLobby.game === 'moon' || curGame === 'moon') {
     settings.mbots = +$('#l-mbots').value; settings.debate = +$('#l-debate').value; settings.reveal = $('#l-reveal').checked; saveSettings();
-    return { bots: settings.mbots, debate: settings.debate, reveal: settings.reveal };
+    settings.msets = readRounds('l-msets', 20, 1);
+    return { bots: settings.mbots, debate: settings.debate, reveal: settings.reveal, sets: settings.msets };
   }
   settings.bots = +$('#l-bots').value; settings.decks = +$('#l-decks').value; settings.chrono = +$('#l-chrono').value;
-  settings.strict = $('#l-strict').checked; settings.level = $('#l-level').value; saveSettings();
-  return { bots: settings.bots, decks: settings.decks, chrono: settings.chrono, strict: settings.strict, level: settings.level };
+  settings.strict = $('#l-strict').checked; settings.level = $('#l-level').value; settings.sets8 = readRounds('l-sets8', 20, 1); saveSettings();
+  return { bots: settings.bots, decks: settings.decks, chrono: settings.chrono, strict: settings.strict, level: settings.level, sets: settings.sets8 };
 }
 function hostLaunch() { wsSend({ t: 'config', cfg: readLobbyCfg() }); wsSend({ t: 'start' }); }
-['#l-bots', '#l-decks', '#l-chrono', '#l-strict', '#l-level', '#l-mbots', '#l-debate', '#l-reveal'].forEach(s => $(s).addEventListener('change', () => { if (isOwner) wsSend({ t: 'config', cfg: readLobbyCfg() }); renderLobby(); }));
+['#l-bots', '#l-decks', '#l-chrono', '#l-strict', '#l-level', '#l-mbots', '#l-debate', '#l-reveal', '#l-sets8', '#l-sets8-c', '#l-msets', '#l-msets-c'].forEach(s => $(s).addEventListener('change', () => { if (isOwner) wsSend({ t: 'config', cfg: readLobbyCfg() }); renderLobby(); }));
 $('#lobparty').addEventListener('change', () => { if (isOwner) wsSend({ t: 'config', cfg: readLobbyCfg() }); });
 
 // QR code : le lien du site avec le code de la partie
@@ -570,7 +580,7 @@ function status() {
   if (V.ph === 'over') return 'Partie terminée.';
   const w = V.w;
   if (w) return w.p === me ? 'Annonce vite !' : `${V.pl[w.p].n} doit annoncer…`;
-  if (me < 0) return `Tu regardes la partie. Au tour de ${V.pl[vActor()].n}.`;
+  if (me < 0) return `Tu regardes la partie (tu joueras à la prochaine manche). Au tour de ${V.pl[vActor()].n}.`;
   const mine = V.pl[me];
   if (V.ph === 'suit' && V.cp === me) return 'Choisis la couleur.';
   if (V.ph === 'give' && V.gv.from === me) return 'Choisis les cartes à donner.';
@@ -693,8 +703,11 @@ function renderOver() {
   const mp = me >= 0 ? V.pl[me] : null;
   $('#overt').textContent = !mp ? 'Partie terminée' : mp.pl === 1 ? 'Tu as gagné !' : `Tu finis ${ord(mp.pl)}.`;
   $('#rank').innerHTML = V.fin.map((i, k) => `<li><b>${k + 1}</b> ${esc(V.pl[i].n)}</li>`).join('');
-  $('#again').hidden = mode === 'net' && !isOwner;
-  $('#overwait').hidden = !(mode === 'net' && !isOwner);
+  const S = V.set || { n: 1, of: 1, next: 0 }, more = S.of > 1 && S.next > 0;
+  $('#overset').hidden = S.of <= 1;
+  $('#overset').textContent = more ? `Manche ${S.n} / ${S.of} terminée. La manche ${S.n + 1} démarre dans quelques secondes…` : `Fin des ${S.of} manches !`;
+  $('#again').hidden = more || (mode === 'net' && !isOwner);
+  $('#overwait').hidden = more || !(mode === 'net' && !isOwner);
 }
 
 function viewLabel() { const b = $('#h-view'); if (b) b.textContent = document.documentElement.classList.contains('mobile') ? 'téléphone (passer en ordinateur)' : 'ordinateur (passer en téléphone)'; }
@@ -765,16 +778,16 @@ function readName() {
 }
 function openSetup() {
   $('#f-players').value = settings.players; $('#f-decks').value = settings.decks;
-  $('#f-help').checked = settings.help; $('#f-strict').checked = settings.strict; $('#f-chrono').value = settings.chrono; $('#f-level').value = settings.level;
+  $('#f-help').checked = settings.help; $('#f-strict').checked = settings.strict; $('#f-chrono').value = settings.chrono; $('#f-level').value = settings.level; fillRounds('f-sets', settings.sets || 1, [1, 3, 5, 10]);
   $('#modedlg').hidden = true; $('#setup').hidden = false;
   $('#setuptitle').textContent = VNAME[settings.variant] + ' · contre l’ordinateur';
 }
 function startSolo() {
   settings.players = +$('#f-players').value; settings.decks = +$('#f-decks').value;
-  settings.help = $('#f-help').checked; settings.strict = $('#f-strict').checked; settings.chrono = +$('#f-chrono').value; settings.level = $('#f-level').value;
+  settings.help = $('#f-help').checked; settings.strict = $('#f-strict').checked; settings.chrono = +$('#f-chrono').value; settings.level = $('#f-level').value; settings.sets = readRounds('f-sets', 20, 1);
   saveSettings();
   const names = E.BOT_NAMES.slice().sort(() => Math.random() - .5);
-  seats = [{ k: 'local', name: settings.name }];
+  seats = [{ k: 'local', name: netName() }];
   for (let i = 1; i < settings.players; i++) seats.push({ k: 'bot', name: names[i - 1] });
   mode = 'solo'; me = 0; $('#setup').hidden = true;
   hostNew();
@@ -808,7 +821,7 @@ document.addEventListener('click', e => {
   if (t.id === 'quityes') { $('#quitdlg').hidden = true; leaveRoom(); st = null; V = null; clearTimeout(botTimer); return openHome(); }
   if (t.id === 'again') {
     if (mode === 'net') { $('#overdlg').hidden = true; return wsSend({ t: 'start' }); }
-    if (mode === 'solo') { $('#overdlg').hidden = true; return hostNew(); }
+    if (mode === 'solo') { $('#overdlg').hidden = true; return hostNew(false); }
     return openHome();
   }
   if (t.id === 'overhome') { if (mode === 'net') leaveRoom(); st = null; V = null; return openHome(); }
@@ -849,6 +862,128 @@ $('#f-help').addEventListener('change', e => { settings.help = e.target.checked;
 
 // Reprise d'une partie solo après rechargement
 window.claude?.hot?.snapshot?.(() => (mode === 'solo' ? { st, seats, settings } : { settings }));
+// ---------- Avatars, sons, thème, joueurs connectés et classement de la soirée ----------
+const AVATARS = ['🦁', '🐯', '🦊', '🐼', '🐸', '🐙', '🦄', '🐲', '🦅', '🐺', '🐬', '🐢', '🌵', '🌙', '⭐', '🔥', '⚡', '🎩', '👑', '🍀'];
+function netName() { return (settings.av ? settings.av + ' ' : '') + settings.name; }
+function renderAvatars() {
+  const box = $('#h-av'); if (!box) return;
+  box.innerHTML = AVATARS.map(a => `<button type="button" class="av ${settings.av === a ? 'on' : ''}" data-av="${a}" aria-label="Avatar ${a}" aria-pressed="${settings.av === a}">${a}</button>`).join('');
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-av]'); if (!b) return;
+  settings.av = settings.av === b.dataset.av ? '' : b.dataset.av; saveSettings(); renderAvatars();
+});
+// Sons (générés, sans fichier) et vibrations
+let actx = null;
+function sfx(kind) {
+  if (settings.sound === false) return;
+  try {
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    if (actx.state === 'suspended') actx.resume();
+    const N = { turn: [[660, .1], [880, .14]], ok: [[523, .08], [659, .08], [784, .14]], bad: [[247, .12], [196, .2]], join: [[880, .07]], tick: [[740, .06]], over: [[523, .1], [659, .1], [784, .1], [1047, .3]] }[kind] || [];
+    let t = actx.currentTime;
+    for (const [f, d] of N) {
+      const o = actx.createOscillator(), g = actx.createGain();
+      o.type = kind === 'bad' ? 'sawtooth' : 'triangle'; o.frequency.value = f;
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.18, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+      o.connect(g); g.connect(actx.destination); o.start(t); o.stop(t + d + 0.02); t += d * 0.9;
+    }
+  } catch (e) {}
+  if (navigator.vibrate && (kind === 'turn' || kind === 'over' || kind === 'bad')) try { navigator.vibrate(kind === 'turn' ? [70, 50, 70] : kind === 'bad' ? 120 : [60, 40, 60, 40, 120]); } catch (e) {}
+}
+function soundLabel() { const b = $('#sndbtn'); if (b) { const on = settings.sound !== false; b.textContent = on ? 'Son' : 'Muet'; b.classList.toggle('off', !on); b.setAttribute('aria-pressed', on); } }
+document.addEventListener('click', e => { if (e.target.id === 'sndbtn') { settings.sound = settings.sound === false; saveSettings(); soundLabel(); if (settings.sound) sfx('join'); } });
+// Repère les moments importants dans ce qui arrive : à toi de jouer, bonne ou mauvaise réponse, fin de partie
+let fxLast = {};
+function fxView(v) {
+  if (!v) return;
+  const g = v.game || '8a';
+  let turn = false;
+  if (g === '8a') { const a = v.ph === 'play' ? v.t : v.cp != null ? v.cp : v.t; turn = me >= 0 && a === me && v.ph !== 'over'; }
+  else if (g === 'indics') turn = (v.ph === 'clue' && v.chef && v.team === v.turn) || (v.ph === 'guess' && !v.chef && v.team === v.turn);
+  else if (g === 'dessin') turn = v.drawer === me && me >= 0 && v.ph !== 'over';
+  else if (g !== 'moon' && g !== 'quiz') turn = me >= 0 && v.turn === me && v.ph !== 'over';
+  if (turn && !fxLast.turn) sfx('turn');
+  if (g === 'quiz') {
+    const qk = v.q + '|' + v.ph;
+    if (v.ph === 'q' && fxLast.qk !== qk) sfx('tick');
+    if (v.ph === 'rev' && fxLast.qk !== qk && v.gain && me >= 0 && v.gain[me] != null) sfx(v.gain[me] > 0 ? 'ok' : 'bad');
+    fxLast.qk = qk;
+  }
+  if (v.ph === 'over' && fxLast.ph !== 'over' && fxLast.ph) sfx('over');
+  fxLast.turn = turn; fxLast.ph = v.ph;
+  soireeRecord(v);
+}
+// Thème des menus : clair ou sombre
+function applyTheme() {
+  const d = document.documentElement, dark = settings.theme ? settings.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+  d.classList.toggle('dark', dark); d.classList.toggle('light', !dark);
+  const b = $('#h-theme'); if (b) b.textContent = dark ? 'sombre (passer en clair)' : 'clair (passer en sombre)';
+}
+document.addEventListener('click', e => { if (e.target.id === 'h-theme') { settings.theme = document.documentElement.classList.contains('dark') ? 'light' : 'dark'; saveSettings(); applyTheme(); } });
+// Joueurs connectés en direct (toutes les pages ouvertes du site)
+let liveC = null; const liveSeen = new Map(); const liveId = randId();
+function liveStart() {
+  if (TRANSPORT !== 'relay' || !window.mqtt || liveC) return;
+  const topic = 'majin-game/v2/_online';
+  try {
+    liveC = window.mqtt.connect(RELAY_URL(), { clientId: 'majin-live-' + liveId, keepalive: 30, reconnectPeriod: 5000, connectTimeout: 10000, clean: true });
+  } catch (e) { return; }
+  const ping = h => { try { liveC.publish(topic, JSON.stringify({ i: liveId, h: h ? 1 : 0 })); } catch (e) {} };
+  liveC.on('connect', () => { liveC.subscribe(topic, { qos: 0 }, () => ping(true)); });
+  liveC.on('message', (tp, buf) => {
+    let m; try { m = JSON.parse(buf.toString()); } catch (e) { return; }
+    if (!m || typeof m.i !== 'string' || m.i.length > 20) return;
+    if (m.bye) liveSeen.delete(m.i); else liveSeen.set(m.i, Date.now());
+    if (m.h && m.i !== liveId) setTimeout(() => ping(false), 200 + Math.random() * 2500);
+    liveShow();
+  });
+  liveC.on('error', () => {});
+  setInterval(() => { ping(false); liveShow(); }, 25000);
+  window.addEventListener('pagehide', () => { try { liveC.publish(topic, JSON.stringify({ i: liveId, bye: 1 })); } catch (e) {} });
+}
+function liveShow() {
+  const t = Date.now(); for (const [k, at] of liveSeen) if (t - at > 60000) liveSeen.delete(k);
+  liveSeen.set(liveId, t);
+  const n = liveSeen.size, el = $('#h-live'); if (!el) return;
+  el.hidden = false; el.innerHTML = `<i></i>${n} joueur${n > 1 ? 's' : ''} connecté${n > 1 ? 's' : ''} en ce moment`;
+}
+// Classement de la soirée : les points de tous les jeux s'additionnent (gardé sur cet appareil)
+function soireeGet() { try { return JSON.parse(localStorage.getItem('majin-soiree') || '{}'); } catch (e) { return {}; } }
+function soireeSave(s) { try { localStorage.setItem('majin-soiree', JSON.stringify(s)); } catch (e) {} }
+function soireeRecord(v) {
+  if (v.ph !== 'over' || !v.pl) return;
+  const s = soireeGet(); s.pts = s.pts || {}; s.last = s.last || {}; s.seen = s.seen || {};
+  const g = v.game || '8a', room = (mode === 'net' ? code : 'solo') + '|' + g;
+  const add = (n, x) => { if (!n || !x) return; s.pts[n] = (s.pts[n] || 0) + x; };
+  if (isP(g)) {
+    const last = s.last[room] || {};
+    v.pl.forEach(p => { if (p.b) return; const d = (p.sc || 0) - (last[p.n] || 0); if (d > 0) add(p.n, d); last[p.n] = p.sc || 0; });
+    s.last[room] = last;
+  } else {
+    const key = room + '|' + (v.set ? v.set.n : 1) + '|' + JSON.stringify(g === 'moon' ? v.pl.map(p => p.r) : v.fin);
+    if (s.seen[key]) return;
+    s.seen[key] = 1;
+    if (g === 'moon') {
+      v.pl.forEach(p => { if (p.b || !p.r) return; const w = v.winner === 'village' ? p.r !== 'tueur' : v.winner === 'tueurs' ? p.r === 'tueur' : false; if (w) add(p.n, 3); });
+    } else if (v.fin && v.pl.length > 1) v.fin.slice(0, 3).forEach((i, k) => { const p = v.pl[i]; if (p && !p.b) add(p.n, 3 - k); });
+  }
+  const keys = Object.keys(s.seen); if (keys.length > 300) keys.slice(0, 100).forEach(k => delete s.seen[k]);
+  soireeSave(s); soireeShow();
+}
+function soireeShow() {
+  const s = soireeGet(), list = Object.entries(s.pts || {}).sort((a, b) => b[1] - a[1]);
+  const html = list.length ? list.map(([n, x], k) => `<li><b>${k + 1}</b><span>${esc(n)}</span><em>${x} pt${x > 1 ? 's' : ''}</em></li>`).join('') : '<li class="empty">Pas encore de points : jouez une partie !</li>';
+  const a = $('#soireelist'); if (a) a.innerHTML = html;
+  const top = $('#h-soiree'); if (top) top.innerHTML = list.length ? `<b>Soirée :</b> ${list.slice(0, 3).map(([n, x]) => `${esc(n)} ${x}`).join(' · ')} <button type="button" class="linkbtn" id="h-soireeopen">tout voir</button>` : '';
+}
+document.addEventListener('click', e => {
+  if (e.target.id === 'h-soireeopen' || e.target.id === 'soireebtn') { soireeShow(); $('#soireedlg').hidden = false; }
+  if (e.target.id === 'soireeclose') $('#soireedlg').hidden = true;
+  if (e.target.id === 'soireereset') { soireeSave({}); soireeShow(); }
+});
+setTimeout(() => { renderAvatars(); soundLabel(); applyTheme(); soireeShow(); liveStart(); }, 0);
+
 const boot = d => {
   if (d && d.settings) Object.assign(settings, d.settings);
   if (readHash()) { openHome(); return tryAutoJoin(); }

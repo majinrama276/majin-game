@@ -35,12 +35,14 @@ class Room {
     const pick = (v, ok, d) => ok.includes(v) ? v : d;
     this.cfg = {
       bots: pick(+c.bots, [0, 1, 2, 3, 4, 5], 0), decks: pick(+c.decks, [1, 2], 1), chrono: pick(+c.chrono, [0, 15, 30, 45, 60], 30),
-      strict: c.strict !== false, level: pick(c.level, ['easy', 'mid', 'pro'], 'mid'),
+      strict: c.strict !== false, level: pick(c.level, ['easy', 'mid', 'pro'], 'mid'), sets: Math.round(+c.sets) >= 1 && Math.round(+c.sets) <= 20 ? Math.round(+c.sets) : 1,
     };
     if (['classic', 'extreme'].includes(c.va)) this.variant = c.va;
     this.lobby();
   }
-  start() {
+  start(keep) {
+    if (!keep) this.setNo = 1;
+    clearTimeout(this.nextTimer); this.nextTimer = null; this.nextAt = 0;
     const humans = this.players.filter(p => p.online).slice(0, 6);
     this.seats = humans.map(p => ({ k: 'remote', name: p.name, pid: p.pid }));
     const names = E.BOT_NAMES.slice();
@@ -124,7 +126,14 @@ class Room {
       this.turnKey = key;
       st.deadline = this.cfg.chrono && st.phase !== 'over' && !this.isBot(a) && !st.players[a].out ? now() + this.cfg.chrono * 1000 + (st.win ? st.win.dur : 0) : 0;
     }
-    if (st.phase === 'over') { clearInterval(this.tick); this.tick = null; }
+    if (st.phase === 'over') {
+      clearInterval(this.tick); this.tick = null;
+      // Manches : la suivante démarre toute seule ; ceux qui ont rejoint entre-temps prennent place
+      if (!this.nextTimer && (this.setNo || 1) < (this.cfg.sets || 1)) {
+        this.nextAt = now() + 10000;
+        this.nextTimer = setTimeout(() => { this.nextTimer = null; if (this.st && this.st.phase === 'over') { this.setNo = (this.setNo || 1) + 1; this.start(true); } }, 10000);
+      }
+    }
     this.broadcast(); this.schedule();
   }
   schedule() {
@@ -167,6 +176,7 @@ class Room {
       top: st.discard.slice(-3).map(c => c.id), dk: st.deck.length, s: st.suit, dir: st.dir, t: st.turn,
       pd: st.pending, ph: st.phase, cp: st.cont ? st.cont.p : null, gv: st.give, fin: st.finished,
       log: st.log.slice(-3), rp: st.replayTurn ? 1 : 0, va: st.variant,
+      set: { n: this.setNo || 1, of: this.cfg.sets || 1, next: this.nextAt ? Math.max(0, this.nextAt - t) : 0 },
       w: st.win ? { p: st.win.p, it: st.win.items, g: Math.max(0, st.win.start + st.win.grace - t), r: Math.max(0, st.win.start + st.win.dur - t) } : null,
       tl: st.deadline ? Math.max(0, st.deadline - t) : null, ch: this.cfg.chrono,
       bub: this.bubs.filter(b => b.until > t).map(b => ({ p: b.p, t: b.t, r: b.until - t })),
@@ -198,7 +208,7 @@ class Room {
     if (!this.players.some(p => p.online)) this.emptySince = now();
     this.lobby();
   }
-  close() { clearInterval(this.tick); clearTimeout(this.botTimer); clearTimeout(this.winTimer); }
+  close() { clearInterval(this.tick); clearTimeout(this.botTimer); clearTimeout(this.winTimer); clearTimeout(this.nextTimer); }
 }
 
 
@@ -221,7 +231,7 @@ function connect(ws, opts = {}) {
     if (!m || typeof m !== 'object') return;
     if (m.t === 'create' || m.t === 'join') {
       if (room && me) { const r = room, n = me.name; room.leave(me, true); notice(r, `${n} a quitté la partie.`); }
-      const name = clean(m.name, 16) || 'Joueur';
+      const name = clean(m.name, 22) || 'Joueur';
       if (m.t === 'create') {
         if (rooms.size >= 500) return send(ws, { t: 'error', msg: 'Trop de parties en cours, réessaie plus tard.' });
         { const c = opts.code && !rooms.has(opts.code) ? opts.code : newCode(); room = m.game === 'moon' ? new Moon.MoonRoom(c) : Party && Party.games[m.game] ? new Party.games[m.game](c) : new Room(c, m.va); }

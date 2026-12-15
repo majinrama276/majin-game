@@ -27,10 +27,10 @@ function dFlush() {
   send({ a: 'draw', s: dBuf.splice(0) });
 }
 PARTY_UI.dessin = {
-  cfgHTML: () => `<div class="grid2"><div class="row"><label for="l-drounds">Tours (chacun dessine)</label><select id="l-drounds"><option value="1">1 fois</option><option value="2">2 fois</option><option value="3">3 fois</option></select></div>
+  cfgHTML: () => `<div class="grid2">${roundsField('l-drounds', 'Manches (chacun dessine une fois par manche)', [1, 2, 3, 5], 10)}
     <div class="row"><label for="l-dtime">Temps pour dessiner</label><select id="l-dtime"><option value="60">60 s</option><option value="80">80 s</option><option value="100">100 s</option></select></div></div>`,
-  fillCfg: c => { $('#l-drounds').value = c.rounds || 2; $('#l-dtime').value = c.time || 80; },
-  readCfg: () => ({ rounds: +$('#l-drounds').value, time: +$('#l-dtime').value }),
+  fillCfg: c => { fillRounds('l-drounds', c.rounds || 2, [1, 2, 3, 5]); $('#l-dtime').value = c.time || 80; },
+  readCfg: () => ({ rounds: readRounds('l-drounds', 10, 2), time: +$('#l-dtime').value }),
   cfgText: c => `Chacun dessine ${c.rounds} fois, ${c.time} s par dessin.`,
   rules: `<p>À chaque tour, un joueur choisit un mot parmi trois et le <b>dessine</b>. Les autres tapent leurs propositions dans le <b>chat</b>.</p>
     <ul><li>Bonne réponse : de 5 à 18 points, selon ta rapidité (+3 au premier qui trouve).</li><li>Le dessinateur gagne 3 points par joueur qui trouve (10 au maximum).</li>

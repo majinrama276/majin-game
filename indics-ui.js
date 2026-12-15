@@ -10,9 +10,9 @@ const IICON = {
   taupe: '<svg viewBox="0 0 40 40" class="ic"><ellipse cx="20" cy="22" rx="13" ry="11" fill="#6b5a4a"/><circle cx="15" cy="20" r="2.5" fill="#fff"/><circle cx="25" cy="20" r="2.5" fill="#fff"/><path d="M13 14 l4 4 m0 -4 l-4 4 M23 14 l4 4 m0 -4 l-4 4" stroke="#ff4d5e" stroke-width="2"/><ellipse cx="20" cy="27" rx="4" ry="3" fill="#ff9aa8"/></svg>',
 };
 PARTY_UI.indics = {
-  cfgHTML: () => `<div class="grid2"><div class="row"><label for="l-itimer">Chrono par tour</label><select id="l-itimer"><option value="0">Sans</option><option value="60">1 min</option><option value="90">1 min 30</option><option value="120">2 min</option></select></div></div><p class="note">Les équipes et les chefs se choisissent au début de la partie.</p>`,
-  fillCfg: c => { $('#l-itimer').value = c.timer || 0; },
-  readCfg: () => ({ timer: +$('#l-itimer').value }),
+  cfgHTML: () => `${roundsField('l-sets', 'Nombre de manches', [1, 3, 5, 10], 20)}<div class="grid2"><div class="row"><label for="l-itimer">Chrono par tour</label><select id="l-itimer"><option value="0">Sans</option><option value="60">1 min</option><option value="90">1 min 30</option><option value="120">2 min</option></select></div></div><p class="note">Les équipes et les chefs se choisissent au début de la partie.</p>`,
+  fillCfg: c => { fillRounds('l-sets', c.sets || 1, [1, 3, 5, 10]); $('#l-itimer').value = c.timer || 0; },
+  readCfg: () => ({ sets: readRounds('l-sets', 20, 1), timer: +$('#l-itimer').value }),
   cfgText: c => c.timer ? `Chrono : ${c.timer} s par tour.` : 'Sans chrono.',
   rules: `${ILOGO}<p>Deux réseaux, <b>Vert</b> et <b>Rouge</b>. Chaque réseau a un <b>chef</b> ; les autres sont des <b>agents</b>. Sur la table : 25 mots. Seuls les chefs voient la carte secrète : à qui appartient chaque mot.</p>
     <ul><li>Le réseau qui commence a <b>9 mots</b>, l’autre 8. Il y a aussi <b>7 passants</b> (neutres) et <b>1 Taupe</b>.</li>

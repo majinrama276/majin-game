@@ -11,11 +11,11 @@ function penduSVG(err) {
 }
 PARTY_UI.pendu = {
   solo: true,
-  cfgHTML: () => `<div class="grid2"><div class="row"><label for="l-prounds">Nombre de mots</label><select id="l-prounds"><option value="3">3</option><option value="5">5</option><option value="8">8</option></select></div>
+  cfgHTML: () => `<div class="grid2">${roundsField('l-prounds', 'Nombre de mots (manches)', [3, 5, 10], 20)}
     <div class="row"><label for="l-pcat">Thème</label><select id="l-pcat">${Object.entries(PCATS).map(([k, n]) => `<option value="${k}">${n}</option>`).join('')}</select></div>
     <div class="row"><label for="l-ptime">Temps par tour</label><select id="l-ptime"><option value="15">15 s</option><option value="20">20 s</option><option value="30">30 s</option></select></div></div>`,
-  fillCfg: c => { $('#l-prounds').value = c.rounds || 5; $('#l-pcat').value = c.cat || 'tout'; $('#l-ptime').value = c.time || 20; },
-  readCfg: () => ({ rounds: +$('#l-prounds').value, cat: $('#l-pcat').value, time: +$('#l-ptime').value }),
+  fillCfg: c => { fillRounds('l-prounds', c.rounds || 5, [3, 5, 10]); $('#l-pcat').value = c.cat || 'tout'; $('#l-ptime').value = c.time || 20; },
+  readCfg: () => ({ rounds: readRounds('l-prounds', 20, 5), cat: $('#l-pcat').value, time: +$('#l-ptime').value }),
   cfgText: c => `${c.rounds} mots, thème : ${PCATS[c.cat] || 'Tout'}.`,
   rules: `<p>Un mot est caché. Chacun son tour, propose une lettre ou tente le mot entier.</p>
     <ul><li>Lettre présente : <b>+10 points par lettre</b> dans le mot, et tu rejoues.</li><li>Lettre absente : <b>−5 points</b>, le pendu avance et c’est au suivant.</li>

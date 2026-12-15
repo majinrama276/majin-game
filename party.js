@@ -6,13 +6,15 @@ const clean = (s, n) => String(s == null ? '' : s).replace(/[\u0000-\u001f\u007f
 const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const pick = a => a[Math.floor(Math.random() * a.length)];
 // Pour comparer des mots sans tenir compte des accents, majuscules et espaces
+// Nombre entre 1 et max (manches, questions…), sinon la valeur par défaut
+const clampN = (v, max, d) => { v = Math.round(+v); return v >= 1 && v <= max ? v : d; };
 const norm = s => clean(s, 80).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]/g, '');
 
 class PartyRoom {
   constructor(code, game) {
     this.code = code; this.game = game; this.variant = game;
     this.players = []; this.seats = []; this.st = null;
-    this.cfg = this.cleanCfg({});
+    this.cfg = this.fullCfg({}); this.setNo = 1;
     this.tick = null; this.botTimer = null; this.emptySince = 0;
     this.scores = {};
   }
@@ -20,6 +22,9 @@ class PartyRoom {
   get max() { return 12; }
   get minMsg() { return `Il faut au moins ${this.min} joueurs.`; }
   cleanCfg(c) { return {}; }
+  // Jeux où une « manche » est une partie complète : on enchaîne plusieurs manches et les points s'additionnent
+  get chain() { return false; }
+  fullCfg(c) { const o = this.cleanCfg(c); if (this.chain) o.sets = clampN(c.sets, 20, 1); return o; }
   seatOf(pid) { return this.seats.findIndex(s => s.pid === pid); }
   isBot(i) { return this.seats[i] && this.seats[i].k === 'bot'; }
   owner() { return this.players.find(p => p.owner); }
@@ -28,13 +33,17 @@ class PartyRoom {
     const players = this.players.filter(p => p.online).map(p => ({ n: p.name, o: p.owner ? 1 : 0 }));
     for (const p of this.players) send(p.ws, { t: 'lobby', code: this.code, va: this.game, game: this.game, cfg: this.cfg, players, owner: p.owner ? 1 : 0, playing: this.st && this.st.phase !== 'over' ? 1 : 0, min: this.min, max: this.max });
   }
-  setCfg(c) { this.cfg = this.cleanCfg(c || {}); this.lobby(); }
+  setCfg(c) { this.cfg = this.fullCfg(c || {}); this.lobby(); }
   bots() { return []; }
-  start() {
+  seatUp() {
     const humans = this.players.filter(p => p.online).slice(0, this.max);
     this.seats = humans.map(p => ({ k: 'remote', name: p.name, pid: p.pid }));
     for (const b of this.bots()) if (this.seats.length < this.max) this.seats.push({ k: 'bot', name: b });
+  }
+  start() {
+    this.seatUp();
     if (this.seats.length < this.min) return false;
+    this.setNo = 1;
     this.st = { phase: '', deadline: 0, log: [] };
     clearInterval(this.tick);
     this.tick = setInterval(() => this.onTick(), 400);
@@ -46,10 +55,30 @@ class PartyRoom {
   say(t) { this.st.log.push(t); if (this.st.log.length > 30) this.st.log.shift(); }
   addScore(i, pts) { const s = this.seats[i]; if (!s) return; const k = s.pid || 'bot:' + s.name; this.scores[k] = (this.scores[k] || 0) + pts; }
   scoreOf(i) { const s = this.seats[i]; return s ? this.scores[s.pid || 'bot:' + s.name] || 0 : 0; }
-  finish() { this.st.phase = 'over'; this.st.deadline = 0; clearInterval(this.tick); this.tick = null; clearTimeout(this.botTimer); }
+  finish() {
+    const st = this.st;
+    st.phase = 'over'; st.deadline = 0; clearTimeout(this.botTimer);
+    if (this.chain && this.setNo < (this.cfg.sets || 1)) {
+      st.nextAt = now() + 10000; st.deadline = st.nextAt;
+      this.say(`Manche ${this.setNo + 1} / ${this.cfg.sets} dans 10 secondes…`);
+      return;
+    }
+    if (this.chain && this.cfg.sets > 1) this.say(`Fin des ${this.cfg.sets} manches !`);
+    clearInterval(this.tick); this.tick = null;
+  }
+  // Manche suivante : les joueurs arrivés entre-temps prennent place
+  nextSet() {
+    this.setNo++;
+    const humans = this.players.filter(p => p.online).length;
+    this.seatUp();
+    if (this.seats.length < this.min || !humans) { this.st.nextAt = 0; this.st.deadline = 0; clearInterval(this.tick); this.tick = null; return; }
+    this.st = { phase: '', deadline: 0, log: [] };
+    this.begin();
+  }
   onTick() {
     const st = this.st;
-    if (!st || st.phase === 'over') return;
+    if (!st) return;
+    if (st.phase === 'over') { if (st.nextAt && now() > st.nextAt) { st.nextAt = 0; this.nextSet(); this.after(); } return; }
     if (st.deadline && now() > st.deadline) { st.deadline = 0; this.timeout(); this.after(); }
   }
   timeout() {}
@@ -64,6 +93,7 @@ class PartyRoom {
     const st = this.st;
     return {
       game: this.game, me: seat, ph: st.phase, log: st.log.slice(-8),
+      set: { n: this.setNo, of: this.chain ? this.cfg.sets || 1 : 1, next: st.nextAt ? Math.max(0, st.nextAt - now()) : 0 },
       tl: st.deadline ? Math.max(0, st.deadline - now()) : null,
       pl: this.seats.map((s, i) => ({ n: s.name, b: s.k === 'bot' ? 1 : 0, sc: this.scoreOf(i), on: s.k === 'bot' || !!(this.players.find(p => p.pid === s.pid) || {}).online })),
     };
@@ -100,6 +130,6 @@ class PartyRoom {
   close() { clearInterval(this.tick); clearTimeout(this.botTimer); }
 }
 
-const api = { PartyRoom, games: {}, util: { now, clean, shuffle, pick, norm } };
+const api = { PartyRoom, games: {}, util: { now, clean, shuffle, pick, norm, clampN } };
 if (typeof module !== 'undefined' && module.exports) module.exports = api; else window.MajinParty = api;
 })();

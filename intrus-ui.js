@@ -2,10 +2,10 @@
 Object.assign(VNAME, { intrus: 'L’Intrus' });
 Object.assign(VDESC, { intrus: 'Chacun reçoit un mot secret… mais les Imposteurs ont un mot voisin, et le Fantôme n’en a pas. Donnez un indice chacun votre tour, puis votez pour éliminer l’intrus. De 3 à 12 joueurs, en ligne.' });
 PARTY_UI.intrus = {
-  cfgHTML: () => `<div class="grid2"><div class="row"><label for="l-clue">Temps par indice</label><select id="l-clue"><option value="20">20 s</option><option value="30">30 s</option><option value="45">45 s</option><option value="60">1 min</option></select></div></div>
+  cfgHTML: () => `${roundsField('l-sets', 'Nombre de manches', [1, 3, 5, 10], 20)}<div class="grid2"><div class="row"><label for="l-clue">Temps par indice</label><select id="l-clue"><option value="20">20 s</option><option value="30">30 s</option><option value="45">45 s</option><option value="60">1 min</option></select></div></div>
     <label class="chk"><input type="checkbox" id="l-fant"> Avec le Fantôme (dès 5 joueurs)</label>`,
-  fillCfg: c => { $('#l-clue').value = c.clue || 30; $('#l-fant').checked = c.fant !== false; },
-  readCfg: () => ({ clue: +$('#l-clue').value, fant: $('#l-fant').checked }),
+  fillCfg: c => { fillRounds('l-sets', c.sets || 1, [1, 3, 5, 10]); $('#l-clue').value = c.clue || 30; $('#l-fant').checked = c.fant !== false; },
+  readCfg: () => ({ sets: readRounds('l-sets', 20, 1), clue: +$('#l-clue').value, fant: $('#l-fant').checked }),
   cfgText: c => `Indice : ${c.clue} s${c.fant ? ', avec le Fantôme' : ''}.`,
   rules: `<p>Chaque joueur reçoit un mot secret. La plupart sont des <b>Civils</b> et ont le même mot. Les <b>Imposteurs</b> ont un mot proche (par exemple Chat / Chien), et ne savent pas qu’ils sont Imposteurs ! Le <b>Fantôme</b> n’a pas de mot du tout et doit bluffer.</p>
     <ul><li>À tour de rôle, chacun donne <b>un indice</b> sur son mot, sans le dire.</li>

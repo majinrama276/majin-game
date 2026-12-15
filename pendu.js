@@ -1,6 +1,6 @@
 // Majin Game · Pendu à points : chacun son tour propose une lettre, ou le mot entier.
 (function (P) {
-const { now, clean, shuffle, norm } = P.util;
+const { now, clean, shuffle, norm, clampN } = P.util;
 const W = {
   animaux: 'ELEPHANT GIRAFE CROCODILE KANGOUROU HIPPOPOTAME RHINOCEROS PAPILLON ESCARGOT TORTUE DAUPHIN BALEINE REQUIN PIEUVRE MEDUSE PINGOUIN AUTRUCHE PERROQUET HIBOU CHOUETTE AIGLE ECUREUIL HERISSON LAPIN CHAMEAU DROMADAIRE GORILLE CHIMPANZE PANTHERE LEOPARD GUEPARD JAGUAR ZEBRE ANTILOPE GAZELLE SERPENT LEZARD CAMELEON GRENOUILLE COCCINELLE ABEILLE FOURMI SAUTERELLE ARAIGNEE SCORPION FLAMANT CYGNE CANARD POUSSIN MOUTON COCHON',
   pays: 'FRANCE MAROC ALGERIE TUNISIE SENEGAL ESPAGNE PORTUGAL ITALIE ALLEMAGNE BELGIQUE SUISSE ANGLETERRE IRLANDE ECOSSE GRECE TURQUIE EGYPTE BRESIL ARGENTINE MEXIQUE CANADA JAPON CHINE INDE RUSSIE AUSTRALIE NORVEGE SUEDE FINLANDE DANEMARK POLOGNE CROATIE CAMEROUN NIGERIA KENYA MADAGASCAR COLOMBIE PEROU CHILI VENEZUELA INDONESIE THAILANDE VIETNAM',
@@ -18,7 +18,7 @@ class PenduRoom extends P.PartyRoom {
   get min() { return 1; }
   get max() { return 10; }
   get minMsg() { return 'Il faut au moins 1 joueur.'; }
-  cleanCfg(c) { return { rounds: [3, 5, 8].includes(+c.rounds) ? +c.rounds : 5, cat: CATS[c.cat] ? c.cat : 'tout', time: [15, 20, 30].includes(+c.time) ? +c.time : 20 }; }
+  cleanCfg(c) { return { rounds: clampN(c.rounds, 20, 5), cat: CATS[c.cat] ? c.cat : 'tout', time: [15, 20, 30].includes(+c.time) ? +c.time : 20 }; }
   begin() {
     const st = this.st;
     st.round = 0; st.pts = this.seats.map(() => 0); st.first = Math.floor(Math.random() * this.seats.length);

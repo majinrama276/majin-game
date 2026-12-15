@@ -27,6 +27,7 @@ const PAIRS = [
 const ROLE = { civil: 'Civil', imp: 'Imposteur', fant: 'Fantôme' };
 
 class IntrusRoom extends P.PartyRoom {
+  get chain() { return true; }
   constructor(code) { super(code, 'intrus'); }
   get min() { return 3; }
   get max() { return 12; }

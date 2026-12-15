@@ -114,11 +114,11 @@ function renderMoon() {
   $('#mycard').innerHTML = role && (mShow || v.ph === 'over') ? moonCard(role) : moonCard('', 'back');
   $('#mreveal').textContent = mShow ? 'Cacher ma carte' : 'Voir ma carte';
   $('#mreveal').hidden = !role || v.ph === 'over';
-  $('#mrole').textContent = role && (mShow || v.ph === 'over') ? MROLES[role].d : (p ? 'Ta carte est cachée. Touche « Voir ma carte » à l’abri des regards.' : 'Tu regardes la partie.');
+  $('#mrole').textContent = role && (mShow || v.ph === 'over') ? MROLES[role].d : (p ? 'Ta carte est cachée. Touche « Voir ma carte » à l’abri des regards.' : 'Tu regardes la partie : tu joueras à la prochaine manche.');
   const extra = [];
   if (p && !p.a) extra.push('Tu es mort.');
   if (role === 'mage') extra.push(`Potion de vie : ${v.my.life ? 'oui' : 'utilisée'} · Potion de mort : ${v.my.death ? 'oui' : 'utilisée'}`);
-  if (v.doyen === me) extra.push('Tu es le Chef (voix double).');
+  if (me >= 0 && v.doyen === me) extra.push('Tu es le Chef (voix double).');
   if (v.my && v.my.note) extra.push(v.my.note);
   $('#mextra').textContent = extra.join(' ');
   // Joueurs
@@ -151,6 +151,7 @@ function renderMoon() {
   else if (v.ph === 'mage' && role === 'mage' && p.a) act = `${v.my.life && v.my.victim >= 0 ? `<label class="mchk"><input type="checkbox" id="mlife"> Potion de vie : sauver ${esc(v.pl[v.my.victim].n)}</label>` : ''}${v.my.death ? `<p class="mhint">Potion de mort : ${mSel >= 0 ? esc(`empoisonner ${v.pl[mSel].n}`) + ' (touche-le encore pour annuler)' : 'touche un joueur si tu veux l’empoisonner'}</p>` : ''}<button class="go" id="mmage">Valider</button>`;
   else if (targets.length) act = `<button class="go" id="mok" ${mSel >= 0 && targets.includes(mSel) ? '' : 'disabled'}>${mSel >= 0 ? esc(`${mVerb()} ${v.pl[mSel].n}`) : 'Touche un joueur'}</button>`;
   else if (v.ph === 'debate' && p && p.a) act = `<button class="go ${v.pl[me].rd ? 'alt' : ''}" id="mready">${v.pl[me].rd ? 'Prêt ✓ (annuler)' : 'Je suis prêt à voter'}</button>`;
+  else if (v.ph === 'over' && v.set && v.set.next > 0) act = `<p class="pnext">Manche ${v.set.n + 1} / ${v.set.of} dans quelques secondes, avec de nouveaux rôles…</p>`;
   else if (v.ph === 'over') act = `<div class="row2">${isOwner ? '<button class="go" id="magain">Rejouer</button>' : '<p>En attente de l’hôte pour rejouer…</p>'}<button class="go alt" id="mmenu">Menu</button></div>`;
   $('#mactions').innerHTML = act;
   $('#mlog').innerHTML = v.log.map(l => `<li>${esc(l)}</li>`).join('');

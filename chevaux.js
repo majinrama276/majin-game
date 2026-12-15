@@ -8,6 +8,7 @@ const COLORS = ['rouge', 'bleu', 'jaune', 'vert'];
 const BOTS = ['Robot Éclair', 'Robot Tornade', 'Robot Comète'];
 
 class ChevauxRoom extends P.PartyRoom {
+  get chain() { return true; }
   constructor(code) { super(code, 'chevaux'); }
   get min() { return 1; }
   get max() { return 4; }
