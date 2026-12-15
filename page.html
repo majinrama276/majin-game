@@ -352,6 +352,11 @@ body.moon h1 small{color:#cfd8ff}
 .qtxt li.ok b{color:#7be0a0}.qtxt li.ko b{color:#ff8a9a}.qtxt li.none{opacity:.6}
 .qtxt em{font-style:normal;overflow-wrap:anywhere}
 .qscore.neg b{color:#ff8a9a}
+
+.qphoto{margin:0 auto 10px;display:grid;justify-items:center;gap:4px}
+.qphoto img{max-width:100%;max-height:clamp(180px,38vh,320px);border-radius:12px;box-shadow:0 4px 12px #0005;background:#fff;object-fit:contain}
+.qphoto figcaption{font-size:11px;color:#5a5a70;text-align:center;max-width:100%;overflow-wrap:anywhere}
+.qphoto a{color:inherit}
 </style>
 </head>
 <body>
@@ -438,7 +443,7 @@ body.moon h1 small{color:#cfd8ff}
   </div>
   <h3 class="sect">Jeux de soirée</h3>
   <div class="modes" id="partytiles">
-    <button class="mode pa" data-game="quiz"><b>Quiz culture G</b><span>QCM, images et réponses écrites. Sur 100, le plus rapide gagne plus.</span></button>
+    <button class="mode pa" data-game="quiz"><b>Quiz culture G</b><span>QCM, photos, emojis et réponses écrites. Sur 100.</span></button>
     <button class="mode pa" data-game="pendu"><b>Pendu</b><span>Lettres, mots entiers et points. Seul ou à plusieurs.</span></button>
     <button class="mode pa" data-game="dessin"><b>Dessine et devine</b><span>L’un dessine, les autres devinent. 2 à 12 joueurs.</span></button>
     <button class="mode pa" data-game="intrus"><b>L’Intrus</b><span>Mot secret, imposteurs et fantôme. 3 à 12 joueurs.</span></button>

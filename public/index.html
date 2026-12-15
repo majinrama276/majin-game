@@ -352,6 +352,11 @@ body.moon h1 small{color:#cfd8ff}
 .qtxt li.ok b{color:#7be0a0}.qtxt li.ko b{color:#ff8a9a}.qtxt li.none{opacity:.6}
 .qtxt em{font-style:normal;overflow-wrap:anywhere}
 .qscore.neg b{color:#ff8a9a}
+
+.qphoto{margin:0 auto 10px;display:grid;justify-items:center;gap:4px}
+.qphoto img{max-width:100%;max-height:clamp(180px,38vh,320px);border-radius:12px;box-shadow:0 4px 12px #0005;background:#fff;object-fit:contain}
+.qphoto figcaption{font-size:11px;color:#5a5a70;text-align:center;max-width:100%;overflow-wrap:anywhere}
+.qphoto a{color:inherit}
 </style>
 </head>
 <body>
@@ -438,7 +443,7 @@ body.moon h1 small{color:#cfd8ff}
   </div>
   <h3 class="sect">Jeux de soirée</h3>
   <div class="modes" id="partytiles">
-    <button class="mode pa" data-game="quiz"><b>Quiz culture G</b><span>QCM, images et réponses écrites. Sur 100, le plus rapide gagne plus.</span></button>
+    <button class="mode pa" data-game="quiz"><b>Quiz culture G</b><span>QCM, photos, emojis et réponses écrites. Sur 100.</span></button>
     <button class="mode pa" data-game="pendu"><b>Pendu</b><span>Lettres, mots entiers et points. Seul ou à plusieurs.</span></button>
     <button class="mode pa" data-game="dessin"><b>Dessine et devine</b><span>L’un dessine, les autres devinent. 2 à 12 joueurs.</span></button>
     <button class="mode pa" data-game="intrus"><b>L’Intrus</b><span>Mot secret, imposteurs et fantôme. 3 à 12 joueurs.</span></button>
@@ -1893,11 +1898,99 @@ P.QUIZ_TXT = [
 ['div', 'Combien de mois y a-t-il dans une année ?', ['12', 'Douze']],
 ];
 })(typeof module !== 'undefined' && module.exports ? require('./party.js') : window.MajinParty);
+// Questions photo : l'image vient de Wikipédia / Wikimedia Commons (photos libres, auteur et licence affichés)
+// [catégorie, article Wikipédia (fr), question, réponses acceptées]
+(function (P) {
+P.QUIZ_PHOTO = [
+['sport', 'Kylian Mbappé', 'Qui est ce footballeur ?', ['Kylian Mbappé', 'Mbappé']],
+['sport', 'Lionel Messi', 'Qui est ce footballeur ?', ['Lionel Messi', 'Messi', 'Leo Messi']],
+['sport', 'Cristiano Ronaldo', 'Qui est ce footballeur ?', ['Cristiano Ronaldo', 'Ronaldo', 'CR7', 'Cristiano']],
+['sport', 'Zinédine Zidane', 'Qui est cet ancien footballeur ?', ['Zinédine Zidane', 'Zidane', 'Zizou']],
+['sport', 'Neymar', 'Qui est ce footballeur ?', ['Neymar', 'Neymar Jr']],
+['sport', 'Karim Benzema', 'Qui est ce footballeur ?', ['Karim Benzema', 'Benzema']],
+['sport', 'Achraf Hakimi', 'Qui est ce footballeur ?', ['Achraf Hakimi', 'Hakimi']],
+['sport', 'Erling Haaland', 'Qui est ce footballeur ?', ['Erling Haaland', 'Haaland']],
+['sport', 'Mohamed Salah', 'Qui est ce footballeur ?', ['Mohamed Salah', 'Salah', 'Mo Salah']],
+['sport', 'Antoine Griezmann', 'Qui est ce footballeur ?', ['Antoine Griezmann', 'Griezmann']],
+['sport', 'LeBron James', 'Qui est ce basketteur ?', ['LeBron James', 'LeBron', 'James']],
+['sport', 'Usain Bolt', 'Qui est cet athlète ?', ['Usain Bolt', 'Bolt']],
+['sport', 'Serena Williams', 'Qui est cette joueuse de tennis ?', ['Serena Williams', 'Serena', 'Williams']],
+['sport', 'Teddy Riner', 'Qui est ce judoka ?', ['Teddy Riner', 'Riner']],
+['sport', 'Rafael Nadal', 'Qui est ce joueur de tennis ?', ['Rafael Nadal', 'Nadal', 'Rafa Nadal']],
+['sport', 'Roger Federer', 'Qui est ce joueur de tennis ?', ['Roger Federer', 'Federer']],
+['div', 'Omar Sy', 'Qui est cet acteur ?', ['Omar Sy']],
+['hist', 'Barack Obama', 'Qui est cet homme politique ?', ['Barack Obama', 'Obama']],
+['hist', 'Emmanuel Macron', 'Qui est cet homme politique ?', ['Emmanuel Macron', 'Macron']],
+['sci', 'Albert Einstein', 'Qui est ce scientifique ?', ['Albert Einstein', 'Einstein']],
+['sci', 'Marie Curie', 'Qui est cette scientifique ?', ['Marie Curie', 'Curie']],
+['art', 'Michael Jackson', 'Qui est ce chanteur ?', ['Michael Jackson', 'Jackson', 'MJ']],
+['div', 'Elon Musk', 'Qui est cet entrepreneur ?', ['Elon Musk', 'Musk']],
+['geo', 'Tour Eiffel', 'Quel est ce monument ?', ['Tour Eiffel', 'La tour Eiffel']],
+['geo', 'Colisée', 'Quel est ce monument ?', ['Colisée', 'Le Colisée', 'Colisée de Rome']],
+['geo', 'Taj Mahal', 'Quel est ce monument ?', ['Taj Mahal']],
+['geo', 'Statue de la Liberté', 'Quel est ce monument ?', ['Statue de la Liberté', 'La statue de la Liberté']],
+['geo', 'Machu Picchu', 'Quel est ce site ?', ['Machu Picchu']],
+['geo', 'Mont-Saint-Michel', 'Quel est ce lieu ?', ['Mont-Saint-Michel', 'Le Mont-Saint-Michel', 'Mont Saint Michel']],
+['geo', 'Christ Rédempteur', 'Dans quelle ville se trouve cette statue ?', ['Rio de Janeiro', 'Rio']],
+['geo', 'Opéra de Sydney', 'Dans quelle ville se trouve ce bâtiment ?', ['Sydney']],
+['geo', 'Big Ben', 'Quel est ce monument ?', ['Big Ben']],
+['geo', 'Burj Khalifa', 'Quel est ce gratte-ciel ?', ['Burj Khalifa']],
+['geo', 'Pyramide de Khéops', 'Dans quel pays se trouve ce monument ?', ['Égypte', 'L’Égypte', 'Egypte']],
+['geo', 'Mosquée Hassan-II', 'Dans quelle ville se trouve cette mosquée ?', ['Casablanca']],
+['geo', 'Tour de Pise', 'Quel est ce monument ?', ['Tour de Pise', 'La tour de Pise']],
+['geo', 'Sagrada Família', 'Dans quelle ville se trouve cette basilique ?', ['Barcelone']],
+['geo', 'Golden Gate Bridge', 'Dans quelle ville se trouve ce pont ?', ['San Francisco']],
+['geo', 'Arc de triomphe de l’Étoile', 'Quel est ce monument ?', ['Arc de triomphe', 'L’Arc de triomphe']],
+['geo', 'Drapeau du Maroc', 'De quel pays est ce drapeau ?', ['Maroc', 'Le Maroc']],
+['geo', 'Drapeau de l’Algérie', 'De quel pays est ce drapeau ?', ['Algérie', 'L’Algérie']],
+['geo', 'Drapeau de la Tunisie', 'De quel pays est ce drapeau ?', ['Tunisie', 'La Tunisie']],
+['geo', 'Drapeau du Japon', 'De quel pays est ce drapeau ?', ['Japon', 'Le Japon']],
+['geo', 'Drapeau du Brésil', 'De quel pays est ce drapeau ?', ['Brésil', 'Le Brésil']],
+['geo', 'Drapeau du Canada', 'De quel pays est ce drapeau ?', ['Canada', 'Le Canada']],
+['geo', 'Drapeau de l’Italie', 'De quel pays est ce drapeau ?', ['Italie', 'L’Italie']],
+['geo', 'Drapeau de l’Allemagne', 'De quel pays est ce drapeau ?', ['Allemagne', 'L’Allemagne']],
+['geo', 'Drapeau du Portugal', 'De quel pays est ce drapeau ?', ['Portugal', 'Le Portugal']],
+['geo', 'Drapeau du Sénégal', 'De quel pays est ce drapeau ?', ['Sénégal', 'Le Sénégal']],
+['geo', 'Drapeau de la Corée du Sud', 'De quel pays est ce drapeau ?', ['Corée du Sud', 'La Corée du Sud', 'Corée']],
+['geo', 'Drapeau du Mexique', 'De quel pays est ce drapeau ?', ['Mexique', 'Le Mexique']],
+['geo', 'Drapeau de l’Argentine', 'De quel pays est ce drapeau ?', ['Argentine', 'L’Argentine']],
+['geo', 'Drapeau de la Suisse', 'De quel pays est ce drapeau ?', ['Suisse', 'La Suisse']],
+['geo', 'Drapeau de la Turquie', 'De quel pays est ce drapeau ?', ['Turquie', 'La Turquie']],
+['geo', 'Drapeau de la Belgique', 'De quel pays est ce drapeau ?', ['Belgique', 'La Belgique']],
+];
+})(typeof module !== 'undefined' && module.exports ? require('./party.js') : window.MajinParty);
 
 // Majin Game · Quiz culture G : 10 questions, jusqu'à 10 points chacune (plus tu es rapide, plus tu gagnes), −5 si faux
 (function (P) {
 const { now, shuffle, norm, clean } = P.util;
-const FMT = { mix: 'Mélange', qcm: 'Choix multiple', img: 'Images', txt: 'Réponse écrite' };
+const FMT = { mix: 'Mélange', qcm: 'Choix multiple', photo: 'Photos', img: 'Images emojis', txt: 'Réponse écrite' };
+const strip = h => String(h || '').replace(/<[^>]*>/g, '').replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#039;|&#39;/g, "'").replace(/\s+/g, ' ').trim().slice(0, 120);
+// Cherche la photo principale de chaque article Wikipédia, puis son auteur et sa licence sur Wikimedia Commons
+async function wikiPhotos(titles) {
+  const out = {};
+  if (typeof fetch !== 'function' || !titles.length) return out;
+  const get = async u => { const r = await fetch(u, { headers: { 'Api-User-Agent': 'MajinGame/1.0' } }); return r.json(); };
+  const q = titles.map(t => t.replace(/’/g, "'"));
+  const j = await get('https://fr.wikipedia.org/w/api.php?action=query&format=json&origin=*&redirects=1&prop=pageimages&piprop=name|thumbnail&pithumbsize=600&titles=' + encodeURIComponent(q.join('|')));
+  const alias = {};
+  for (const n of [...(j.query.normalized || []), ...(j.query.redirects || [])]) alias[n.to] = n.from;
+  const back = t => { let x = t; for (let k = 0; k < 3 && alias[x]; k++) x = alias[x]; return x; };
+  const files = {};
+  for (const pg of Object.values(j.query.pages || {})) if (pg.pageimage && pg.thumbnail) files[back(pg.title)] = { file: pg.pageimage, src: pg.thumbnail.source };
+  const names = [...new Set(Object.values(files).map(f => 'File:' + f.file))];
+  if (!names.length) return out;
+  const m = await get('https://commons.wikimedia.org/w/api.php?action=query&format=json&origin=*&prop=imageinfo&iiprop=extmetadata&titles=' + encodeURIComponent(names.join('|')));
+  const meta = {};
+  for (const pg of Object.values(m.query.pages || {})) {
+    const e = pg.imageinfo && pg.imageinfo[0] && pg.imageinfo[0].extmetadata;
+    if (e) meta[pg.title.replace(/^File:/, '').replace(/ /g, '_')] = { a: strip(e.Artist && e.Artist.value) || 'Auteur inconnu', l: strip(e.LicenseShortName && e.LicenseShortName.value) || 'licence libre' };
+  }
+  for (const [t, f] of Object.entries(files)) {
+    const k = f.file.replace(/ /g, '_'), x = meta[k];
+    if (x) out[t.replace(/'/g, '’')] = out[t] = { src: f.src, credit: `Image : ${x.a} · ${x.l} · Wikimedia Commons`, page: 'https://commons.wikimedia.org/wiki/File:' + encodeURIComponent(k) };
+  }
+  return out;
+}
 const lev = (a, b) => { const d = Array.from({ length: a.length + 1 }, (_, i) => [i]); for (let j = 1; j <= b.length; j++) d[0][j] = j; for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++) d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); return d[a.length][b.length]; };
 const bare = s => norm(String(s).replace(/^\s*(le|la|les|l’|l'|un|une|des)\s*/i, ''));
 function okText(w, acc) {
@@ -1911,7 +2004,7 @@ class QuizRoom extends P.PartyRoom {
   get minMsg() { return 'Il faut au moins 1 joueur.'; }
   cleanCfg(c) { return { time: [10, 15, 20].includes(+c.time) ? +c.time : 15, cat: P.QUIZ_CATS[c.cat] ? c.cat : 'all', fmt: FMT[c.fmt] ? c.fmt : 'mix' }; }
   pool(kind, n) {
-    const cat = this.cfg.cat, src = kind === 'qcm' ? P.QUIZ : kind === 'img' ? P.QUIZ_IMG : P.QUIZ_TXT;
+    const cat = this.cfg.cat, src = kind === 'qcm' ? P.QUIZ : kind === 'img' ? P.QUIZ_IMG : kind === 'photo' ? P.QUIZ_PHOTO : P.QUIZ_TXT;
     let ids = src.map((q, i) => i).filter(i => cat === 'all' || src[i][0] === cat);
     let fresh = ids.filter(i => !this.used.has(kind + i));
     if (fresh.length < n) { ids.forEach(i => this.used.delete(kind + i)); fresh = ids; }
@@ -1920,20 +2013,34 @@ class QuizRoom extends P.PartyRoom {
       const q = src[i];
       if (kind === 'qcm') { const o = shuffle(q.slice(2)); return { t: 'qcm', c: q[0], q: q[1], o, k: o.indexOf(q[2]) }; }
       if (kind === 'img') { const o = shuffle(q.slice(3)); return { t: 'img', c: q[0], pic: q[1], q: q[2], o, k: o.indexOf(q[3]) }; }
+      if (kind === 'photo') return { t: 'photo', c: q[0], w: q[1], q: q[2], acc: q[3], id: kind + i };
       return { t: 'txt', c: q[0], q: q[1], acc: q[2] };
     });
   }
   begin() {
     const st = this.st, f = this.cfg.fmt;
-    let qs;
-    if (f === 'mix') { qs = [...this.pool('qcm', 5), ...this.pool('img', 3), ...this.pool('txt', 2)]; if (qs.length < 10) qs.push(...this.pool('qcm', 10 - qs.length)); qs = shuffle(qs); }
-    else { qs = this.pool(f, 10); if (qs.length < 10) qs.push(...this.pool('qcm', 10 - qs.length)); }
-    st.qs = qs.slice(0, 10);
+    let qs, photos = [];
+    if (f === 'mix') { photos = this.pool('photo', 7); qs = [...this.pool('qcm', 4), ...this.pool('img', 2), ...this.pool('txt', 2)]; }
+    else if (f === 'photo') { photos = this.pool('photo', 16); qs = []; }
+    else { qs = this.pool(f, 10); }
     st.n = -1; st.pts = this.seats.map(() => 0); st.ok = this.seats.map(() => 0); st.time = this.seats.map(() => 0);
-    this.say('10 questions. Bonne réponse : de 5 à 10 points selon ta rapidité. Mauvaise réponse : −5. Qui fera 100 ?');
-    this.next();
+    const want = f === 'mix' ? 2 : f === 'photo' ? 10 : 0;
+    const finish = got => {
+      if (!this.st || this.st !== st || st.phase !== 'load') return;
+      const ph = photos.filter(p => got[p.w]).slice(0, want).map(p => Object.assign(p, got[p.w]));
+      photos.filter(p => !ph.includes(p)).forEach(p => this.used.delete(p.id));
+      qs = shuffle([...qs, ...ph]);
+      if (qs.length < 10) qs.push(...this.pool('qcm', 10 - qs.length));
+      st.qs = qs.slice(0, 10);
+      this.say('10 questions. Bonne réponse : de 5 à 10 points selon ta rapidité. Mauvaise réponse : −5. Qui fera 100 ?');
+      this.next(); this.after();
+    };
+    st.qs = [{ t: 'qcm', c: 'div', q: '', o: [] }];
+    st.phase = 'load'; st.deadline = now() + 9000; st.finishLoad = finish;
+    if (!want) return finish({});
+    wikiPhotos(photos.map(p => p.w)).then(finish, () => finish({}));
   }
-  dur() { const q = this.st.qs[this.st.n]; return (this.cfg.time + (q && q.t === 'txt' ? 10 : 0)) * 1000; }
+  dur() { const q = this.st.qs[this.st.n]; return (this.cfg.time + (q && (q.t === 'txt' || q.t === 'photo') ? 10 : 0)) * 1000; }
   next() {
     const st = this.st;
     st.n++;
@@ -1958,18 +2065,18 @@ class QuizRoom extends P.PartyRoom {
     if (!st || st.phase !== 'q' || p < 0 || !a || st.ans[p] != null) return;
     const q = st.qs[st.n], spent = now() - st.t0, left = Math.max(0, 1 - spent / this.dur());
     let good;
-    if (q.t === 'txt') { if (a.a !== 'txt') return; const w = clean(a.w, 40); if (!w) return; st.ans[p] = w; good = okText(w, q.acc); }
+    if (q.t === 'txt' || q.t === 'photo') { if (a.a !== 'txt') return; const w = clean(a.w, 40); if (!w) return; st.ans[p] = w; good = okText(w, q.acc); }
     else { if (a.a !== 'ans') return; const k = Number(a.k); if (!(k >= 0 && k < 4)) return; st.ans[p] = k; good = k === q.k; }
     st.time[p] += spent;
     st.gain[p] = good ? 5 + Math.round(5 * left) : -5;
     if (this.seats.every((s, i) => st.ans[i] != null)) this.reveal();
     this.after();
   }
-  timeout() { if (this.st.phase === 'q') this.reveal(); else if (this.st.phase === 'rev') this.next(); }
+  timeout() { const st = this.st; if (st.phase === 'load') return st.finishLoad({}); if (st.phase === 'q') this.reveal(); else if (st.phase === 'rev') this.next(); }
   view(seat) {
-    const st = this.st, v = this.baseView(seat), q = st.qs[Math.min(st.n, st.qs.length - 1)];
+    const st = this.st, v = this.baseView(seat), q = st.qs[Math.max(0, Math.min(st.n, st.qs.length - 1))];
     const rev = st.phase === 'rev' || st.phase === 'over';
-    Object.assign(v, { q: st.n + 1, total: st.qs.length, cat: P.QUIZ_CATS[q.c], qt: q.t, question: q.q, pic: q.pic || null, opts: q.o || null, pts: st.pts, ok: st.ok, cfg: this.cfg, dur: this.dur() });
+    Object.assign(v, { q: st.n + 1, total: st.qs.length, cat: P.QUIZ_CATS[q.c], qt: q.t, question: q.q, pic: q.pic || null, photo: q.src ? { src: q.src, credit: q.credit, page: q.page } : null, opts: q.o || null, pts: st.pts, ok: st.ok, cfg: this.cfg, dur: this.dur() });
     v.pl.forEach((x, i) => { x.ans = st.ans && st.ans[i] != null ? 1 : 0; });
     if (rev) { v.k = q.k; v.good = q.acc ? q.acc[0] : null; v.picks = st.ans; v.gain = st.gain; }
     if (st.phase === 'over') v.rank = st.rank;
@@ -3664,7 +3771,7 @@ PARTY_UI.intrus = {
 // ---------- Quiz culture G ----------
 Object.assign(VNAME, { quiz: 'Quiz culture G' });
 Object.assign(VDESC, { quiz: '10 questions de culture générale : choix multiple, images à deviner et réponses à écrire. Plus tu réponds vite, plus tu gagnes ; une erreur coûte 5 points. Seul ou jusqu’à 12 en ligne.' });
-const QFMT = { mix: 'Mélange', qcm: 'Choix multiple', img: 'Images', txt: 'Réponse écrite' };
+const QFMT = { mix: 'Mélange', qcm: 'Choix multiple', photo: 'Photos', img: 'Images emojis', txt: 'Réponse écrite' };
 const QCATS = { all: 'Tout', geo: 'Géographie', hist: 'Histoire', sci: 'Sciences', sport: 'Sport', cine: 'Cinéma, séries, jeux', art: 'Arts et musique', nat: 'Nature et animaux', div: 'Divers' };
 PARTY_UI.quiz = {
   solo: true,
@@ -3674,13 +3781,15 @@ PARTY_UI.quiz = {
   fillCfg: c => { $('#l-qtime').value = c.time || 15; $('#l-qcat').value = c.cat || 'all'; $('#l-qfmt').value = c.fmt || 'mix'; },
   readCfg: () => ({ time: +$('#l-qtime').value, cat: $('#l-qcat').value, fmt: $('#l-qfmt').value }),
   cfgText: c => `${QFMT[c.fmt] || 'Mélange'}, ${c.time} s par question, thème : ${QCATS[c.cat] || 'Tout'}.`,
-  rules: `<p>10 questions de culture générale. Trois types de questions : <b>choix multiple</b>, <b>images</b> (des emojis à décoder) et <b>réponse écrite</b> (les petites fautes d’orthographe sont acceptées).</p>
+  rules: `<p>10 questions de culture générale. Quatre types de questions : <b>choix multiple</b>, <b>photos</b> (qui est-ce ? quel monument ? quel drapeau ?), <b>images emojis</b> à décoder et <b>réponse écrite</b> (les petites fautes d’orthographe sont acceptées).</p>
     <ul><li>Bonne réponse : <b>de 5 à 10 points</b>. Plus tu réponds vite, plus tu gagnes. Le maximum est donc 100.</li>
     <li>Mauvaise réponse : <b>−5 points</b>. Ton score peut passer dans le négatif ! Si tu n’es pas sûr, tu peux ne rien répondre (0 point).</li>
     <li>Une seule réponse par question. Les réponses écrites ont 10 secondes de plus.</li>
+    <li>Les photos viennent de Wikipédia et Wikimedia Commons (images libres). L’auteur et la licence sont affichés sous chaque photo.</li>
     <li>À plusieurs, le podium rapporte des points au classement général : 3, 2 et 1.</li></ul>`,
   title: v => {
     if (v.ph === 'over') { const w = v.rank[0]; return ['Fin du quiz !', v.pl.length > 1 ? `${v.pl[w].n} gagne avec ${v.pts[w]} / 100` : `Ton score : ${v.pts[0]} / 100`]; }
+    if (v.ph === 'load') return ['Quiz culture G', 'Préparation des questions…'];
     return [`Question ${v.q} / ${v.total}`, v.cat];
   },
   main: v => {
@@ -3688,10 +3797,11 @@ PARTY_UI.quiz = {
     if (v.ph === 'over') {
       return `<div class="qbig">${me >= 0 ? `${v.pts[me]} <small>/ 100</small>` : ''}</div><ol class="qrank">${v.rank.map((i, k) => `<li class="${i === me ? 'mine' : ''}"><b>${k + 1}</b><span>${esc(v.pl[i].n)}</span><em>${v.pts[i]} / 100</em></li>`).join('')}</ol>`;
     }
+    if (v.ph === 'load') return '<div class="qcard"><p>Préparation des questions et des photos…</p></div>';
     const rev = v.ph === 'rev', mine = v.my ? v.my.ans : null;
     const gainTxt = g => g == null ? '' : g > 0 ? `+${g}` : `${g}`;
     let body = '';
-    if (v.qt === 'txt') {
+    if (v.qt === 'txt' || v.qt === 'photo') {
       if (rev) {
         const rows = v.pl.map((p, i) => v.picks[i] != null ? `<li class="${v.gain[i] > 0 ? 'ok' : 'ko'}"><span>${esc(p.n)}</span><em>${esc(v.picks[i])}</em><b>${gainTxt(v.gain[i])}</b></li>` : `<li class="none"><span>${esc(p.n)}</span><em>pas de réponse</em><b>0</b></li>`).join('');
         body = `<div class="qanswer">Réponse : <b>${esc(v.good)}</b></div><ul class="qtxt">${rows}</ul>`;
@@ -3710,8 +3820,8 @@ PARTY_UI.quiz = {
       rev ? (mine == null ? '' : myGain > 0 ? `<p class="qres ok">Bonne réponse ! +${myGain}</p>` : '<p class="qres ko">Raté… −5</p>') :
       v.pl.length > 1 ? `<p class="mhint">${answered} / ${v.pl.length} ont répondu</p>` : '';
     const sc = me >= 0 ? `<div class="qscore ${v.pts[me] < 0 ? 'neg' : ''}"><span>Ton score</span><b>${v.pts[me]} / 100</b><i style="width:${Math.max(0, v.pts[me])}%"></i></div>` : '';
-    const tag = { qcm: 'Choix multiple', img: 'Image', txt: 'Réponse écrite' }[v.qt];
-    return `${sc}<div class="qcard"><small class="qtag">${tag}</small>${v.pic ? `<div class="qpic" role="img" aria-label="Image de la question">${esc(v.pic)}</div>` : ''}<p>${esc(v.question)}</p></div>${body}${res}<div class="qbar"><i id="qbar"></i></div>`;
+    const tag = { qcm: 'Choix multiple', img: 'Image', txt: 'Réponse écrite', photo: 'Photo · réponse écrite' }[v.qt];
+    return `${sc}<div class="qcard"><small class="qtag">${tag}</small>${v.pic ? `<div class="qpic" role="img" aria-label="Image de la question">${esc(v.pic)}</div>` : ''}${v.photo ? `<figure class="qphoto"><img src="${esc(v.photo.src)}" alt="Photo de la question" referrerpolicy="no-referrer"><figcaption><a href="${esc(v.photo.page)}" target="_blank" rel="noopener">${esc(v.photo.credit)}</a></figcaption></figure>` : ''}<p>${esc(v.question)}</p></div>${body}${res}<div class="qbar"><i id="qbar"></i></div>`;
   },
   tick: (v, l) => { const b = document.getElementById('qbar'); if (b) b.style.width = v.ph === 'q' && l != null ? Math.min(100, l / v.dur * 100) + '%' : '0%'; },
   submit: f => { if (f.id === 'qtxtform') { const w = clean($('#qtxtin').value.trim(), 40); if (w) send({ a: 'txt', w }); } },

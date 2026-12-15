@@ -1,7 +1,34 @@
 // Majin Game · Quiz culture G : 10 questions, jusqu'à 10 points chacune (plus tu es rapide, plus tu gagnes), −5 si faux
 (function (P) {
 const { now, shuffle, norm, clean } = P.util;
-const FMT = { mix: 'Mélange', qcm: 'Choix multiple', img: 'Images', txt: 'Réponse écrite' };
+const FMT = { mix: 'Mélange', qcm: 'Choix multiple', photo: 'Photos', img: 'Images emojis', txt: 'Réponse écrite' };
+const strip = h => String(h || '').replace(/<[^>]*>/g, '').replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#039;|&#39;/g, "'").replace(/\s+/g, ' ').trim().slice(0, 120);
+// Cherche la photo principale de chaque article Wikipédia, puis son auteur et sa licence sur Wikimedia Commons
+async function wikiPhotos(titles) {
+  const out = {};
+  if (typeof fetch !== 'function' || !titles.length) return out;
+  const get = async u => { const r = await fetch(u, { headers: { 'Api-User-Agent': 'MajinGame/1.0' } }); return r.json(); };
+  const q = titles.map(t => t.replace(/’/g, "'"));
+  const j = await get('https://fr.wikipedia.org/w/api.php?action=query&format=json&origin=*&redirects=1&prop=pageimages&piprop=name|thumbnail&pithumbsize=600&titles=' + encodeURIComponent(q.join('|')));
+  const alias = {};
+  for (const n of [...(j.query.normalized || []), ...(j.query.redirects || [])]) alias[n.to] = n.from;
+  const back = t => { let x = t; for (let k = 0; k < 3 && alias[x]; k++) x = alias[x]; return x; };
+  const files = {};
+  for (const pg of Object.values(j.query.pages || {})) if (pg.pageimage && pg.thumbnail) files[back(pg.title)] = { file: pg.pageimage, src: pg.thumbnail.source };
+  const names = [...new Set(Object.values(files).map(f => 'File:' + f.file))];
+  if (!names.length) return out;
+  const m = await get('https://commons.wikimedia.org/w/api.php?action=query&format=json&origin=*&prop=imageinfo&iiprop=extmetadata&titles=' + encodeURIComponent(names.join('|')));
+  const meta = {};
+  for (const pg of Object.values(m.query.pages || {})) {
+    const e = pg.imageinfo && pg.imageinfo[0] && pg.imageinfo[0].extmetadata;
+    if (e) meta[pg.title.replace(/^File:/, '').replace(/ /g, '_')] = { a: strip(e.Artist && e.Artist.value) || 'Auteur inconnu', l: strip(e.LicenseShortName && e.LicenseShortName.value) || 'licence libre' };
+  }
+  for (const [t, f] of Object.entries(files)) {
+    const k = f.file.replace(/ /g, '_'), x = meta[k];
+    if (x) out[t.replace(/'/g, '’')] = out[t] = { src: f.src, credit: `Image : ${x.a} · ${x.l} · Wikimedia Commons`, page: 'https://commons.wikimedia.org/wiki/File:' + encodeURIComponent(k) };
+  }
+  return out;
+}
 const lev = (a, b) => { const d = Array.from({ length: a.length + 1 }, (_, i) => [i]); for (let j = 1; j <= b.length; j++) d[0][j] = j; for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++) d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); return d[a.length][b.length]; };
 const bare = s => norm(String(s).replace(/^\s*(le|la|les|l’|l'|un|une|des)\s*/i, ''));
 function okText(w, acc) {
@@ -15,7 +42,7 @@ class QuizRoom extends P.PartyRoom {
   get minMsg() { return 'Il faut au moins 1 joueur.'; }
   cleanCfg(c) { return { time: [10, 15, 20].includes(+c.time) ? +c.time : 15, cat: P.QUIZ_CATS[c.cat] ? c.cat : 'all', fmt: FMT[c.fmt] ? c.fmt : 'mix' }; }
   pool(kind, n) {
-    const cat = this.cfg.cat, src = kind === 'qcm' ? P.QUIZ : kind === 'img' ? P.QUIZ_IMG : P.QUIZ_TXT;
+    const cat = this.cfg.cat, src = kind === 'qcm' ? P.QUIZ : kind === 'img' ? P.QUIZ_IMG : kind === 'photo' ? P.QUIZ_PHOTO : P.QUIZ_TXT;
     let ids = src.map((q, i) => i).filter(i => cat === 'all' || src[i][0] === cat);
     let fresh = ids.filter(i => !this.used.has(kind + i));
     if (fresh.length < n) { ids.forEach(i => this.used.delete(kind + i)); fresh = ids; }
@@ -24,20 +51,34 @@ class QuizRoom extends P.PartyRoom {
       const q = src[i];
       if (kind === 'qcm') { const o = shuffle(q.slice(2)); return { t: 'qcm', c: q[0], q: q[1], o, k: o.indexOf(q[2]) }; }
       if (kind === 'img') { const o = shuffle(q.slice(3)); return { t: 'img', c: q[0], pic: q[1], q: q[2], o, k: o.indexOf(q[3]) }; }
+      if (kind === 'photo') return { t: 'photo', c: q[0], w: q[1], q: q[2], acc: q[3], id: kind + i };
       return { t: 'txt', c: q[0], q: q[1], acc: q[2] };
     });
   }
   begin() {
     const st = this.st, f = this.cfg.fmt;
-    let qs;
-    if (f === 'mix') { qs = [...this.pool('qcm', 5), ...this.pool('img', 3), ...this.pool('txt', 2)]; if (qs.length < 10) qs.push(...this.pool('qcm', 10 - qs.length)); qs = shuffle(qs); }
-    else { qs = this.pool(f, 10); if (qs.length < 10) qs.push(...this.pool('qcm', 10 - qs.length)); }
-    st.qs = qs.slice(0, 10);
+    let qs, photos = [];
+    if (f === 'mix') { photos = this.pool('photo', 7); qs = [...this.pool('qcm', 4), ...this.pool('img', 2), ...this.pool('txt', 2)]; }
+    else if (f === 'photo') { photos = this.pool('photo', 16); qs = []; }
+    else { qs = this.pool(f, 10); }
     st.n = -1; st.pts = this.seats.map(() => 0); st.ok = this.seats.map(() => 0); st.time = this.seats.map(() => 0);
-    this.say('10 questions. Bonne réponse : de 5 à 10 points selon ta rapidité. Mauvaise réponse : −5. Qui fera 100 ?');
-    this.next();
+    const want = f === 'mix' ? 2 : f === 'photo' ? 10 : 0;
+    const finish = got => {
+      if (!this.st || this.st !== st || st.phase !== 'load') return;
+      const ph = photos.filter(p => got[p.w]).slice(0, want).map(p => Object.assign(p, got[p.w]));
+      photos.filter(p => !ph.includes(p)).forEach(p => this.used.delete(p.id));
+      qs = shuffle([...qs, ...ph]);
+      if (qs.length < 10) qs.push(...this.pool('qcm', 10 - qs.length));
+      st.qs = qs.slice(0, 10);
+      this.say('10 questions. Bonne réponse : de 5 à 10 points selon ta rapidité. Mauvaise réponse : −5. Qui fera 100 ?');
+      this.next(); this.after();
+    };
+    st.qs = [{ t: 'qcm', c: 'div', q: '', o: [] }];
+    st.phase = 'load'; st.deadline = now() + 9000; st.finishLoad = finish;
+    if (!want) return finish({});
+    wikiPhotos(photos.map(p => p.w)).then(finish, () => finish({}));
   }
-  dur() { const q = this.st.qs[this.st.n]; return (this.cfg.time + (q && q.t === 'txt' ? 10 : 0)) * 1000; }
+  dur() { const q = this.st.qs[this.st.n]; return (this.cfg.time + (q && (q.t === 'txt' || q.t === 'photo') ? 10 : 0)) * 1000; }
   next() {
     const st = this.st;
     st.n++;
@@ -62,18 +103,18 @@ class QuizRoom extends P.PartyRoom {
     if (!st || st.phase !== 'q' || p < 0 || !a || st.ans[p] != null) return;
     const q = st.qs[st.n], spent = now() - st.t0, left = Math.max(0, 1 - spent / this.dur());
     let good;
-    if (q.t === 'txt') { if (a.a !== 'txt') return; const w = clean(a.w, 40); if (!w) return; st.ans[p] = w; good = okText(w, q.acc); }
+    if (q.t === 'txt' || q.t === 'photo') { if (a.a !== 'txt') return; const w = clean(a.w, 40); if (!w) return; st.ans[p] = w; good = okText(w, q.acc); }
     else { if (a.a !== 'ans') return; const k = Number(a.k); if (!(k >= 0 && k < 4)) return; st.ans[p] = k; good = k === q.k; }
     st.time[p] += spent;
     st.gain[p] = good ? 5 + Math.round(5 * left) : -5;
     if (this.seats.every((s, i) => st.ans[i] != null)) this.reveal();
     this.after();
   }
-  timeout() { if (this.st.phase === 'q') this.reveal(); else if (this.st.phase === 'rev') this.next(); }
+  timeout() { const st = this.st; if (st.phase === 'load') return st.finishLoad({}); if (st.phase === 'q') this.reveal(); else if (st.phase === 'rev') this.next(); }
   view(seat) {
-    const st = this.st, v = this.baseView(seat), q = st.qs[Math.min(st.n, st.qs.length - 1)];
+    const st = this.st, v = this.baseView(seat), q = st.qs[Math.max(0, Math.min(st.n, st.qs.length - 1))];
     const rev = st.phase === 'rev' || st.phase === 'over';
-    Object.assign(v, { q: st.n + 1, total: st.qs.length, cat: P.QUIZ_CATS[q.c], qt: q.t, question: q.q, pic: q.pic || null, opts: q.o || null, pts: st.pts, ok: st.ok, cfg: this.cfg, dur: this.dur() });
+    Object.assign(v, { q: st.n + 1, total: st.qs.length, cat: P.QUIZ_CATS[q.c], qt: q.t, question: q.q, pic: q.pic || null, photo: q.src ? { src: q.src, credit: q.credit, page: q.page } : null, opts: q.o || null, pts: st.pts, ok: st.ok, cfg: this.cfg, dur: this.dur() });
     v.pl.forEach((x, i) => { x.ans = st.ans && st.ans[i] != null ? 1 : 0; });
     if (rev) { v.k = q.k; v.good = q.acc ? q.acc[0] : null; v.picks = st.ans; v.gain = st.gain; }
     if (st.phase === 'over') v.rank = st.rank;
