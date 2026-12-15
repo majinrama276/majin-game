@@ -8,4 +8,5 @@ require('./quiz.js');
 require('./pendu.js');
 require('./dessin.js');
 require('./indics.js');
+require('./chevaux.js');
 module.exports = P;

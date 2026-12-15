@@ -468,6 +468,33 @@ header,main,#moonview,#partyview,footer{position:relative;z-index:1}
 #home input:focus,#modedlg input:focus,#lobby input:focus,#setup input:focus,#home select:focus,#modedlg select:focus,#lobby select:focus,#setup select:focus{outline:3px solid #ff8a3d66;border-color:#ff8a3d!important}
 #home #lobplayers small,#modedlg #lobplayers small,#lobby #lobplayers small,#setup #lobplayers small{background:#7a2d5e}
 .mobile header{gap:8px;padding:8px 12px}.mobile header .logo{width:32px;height:32px}.mobile h1{font-size:21px;white-space:nowrap}.mobile h1 small{white-space:normal}.mobile .tb{padding:6px 12px;min-height:40px}
+
+/* ---------- Cavalcade : univers hippodrome champêtre ---------- */
+.mode.cv{background:linear-gradient(160deg,#7cc4f0 0%,#7cc4f0 35%,#4f9a3a 36%,#2f6b24 100%);box-shadow:0 4px 0 #1f4a17;text-shadow:0 1px 3px #0008}
+body.moon:has(#partyview[data-g="chevaux"]:not([hidden])){background:linear-gradient(#8fd0f5 0%,#cdeaf7 32%,#8cc66a 33%,#4f9a3a 60%,#2f6b24 100%) fixed}
+body:has(#partyview[data-g="chevaux"]:not([hidden])) header{background:#6b3f1d!important;box-shadow:0 3px 0 #3f2410!important}
+body:has(#partyview[data-g="chevaux"]:not([hidden])) footer{color:#eaf6dd}
+#partyview[data-g="chevaux"] .mpanel,#partyview[data-g="chevaux"] .mhead{background:#5a3a1ee6!important;border-color:#e9d9ae66!important;color:#fff7e6}
+#partyview[data-g="chevaux"] .pchip{background:#5a3a1ecc;color:#fff7e6}
+#partyview[data-g="chevaux"] .moonic{background:radial-gradient(circle at 40% 40%,#fff3b0,#ffc93c 60%,#f08a24);box-shadow:0 0 28px #ffc93c88}
+#partyview[data-g="chevaux"] .qrank li{background:#5a3a1ee6;color:#fff7e6}
+.cvchip i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px;border:2px solid #fff}
+.cvwrap{display:grid;grid-template-columns:minmax(0,1fr) 150px;gap:14px;align-items:center;margin-top:10px}
+.cvboard{width:100%;max-width:560px;height:auto;display:block;margin:auto;filter:drop-shadow(0 8px 14px #0005)}
+.cvside{display:grid;gap:10px;justify-items:center;text-align:center}
+.cvdie{background:none;border:0;padding:0;width:110px;height:110px;filter:drop-shadow(0 6px 8px #0006)}
+.cvdie svg{width:100%;height:100%}
+.cvdie.go-roll{animation:cvbob 1s infinite alternate;cursor:pointer}
+@keyframes cvbob{to{transform:translateY(-6px) rotate(-4deg)}}
+.cvdie.rolled{animation:cvroll .55s ease-out}
+@keyframes cvroll{0%{transform:rotate(-200deg) scale(.6)}70%{transform:rotate(15deg) scale(1.08)}100%{transform:none}}
+.cvhint{color:#fff7e6;font-weight:800;text-shadow:0 1px 3px #0008;margin:0}
+.cvh.can{cursor:pointer}.cvh .cvring{animation:cvpulse .8s infinite alternate}
+@keyframes cvpulse{to{stroke-opacity:.2;r:22px}}
+.cvh.can:hover circle:nth-of-type(2){filter:brightness(1.2)}
+.cvtarget{animation:cvpulse2 .9s infinite alternate}@keyframes cvpulse2{to{opacity:.15}}
+.cvlast{animation:cvspin 6s linear infinite;transform-box:fill-box;transform-origin:center}@keyframes cvspin{to{transform:rotate(360deg)}}
+@media (max-width:620px){.cvwrap{grid-template-columns:1fr}.cvside{grid-auto-flow:column;align-items:center;justify-content:center}.cvdie{width:78px;height:78px}}
 </style>
 </head>
 <body>
@@ -616,6 +643,10 @@ header,main,#moonview,#partyview,footer{position:relative;z-index:1}
   <section class="hsec"><h3 class="sect">Jeux d’équipe</h3>
   <div class="modes">
     <button class="mode in" data-game="indics"><b>Les Indics</b><span>Vert contre Rouge : indices, mots secrets et une Taupe. 4 à 16 joueurs.</span></button>
+  </div></section>
+  <section class="hsec"><h3 class="sect">Jeux de plateau</h3>
+  <div class="modes">
+    <button class="mode cv" data-game="chevaux"><b>Cavalcade</b><span>La course des écuries : dé, chevaux et coups bas. 2 à 4 joueurs, robots possibles.</span></button>
   </div></section>
   <p class="note hsoon">D’autres jeux arriveront bientôt.</p>
   </div>
@@ -2825,6 +2856,162 @@ class IndicsRoom extends P.PartyRoom {
 P.games.indics = IndicsRoom;
 })(typeof module !== 'undefined' && module.exports ? require('./party.js') : window.MajinParty);
 
+// Majin Game · Cavalcade : course de chevaux sur un plateau en croix (2 à 4 écuries).
+// Il faut un 6 pour sortir un cheval ; on avance du nombre du dé ; tomber sur un cheval adverse le renvoie à l'écurie ;
+// on finit dans son couloir d'arrivée (4 cases) avec le compte exact. Un 6 fait rejouer.
+(function (P) {
+const { now, shuffle } = P.util;
+const RING = 40, LAST = 43; // 0..39 : tour du plateau, 40..43 : couloir d'arrivée
+const COLORS = ['rouge', 'bleu', 'jaune', 'vert'];
+const BOTS = ['Robot Éclair', 'Robot Tornade', 'Robot Comète'];
+
+class ChevauxRoom extends P.PartyRoom {
+  constructor(code) { super(code, 'chevaux'); }
+  get min() { return 1; }
+  get max() { return 4; }
+  get minMsg() { return 'Il faut au moins 2 écuries : invite un ami ou ajoute un robot.'; }
+  cleanCfg(c) {
+    return { bots: ['auto', '0', '1', '2', '3'].includes(String(c.bots)) ? String(c.bots) : 'auto', horses: [2, 4].includes(+c.horses) ? +c.horses : 4, time: [10, 20, 30].includes(+c.time) ? +c.time : 20 };
+  }
+  bots() {
+    const humans = Math.min(4, this.players.filter(p => p.online).length);
+    let n = this.cfg.bots === 'auto' ? (humans === 1 ? 3 : 0) : +this.cfg.bots;
+    n = Math.max(0, Math.min(4 - humans, n));
+    return BOTS.slice(0, n);
+  }
+  start() {
+    // Il faut au moins 2 écuries (joueurs ou robots)
+    const humans = Math.min(4, this.players.filter(p => p.online).length);
+    if (humans + this.bots().length < 2) return false;
+    return super.start();
+  }
+  begin() {
+    const st = this.st, n = this.seats.length;
+    // À 2, les écuries se font face
+    st.col = n === 2 ? [0, 2] : n === 3 ? [0, 1, 2] : [0, 1, 2, 3];
+    st.h = this.seats.map(() => Array(this.cfg.horses).fill(-1));
+    st.turn = Math.floor(Math.random() * n); st.die = 0; st.moves = []; st.last = null; st.six = 0;
+    this.say(`Cavalcade avec ${this.cfg.horses} chevaux par écurie. Il faut un 6 pour sortir un cheval.`);
+    this.say(`${this.name(st.turn)} commence.`);
+    this.toRoll();
+  }
+  toRoll() { const st = this.st; st.phase = 'roll'; st.die = 0; st.moves = []; st.deadline = now() + this.cfg.time * 1000; }
+  ring(p, rel) { return (this.st.col[p] * 10 + rel) % RING; }
+  // Coups possibles pour le joueur p avec le dé d
+  legal(p, d) {
+    const st = this.st, mine = st.h[p], out = [];
+    mine.forEach((pos, k) => {
+      let to;
+      if (pos < 0) { if (d !== 6) return; to = 0; }
+      else { to = pos + d; if (to > LAST) return; }
+      if (mine.some((q, j) => j !== k && q === to)) return; // pas deux chevaux de la même écurie sur une case
+      out.push({ k, to });
+    });
+    return out;
+  }
+  // Cheval adverse sur la case du tour d'indice r ?
+  victim(p, r) {
+    const st = this.st;
+    for (let o = 0; o < st.h.length; o++) {
+      if (o === p) continue;
+      const k = st.h[o].findIndex(pos => pos >= 0 && pos < RING && this.ring(o, pos) === r);
+      if (k >= 0) return { o, k };
+    }
+    return null;
+  }
+  roll(p) {
+    const st = this.st;
+    st.die = 1 + Math.floor(Math.random() * 6);
+    st.moves = this.legal(p, st.die);
+    st.rollId = (st.rollId || 0) + 1;
+    if (!st.moves.length) {
+      this.say(`${this.name(p)} fait ${st.die} : aucun cheval ne peut bouger.`);
+      st.phase = 'show'; st.deadline = now() + 1500;
+    } else { st.phase = 'move'; st.deadline = now() + this.cfg.time * 1000; }
+  }
+  move(p, k) {
+    const st = this.st, m = st.moves.find(x => x.k === k);
+    if (!m) return false;
+    const from = st.h[p][k];
+    st.h[p][k] = m.to;
+    let txt = from < 0 ? `${this.name(p)} sort un cheval` : m.to >= RING ? `${this.name(p)} rentre un cheval au couloir d’arrivée` : `${this.name(p)} avance de ${st.die}`;
+    let cap = null;
+    if (m.to < RING) {
+      const v = this.victim(p, this.ring(p, m.to));
+      if (v) { st.h[v.o][v.k] = -1; cap = v; txt += ` et renvoie un cheval de ${this.name(v.o)} à l’écurie !`; }
+    }
+    this.say(txt + (cap ? '' : '.'));
+    st.last = { p, k, from, to: m.to, cap: cap ? [cap.o, cap.k] : null, id: (st.last ? st.last.id : 0) + 1 };
+    if (st.h[p].every(pos => pos >= RING)) { this.win(p); return true; }
+    if (st.die === 6 && st.six < 2) { st.six++; this.say(`${this.name(p)} a fait 6 : il rejoue.`); this.toRoll(); }
+    else this.nextTurn();
+    return true;
+  }
+  nextTurn() { const st = this.st; st.six = 0; st.turn = (st.turn + 1) % this.seats.length; this.toRoll(); }
+  progress(p) { return this.st.h[p].reduce((s, pos) => s + (pos < 0 ? -2 : pos), 0); }
+  win(p) {
+    const st = this.st;
+    st.winner = p;
+    st.rank = this.seats.map((s, i) => i).sort((a, b) => (b === p) - (a === p) || this.progress(b) - this.progress(a));
+    if (this.seats.length > 1) st.rank.slice(0, 3).forEach((i, k) => this.addScore(i, 3 - k));
+    this.say(`${this.name(p)} a rentré tous ses chevaux : victoire !`);
+    this.finish();
+  }
+  act(p, a) {
+    const st = this.st;
+    if (!st || p !== st.turn || !a) return;
+    if (a.a === 'roll' && st.phase === 'roll') this.roll(p);
+    else if (a.a === 'move' && st.phase === 'move') { if (!this.move(p, Number(a.k))) return; }
+    else return;
+    this.after();
+  }
+  best(p) {
+    const st = this.st;
+    let top = null, sc = -1e9;
+    for (const m of st.moves) {
+      const from = st.h[p][m.k];
+      let s = m.to;
+      if (m.to < RING && this.victim(p, this.ring(p, m.to))) s += 60;
+      if (from < 0) s += 45;
+      if (m.to >= RING) s += 40;
+      // Danger : un adversaire juste derrière (1 à 6 cases)
+      const danger = pos => pos >= 0 && pos < RING && st.h.some((hs, o) => o !== p && hs.some(q => q >= 0 && q < RING && (this.ring(p, pos) - this.ring(o, q) + RING) % RING >= 1 && (this.ring(p, pos) - this.ring(o, q) + RING) % RING <= 6));
+      if (from >= 0 && danger(from)) s += 15;
+      if (danger(m.to)) s -= 20;
+      s += Math.random() * 4;
+      if (s > sc) { sc = s; top = m; }
+    }
+    return top;
+  }
+  botMove() {
+    const st = this.st;
+    if (!st || st.phase === 'over' || !this.isBot(st.turn)) return false;
+    if (st.phase === 'roll') { this.roll(st.turn); return true; }
+    if (st.phase === 'move') { const m = this.best(st.turn); return m ? this.move(st.turn, m.k) : false; }
+    return false;
+  }
+  // Les robots jouent un peu plus vite qu'aux autres jeux
+  schedule() {
+    clearTimeout(this.botTimer);
+    if (!this.st || this.st.phase === 'over' || !this.isBot(this.st.turn)) return;
+    this.botTimer = setTimeout(() => { if (this.botMove()) this.after(); else this.schedule(); }, this.st.phase === 'roll' ? 700 : 900);
+  }
+  timeout() {
+    const st = this.st;
+    if (st.phase === 'show') return this.nextTurn();
+    if (st.phase === 'roll') { this.say(`${this.name(st.turn)} tarde : le dé est lancé pour lui.`); return this.roll(st.turn); }
+    if (st.phase === 'move') { const m = this.best(st.turn); if (m) this.move(st.turn, m.k); }
+  }
+  view(seat) {
+    const st = this.st, v = this.baseView(seat);
+    Object.assign(v, { col: st.col, h: st.h, turn: st.turn, die: st.die, rollId: st.rollId || 0, last: st.last, winner: st.winner, rank: st.rank, cfg: this.cfg, moves: seat === st.turn ? st.moves : [] });
+    return v;
+  }
+}
+ChevauxRoom.COLORS = COLORS;
+P.games.chevaux = ChevauxRoom;
+})(typeof module !== 'undefined' && module.exports ? require('./party.js') : window.MajinParty);
+
 // Majin Game : salons et déroulement des parties en ligne (serveur ou navigateur hôte)
 (function (E, Moon, Party) {
 // ---------- Outils ----------
@@ -4584,6 +4771,96 @@ PARTY_UI.indics = {
     }
   },
   submit: f => { if (f.id === 'icform') { const w = clean($('#icw').value.trim(), 24); if (!w) return; if (/\s/.test(w)) { $('#psub').textContent = 'Un seul mot, sans espace !'; return; } send({ a: 'clue', w, n: +$('#icn').value }); } },
+};
+
+// ---------- Cavalcade (course de chevaux sur plateau) ----------
+Object.assign(VNAME, { chevaux: 'Cavalcade' });
+Object.assign(VDESC, { chevaux: 'La course des écuries : lance le dé, sors tes chevaux avec un 6, renvoie ceux des autres à l’écurie et rentre tous les tiens au couloir d’arrivée. 2 à 4 joueurs, robots possibles.' });
+const CV = (() => {
+  const T = [[0,4],[1,4],[2,4],[3,4],[4,4],[4,3],[4,2],[4,1],[4,0],[5,0],[6,0],[6,1],[6,2],[6,3],[6,4],[7,4],[8,4],[9,4],[10,4],[10,5],
+    [10,6],[9,6],[8,6],[7,6],[6,6],[6,7],[6,8],[6,9],[6,10],[5,10],[4,10],[4,9],[4,8],[4,7],[4,6],[3,6],[2,6],[1,6],[0,6],[0,5]];
+  const HOME = [[[1,5],[2,5],[3,5],[4,5]], [[5,1],[5,2],[5,3],[5,4]], [[9,5],[8,5],[7,5],[6,5]], [[5,9],[5,8],[5,7],[5,6]]];
+  const STABLE = [[[0.5,0.5],[1.5,0.5],[0.5,1.5],[1.5,1.5]], [[8.5,0.5],[9.5,0.5],[8.5,1.5],[9.5,1.5]], [[8.5,8.5],[9.5,8.5],[8.5,9.5],[9.5,9.5]], [[0.5,8.5],[1.5,8.5],[0.5,9.5],[1.5,9.5]]];
+  const NAMES = ['Rouge', 'Bleu', 'Jaune', 'Vert'], HEX = ['#d63a3a', '#2f6fd1', '#e8b520', '#2f9a4c'], DARK = ['#8c1f1f', '#1b4590', '#9c7510', '#1b6431'];
+  // Position d'un cheval sur la grille : écurie, tour du plateau ou couloir d'arrivée
+  const at = (c, k, pos) => pos < 0 ? STABLE[c][k].map(x => x + 0.5) : pos < 40 ? T[(c * 10 + pos) % 40] : HOME[c][pos - 40];
+  return { T, HOME, STABLE, NAMES, HEX, DARK, at };
+})();
+let cvLastRoll = 0;
+const SHOE = 'M-6 -7 C-9 -1 -8 6 -3 8 L-1 5 C-4 4 -5 -1 -3 -5 Z M6 -7 C9 -1 8 6 3 8 L1 5 C4 4 5 -1 3 -5 Z';
+function cvDie(n) {
+  const P = { 1: [[0, 0]], 2: [[-1, -1], [1, 1]], 3: [[-1, -1], [0, 0], [1, 1]], 4: [[-1, -1], [1, -1], [-1, 1], [1, 1]], 5: [[-1, -1], [1, -1], [0, 0], [-1, 1], [1, 1]], 6: [[-1, -1], [1, -1], [-1, 0], [1, 0], [-1, 1], [1, 1]] }[n] || [];
+  return `<svg viewBox="-30 -30 60 60" class="cvdie-s" aria-label="Dé : ${n || 'pas encore lancé'}"><rect x="-26" y="-26" width="52" height="52" rx="11" fill="#fffaf0" stroke="#5a3a1e" stroke-width="3"/>${P.map(([x, y]) => `<circle cx="${x * 13}" cy="${y * 13}" r="5.2" fill="#3a2412"/>`).join('')}${n ? '' : '<text y="7" text-anchor="middle" font-size="20" font-weight="900" fill="#5a3a1e">?</text>'}</svg>`;
+}
+function cvBoard(v) {
+  const S = 40, cell = (x, y) => [x * S + S / 2, y * S + S / 2];
+  let g = '';
+  // Écuries (coins)
+  [[0, 0], [8, 0], [8, 8], [0, 8]].forEach(([x, y], c) => {
+    const used = v.col.indexOf(c) >= 0;
+    g += `<rect x="${x * S + 4}" y="${y * S + 4}" width="${3 * S - 8}" height="${3 * S - 8}" rx="18" fill="${used ? CV.HEX[c] : '#cdbb94'}" opacity="${used ? 0.9 : 0.35}"/>`;
+    g += `<rect x="${x * S + 12}" y="${y * S + 12}" width="${3 * S - 24}" height="${3 * S - 24}" rx="12" fill="#f8efd8" opacity=".55"/>`;
+  });
+  // Cases du tour
+  CV.T.forEach(([x, y], i) => {
+    const [cx, cy] = cell(x, y), st = i % 10 === 0 ? i / 10 : -1;
+    g += `<circle cx="${cx}" cy="${cy}" r="16" fill="${st >= 0 ? CV.HEX[st] : '#fffaf0'}" stroke="#6b4a2a" stroke-width="2.2"/>`;
+    if (st >= 0) g += `<path d="M${cx - 6} ${cy} l12 0 m-5 -5 l5 5 l-5 5" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round" transform="rotate(${[0, 90, 180, 270][st]} ${cx} ${cy})"/>`;
+  });
+  // Couloirs d'arrivée et centre
+  CV.HOME.forEach((cells, c) => cells.forEach(([x, y]) => { const [cx, cy] = cell(x, y); g += `<circle cx="${cx}" cy="${cy}" r="16" fill="${CV.HEX[c]}" opacity=".45" stroke="${CV.DARK[c]}" stroke-width="2.2"/>`; }));
+  const [mx, my] = cell(5, 5);
+  g += `<circle cx="${mx}" cy="${my}" r="17" fill="#6b4a2a"/><path d="${SHOE}" transform="translate(${mx} ${my}) scale(1.5)" fill="#f2c14e"/>`;
+  // Dernier coup
+  if (v.last && v.last.to >= 0) { const [x, y] = CV.at(v.col[v.last.p], v.last.k, v.last.to); const [cx, cy] = cell(x, y); g += `<circle cx="${cx}" cy="${cy}" r="20" fill="none" stroke="#fff" stroke-width="3" stroke-dasharray="4 4" class="cvlast"/>`; }
+  // Cases d'arrivée possibles
+  const mine = v.turn === me ? v.moves : [];
+  mine.forEach(m => { const [x, y] = CV.at(v.col[me], m.k, m.to); const [cx, cy] = cell(x, y); g += `<circle cx="${cx}" cy="${cy}" r="9" fill="${CV.HEX[v.col[me]]}" opacity=".55" class="cvtarget"/>`; });
+  // Chevaux
+  v.h.forEach((hs, p) => hs.forEach((pos, k) => {
+    const c = v.col[p], [x, y] = pos < 0 ? CV.STABLE[c][k].map(z => z + 0.5) : CV.at(c, k, pos), [cx, cy] = cell(x - (pos < 0 ? 0.5 : 0), y - (pos < 0 ? 0.5 : 0));
+    const can = mine.some(m => m.k === k) && p === me;
+    g += `<g class="cvh ${can ? 'can' : ''}" ${can ? `data-pp="cv" data-hk="${k}" role="button" tabindex="0" aria-label="Cheval ${k + 1}"` : ''} transform="translate(${cx} ${cy})">
+      ${can ? '<circle r="19" fill="none" stroke="#fff" stroke-width="3" class="cvring"/>' : ''}
+      <circle r="14" fill="${CV.HEX[c]}" stroke="${CV.DARK[c]}" stroke-width="3"/><circle r="10" fill="none" stroke="#ffffff55" stroke-width="1.5"/><path d="${SHOE}" fill="#fff"/></g>`;
+  }));
+  return `<svg class="cvboard" viewBox="0 0 440 440" role="img" aria-label="Plateau de Cavalcade"><rect x="0" y="0" width="440" height="440" rx="26" fill="#e9d9ae"/><rect x="5" y="5" width="430" height="430" rx="22" fill="none" stroke="#8a6338" stroke-width="4"/>${g}</svg>`;
+}
+PARTY_UI.chevaux = {
+  solo: true, soloLabel: 'Jouer contre des robots',
+  cfgHTML: () => `<div class="grid2"><div class="row"><label for="l-cvbots">Robots</label><select id="l-cvbots"><option value="auto">Automatique</option><option value="0">Aucun</option><option value="1">1 robot</option><option value="2">2 robots</option><option value="3">3 robots</option></select></div>
+    <div class="row"><label for="l-cvh">Chevaux par écurie</label><select id="l-cvh"><option value="4">4 (partie complète)</option><option value="2">2 (partie rapide)</option></select></div>
+    <div class="row"><label for="l-cvt">Temps par tour</label><select id="l-cvt"><option value="10">10 s</option><option value="20">20 s</option><option value="30">30 s</option></select></div></div>`,
+  fillCfg: c => { $('#l-cvbots').value = c.bots || 'auto'; $('#l-cvh').value = c.horses || 4; $('#l-cvt').value = c.time || 20; },
+  readCfg: () => ({ bots: $('#l-cvbots').value, horses: +$('#l-cvh').value, time: +$('#l-cvt').value }),
+  cfgText: c => `${c.horses} chevaux par écurie, robots : ${c.bots === 'auto' ? 'automatique (3 si tu es seul)' : c.bots}.`,
+  rules: `<p>Chaque joueur a une écurie de chevaux de sa couleur. Le premier à rentrer tous ses chevaux dans son couloir d’arrivée gagne.</p>
+    <ul><li>Lance le dé à ton tour. Il faut un <b>6</b> pour sortir un cheval de l’écurie sur sa case de départ (la flèche de ta couleur).</li>
+    <li>Les chevaux tournent autour du plateau dans le sens de la flèche, puis entrent dans le <b>couloir d’arrivée</b> de leur couleur (4 cases). Il faut le compte exact pour y avancer.</li>
+    <li>Si tu termines sur un cheval adverse, il <b>retourne à son écurie</b> ! Deux de tes chevaux ne peuvent pas être sur la même case.</li>
+    <li>Un 6 fait <b>rejouer</b> (deux fois de suite au maximum).</li>
+    <li>Touche un cheval qui brille pour le déplacer. Les petits ronds montrent où il arrivera.</li></ul>`,
+  title: v => {
+    if (v.ph === 'over') return ['Fin de la course !', `${v.pl[v.winner].n} (écurie ${CV.NAMES[v.col[v.winner]]}) gagne !`];
+    const who = v.turn === me ? 'À toi' : `Au tour de ${v.pl[v.turn].n}`;
+    const what = v.ph === 'roll' ? (v.turn === me ? ' : lance le dé.' : '…') : v.ph === 'move' ? (v.turn === me ? ` : tu as fait ${v.die}, choisis un cheval.` : ` (dé : ${v.die})`) : ` : ${v.die}, pas de coup possible.`;
+    return ['Cavalcade · écurie ' + CV.NAMES[v.col[v.turn]], who + what];
+  },
+  main: v => {
+    const chips = v.pl.map((q, i) => `<span class="pchip cvchip ${v.turn === i && v.ph !== 'over' ? 'on' : ''} ${i === me ? 'mine' : ''}"><i style="background:${CV.HEX[v.col[i]]}"></i>${esc(q.n)} <b>${v.h[i].filter(x => x >= 40).length}/${v.h[i].length}</b></span>`).join('');
+    if (v.ph === 'over') return `<div class="pchips">${chips}</div><div class="cvwrap">${cvBoard(v)}</div><ol class="qrank">${v.rank.map((i, k) => `<li class="${i === me ? 'mine' : ''}"><b>${k + 1}</b><span>${esc(v.pl[i].n)}</span><em>${CV.NAMES[v.col[i]]}</em></li>`).join('')}</ol>`;
+    const myRoll = v.turn === me && v.ph === 'roll';
+    const dieBox = `<div class="cvside"><button class="cvdie ${myRoll ? 'go-roll' : ''}" id="cvroll" ${myRoll ? '' : 'disabled'} aria-label="Lancer le dé">${cvDie(v.ph === 'roll' ? 0 : v.die)}</button>
+      ${myRoll ? '<button class="go" id="cvroll2">Lancer le dé</button>' : v.turn === me && v.ph === 'move' ? `<p class="cvhint">Touche un cheval qui brille.</p>` : `<p class="cvhint">${esc(v.pl[v.turn].n)} joue…</p>`}</div>`;
+    return `<div class="pchips">${chips}</div><div class="cvwrap">${cvBoard(v)}${dieBox}</div>`;
+  },
+  after: v => {
+    if (v.rollId !== cvLastRoll) { cvLastRoll = v.rollId; const d = document.querySelector('.cvdie'); if (d && v.die) { d.classList.remove('rolled'); void d.offsetWidth; d.classList.add('rolled'); } }
+  },
+  click: t => {
+    if (t.id === 'cvroll' || t.id === 'cvroll2') { send({ a: 'roll' }); t.disabled = true; return; }
+    if (t.dataset.hk != null) send({ a: 'move', k: +t.dataset.hk });
+  },
 };
 
 
