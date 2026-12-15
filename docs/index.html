@@ -455,7 +455,7 @@ body.moon h1 small{color:#cfd8ff}
 </div></div>
 
 <script src="vendor/qrcode.js"></script>
-<script src="vendor/peerjs.min.js"></script>
+<script src="vendor/mqtt.min.js"></script>
 <script>
 // Moteur du jeu « 8 Américain Extrême » — logique pure, sans interface.
 // L'état est un objet JSON simple : il pourra être réutilisé tel quel
@@ -1521,7 +1521,7 @@ const api = { Room, connect, rooms };
 if (typeof module !== 'undefined' && module.exports) module.exports = api; else window.MajinHub = api;
 })(...(typeof module !== 'undefined' && module.exports ? [require('./engine.js'), require('./moon.js')] : [E, window.MajinMoon]));
 
-window.MAJIN_TRANSPORT = 'p2p';
+window.MAJIN_TRANSPORT = 'relay';
 </script>
 <script>
 {
@@ -1783,8 +1783,112 @@ function lost() {
   setTimeout(() => { if (!leaving && mode === 'net') { joinMsg = { t: 'join', code, pid, name: settings.name }; joinHost(joinMsg); } }, 1500 * lostTries);
 }
 
+
+// ---------- Relais internet (MQTT public, sans compte) : marche en Wi-Fi comme en 4G ----------
+// L'hôte fait tourner la partie dans son navigateur ; les messages passent par le relais.
+const RELAY_URL = () => window.MAJIN_RELAY || 'wss://broker.hivemq.com:8884/mqtt';
+const RELAY_BASE = c => 'majin-game/v2/' + String(c).toUpperCase();
+let mq = null, myCid = null, relayConns = null, relayJoinTimer = null, relayPing = null, relayJoined = false;
+const randId = () => Math.random().toString(36).slice(2, 10) + Math.random().toString(36).slice(2, 6);
+function dropRelay() {
+  clearInterval(relayJoinTimer); clearInterval(relayPing); relayJoinTimer = relayPing = null;
+  if (relayConns) { for (const c of relayConns.values()) { try { c.hub.close(); } catch (e) {} } }
+  relayConns = null;
+  try { if (mq) mq.end(true); } catch (e) {}
+  mq = null;
+}
+function relayClient(onReady) {
+  if (!window.mqtt) { homeMsg('Le jeu en ligne n’a pas pu se charger. Vérifie ta connexion.'); return null; }
+  const c = window.mqtt.connect(RELAY_URL(), { clientId: 'majin-' + randId(), keepalive: 30, reconnectPeriod: 2000, connectTimeout: 10000, clean: true });
+  let first = true;
+  const slow = setTimeout(() => { if (first && mq === c && !mode) homeMsg('Le relais ne répond pas encore… patiente ou réessaie.'); }, 9000);
+  c.on('connect', () => { if (mq !== c) return; const f = first; first = false; clearTimeout(slow); onReady(f); });
+  c.on('error', () => {});
+  return c;
+}
+function relayHost(hello) {
+  dropRelay(); dropPeer();
+  if (!window.MajinHub) return homeMsg('Le jeu en ligne n’a pas pu se charger.');
+  const code = makeCode(), base = RELAY_BASE(code);
+  relayConns = new Map();
+  const c = mq = relayClient(f => {
+    c.subscribe(base + '/up', { qos: 0 });
+    if (!f) return;
+    const local = { readyState: 1, send: t => { let m; try { m = JSON.parse(t); } catch (e) { return; } onNet(m); }, close() {} };
+    localHub = MajinHub.connect(local, { code });
+    localHub.message(JSON.stringify(hello));
+  });
+  if (!c) return;
+  c.on('message', (topic, buf) => {
+    if (mq !== c || topic !== base + '/up') return;
+    let e; try { e = JSON.parse(buf.toString()); } catch (x) { return; }
+    if (!e || typeof e.f !== 'string' || e.f.length > 20) return;
+    let k = relayConns.get(e.f);
+    if (e.bye) { if (k) { k.hub.close(); relayConns.delete(e.f); } return; }
+    if (!k) {
+      if (relayConns.size > 30) return;
+      const w = { readyState: 1, send: t => { if (t.indexOf('"t":"joined"') >= 0) k.joined = t; try { c.publish(base + '/d/' + e.f, t, { qos: 0 }); } catch (x) {} }, close() { w.readyState = 3; } };
+      k = { hub: MajinHub.connect(w), seen: Date.now(), joined: null };
+      relayConns.set(e.f, k);
+    }
+    k.seen = Date.now();
+    if (typeof e.m !== 'string' || e.m.length > 4000) return;
+    let t = '', hasPid = false; try { const j = JSON.parse(e.m); t = j.t; hasPid = !!j.pid; } catch (x) { return; }
+    // Demande répétée : on renvoie la même réponse au lieu de créer un nouveau joueur
+    if (t === 'join' || t === 'create') { if (k.joined && !hasPid) { try { c.publish(base + '/d/' + e.f, k.joined); } catch (x) {} return; } }
+    else if (!k.joined) { try { c.publish(base + '/d/' + e.f, JSON.stringify({ t: 'rejoin' })); } catch (x) {} return; }
+    k.hub.message(e.m);
+  });
+  // Un joueur silencieux depuis 45 s est considéré comme parti (il peut revenir)
+  relayPing = setInterval(() => {
+    if (!relayConns) return;
+    for (const [id, k] of relayConns) if (Date.now() - k.seen > 45000) { k.hub.close(); relayConns.delete(id); }
+  }, 5000);
+}
+function relayJoin(hello) {
+  dropRelay(); dropPeer();
+  const base = RELAY_BASE(hello.code);
+  myCid = randId(); relayJoined = false;
+  let tries = 0;
+  const up = m => { try { mq.publish(base + '/up', JSON.stringify({ f: myCid, m: JSON.stringify(m) }), { qos: 0 }); } catch (e) {} };
+  const startAsk = () => {
+      // On renvoie la demande jusqu'à la réponse de l'hôte
+      clearInterval(relayJoinTimer); tries = 0;
+      const ask = () => {
+        if (relayJoined && mode === 'net') return clearInterval(relayJoinTimer);
+        if (++tries > 12) {
+          clearInterval(relayJoinTimer);
+          if (mode === 'net') return flash('La partie ne répond plus : l’hôte a peut-être fermé la page.');
+          dropRelay();
+          return homeMsg('Aucune réponse pour ce code. Vérifie le code, et que la personne qui a créé la partie garde la page ouverte à l’écran.');
+        }
+        if (!mode) homeMsg(tries > 2 ? 'Recherche de la partie… (l’hôte doit garder la page ouverte)' : 'Connexion…');
+        up(joinMsg);
+      };
+      ask(); relayJoinTimer = setInterval(ask, 2500);
+  };
+  const c = mq = relayClient(() => { c.subscribe(base + '/d/' + myCid, { qos: 0 }, () => { if (!relayJoined) startAsk(); }); });
+  if (!c) return;
+  c.on('message', (topic, buf) => {
+    if (mq !== c) return;
+    let m; try { m = JSON.parse(buf.toString()); } catch (e) { return; }
+    if (m.t === 'joined') { relayJoined = true; clearInterval(relayJoinTimer); }
+    if (m.t === 'nogame') { clearInterval(relayJoinTimer); dropRelay(); }
+    if (m.t === 'rejoin') { if (!pid) return; relayJoined = false; joinMsg = { t: 'join', code, pid, name: settings.name }; return startAsk(); }
+    onNet(m);
+  });
+  clearInterval(relayPing);
+  relayPing = setInterval(() => { if (mq === c && relayJoined) up({ t: 'ping' }); }, 15000);
+  relayRejoin = () => { if (relayJoined && pid) { relayJoined = false; joinMsg = { t: 'join', code, pid, name: settings.name }; startAsk(); } };
+  relaySend = m => { if (m.t === 'leave') { up(m); try { mq.publish(base + '/up', JSON.stringify({ f: myCid, bye: 1 })); } catch (e) {} return; } up(m); };
+}
+let relaySend = null, relayRejoin = null;
+// Retour sur la page (téléphone sorti de veille) : on se réannonce à l'hôte
+document.addEventListener('visibilitychange', () => { if (!document.hidden && TRANSPORT === 'relay' && mode === 'net' && !localHub && relayRejoin) relayRejoin(); });
+
 function connect(hello) {
   leaving = false; joinMsg = hello;
+  if (TRANSPORT === 'relay') return hello.t === 'create' ? relayHost(hello) : (relayJoined && mq ? relaySend(hello) : relayJoin(hello));
   if (TRANSPORT === 'p2p') return hello.t === 'create' ? startHost(hello) : joinHost(hello);
   try { if (ws) ws.close(); } catch (e) {}
   ws = new WebSocket((location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/ws');
@@ -1799,6 +1903,7 @@ function connect(hello) {
 }
 function wsSend(m) {
   if (localOnly) { if (localHub) localHub.message(JSON.stringify(m)); return; }
+  if (TRANSPORT === 'relay') { if (localHub) localHub.message(JSON.stringify(m)); else if (relaySend && mq) relaySend(m); return; }
   if (TRANSPORT === 'p2p') {
     if (localHub) localHub.message(JSON.stringify(m));
     else if (hostConn && hostConn.open) hostConn.send(JSON.stringify(m));
@@ -1857,7 +1962,7 @@ function leaveRoom() {
   try { sessionStorage.removeItem('majin-current'); } catch (e) {}
   try { if (ws) ws.close(); } catch (e) {}
   if (localHub) { const MH = window.MajinHub; for (const [c, r] of MH.rooms) { r.close(); MH.rooms.delete(c); } }
-  setTimeout(dropPeer, 300); localOnly = false;
+  setTimeout(() => { dropPeer(); dropRelay(); relaySend = relayRejoin = null; relayJoined = false; }, 300); localOnly = false;
   if (typeof leaveMoonView === 'function') leaveMoonView();
   ws = null; mode = null; isOwner = false; $('#chatbtn').hidden = true; $('#chat').hidden = true; chatOpen = false;
 }
@@ -2440,7 +2545,7 @@ const boot = d => {
   if (readHash()) { openHome(); return tryAutoJoin(); }
   // Retour dans la partie en cours après un rechargement de la page
   let cur = null; try { cur = sessionStorage.getItem('majin-current'); } catch (e) {}
-  if (cur && settings.name) { let host = null; try { host = sessionStorage.getItem('majin-host'); } catch (e) {} if (!(TRANSPORT === 'p2p' && host === cur)) return enterRoom(cur, false); }
+  if (cur && settings.name) { let host = null; try { host = sessionStorage.getItem('majin-host'); } catch (e) {} if (!(TRANSPORT !== 'ws' && host === cur)) return enterRoom(cur, false); }
   if (d && d.st && d.st.players && d.seats) { st = d.st; seats = d.seats; mode = 'solo'; me = 0; st.win = null; turnKey = ''; hostAfter(); }
   else openHome();
 };
