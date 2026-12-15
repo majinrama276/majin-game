@@ -7,8 +7,8 @@ d.classList.add(m?'mobile':'pc');})();</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Majin Game</title>
-<meta name="claude:search" content="Majin Game, un site de jeux de cartes. On y joue au 8 Américain en mode Classique (32 cartes, du 7 à l’As) ou Extrême (54 cartes avec jokers et cartes spéciales), et à Moon, un jeu de rôles caché avec des Tueurs dans un village de la forêt sous la pleine lune, seul contre des robots de trois niveaux ou en ligne entre amis avec un code ou un QR code, un chrono et un chat, sur un tapis vert de casino.">
-<meta name="theme-color" content="#0b4d33">
+<meta name="claude:search" content="Majin Game, un site de jeux à plusieurs dans une ambiance Sahara et Japon. On y joue au 8 Américain en mode Classique (32 cartes, du 7 à l’As) ou Extrême (54 cartes avec jokers et cartes spéciales), et à Moon, un jeu de rôles caché avec des Tueurs dans un village de la forêt sous la pleine lune, seul contre des robots de trois niveaux ou en ligne entre amis avec un code ou un QR code, un chrono et un chat.">
+<meta name="theme-color" content="#2a163f">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/icon.svg">
@@ -433,7 +433,7 @@ body.moon h1 small{color:#cfd8ff}
 .mobile input,.mobile select{font-size:16px}
 
 /* ---------- Ambiance Sahara × Japon ---------- */
-header{background:linear-gradient(90deg,#1d1440,#4a2560 55%,#9c3a63);box-shadow:0 3px 0 #120a28}
+header{background:var(--rim);box-shadow:0 3px 0 #2c1408}
 header .logo{width:40px;height:40px;flex:0 0 auto}
 .amb{position:absolute;inset:0;z-index:0;overflow:hidden;background:#1d1440}
 .ambsvg{position:absolute;inset:0;width:100%;height:100%;display:block}
@@ -451,9 +451,53 @@ header .logo{width:40px;height:40px;flex:0 0 auto}
 .mobile .hname,.mobile .hgames{background:#fff8eef0;border-radius:16px;padding:12px 14px}
 .mobile .hjoin{background:#fff8eef0!important}
 .mobile .hgames{margin-top:4px}
+
+/* ---------- Style Sahara × Japon : accueil, menus et salons (chaque jeu garde son univers) ---------- */
+#ambient{position:fixed;inset:0;z-index:0;pointer-events:none;display:none}
+body:has(#home:not([hidden])) #ambient,body:has(#modedlg:not([hidden])) #ambient,body:has(#lobby:not([hidden])) #ambient,body:has(#setup:not([hidden])) #ambient{display:block;z-index:19}
+.veil{position:absolute;inset:0;background:transparent}
+header,main,#moonview,#partyview,footer{position:relative;z-index:1}
+#home,#modedlg,#lobby,#setup{background:none;backdrop-filter:none}
+#home .box,#modedlg .box,#lobby .box,#setup .box{background:linear-gradient(170deg,#fff8ee,#fdebd6);color:#2a163f;border:1px solid #ffd29a66}
+#home .box h2,#modedlg .box h2,#lobby .box h2,#setup .box h2,#home .sect,#modedlg .sect,#lobby .sect,#setup .sect{color:#7a2d5e}
+#home .go,#modedlg .go,#lobby .go,#setup .go{background:linear-gradient(135deg,#ff8a3d,#d81f44);box-shadow:0 4px 0 #8f1630;text-shadow:0 1px 0 #0003}
+#home .go.alt,#modedlg .go.alt,#lobby .go.alt,#setup .go.alt{background:linear-gradient(135deg,#8a3a74,#3b1d5c);box-shadow:0 4px 0 #1d0f33}
+#home .code,#modedlg .code,#lobby .code,#setup .code{background:linear-gradient(135deg,#3b1d5c,#7a2d5e)}
+#home .link,#modedlg .link,#lobby .link,#setup .link,#home .linkbtn,#modedlg .linkbtn,#lobby .linkbtn,#setup .linkbtn{color:#7a2d5e}
+#home input,#modedlg input,#lobby input,#setup input,#home select,#modedlg select,#lobby select,#setup select{border-color:#e7b98a!important;background:#fffdf8}
+#home input:focus,#modedlg input:focus,#lobby input:focus,#setup input:focus,#home select:focus,#modedlg select:focus,#lobby select:focus,#setup select:focus{outline:3px solid #ff8a3d66;border-color:#ff8a3d!important}
+#home #lobplayers small,#modedlg #lobplayers small,#lobby #lobplayers small,#setup #lobplayers small{background:#7a2d5e}
+.mobile header{gap:8px;padding:8px 12px}.mobile header .logo{width:32px;height:32px}.mobile h1{font-size:21px;white-space:nowrap}.mobile h1 small{white-space:normal}.mobile .tb{padding:6px 12px;min-height:40px}
 </style>
 </head>
 <body>
+<div class="amb" id="ambient" aria-hidden="true"><svg class="ambsvg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+<defs>
+<linearGradient id="amSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1d1440"/><stop offset=".35" stop-color="#5a2a66"/><stop offset=".6" stop-color="#c2456a"/><stop offset=".8" stop-color="#f2873f"/><stop offset="1" stop-color="#ffcf7a"/></linearGradient>
+<linearGradient id="amSun" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffb347"/><stop offset=".55" stop-color="#ff5b3a"/><stop offset="1" stop-color="#d81f44"/></linearGradient>
+<radialGradient id="amGlow"><stop offset="0" stop-color="#ffcf7a" stop-opacity=".55"/><stop offset="1" stop-color="#ffcf7a" stop-opacity="0"/></radialGradient>
+<mask id="amStripes"><rect x="0" y="0" width="1600" height="900" fill="#fff"/><g fill="#000"><rect x="0" y="520" width="1600" height="6"/><rect x="0" y="548" width="1600" height="9"/><rect x="0" y="578" width="1600" height="12"/><rect x="0" y="610" width="1600" height="15"/><rect x="0" y="644" width="1600" height="18"/></g></mask>
+<linearGradient id="amD1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b8603a"/><stop offset="1" stop-color="#8a3f2c"/></linearGradient>
+<linearGradient id="amD2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e3924f"/><stop offset="1" stop-color="#b9673a"/></linearGradient>
+<linearGradient id="amD3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6c27a"/><stop offset="1" stop-color="#dc9550"/></linearGradient>
+</defs>
+<rect width="1600" height="900" fill="url(#amSky)"/>
+<g fill="#fff" opacity=".8"><circle cx="120" cy="80" r="1.6"/><circle cx="300" cy="150" r="1.2"/><circle cx="520" cy="60" r="1.8"/><circle cx="760" cy="120" r="1.1"/><circle cx="980" cy="50" r="1.5"/><circle cx="1220" cy="110" r="1.3"/><circle cx="1450" cy="70" r="1.7"/><circle cx="1380" cy="190" r="1"/><circle cx="640" cy="200" r="1"/><circle cx="60" cy="230" r="1.2"/></g>
+<circle cx="1060" cy="520" r="420" fill="url(#amGlow)"/>
+<circle cx="1060" cy="520" r="220" fill="url(#amSun)" mask="url(#amStripes)"/>
+<path d="M120 700 L330 470 Q350 452 370 470 L600 700 Z" fill="#6d3a63" opacity=".9"/>
+<path d="M290 514 L330 470 Q350 452 370 470 L412 516 Q396 506 384 518 Q368 500 352 516 Q336 500 320 518 Q306 506 290 514 Z" fill="#f6e4ec"/>
+<path d="M0 690 Q180 610 380 650 T800 640 T1200 620 T1600 650 V900 H0 Z" fill="url(#amD1)"/>
+<path d="M0 760 Q260 650 560 700 Q760 735 940 690 Q1180 630 1600 720 V900 H0 Z" fill="url(#amD2)"/>
+<path d="M560 700 Q760 735 940 690 Q840 760 700 790 Z" fill="#a95a33" opacity=".35"/>
+<g transform="translate(1250 600)" fill="#c81d3a">
+<rect x="-70" y="-6" width="140" height="11" rx="3" fill="#1b0f14"/><path d="M-82 -14 Q0 -26 82 -14 L80 -6 Q0 -16 -80 -6 Z" fill="#1b0f14"/>
+<rect x="-56" y="14" width="112" height="8"/><rect x="-46" y="0" width="10" height="100"/><rect x="36" y="0" width="10" height="100"/><rect x="-4" y="5" width="8" height="10"/>
+</g>
+<path d="M0 820 Q300 730 640 790 Q980 850 1260 770 Q1440 720 1600 760 V900 H0 Z" fill="url(#amD3)"/>
+<path d="M640 790 Q980 850 1260 770 Q1100 860 860 880 Z" fill="#c9824a" opacity=".35"/>
+<g fill="#ffb7c9" opacity=".85"><ellipse cx="200" cy="380" rx="7" ry="4" transform="rotate(30 200 380)"/><ellipse cx="460" cy="300" rx="6" ry="3.5" transform="rotate(-20 460 300)"/><ellipse cx="820" cy="420" rx="7" ry="4" transform="rotate(50 820 420)"/><ellipse cx="1420" cy="330" rx="6" ry="3.5" transform="rotate(10 1420 330)"/><ellipse cx="1520" cy="480" rx="7" ry="4" transform="rotate(-40 1520 480)"/><ellipse cx="660" cy="560" rx="5" ry="3" transform="rotate(20 660 560)"/><ellipse cx="90" cy="560" rx="6" ry="3.5" transform="rotate(-30 90 560)"/></g>
+</svg><div class="veil"></div></div>
 <header>
   <svg class="logo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" aria-hidden="true">
 <defs><linearGradient id="lgSun" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffb347"/><stop offset="1" stop-color="#d81f44"/></linearGradient>
@@ -536,33 +580,7 @@ header .logo{width:40px;height:40px;flex:0 0 auto}
   <button class="link" id="setupback">Retour</button>
 </div></div>
 
-<div class="dlg" id="home" hidden><div class="amb"><svg class="ambsvg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
-<defs>
-<linearGradient id="amSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1d1440"/><stop offset=".35" stop-color="#5a2a66"/><stop offset=".6" stop-color="#c2456a"/><stop offset=".8" stop-color="#f2873f"/><stop offset="1" stop-color="#ffcf7a"/></linearGradient>
-<linearGradient id="amSun" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffb347"/><stop offset=".55" stop-color="#ff5b3a"/><stop offset="1" stop-color="#d81f44"/></linearGradient>
-<radialGradient id="amGlow"><stop offset="0" stop-color="#ffcf7a" stop-opacity=".55"/><stop offset="1" stop-color="#ffcf7a" stop-opacity="0"/></radialGradient>
-<mask id="amStripes"><rect x="0" y="0" width="1600" height="900" fill="#fff"/><g fill="#000"><rect x="0" y="520" width="1600" height="6"/><rect x="0" y="548" width="1600" height="9"/><rect x="0" y="578" width="1600" height="12"/><rect x="0" y="610" width="1600" height="15"/><rect x="0" y="644" width="1600" height="18"/></g></mask>
-<linearGradient id="amD1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b8603a"/><stop offset="1" stop-color="#8a3f2c"/></linearGradient>
-<linearGradient id="amD2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e3924f"/><stop offset="1" stop-color="#b9673a"/></linearGradient>
-<linearGradient id="amD3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f6c27a"/><stop offset="1" stop-color="#dc9550"/></linearGradient>
-</defs>
-<rect width="1600" height="900" fill="url(#amSky)"/>
-<g fill="#fff" opacity=".8"><circle cx="120" cy="80" r="1.6"/><circle cx="300" cy="150" r="1.2"/><circle cx="520" cy="60" r="1.8"/><circle cx="760" cy="120" r="1.1"/><circle cx="980" cy="50" r="1.5"/><circle cx="1220" cy="110" r="1.3"/><circle cx="1450" cy="70" r="1.7"/><circle cx="1380" cy="190" r="1"/><circle cx="640" cy="200" r="1"/><circle cx="60" cy="230" r="1.2"/></g>
-<circle cx="1060" cy="520" r="420" fill="url(#amGlow)"/>
-<circle cx="1060" cy="520" r="220" fill="url(#amSun)" mask="url(#amStripes)"/>
-<path d="M120 700 L330 470 Q350 452 370 470 L600 700 Z" fill="#6d3a63" opacity=".9"/>
-<path d="M290 514 L330 470 Q350 452 370 470 L412 516 Q396 506 384 518 Q368 500 352 516 Q336 500 320 518 Q306 506 290 514 Z" fill="#f6e4ec"/>
-<path d="M0 690 Q180 610 380 650 T800 640 T1200 620 T1600 650 V900 H0 Z" fill="url(#amD1)"/>
-<path d="M0 760 Q260 650 560 700 Q760 735 940 690 Q1180 630 1600 720 V900 H0 Z" fill="url(#amD2)"/>
-<path d="M560 700 Q760 735 940 690 Q840 760 700 790 Z" fill="#a95a33" opacity=".35"/>
-<g transform="translate(1250 600)" fill="#c81d3a">
-<rect x="-70" y="-6" width="140" height="11" rx="3" fill="#1b0f14"/><path d="M-82 -14 Q0 -26 82 -14 L80 -6 Q0 -16 -80 -6 Z" fill="#1b0f14"/>
-<rect x="-56" y="14" width="112" height="8"/><rect x="-46" y="0" width="10" height="100"/><rect x="36" y="0" width="10" height="100"/><rect x="-4" y="5" width="8" height="10"/>
-</g>
-<path d="M0 820 Q300 730 640 790 Q980 850 1260 770 Q1440 720 1600 760 V900 H0 Z" fill="url(#amD3)"/>
-<path d="M640 790 Q980 850 1260 770 Q1100 860 860 880 Z" fill="#c9824a" opacity=".35"/>
-<g fill="#ffb7c9" opacity=".85"><ellipse cx="200" cy="380" rx="7" ry="4" transform="rotate(30 200 380)"/><ellipse cx="460" cy="300" rx="6" ry="3.5" transform="rotate(-20 460 300)"/><ellipse cx="820" cy="420" rx="7" ry="4" transform="rotate(50 820 420)"/><ellipse cx="1420" cy="330" rx="6" ry="3.5" transform="rotate(10 1420 330)"/><ellipse cx="1520" cy="480" rx="7" ry="4" transform="rotate(-40 1520 480)"/><ellipse cx="660" cy="560" rx="5" ry="3" transform="rotate(20 660 560)"/><ellipse cx="90" cy="560" rx="6" ry="3.5" transform="rotate(-30 90 560)"/></g>
-</svg></div><div class="box homebox">
+<div class="dlg" id="home" hidden><div class="box homebox">
   <div class="hbrand"><svg class="logo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" aria-hidden="true">
 <defs><linearGradient id="lgSun" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffb347"/><stop offset="1" stop-color="#d81f44"/></linearGradient>
 <clipPath id="lgC"><circle cx="32" cy="32" r="30"/></clipPath></defs>

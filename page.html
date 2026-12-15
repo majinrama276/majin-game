@@ -7,8 +7,8 @@ d.classList.add(m?'mobile':'pc');})();</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Majin Game</title>
-<meta name="claude:search" content="Majin Game, un site de jeux de cartes. On y joue au 8 Américain en mode Classique (32 cartes, du 7 à l’As) ou Extrême (54 cartes avec jokers et cartes spéciales), et à Moon, un jeu de rôles caché avec des Tueurs dans un village de la forêt sous la pleine lune, seul contre des robots de trois niveaux ou en ligne entre amis avec un code ou un QR code, un chrono et un chat, sur un tapis vert de casino.">
-<meta name="theme-color" content="#0b4d33">
+<meta name="claude:search" content="Majin Game, un site de jeux à plusieurs dans une ambiance Sahara et Japon. On y joue au 8 Américain en mode Classique (32 cartes, du 7 à l’As) ou Extrême (54 cartes avec jokers et cartes spéciales), et à Moon, un jeu de rôles caché avec des Tueurs dans un village de la forêt sous la pleine lune, seul contre des robots de trois niveaux ou en ligne entre amis avec un code ou un QR code, un chrono et un chat.">
+<meta name="theme-color" content="#2a163f">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/icon.svg">
@@ -433,7 +433,7 @@ body.moon h1 small{color:#cfd8ff}
 .mobile input,.mobile select{font-size:16px}
 
 /* ---------- Ambiance Sahara × Japon ---------- */
-header{background:linear-gradient(90deg,#1d1440,#4a2560 55%,#9c3a63);box-shadow:0 3px 0 #120a28}
+header{background:var(--rim);box-shadow:0 3px 0 #2c1408}
 header .logo{width:40px;height:40px;flex:0 0 auto}
 .amb{position:absolute;inset:0;z-index:0;overflow:hidden;background:#1d1440}
 .ambsvg{position:absolute;inset:0;width:100%;height:100%;display:block}
@@ -451,9 +451,27 @@ header .logo{width:40px;height:40px;flex:0 0 auto}
 .mobile .hname,.mobile .hgames{background:#fff8eef0;border-radius:16px;padding:12px 14px}
 .mobile .hjoin{background:#fff8eef0!important}
 .mobile .hgames{margin-top:4px}
+
+/* ---------- Style Sahara × Japon : accueil, menus et salons (chaque jeu garde son univers) ---------- */
+#ambient{position:fixed;inset:0;z-index:0;pointer-events:none;display:none}
+body:has(#home:not([hidden])) #ambient,body:has(#modedlg:not([hidden])) #ambient,body:has(#lobby:not([hidden])) #ambient,body:has(#setup:not([hidden])) #ambient{display:block;z-index:19}
+.veil{position:absolute;inset:0;background:transparent}
+header,main,#moonview,#partyview,footer{position:relative;z-index:1}
+#home,#modedlg,#lobby,#setup{background:none;backdrop-filter:none}
+#home .box,#modedlg .box,#lobby .box,#setup .box{background:linear-gradient(170deg,#fff8ee,#fdebd6);color:#2a163f;border:1px solid #ffd29a66}
+#home .box h2,#modedlg .box h2,#lobby .box h2,#setup .box h2,#home .sect,#modedlg .sect,#lobby .sect,#setup .sect{color:#7a2d5e}
+#home .go,#modedlg .go,#lobby .go,#setup .go{background:linear-gradient(135deg,#ff8a3d,#d81f44);box-shadow:0 4px 0 #8f1630;text-shadow:0 1px 0 #0003}
+#home .go.alt,#modedlg .go.alt,#lobby .go.alt,#setup .go.alt{background:linear-gradient(135deg,#8a3a74,#3b1d5c);box-shadow:0 4px 0 #1d0f33}
+#home .code,#modedlg .code,#lobby .code,#setup .code{background:linear-gradient(135deg,#3b1d5c,#7a2d5e)}
+#home .link,#modedlg .link,#lobby .link,#setup .link,#home .linkbtn,#modedlg .linkbtn,#lobby .linkbtn,#setup .linkbtn{color:#7a2d5e}
+#home input,#modedlg input,#lobby input,#setup input,#home select,#modedlg select,#lobby select,#setup select{border-color:#e7b98a!important;background:#fffdf8}
+#home input:focus,#modedlg input:focus,#lobby input:focus,#setup input:focus,#home select:focus,#modedlg select:focus,#lobby select:focus,#setup select:focus{outline:3px solid #ff8a3d66;border-color:#ff8a3d!important}
+#home #lobplayers small,#modedlg #lobplayers small,#lobby #lobplayers small,#setup #lobplayers small{background:#7a2d5e}
+.mobile header{gap:8px;padding:8px 12px}.mobile header .logo{width:32px;height:32px}.mobile h1{font-size:21px;white-space:nowrap}.mobile h1 small{white-space:normal}.mobile .tb{padding:6px 12px;min-height:40px}
 </style>
 </head>
 <body>
+<div class="amb" id="ambient" aria-hidden="true"><!--AMB--><div class="veil"></div></div>
 <header>
   <!--LOGO--><h1>Majin <b>Game</b><small id="gamename"></small></h1>
   <button class="tb" id="chatbtn" hidden>Chat</button>
@@ -523,7 +541,7 @@ header .logo{width:40px;height:40px;flex:0 0 auto}
   <button class="link" id="setupback">Retour</button>
 </div></div>
 
-<div class="dlg" id="home" hidden><div class="amb"><!--AMB--></div><div class="box homebox">
+<div class="dlg" id="home" hidden><div class="box homebox">
   <div class="hbrand"><!--LOGO--><h2 class="brand">Majin <b>Game</b></h2><p class="htag">Des jeux à plusieurs, en ligne avec un simple code.</p></div>
   <div class="hname"><div class="row"><label for="h-name">Ton prénom</label><input id="h-name" maxlength="16" autocomplete="nickname"></div></div>
   <div class="hgames">
