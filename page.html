@@ -288,6 +288,31 @@ body.moon h1 small{color:#cfd8ff}
 #lobparty[hidden]{display:none}
 .mode.pa{background:linear-gradient(160deg,#6b2a7a,#2a0f3a);box-shadow:0 4px 0 #1a0826}
 @media (max-width:760px){#partyview{grid-template-columns:1fr}.pgrid{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}}
+
+.qcard{background:linear-gradient(160deg,#f3e9c6,#e2d5a8);color:#0b1430;border-radius:18px;padding:22px;box-shadow:0 8px 20px #0007}
+.qcard p{margin:0;font:700 clamp(19px,3.4vw,26px)/1.3 Nunito,sans-serif;text-align:center}
+.qopts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.qopt{display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;align-items:center;gap:2px 10px;text-align:left;border:3px solid transparent;border-radius:16px;padding:14px;min-height:72px;color:#fff;font-weight:800;font-size:17px;transition:transform .1s}
+.qopt .ql{grid-row:1/3;width:34px;height:34px;border-radius:50%;background:#ffffff33;display:grid;place-items:center;font-weight:900}
+.qopt small{font-size:12px;font-weight:600;opacity:.9}
+.qopt.qa{background:#c0392b}.qopt.qb{background:#2e6fd0}.qopt.qc{background:#d6a514}.qopt.qd{background:#2f9e6a}
+.qopt:not(:disabled):hover{transform:translateY(-2px)}
+.qopt:disabled{cursor:default}
+.qopt.pick{border-color:#fff;box-shadow:0 0 0 3px #ffffff55}
+.qopt.good{outline:4px solid #7be0a0;filter:none}
+.qopt.bad{opacity:.55}
+.qres{text-align:center;font-weight:900;font-size:20px;color:#fff6d8;margin:0}.qres.ok{color:#7be0a0}.qres.ko{color:#ff8a9a}
+.qbar{height:8px;background:#ffffff1a;border-radius:999px;overflow:hidden}.qbar i{display:block;height:100%;background:#ffd25a;transition:width .3s linear}
+.qscore{position:relative;display:flex;justify-content:space-between;align-items:center;background:#0d1330cc;border:1px solid #cfd8ff30;border-radius:14px;padding:10px 14px;overflow:hidden;color:#cfd8ff}
+.qscore b{color:#ffd25a;font-size:20px;position:relative}.qscore span{position:relative}
+.qscore i{position:absolute;inset:0 auto 0 0;background:#ffd25a22}
+.qbig{text-align:center;font:400 64px/1 'Alfa Slab One',Georgia,serif;color:#ffd25a}.qbig small{font-size:26px;color:#cfd8ff}
+.qrank{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.qrank li{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;background:#0d1330cc;border-radius:12px;padding:10px 14px;color:#eef1ff}
+.qrank li.mine{outline:2px solid #ffd25a}
+.qrank b{width:30px;height:30px;border-radius:50%;background:#3b4fa0;display:grid;place-items:center}
+.qrank em{font-style:normal;font-weight:900;color:#ffd25a}
+@media (max-width:520px){.qopts{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -374,6 +399,7 @@ body.moon h1 small{color:#cfd8ff}
   </div>
   <h3 class="sect">Jeux de soirée</h3>
   <div class="modes" id="partytiles">
+    <button class="mode pa" data-game="quiz"><b>Quiz culture G</b><span>10 questions, sur 100 points. Seul ou à plusieurs.</span></button>
     <button class="mode pa" data-game="intrus"><b>L’Intrus</b><span>Mot secret, imposteurs et fantôme. 3 à 12 joueurs.</span></button>
   </div>
   <p class="note">D’autres jeux arriveront bientôt.</p>

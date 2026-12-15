@@ -490,7 +490,7 @@ function renderLobby() {
 }
 function readLobbyCfg() {
   const g = lastLobby ? lastLobby.game : curGame;
-  if (isP(g)) return PARTY_UI[g].readCfg();
+  if (isP(g)) return $('#lobparty').dataset.g === g ? PARTY_UI[g].readCfg() : {};
   if (lastLobby && lastLobby.game === 'moon' || curGame === 'moon') {
     settings.mbots = +$('#l-mbots').value; settings.debate = +$('#l-debate').value; settings.reveal = $('#l-reveal').checked; saveSettings();
     return { bots: settings.mbots, debate: settings.debate, reveal: settings.reveal };
@@ -726,7 +726,7 @@ function openMode(v) {
   curGame = v === 'moon' || isP(v) ? v : '8a';
   if (curGame === '8a') { settings.variant = v; saveSettings(); }
   $('#h-solo').hidden = isP(v) && !PARTY_UI[v].solo;
-  $('#h-solo').textContent = v === 'moon' ? 'Jouer avec des robots' : 'Jouer contre l’ordinateur';
+  $('#h-solo').textContent = v === 'moon' ? 'Jouer avec des robots' : isP(v) ? (PARTY_UI[v].soloLabel || 'Jouer seul') : 'Jouer contre l’ordinateur';
   $('#modename').textContent = VNAME[v]; $('#modedesc').textContent = VDESC[v];
   $('#home').hidden = true; $('#modedlg').hidden = false; renderHome();
 }

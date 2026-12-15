@@ -288,6 +288,31 @@ body.moon h1 small{color:#cfd8ff}
 #lobparty[hidden]{display:none}
 .mode.pa{background:linear-gradient(160deg,#6b2a7a,#2a0f3a);box-shadow:0 4px 0 #1a0826}
 @media (max-width:760px){#partyview{grid-template-columns:1fr}.pgrid{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}}
+
+.qcard{background:linear-gradient(160deg,#f3e9c6,#e2d5a8);color:#0b1430;border-radius:18px;padding:22px;box-shadow:0 8px 20px #0007}
+.qcard p{margin:0;font:700 clamp(19px,3.4vw,26px)/1.3 Nunito,sans-serif;text-align:center}
+.qopts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.qopt{display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;align-items:center;gap:2px 10px;text-align:left;border:3px solid transparent;border-radius:16px;padding:14px;min-height:72px;color:#fff;font-weight:800;font-size:17px;transition:transform .1s}
+.qopt .ql{grid-row:1/3;width:34px;height:34px;border-radius:50%;background:#ffffff33;display:grid;place-items:center;font-weight:900}
+.qopt small{font-size:12px;font-weight:600;opacity:.9}
+.qopt.qa{background:#c0392b}.qopt.qb{background:#2e6fd0}.qopt.qc{background:#d6a514}.qopt.qd{background:#2f9e6a}
+.qopt:not(:disabled):hover{transform:translateY(-2px)}
+.qopt:disabled{cursor:default}
+.qopt.pick{border-color:#fff;box-shadow:0 0 0 3px #ffffff55}
+.qopt.good{outline:4px solid #7be0a0;filter:none}
+.qopt.bad{opacity:.55}
+.qres{text-align:center;font-weight:900;font-size:20px;color:#fff6d8;margin:0}.qres.ok{color:#7be0a0}.qres.ko{color:#ff8a9a}
+.qbar{height:8px;background:#ffffff1a;border-radius:999px;overflow:hidden}.qbar i{display:block;height:100%;background:#ffd25a;transition:width .3s linear}
+.qscore{position:relative;display:flex;justify-content:space-between;align-items:center;background:#0d1330cc;border:1px solid #cfd8ff30;border-radius:14px;padding:10px 14px;overflow:hidden;color:#cfd8ff}
+.qscore b{color:#ffd25a;font-size:20px;position:relative}.qscore span{position:relative}
+.qscore i{position:absolute;inset:0 auto 0 0;background:#ffd25a22}
+.qbig{text-align:center;font:400 64px/1 'Alfa Slab One',Georgia,serif;color:#ffd25a}.qbig small{font-size:26px;color:#cfd8ff}
+.qrank{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.qrank li{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;background:#0d1330cc;border-radius:12px;padding:10px 14px;color:#eef1ff}
+.qrank li.mine{outline:2px solid #ffd25a}
+.qrank b{width:30px;height:30px;border-radius:50%;background:#3b4fa0;display:grid;place-items:center}
+.qrank em{font-style:normal;font-weight:900;color:#ffd25a}
+@media (max-width:520px){.qopts{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -374,6 +399,7 @@ body.moon h1 small{color:#cfd8ff}
   </div>
   <h3 class="sect">Jeux de soirée</h3>
   <div class="modes" id="partytiles">
+    <button class="mode pa" data-game="quiz"><b>Quiz culture G</b><span>10 questions, sur 100 points. Seul ou à plusieurs.</span></button>
     <button class="mode pa" data-game="intrus"><b>L’Intrus</b><span>Mot secret, imposteurs et fantôme. 3 à 12 joueurs.</span></button>
   </div>
   <p class="note">D’autres jeux arriveront bientôt.</p>
@@ -1585,6 +1611,228 @@ P.games.intrus = IntrusRoom;
 P.INTRUS_PAIRS = PAIRS;
 })(typeof module !== 'undefined' && module.exports ? require('./party.js') : window.MajinParty);
 
+// Majin Game · Quiz : banque de questions [catégorie, question, bonne réponse, 3 mauvaises]
+(function (P) {
+P.QUIZ = [
+// Géographie
+['geo', 'Quelle est la capitale de l’Australie ?', 'Canberra', 'Sydney', 'Melbourne', 'Perth'],
+['geo', 'Quel est le plus long fleuve de France ?', 'La Loire', 'La Seine', 'Le Rhône', 'La Garonne'],
+['geo', 'Quel est le plus grand océan du monde ?', 'Pacifique', 'Atlantique', 'Indien', 'Arctique'],
+['geo', 'Quelle est la capitale du Canada ?', 'Ottawa', 'Toronto', 'Montréal', 'Vancouver'],
+['geo', 'Dans quel pays se trouve le Machu Picchu ?', 'Pérou', 'Mexique', 'Chili', 'Bolivie'],
+['geo', 'Quel est le plus haut sommet du monde ?', 'L’Everest', 'Le K2', 'Le mont Blanc', 'Le Kilimandjaro'],
+['geo', 'Quelle est la capitale du Maroc ?', 'Rabat', 'Casablanca', 'Marrakech', 'Fès'],
+['geo', 'Quel pays a la plus grande superficie ?', 'La Russie', 'Le Canada', 'La Chine', 'Les États-Unis'],
+['geo', 'Quel désert est le plus grand désert chaud du monde ?', 'Le Sahara', 'Le Gobi', 'Le Kalahari', 'L’Atacama'],
+['geo', 'Quelle est la capitale de l’Espagne ?', 'Madrid', 'Barcelone', 'Séville', 'Valence'],
+['geo', 'Dans quelle ville se trouve la statue du Christ Rédempteur ?', 'Rio de Janeiro', 'São Paulo', 'Buenos Aires', 'Lisbonne'],
+['geo', 'Quelle est la capitale de l’Algérie ?', 'Alger', 'Oran', 'Constantine', 'Annaba'],
+['geo', 'Quel pays a pour capitale Nairobi ?', 'Le Kenya', 'L’Éthiopie', 'La Tanzanie', 'L’Ouganda'],
+['geo', 'Quel est le plus petit pays du monde ?', 'Le Vatican', 'Monaco', 'Saint-Marin', 'Le Liechtenstein'],
+['geo', 'Quelle mer sépare l’Europe et l’Afrique ?', 'La Méditerranée', 'La mer Rouge', 'La mer Noire', 'La mer Baltique'],
+['geo', 'Quelle est la capitale du Japon ?', 'Tokyo', 'Kyoto', 'Osaka', 'Séoul'],
+['geo', 'Dans quel pays coule le Nil principalement ?', 'L’Égypte', 'Le Maroc', 'L’Inde', 'L’Irak'],
+['geo', 'Quelle est la capitale de l’Italie ?', 'Rome', 'Milan', 'Naples', 'Venise'],
+['geo', 'Quel pays est surnommé le pays du Soleil-Levant ?', 'Le Japon', 'La Chine', 'La Corée du Sud', 'La Thaïlande'],
+['geo', 'Quelle ville française est surnommée la Ville rose ?', 'Toulouse', 'Lyon', 'Bordeaux', 'Nice'],
+['geo', 'Quelle est la capitale de la Belgique ?', 'Bruxelles', 'Anvers', 'Liège', 'Gand'],
+['geo', 'Quel est le plus grand pays d’Afrique par la superficie ?', 'L’Algérie', 'Le Nigeria', 'L’Égypte', 'L’Afrique du Sud'],
+['geo', 'Quelle est la capitale de la Turquie ?', 'Ankara', 'Istanbul', 'Izmir', 'Antalya'],
+// Histoire
+['hist', 'En quelle année a eu lieu la prise de la Bastille ?', '1789', '1792', '1776', '1815'],
+['hist', 'Qui fut le premier empereur des Français ?', 'Napoléon Ier', 'Louis XIV', 'Charlemagne', 'Napoléon III'],
+['hist', 'En quelle année a pris fin la Seconde Guerre mondiale ?', '1945', '1944', '1939', '1918'],
+['hist', 'Quel roi était surnommé le Roi-Soleil ?', 'Louis XIV', 'Louis XVI', 'François Ier', 'Henri IV'],
+['hist', 'Quelle civilisation a construit les pyramides de Gizeh ?', 'Les Égyptiens', 'Les Romains', 'Les Mayas', 'Les Grecs'],
+['hist', 'En quelle année l’homme a-t-il marché sur la Lune pour la première fois ?', '1969', '1959', '1972', '1965'],
+['hist', 'Qui a été le premier président des États-Unis ?', 'George Washington', 'Abraham Lincoln', 'Thomas Jefferson', 'John Adams'],
+['hist', 'En quelle année est tombé le mur de Berlin ?', '1989', '1991', '1985', '1979'],
+['hist', 'Quelle héroïne française a été brûlée à Rouen en 1431 ?', 'Jeanne d’Arc', 'Marie-Antoinette', 'Catherine de Médicis', 'Aliénor d’Aquitaine'],
+['hist', 'Quel navire a coulé en 1912 après avoir heurté un iceberg ?', 'Le Titanic', 'Le Lusitania', 'Le Britannic', 'Le Queen Mary'],
+['hist', 'Qui a découvert l’Amérique en 1492 ?', 'Christophe Colomb', 'Vasco de Gama', 'Magellan', 'Amerigo Vespucci'],
+['hist', 'En quelle année a commencé la Première Guerre mondiale ?', '1914', '1918', '1912', '1939'],
+['hist', 'Quel empereur romain a été assassiné aux ides de mars ?', 'Jules César', 'Néron', 'Auguste', 'Caligula'],
+['hist', 'Qui était Nelson Mandela ?', 'Le premier président noir d’Afrique du Sud', 'Un roi du Kenya', 'Un footballeur nigérian', 'Un président du Ghana'],
+['hist', 'En quelle année l’Algérie est-elle devenue indépendante ?', '1962', '1956', '1954', '1970'],
+['hist', 'Quelle muraille célèbre est visible en Chine ?', 'La Grande Muraille', 'Le mur d’Hadrien', 'Le mur des Lamentations', 'Le mur de Berlin'],
+['hist', 'Qui a inventé l’imprimerie à caractères mobiles en Europe ?', 'Gutenberg', 'Léonard de Vinci', 'Galilée', 'Newton'],
+['hist', 'Quel pays a offert la statue de la Liberté aux États-Unis ?', 'La France', 'Le Royaume-Uni', 'L’Espagne', 'L’Italie'],
+// Sciences
+['sci', 'Quelle planète est la plus proche du Soleil ?', 'Mercure', 'Vénus', 'Mars', 'La Terre'],
+['sci', 'Quel est le symbole chimique de l’eau ?', 'H2O', 'CO2', 'O2', 'NaCl'],
+['sci', 'Combien d’os compte le squelette d’un adulte ?', '206', '186', '256', '306'],
+['sci', 'Quelle est la plus grande planète du système solaire ?', 'Jupiter', 'Saturne', 'Neptune', 'Uranus'],
+['sci', 'Quel gaz les plantes absorbent-elles pour la photosynthèse ?', 'Le dioxyde de carbone', 'L’oxygène', 'L’azote', 'L’hélium'],
+['sci', 'À quelle température l’eau bout-elle au niveau de la mer ?', '100 °C', '90 °C', '120 °C', '80 °C'],
+['sci', 'Quel organe pompe le sang dans le corps ?', 'Le cœur', 'Le foie', 'Les poumons', 'Les reins'],
+['sci', 'Qui a formulé la théorie de la relativité ?', 'Albert Einstein', 'Isaac Newton', 'Marie Curie', 'Nikola Tesla'],
+['sci', 'Quel est le symbole chimique de l’or ?', 'Au', 'Ag', 'Or', 'Fe'],
+['sci', 'Combien de planètes compte le système solaire ?', '8', '9', '7', '10'],
+['sci', 'Quelle est la vitesse de la lumière, environ ?', '300 000 km/s', '30 000 km/s', '3 000 km/s', '3 millions de km/s'],
+['sci', 'Quel est le plus grand organe du corps humain ?', 'La peau', 'Le foie', 'Le cerveau', 'Les intestins'],
+['sci', 'Quelle planète est surnommée la planète rouge ?', 'Mars', 'Jupiter', 'Vénus', 'Mercure'],
+['sci', 'Combien de chromosomes possède une cellule humaine normale ?', '46', '23', '48', '44'],
+['sci', 'Quelle scientifique a reçu deux prix Nobel, en physique et en chimie ?', 'Marie Curie', 'Rosalind Franklin', 'Ada Lovelace', 'Irène Joliot-Curie'],
+['sci', 'Quel métal est liquide à température ambiante ?', 'Le mercure', 'Le plomb', 'L’étain', 'Le zinc'],
+['sci', 'Combien de temps met la lumière du Soleil pour atteindre la Terre, environ ?', '8 minutes', '8 secondes', '1 heure', '1 jour'],
+['sci', 'Quel est le satellite naturel de la Terre ?', 'La Lune', 'Phobos', 'Titan', 'Europe'],
+['sci', 'Quel groupe sanguin est appelé donneur universel ?', 'O négatif', 'AB positif', 'A positif', 'B négatif'],
+['sci', 'Combien font 12 × 12 ?', '144', '124', '132', '154'],
+['sci', 'Combien de côtés possède un hexagone ?', '6', '5', '7', '8'],
+['sci', 'Quelle est la racine carrée de 81 ?', '9', '8', '7', '11'],
+// Sport
+['sport', 'Combien de joueurs compte une équipe de football sur le terrain ?', '11', '10', '12', '9'],
+['sport', 'Quel pays a remporté la Coupe du monde de football 2018 ?', 'La France', 'La Croatie', 'Le Brésil', 'L’Allemagne'],
+['sport', 'Quel pays a remporté la Coupe du monde de football 2022 ?', 'L’Argentine', 'La France', 'Le Maroc', 'Le Brésil'],
+['sport', 'Combien de points vaut un panier à trois points au basket ?', '3', '2', '4', '1'],
+['sport', 'Dans quel sport utilise-t-on un volant ?', 'Le badminton', 'Le tennis', 'Le squash', 'Le ping-pong'],
+['sport', 'Quel tournoi de tennis se joue sur terre battue à Paris ?', 'Roland-Garros', 'Wimbledon', 'L’US Open', 'L’Open d’Australie'],
+['sport', 'Tous les combien d’années ont lieu les Jeux olympiques d’été ?', '4 ans', '2 ans', '3 ans', '5 ans'],
+['sport', 'Quelle ville a accueilli les Jeux olympiques d’été 2024 ?', 'Paris', 'Los Angeles', 'Tokyo', 'Londres'],
+['sport', 'Combien de temps dure un match de football, hors prolongations ?', '90 minutes', '80 minutes', '100 minutes', '60 minutes'],
+['sport', 'Quel pays a atteint les demi-finales de la Coupe du monde 2022, une première pour l’Afrique ?', 'Le Maroc', 'Le Sénégal', 'Le Cameroun', 'Le Ghana'],
+['sport', 'Quelle course cycliste se termine traditionnellement sur les Champs-Élysées ?', 'Le Tour de France', 'Le Giro', 'La Vuelta', 'Paris-Roubaix'],
+['sport', 'Dans quel sport s’illustre Teddy Riner ?', 'Le judo', 'La boxe', 'La lutte', 'Le karaté'],
+['sport', 'Combien de joueurs y a-t-il dans une équipe de basket sur le terrain ?', '5', '6', '7', '4'],
+['sport', 'Quel joueur argentin a remporté de nombreux Ballons d’or ?', 'Lionel Messi', 'Diego Maradona', 'Sergio Agüero', 'Ángel Di María'],
+['sport', 'Dans quel sport parle-t-on d’essai et de mêlée ?', 'Le rugby', 'Le handball', 'Le football', 'Le hockey'],
+['sport', 'Quelle est la distance d’un marathon ?', '42,195 km', '40 km', '21,1 km', '50 km'],
+['sport', 'Dans quel club de football Kylian Mbappé a-t-il signé en 2024 ?', 'Le Real Madrid', 'Le FC Barcelone', 'Liverpool', 'Manchester City'],
+// Cinéma, séries et jeux
+['cine', 'Quel sorcier a une cicatrice en forme d’éclair ?', 'Harry Potter', 'Gandalf', 'Merlin', 'Dumbledore'],
+['cine', 'Dans quel film entend-on « Hakuna Matata » ?', 'Le Roi lion', 'Aladdin', 'Le Livre de la jungle', 'Tarzan'],
+['cine', 'Quel personnage dit « Je suis ton père » dans Star Wars ?', 'Dark Vador', 'Yoda', 'Han Solo', 'L’Empereur'],
+['cine', 'Comment s’appelle le plombier moustachu de Nintendo ?', 'Mario', 'Luigi', 'Wario', 'Toad'],
+['cine', 'Quel super-héros est surnommé l’homme chauve-souris ?', 'Batman', 'Superman', 'Spider-Man', 'Iron Man'],
+['cine', 'Quel acteur français joue dans « Intouchables » aux côtés de François Cluzet ?', 'Omar Sy', 'Jamel Debbouze', 'Kev Adams', 'Gad Elmaleh'],
+['cine', 'Quelle princesse Disney a une pantoufle de verre ?', 'Cendrillon', 'Blanche-Neige', 'Ariel', 'Raiponce'],
+['cine', 'Dans quelle série trouve-t-on la famille Lannister ?', 'Game of Thrones', 'The Witcher', 'Vikings', 'Breaking Bad'],
+['cine', 'Quel est le nom du célèbre espion britannique matricule 007 ?', 'James Bond', 'Jason Bourne', 'Ethan Hunt', 'Johnny English'],
+['cine', 'Comment s’appelle le bonhomme de neige dans « La Reine des neiges » ?', 'Olaf', 'Sven', 'Kristoff', 'Hans'],
+['cine', 'Quel Pokémon jaune est le compagnon de Sacha ?', 'Pikachu', 'Évoli', 'Psykokwak', 'Salamèche'],
+['cine', 'Dans quel jeu vidéo construit-on avec des blocs dans un monde cubique ?', 'Minecraft', 'Fortnite', 'Roblox', 'Tetris'],
+['cine', 'Quel film de James Cameron se déroule sur la planète Pandora ?', 'Avatar', 'Titanic', 'Terminator', 'Aliens'],
+['cine', 'Dans « One Piece », quel est le rêve de Luffy ?', 'Devenir le roi des pirates', 'Devenir Hokage', 'Retrouver son frère', 'Devenir le meilleur dresseur'],
+['cine', 'Dans quel manga Naruto rêve-t-il de devenir Hokage ?', 'Naruto', 'Bleach', 'One Piece', 'Dragon Ball'],
+['cine', 'Comment s’appelle le héros de Dragon Ball ?', 'Son Goku', 'Vegeta', 'Naruto', 'Luffy'],
+['cine', 'Quelle série espagnole met en scène des braqueurs aux noms de villes ?', 'La Casa de Papel', 'Élite', 'Narcos', 'Money Heist City'],
+// Musique et arts
+['art', 'Qui a peint la Joconde ?', 'Léonard de Vinci', 'Michel-Ange', 'Raphaël', 'Picasso'],
+['art', 'Dans quel musée la Joconde est-elle exposée ?', 'Le Louvre', 'Le musée d’Orsay', 'Le Prado', 'Le British Museum'],
+['art', 'Quel compositeur est devenu sourd et a composé la 9e symphonie ?', 'Beethoven', 'Mozart', 'Bach', 'Chopin'],
+['art', 'Combien de cordes a une guitare classique ?', '6', '4', '5', '7'],
+['art', 'Quel peintre s’est coupé une partie de l’oreille ?', 'Van Gogh', 'Monet', 'Cézanne', 'Gauguin'],
+['art', 'Qui chante « Thriller » ?', 'Michael Jackson', 'Prince', 'Stevie Wonder', 'Lionel Richie'],
+['art', 'Quel rappeur français a sorti l’album « Civilisation » ?', 'Orelsan', 'Booba', 'Nekfeu', 'Damso'],
+['art', 'Qui a écrit « Les Misérables » ?', 'Victor Hugo', 'Émile Zola', 'Balzac', 'Alexandre Dumas'],
+['art', 'Qui a écrit « Le Petit Prince » ?', 'Antoine de Saint-Exupéry', 'Jules Verne', 'Albert Camus', 'Marcel Pagnol'],
+['art', 'Quel auteur a écrit « Vingt Mille Lieues sous les mers » ?', 'Jules Verne', 'Victor Hugo', 'Alexandre Dumas', 'Guy de Maupassant'],
+['art', 'Quel instrument possède 88 touches ?', 'Le piano', 'L’accordéon', 'L’orgue de barbarie', 'Le synthétiseur de poche'],
+['art', 'Quel groupe britannique a chanté « Hey Jude » ?', 'Les Beatles', 'Les Rolling Stones', 'Queen', 'Oasis'],
+['art', 'Qui a écrit « Roméo et Juliette » ?', 'Shakespeare', 'Molière', 'Racine', 'Corneille'],
+['art', 'Quel dramaturge français a écrit « L’Avare » ?', 'Molière', 'Racine', 'Corneille', 'Voltaire'],
+// Nature et animaux
+['nat', 'Quel est le plus grand animal du monde ?', 'La baleine bleue', 'L’éléphant d’Afrique', 'Le requin-baleine', 'La girafe'],
+['nat', 'Quel est l’animal terrestre le plus rapide ?', 'Le guépard', 'Le lion', 'L’antilope', 'Le cheval'],
+['nat', 'Combien de pattes a une araignée ?', '8', '6', '10', '12'],
+['nat', 'Quel animal est le roi de la savane selon l’expression ?', 'Le lion', 'L’éléphant', 'Le tigre', 'La girafe'],
+['nat', 'Combien de cœurs possède une pieuvre ?', '3', '1', '2', '4'],
+['nat', 'Quel oiseau ne peut pas voler et vit en Antarctique ?', 'Le manchot empereur', 'L’autruche', 'Le kiwi', 'L’albatros'],
+['nat', 'De quoi se nourrit principalement le panda géant ?', 'De bambou', 'De poisson', 'De fruits', 'D’insectes'],
+['nat', 'Quel est le petit de la vache ?', 'Le veau', 'Le poulain', 'L’agneau', 'Le chevreau'],
+['nat', 'Quel mammifère est capable de voler ?', 'La chauve-souris', 'L’écureuil volant', 'Le colibri', 'Le poisson volant'],
+['nat', 'Combien d’années vit en moyenne un chat domestique ?', 'Environ 15 ans', 'Environ 5 ans', 'Environ 30 ans', 'Environ 50 ans'],
+['nat', 'Quel insecte fabrique le miel ?', 'L’abeille', 'La guêpe', 'Le frelon', 'La fourmi'],
+['nat', 'Quel arbre produit les glands ?', 'Le chêne', 'Le hêtre', 'Le sapin', 'Le bouleau'],
+['nat', 'Quel est le seul mammifère qui pond des œufs parmi ceux-ci ?', 'L’ornithorynque', 'Le kangourou', 'Le koala', 'Le hérisson'],
+// Divers et langue
+['div', 'Combien de jours compte une année bissextile ?', '366', '365', '364', '367'],
+['div', 'Quelle est la monnaie du Japon ?', 'Le yen', 'Le yuan', 'Le won', 'Le dollar'],
+['div', 'Combien y a-t-il de minutes dans une journée ?', '1 440', '1 240', '1 640', '2 400'],
+['div', 'Quelle langue est la plus parlée au Brésil ?', 'Le portugais', 'L’espagnol', 'Le brésilien', 'L’anglais'],
+['div', 'Quel est le contraire de « généreux » ?', 'Avare', 'Gentil', 'Riche', 'Timide'],
+['div', 'Combien de lettres compte l’alphabet français ?', '26', '24', '28', '25'],
+['div', 'Quelle couleur obtient-on en mélangeant du bleu et du jaune ?', 'Vert', 'Violet', 'Orange', 'Marron'],
+['div', 'Quelle entreprise fabrique l’iPhone ?', 'Apple', 'Samsung', 'Google', 'Huawei'],
+['div', 'Que signifie le sigle « ONU » ?', 'Organisation des Nations unies', 'Office national unifié', 'Organisation nord-unie', 'Ordre des nations universelles'],
+['div', 'Combien de faces a un dé classique ?', '6', '8', '4', '12'],
+['div', 'Quel jour est fêtée la Saint-Valentin ?', 'Le 14 février', 'Le 14 mars', 'Le 1er février', 'Le 21 février'],
+['div', 'Quelle est la langue officielle de l’Argentine ?', 'L’espagnol', 'Le portugais', 'L’argentin', 'L’italien'],
+['div', 'Combien de secondes y a-t-il dans une heure ?', '3 600', '6 000', '360', '1 200'],
+['div', 'Quel est le plat national très connu du Maroc cuit dans un plat en terre conique ?', 'Le tajine', 'La paella', 'Le couscous royal', 'Le mafé'],
+['div', 'Quelle fête marque la fin du ramadan ?', 'L’Aïd el-Fitr', 'L’Aïd el-Kébir', 'Le Mawlid', 'L’Achoura'],
+['div', 'Dans quelle ville se trouve la tour Eiffel ?', 'Paris', 'Lyon', 'Marseille', 'Bruxelles'],
+];
+P.QUIZ_CATS = { all: 'Tout', geo: 'Géographie', hist: 'Histoire', sci: 'Sciences', sport: 'Sport', cine: 'Cinéma, séries, jeux', art: 'Arts et musique', nat: 'Nature et animaux', div: 'Divers' };
+})(typeof module !== 'undefined' && module.exports ? require('./party.js') : window.MajinParty);
+
+// Majin Game · Quiz culture G : 10 questions, 10 points chacune, sur 100
+(function (P) {
+const { now, shuffle } = P.util;
+class QuizRoom extends P.PartyRoom {
+  constructor(code) { super(code, 'quiz'); this.used = new Set(); }
+  get min() { return 1; }
+  get max() { return 12; }
+  get minMsg() { return 'Il faut au moins 1 joueur.'; }
+  cleanCfg(c) { return { time: [10, 15, 20].includes(+c.time) ? +c.time : 15, cat: P.QUIZ_CATS[c.cat] ? c.cat : 'all' }; }
+  begin() {
+    const st = this.st, cat = this.cfg.cat;
+    let pool = P.QUIZ.map((q, i) => i).filter(i => cat === 'all' || P.QUIZ[i][0] === cat);
+    let fresh = pool.filter(i => !this.used.has(i));
+    if (fresh.length < 10) { pool.forEach(i => this.used.delete(i)); fresh = pool; }
+    const qs = shuffle(fresh.slice()).slice(0, 10);
+    qs.forEach(i => this.used.add(i));
+    st.qs = qs.map(i => { const q = P.QUIZ[i], opts = shuffle(q.slice(2)); return { c: q[0], q: q[1], o: opts, k: opts.indexOf(q[2]) }; });
+    st.n = -1; st.pts = this.seats.map(() => 0); st.ok = this.seats.map(() => 0);
+    this.say('10 questions, 10 points par bonne réponse : qui fera 100 / 100 ?');
+    this.next();
+  }
+  next() {
+    const st = this.st;
+    st.n++;
+    if (st.n >= st.qs.length) return this.end();
+    st.phase = 'q'; st.ans = {}; st.at = {}; st.t0 = now(); st.deadline = now() + this.cfg.time * 1000;
+  }
+  reveal() {
+    const st = this.st, q = st.qs[st.n];
+    const good = Object.keys(st.ans).map(Number).filter(i => st.ans[i] === q.k);
+    good.forEach(i => { st.pts[i] += 10; st.ok[i] += 1; });
+    st.phase = 'rev'; st.deadline = now() + 4000;
+  }
+  end() {
+    const st = this.st;
+    const order = this.seats.map((s, i) => i).sort((a, b) => st.pts[b] - st.pts[a] || (st.time[a] || 0) - (st.time[b] || 0));
+    st.rank = order;
+    // Score total : 3 points au premier, 2 au deuxième, 1 au troisième (à plusieurs)
+    if (this.seats.length > 1) order.slice(0, 3).forEach((i, k) => this.addScore(i, 3 - k));
+    this.say(`Fin du quiz ! ${this.name(order[0])} gagne avec ${st.pts[order[0]]} / 100.`);
+    this.finish();
+  }
+  act(p, a) {
+    const st = this.st;
+    if (!st || st.phase !== 'q' || p < 0 || !a || a.a !== 'ans' || st.ans[p] != null) return;
+    const k = Number(a.k);
+    if (!(k >= 0 && k < 4)) return;
+    st.ans[p] = k; st.time = st.time || {}; st.time[p] = (st.time[p] || 0) + (now() - st.t0);
+    if (this.seats.every((s, i) => st.ans[i] != null)) this.reveal();
+    this.after();
+  }
+  timeout() { if (this.st.phase === 'q') this.reveal(); else if (this.st.phase === 'rev') this.next(); }
+  view(seat) {
+    const st = this.st, v = this.baseView(seat), q = st.qs[Math.min(st.n, st.qs.length - 1)];
+    v.q = st.n + 1; v.total = st.qs.length; v.cat = P.QUIZ_CATS[q.c];
+    v.question = q.q; v.opts = q.o;
+    v.pts = st.pts; v.ok = st.ok; v.cfg = this.cfg;
+    v.pl.forEach((x, i) => { x.ans = st.ans && st.ans[i] != null ? 1 : 0; });
+    if (st.phase === 'rev' || st.phase === 'over') { v.k = q.k; v.picks = st.ans; }
+    if (st.phase === 'over') v.rank = st.rank;
+    v.my = seat >= 0 ? { ans: st.ans ? st.ans[seat] ?? null : null } : null;
+    return v;
+  }
+}
+P.games.quiz = QuizRoom;
+})(typeof module !== 'undefined' && module.exports ? require('./party.js') : window.MajinParty);
+
 // Majin Game : salons et déroulement des parties en ligne (serveur ou navigateur hôte)
 (function (E, Moon, Party) {
 // ---------- Outils ----------
@@ -2338,7 +2586,7 @@ function renderLobby() {
 }
 function readLobbyCfg() {
   const g = lastLobby ? lastLobby.game : curGame;
-  if (isP(g)) return PARTY_UI[g].readCfg();
+  if (isP(g)) return $('#lobparty').dataset.g === g ? PARTY_UI[g].readCfg() : {};
   if (lastLobby && lastLobby.game === 'moon' || curGame === 'moon') {
     settings.mbots = +$('#l-mbots').value; settings.debate = +$('#l-debate').value; settings.reveal = $('#l-reveal').checked; saveSettings();
     return { bots: settings.mbots, debate: settings.debate, reveal: settings.reveal };
@@ -2574,7 +2822,7 @@ function openMode(v) {
   curGame = v === 'moon' || isP(v) ? v : '8a';
   if (curGame === '8a') { settings.variant = v; saveSettings(); }
   $('#h-solo').hidden = isP(v) && !PARTY_UI[v].solo;
-  $('#h-solo').textContent = v === 'moon' ? 'Jouer avec des robots' : 'Jouer contre l’ordinateur';
+  $('#h-solo').textContent = v === 'moon' ? 'Jouer avec des robots' : isP(v) ? (PARTY_UI[v].soloLabel || 'Jouer seul') : 'Jouer contre l’ordinateur';
   $('#modename').textContent = VNAME[v]; $('#modedesc').textContent = VDESC[v];
   $('#home').hidden = true; $('#modedlg').hidden = false; renderHome();
 }
@@ -3015,6 +3263,44 @@ PARTY_UI.intrus = {
     }
     if (f.id === 'iguessform') { const w = clean($('#iguess').value.trim(), 40); if (w) send({ a: 'guess', w }); }
   },
+};
+
+// ---------- Quiz culture G ----------
+Object.assign(VNAME, { quiz: 'Quiz culture G' });
+Object.assign(VDESC, { quiz: '10 questions de culture générale, 10 points par bonne réponse : vise le 100 / 100 ! Seul ou jusqu’à 12 en ligne, tout le monde répond en même temps.' });
+const QCATS = { all: 'Tout', geo: 'Géographie', hist: 'Histoire', sci: 'Sciences', sport: 'Sport', cine: 'Cinéma, séries, jeux', art: 'Arts et musique', nat: 'Nature et animaux', div: 'Divers' };
+PARTY_UI.quiz = {
+  solo: true,
+  cfgHTML: () => `<div class="grid2"><div class="row"><label for="l-qtime">Temps par question</label><select id="l-qtime"><option value="10">10 s</option><option value="15">15 s</option><option value="20">20 s</option></select></div>
+    <div class="row"><label for="l-qcat">Thème</label><select id="l-qcat">${Object.entries(QCATS).map(([k, n]) => `<option value="${k}">${n}</option>`).join('')}</select></div></div>`,
+  fillCfg: c => { $('#l-qtime').value = c.time || 15; $('#l-qcat').value = c.cat || 'all'; },
+  readCfg: () => ({ time: +$('#l-qtime').value, cat: $('#l-qcat').value }),
+  cfgText: c => `${c.time} s par question, thème : ${QCATS[c.cat] || 'Tout'}.`,
+  rules: `<p>10 questions de culture générale à choix multiple. Chaque bonne réponse rapporte <b>10 points</b> : le maximum est <b>100 / 100</b>.</p>
+    <ul><li>Tout le monde répond en même temps, avant la fin du chrono.</li><li>Une seule réponse par question, impossible de changer d’avis.</li>
+    <li>À égalité, le plus rapide passe devant.</li><li>À plusieurs, le podium rapporte des points au classement général : 3, 2 et 1.</li></ul>`,
+  title: v => {
+    if (v.ph === 'over') { const w = v.rank[0]; return ['Fin du quiz !', v.pl.length > 1 ? `${v.pl[w].n} gagne avec ${v.pts[w]} / 100` : `Ton score : ${v.pts[0]} / 100`]; }
+    return [`Question ${v.q} / ${v.total}`, v.cat];
+  },
+  main: v => {
+    const COL = ['qa', 'qb', 'qc', 'qd'], L = ['A', 'B', 'C', 'D'];
+    if (v.ph === 'over') {
+      return `<div class="qbig">${me >= 0 ? `${v.pts[me]} <small>/ 100</small>` : ''}</div><ol class="qrank">${v.rank.map((i, k) => `<li class="${i === me ? 'mine' : ''}"><b>${k + 1}</b><span>${esc(v.pl[i].n)}</span><em>${v.pts[i]} / 100</em></li>`).join('')}</ol>`;
+    }
+    const rev = v.ph === 'rev', mine = v.my ? v.my.ans : null;
+    const who = k => rev && v.picks ? Object.keys(v.picks).filter(i => v.picks[i] === k).map(i => esc(v.pl[i].n)).join(', ') : '';
+    const opts = v.opts.map((o, k) => {
+      const cls = [COL[k], mine === k ? 'pick' : '', rev && k === v.k ? 'good' : '', rev && mine === k && k !== v.k ? 'bad' : ''].join(' ');
+      return `<button class="qopt ${cls}" data-qk="${k}" ${mine != null || rev || me < 0 ? 'disabled' : ''}><span class="ql">${L[k]}</span><span>${esc(o)}</span>${who(k) ? `<small>${who(k)}</small>` : ''}</button>`;
+    }).join('');
+    const answered = v.pl.filter(p => p.ans).length;
+    const res = rev ? (mine == null ? '<p class="qres">Temps écoulé !</p>' : mine === v.k ? '<p class="qres ok">Bonne réponse ! +10</p>' : '<p class="qres ko">Raté…</p>') : v.pl.length > 1 ? `<p class="mhint">${answered} / ${v.pl.length} ont répondu</p>` : '';
+    const sc = me >= 0 ? `<div class="qscore"><span>Ton score</span><b>${v.pts[me]} / 100</b><i style="width:${v.pts[me]}%"></i></div>` : '';
+    return `${sc}<div class="qcard"><p>${esc(v.question)}</p></div><div class="qopts">${opts}</div>${res}<div class="qbar"><i id="qbar"></i></div>`;
+  },
+  tick: (v, l) => { const b = document.getElementById('qbar'); if (b) b.style.width = v.ph === 'q' && l != null ? Math.min(100, l / ((v.cfg.time || 15) * 10)) + '%' : '0%'; },
+  click: t => { if (t.dataset.qk != null && !t.disabled) { send({ a: 'ans', k: +t.dataset.qk }); document.querySelectorAll('.qopt').forEach(b => { b.disabled = true; }); t.classList.add('pick'); } },
 };
 
 

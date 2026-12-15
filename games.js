@@ -1,4 +1,6 @@
 // Charge tous les jeux de soirée côté serveur (Node)
 const P = require('./party.js');
 require('./intrus.js');
+require('./quiz-data.js');
+require('./quiz.js');
 module.exports = P;
