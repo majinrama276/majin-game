@@ -1,0 +1,257 @@
+// Majin Game : salons et déroulement des parties en ligne (serveur ou navigateur hôte)
+(function (E, Moon) {
+// ---------- Outils ----------
+const now = () => Date.now();
+const clean = (s, n) => String(s == null ? '' : s).replace(/[\u0000-\u001f\u007f-\u009f​-‏‪-‮⁠-⁤﻿]/g, '').trim().slice(0, n);
+const rid = n => Array.from({ length: n }, () => 'abcdefghijkmnpqrstuvwxyz23456789'[Math.floor(Math.random() * 32)]).join('');
+const newCode = () => { let c; do c = Array.from({ length: 4 }, () => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[Math.floor(Math.random() * 32)]).join(''); while (rooms.has(c)); return c; };
+const LV = { easy: { forget: 0.4, catchBot: 0.3, catchMe: 0.5 }, mid: { forget: 0.2, catchBot: 0.5, catchMe: 1 }, pro: { forget: 0.03, catchBot: 0.9, catchMe: 1 } };
+const send = (ws, m) => { if (ws && ws.readyState === 1) ws.send(JSON.stringify(m)); };
+const rooms = new Map();
+
+// ---------- Une partie ----------
+class Room {
+  constructor(code, variant) {
+    this.code = code; this.variant = variant === 'classic' ? 'classic' : 'extreme';
+    this.players = [];   // { pid, name, ws, owner, online, goneAt }
+    this.cfg = { bots: 0, decks: 1, chrono: 30, strict: true, level: 'mid' };
+    this.st = null; this.seats = []; this.bubs = []; this.turnKey = '';
+    this.botTimer = null; this.winTimer = null; this.tick = null; this.emptySince = 0;
+  }
+  lv() { return LV[this.cfg.level] || LV.mid; }
+  isBot(i) { return this.seats[i] && this.seats[i].k === 'bot'; }
+  actor() { const st = this.st; return st.phase === 'play' ? st.turn : st.cont ? st.cont.p : st.turn; }
+  say(p, t) { this.bubs.push({ p, t, until: now() + 1900 }); }
+  pen(p, x) { E.penalty(this.st, p, x.t === '4' ? 2 : 1, x.t === '4' ? 'a oublié de dire « 4 »' : 'a oublié de dire « carte »'); }
+  seatOf(pid) { return this.seats.findIndex(s => s.pid === pid); }
+  owner() { return this.players.find(p => p.owner); }
+
+  // --- Salon ---
+  lobby() {
+    const players = this.players.filter(p => p.online).map(p => ({ n: p.name, o: p.owner ? 1 : 0 }));
+    for (const p of this.players) send(p.ws, { t: 'lobby', code: this.code, va: this.variant, cfg: this.cfg, players, owner: p.owner ? 1 : 0, playing: this.st && this.st.phase !== 'over' ? 1 : 0 });
+  }
+  setCfg(c) {
+    const pick = (v, ok, d) => ok.includes(v) ? v : d;
+    this.cfg = {
+      bots: pick(+c.bots, [0, 1, 2, 3, 4, 5], 0), decks: pick(+c.decks, [1, 2], 1), chrono: pick(+c.chrono, [0, 15, 30, 45, 60], 30),
+      strict: c.strict !== false, level: pick(c.level, ['easy', 'mid', 'pro'], 'mid'),
+    };
+    if (['classic', 'extreme'].includes(c.va)) this.variant = c.va;
+    this.lobby();
+  }
+  start() {
+    const humans = this.players.filter(p => p.online).slice(0, 6);
+    this.seats = humans.map(p => ({ k: 'remote', name: p.name, pid: p.pid }));
+    const names = E.BOT_NAMES.slice();
+    for (let i = 0; i < this.cfg.bots && this.seats.length < 6; i++) this.seats.push({ k: 'bot', name: 'Robot ' + names[i] });
+    if (this.seats.length < 2) return false;
+    this.newGame();
+    return true;
+  }
+  newGame() {
+    this.st = E.newGame({ seats: this.seats.map(s => ({ name: s.name, human: s.k !== 'bot', lvl: this.cfg.level })), decks: this.cfg.decks, strict: this.cfg.strict, variant: this.variant });
+    this.st.win = null; this.st.deadline = 0; this.turnKey = ''; this.bubs = [];
+    clearInterval(this.tick);
+    this.tick = setInterval(() => this.onTick(), 250);
+    this.after();
+  }
+
+  // --- Coups ---
+  act(p, a) {
+    const st = this.st;
+    if (!st || st.phase === 'over' || !a || p < 0) return;
+    const w = st.win;
+    if (a.a === 'say') {
+      if (w && w.p === p) {
+        const x = w.items.find(x => x.t === a.t && !x.said);
+        if (x) { x.said = true; this.say(p, x.t === '4' ? '4 !' : 'Carte !'); }
+        if (w.items.every(x => x.said)) this.closeWin(true);
+      }
+      return this.after();
+    }
+    if (a.a === 'contre') {
+      if (w && w.p !== p && now() - w.start >= w.grace) {
+        const items = w.items.filter(x => !x.said);
+        if (items.length) { this.say(p, items.some(x => x.t === 'carte') ? 'Contre-carte !' : 'Contre-4 !'); items.forEach(x => this.pen(w.p, x)); }
+        st.win = null; clearTimeout(this.winTimer);
+      }
+      return this.after();
+    }
+    if (w) return;
+    let err = null;
+    const ids = Array.isArray(a.ids) ? a.ids.slice(0, 8).map(Number) : [];
+    if (a.a === 'play' && st.phase === 'play' && st.turn === p) {
+      err = E.play(st, p, ids);
+      if (err && st.strict) { E.penalty(st, p, 2, 'fait une erreur (' + err.replace(/\.$/, '') + ')'); this.say(p, 'Pénalité +2'); err = null; }
+    } else if (a.a === 'pass' && st.phase === 'play' && st.turn === p) E.pass(st, p);
+    else if (a.a === 'suit' && st.phase === 'suit' && st.cont.p === p && E.SUITS.includes(a.s)) E.chooseSuit(st, a.s);
+    else if (a.a === 'give' && st.phase === 'give' && st.give.from === p && st.players[+a.to]) err = E.give(st, +a.to, ids);
+    else return;
+    if (err) { const pl = this.players.find(x => x.pid === this.seats[p].pid); return send(pl && pl.ws, { t: 'error', msg: err }); }
+    this.after();
+  }
+  openWin(items) {
+    const st = this.st, p = items[0].p;
+    if (this.isBot(p)) {
+      const forgot = items.filter(() => Math.random() < this.lv().forget);
+      items.filter(x => !forgot.includes(x)).forEach(x => this.say(p, x.t === '4' ? '4 !' : 'Carte !'));
+      if (!forgot.length) return;
+      st.win = { p, items: forgot.map(x => ({ t: x.t, said: false })), start: now(), grace: 400, dur: 2800 };
+    } else st.win = { p, items: items.map(x => ({ t: x.t, said: false })), start: now(), grace: 1300, dur: 3500 };
+    if (st.deadline) st.deadline += st.win.dur;
+    clearTimeout(this.winTimer);
+    this.winTimer = setTimeout(() => { this.closeWin(false); this.after(); }, st.win.dur);
+  }
+  closeWin(ok) {
+    const st = this.st, w = st && st.win; if (!w) return;
+    st.win = null; clearTimeout(this.winTimer);
+    if (ok) return;
+    const unsaid = w.items.filter(x => !x.said);
+    const bots = E.active(st).filter(i => i !== w.p && this.isBot(i));
+    if (unsaid.length && bots.length && Math.random() < (this.isBot(w.p) ? this.lv().catchBot : this.lv().catchMe)) {
+      const b = bots[Math.floor(Math.random() * bots.length)];
+      this.say(b, unsaid.some(x => x.t === 'carte') ? 'Contre-carte !' : 'Contre-4 !');
+      unsaid.forEach(x => this.pen(w.p, x));
+    }
+  }
+  after() {
+    const st = this.st;
+    if (st.calls.length) { const c = st.calls; st.calls = []; if (!st.win) this.openWin(c); }
+    const a = this.actor();
+    const key = st.phase === 'over' ? 'over' : `${st.seq}|${a}|${st.phase}`;
+    if (key !== this.turnKey) {
+      this.turnKey = key;
+      st.deadline = this.cfg.chrono && st.phase !== 'over' && !this.isBot(a) && !st.players[a].out ? now() + this.cfg.chrono * 1000 + (st.win ? st.win.dur : 0) : 0;
+    }
+    if (st.phase === 'over') { clearInterval(this.tick); this.tick = null; }
+    this.broadcast(); this.schedule();
+  }
+  schedule() {
+    clearTimeout(this.botTimer);
+    const st = this.st;
+    if (!st || st.phase === 'over' || st.win) return;
+    const a = this.actor();
+    if (!this.isBot(a)) return;
+    const fast = !this.seats.some((s, i) => s.k !== 'bot' && !st.players[i].out);
+    this.botTimer = setTimeout(() => {
+      if (!this.st || st.win || st.phase === 'over' || this.actor() !== a) return;
+      E.botStep(st); this.after();
+    }, fast ? 450 : 1000);
+  }
+  onTick() {
+    const st = this.st;
+    if (!st || st.phase === 'over') return;
+    if (st.deadline && now() > st.deadline && !st.win) {
+      const p = this.actor();
+      st.log.push(`${st.players[p].name} a mis trop de temps.`);
+      if (st.phase === 'play') E.pass(st, p); else E.botStep(st);
+      return this.after();
+    }
+    // Un joueur parti depuis plus de 45 s est remplacé par un robot
+    for (const pl of this.players) {
+      if (pl.online || !pl.goneAt || now() - pl.goneAt < 45000) continue;
+      const i = this.seatOf(pl.pid);
+      if (i >= 0 && this.seats[i].k === 'remote') {
+        this.seats[i].k = 'bot'; st.players[i].human = false;
+        st.log.push(`${st.players[i].name} a quitté : un robot le remplace.`);
+        this.after();
+      }
+    }
+  }
+  view(seat) {
+    const st = this.st, t = now();
+    return {
+      me: seat,
+      pl: st.players.map((p, i) => ({ n: p.name, h: i === seat ? p.hand.map(c => c.id) : p.hand.map(() => -1), o: p.out ? 1 : 0, pl: p.place, b: this.isBot(i) ? 1 : 0 })),
+      top: st.discard.slice(-3).map(c => c.id), dk: st.deck.length, s: st.suit, dir: st.dir, t: st.turn,
+      pd: st.pending, ph: st.phase, cp: st.cont ? st.cont.p : null, gv: st.give, fin: st.finished,
+      log: st.log.slice(-3), rp: st.replayTurn ? 1 : 0, va: st.variant,
+      w: st.win ? { p: st.win.p, it: st.win.items, g: Math.max(0, st.win.start + st.win.grace - t), r: Math.max(0, st.win.start + st.win.dur - t) } : null,
+      tl: st.deadline ? Math.max(0, st.deadline - t) : null, ch: this.cfg.chrono,
+      bub: this.bubs.filter(b => b.until > t).map(b => ({ p: b.p, t: b.t, r: b.until - t })),
+    };
+  }
+  broadcast() {
+    if (!this.st) return;
+    this.bubs = this.bubs.filter(b => b.until > now());
+    for (const p of this.players) if (p.online) send(p.ws, { t: 'view', v: this.view(this.seatOf(p.pid)) });
+  }
+  chat(pl, text) {
+    const t = clean(text, 120);
+    if (!t || now() - (pl.lastChat || 0) < 400) return;
+    pl.lastChat = now();
+    for (const p of this.players) if (p.online) send(p.ws, { t: 'chat', n: pl.name, text: t, mine: p === pl ? 1 : 0 });
+  }
+  leave(pl, forGood) {
+    pl.online = false; pl.goneAt = now(); pl.ws = null;
+    const playing = this.st && this.st.phase !== 'over' && this.seatOf(pl.pid) >= 0;
+    if (forGood || !playing) {
+      if (forGood && playing) pl.goneAt = now() - 45000; // remplacé tout de suite par un robot
+      if (!playing) this.players = this.players.filter(p => p !== pl);
+    }
+    if (pl.owner && (forGood || !playing)) {
+      pl.owner = false;
+      const next = this.players.find(p => p.online);
+      if (next) next.owner = true;
+    }
+    if (!this.players.some(p => p.online)) this.emptySince = now();
+    this.lobby();
+  }
+  close() { clearInterval(this.tick); clearTimeout(this.botTimer); clearTimeout(this.winTimer); }
+}
+
+
+// ---------- Connexions (serveur WebSocket ou hôte dans le navigateur) ----------
+// conn : { readyState, send(texte), close() }
+function connect(ws, opts = {}) {
+  let room = null, me = null;
+  let bucket = 30, refill = now();
+  const message = raw => {
+    // Limite : environ 15 messages par seconde et par joueur
+    bucket = Math.min(30, bucket + (now() - refill) * 0.015); refill = now();
+    if (bucket < 1) return;
+    bucket--;
+    let m; try { m = JSON.parse(raw); } catch (e) { return; }
+    if (!m || typeof m !== 'object') return;
+    if (m.t === 'create' || m.t === 'join') {
+      if (room && me) room.leave(me, true);
+      const name = clean(m.name, 16) || 'Joueur';
+      if (m.t === 'create') {
+        if (rooms.size >= 500) return send(ws, { t: 'error', msg: 'Trop de parties en cours, réessaie plus tard.' });
+        { const c = opts.code && !rooms.has(opts.code) ? opts.code : newCode(); room = m.game === 'moon' ? new Moon.MoonRoom(c) : new Room(c, m.va); }
+        rooms.set(room.code, room);
+      } else {
+        room = rooms.get(clean(m.code, 8).toUpperCase());
+        if (!room) { room = null; return send(ws, { t: 'nogame', msg: 'Aucune partie avec ce code.' }); }
+      }
+      // Retour d'un joueur (rechargement de la page, téléphone en veille)
+      me = m.pid && room.players.find(p => p.pid === m.pid);
+      if (me) { if (me.ws && me.ws !== ws) { try { me.ws.close(); } catch (e) {} } me.ws = ws; me.online = true; me.goneAt = 0; me.name = name; }
+      else {
+        if (room.players.filter(p => p.online).length >= 12) { room = null; return send(ws, { t: 'error', msg: 'Ce salon est plein.' }); }
+        me = { pid: rid(16), name, ws, online: true, owner: !room.players.some(p => p.owner && p.online) };
+        room.players.push(me);
+      }
+      const back = room.seatOf(me.pid);
+      if (back >= 0 && room.seats[back].k === 'bot' && room.st && room.st.phase !== 'over') { room.seats[back].k = 'remote'; room.st.players[back].human = true; room.st.log.push(`${me.name} est de retour.`); }
+      send(ws, { t: 'joined', code: room.code, pid: me.pid });
+      room.lobby();
+      if (room.st) send(ws, { t: 'view', v: room.view(room.seatOf(me.pid)) });
+      if (back >= 0) room.after();
+      return;
+    }
+    if (!room || !me) return;
+    if (m.t === 'config' && me.owner && (!room.st || room.st.phase === 'over')) return room.setCfg(m.cfg || {});
+    if (m.t === 'start' && me.owner && (!room.st || room.st.phase === 'over')) { if (!room.start()) send(ws, { t: 'error', msg: room.game === 'moon' ? 'Il faut au moins 5 joueurs (ajoute des robots).' : 'Il faut au moins 2 joueurs (ajoute des robots).' }); room.lobby(); return; }
+    if (m.t === 'act') return room.act(room.seatOf(me.pid), m.a);
+    if (m.t === 'chat') return room.chat(me, m.text, m.ch);
+    if (m.t === 'leave') { room.leave(me, true); room = null; me = null; }
+  };
+  const close = () => { if (room && me && me.ws === ws) room.leave(me, false); };
+  return { message, close };
+}
+
+const api = { Room, connect, rooms };
+if (typeof module !== 'undefined' && module.exports) module.exports = api; else window.MajinHub = api;
+})(...(typeof module !== 'undefined' && module.exports ? [require('./engine.js'), require('./moon.js')] : [E, window.MajinMoon]));

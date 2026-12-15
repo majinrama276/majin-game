@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Majin Game</title>
+<meta name="claude:search" content="Majin Game, un site de jeux de cartes. On y joue au 8 Américain en mode Classique (32 cartes, du 7 à l’As) ou Extrême (54 cartes avec jokers et cartes spéciales), et à Moon, un jeu de rôles caché avec des Tueurs dans un village de la forêt sous la pleine lune, seul contre des robots de trois niveaux ou en ligne entre amis avec un code ou un QR code, un chrono et un chat, sur un tapis vert de casino.">
+<meta name="theme-color" content="#0b4d33">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/icon.svg">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Alfa+Slab+One&family=Nunito:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--felt:#0e5a3c;--felt2:#073626;--rim:#4a2412;--ink:#fdf6e3;--cream:#fffaf0;--red:#d7263d;--gold:#f2c14e;--dim:#bfe0cf}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:radial-gradient(120% 90% at 50% 40%,var(--felt) 0%,var(--felt2) 75%) fixed,var(--felt2);color:var(--ink);font:16px/1.45 Nunito,system-ui,sans-serif;overflow-x:clip;display:flex;flex-direction:column}
+button{font:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+header{display:flex;align-items:center;gap:10px;padding:10px max(16px,3vw);background:var(--rim);box-shadow:0 3px 0 #2c1408;flex-wrap:wrap}
+h1{font:400 clamp(22px,4.5vw,34px)/1.05 'Alfa Slab One',Georgia,serif;margin:0;flex:1;color:var(--cream);letter-spacing:.5px}
+h1 b{color:var(--red);-webkit-text-stroke:1px var(--cream)}
+h1 small{display:block;font:700 14px/1.3 Nunito,sans-serif;color:var(--gold);letter-spacing:0;margin-top:2px}
+footer{text-align:center;font-size:13px;color:var(--dim);padding:8px 16px calc(8px + env(safe-area-inset-bottom,0px))}
+footer b{color:var(--cream)}
+.tb{background:transparent;color:var(--cream);border:2px solid #f6e7c180;border-radius:999px;padding:8px 16px;min-height:44px;font-weight:700}
+.tb:hover{background:#ffffff14}
+main{flex:1;display:grid;grid-template-rows:auto 1fr auto;max-width:1100px;width:100%;margin:0 auto;padding:12px max(16px,2vw) 0;gap:10px}
+#opps{display:flex;justify-content:center;gap:clamp(8px,2vw,24px);flex-wrap:wrap}
+.opp{position:relative;text-align:center;padding:8px 12px 10px;border-radius:16px;background:#00000026;border:2px solid transparent;min-width:96px;transition:border-color .2s,background .2s}
+.opp.on{border-color:var(--gold);background:#f2c14e22}
+.opp.out{opacity:.55}
+.fan{display:flex;justify-content:center;height:50px;padding-left:16px}
+.fan .card{margin-left:-16px}
+.nm{font-weight:900;margin-top:4px;display:flex;justify-content:center;align-items:center;gap:4px}
+.ct{font-size:13px;color:var(--dim)}
+.bub,#mebub{position:absolute;top:-14px;left:50%;transform:translateX(-50%);background:var(--cream);color:#222;font-weight:900;padding:4px 10px;border-radius:12px;white-space:nowrap;z-index:5;box-shadow:0 3px 8px #0006;font-size:14px}
+.contre{margin-top:6px;background:var(--red);color:#fff;border:0;border-radius:999px;padding:8px 14px;font-weight:900;min-height:40px;animation:pulse .6s infinite alternate}
+@keyframes pulse{to{transform:scale(1.08)}}
+#center{display:grid;grid-template-columns:auto auto minmax(0,220px);justify-content:center;align-items:center;gap:clamp(14px,4vw,48px);padding:10px 0}
+#mid{display:grid;align-content:center}
+#deck{position:relative;background:none;border:0;padding:0;margin-bottom:22px}
+#deck:disabled{cursor:default}
+#deck .card{position:absolute;left:0;top:0}
+#deck .card:nth-child(1){transform:translate(4px,4px)}
+#deck .card:nth-child(2){transform:translate(2px,2px)}
+#deck .card:nth-child(3){position:relative}
+#deckn{position:absolute;bottom:-26px;left:0;right:0;text-align:center;font-size:13px;color:var(--dim)}
+#pile{position:relative;width:var(--w);height:var(--h)}
+#pile .card{position:absolute;left:0;top:0;cursor:default}
+#pile .p2{transform:rotate(-14deg) translate(-8px,2px)}
+#pile .p1{transform:rotate(8deg) translate(6px,0)}
+#pile .p0{transform:rotate(-2deg)}
+#info{display:grid;gap:6px}
+#suit{font-weight:900;font-size:18px}
+#suit span{font-size:34px;line-height:1;vertical-align:-5px;color:#111;background:var(--cream);border-radius:10px;padding:0 8px;display:inline-block}
+#suit span.r{color:var(--red)}
+#dir{color:var(--dim);font-size:14px}
+#pend{background:var(--red);color:#fff;font-weight:900;border-radius:10px;padding:4px 10px;justify-self:start;font-size:18px}
+#status{text-align:center;font-weight:900;font-size:18px;min-height:27px;color:var(--gold)}
+#log{list-style:none;margin:0;padding:0;font-size:13px;color:var(--dim);max-height:4.6em;overflow:auto;text-align:center}
+#log li:last-child{color:var(--ink)}
+#me{position:relative;background:linear-gradient(#00000000,#0000004d);border-top:2px solid #ffffff1a;padding:14px 0 calc(14px + env(safe-area-inset-bottom,0px));border-radius:20px 20px 0 0}
+#me.on{border-top-color:var(--gold)}
+#mebar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:0 12px 8px}
+#mename{font-weight:900;flex:1}
+#mebar{position:relative}
+#sort{font-size:14px;padding:6px 12px;min-height:36px}
+#hand{display:flex;justify-content:safe center;padding:22px 16px 8px;overflow-x:auto;scrollbar-width:thin}
+#hand .card{margin-left:var(--ov,-30px);flex:none}
+#hand .card:first-child{margin-left:0}
+#acts{display:flex;justify-content:center;gap:10px;padding:8px 12px 0;flex-wrap:wrap}
+.big{min-height:48px;padding:10px 24px;border-radius:999px;border:0;font-weight:900;font-size:17px}
+#play{background:var(--gold);color:#2a1a00}
+#draw{background:var(--cream);color:#1d3a2c}
+.big:disabled{opacity:.4;cursor:default}
+#calls{display:flex;gap:10px;justify-content:center}
+.call{background:var(--red);color:#fff;border:0;border-radius:999px;padding:10px 22px;font-weight:900;font-size:18px;min-height:48px;animation:pulse .5s infinite alternate}
+/* Cartes */
+:root{--w:clamp(60px,9vw,96px);--h:calc(var(--w)*1.42)}
+.card{position:relative;width:var(--w);height:var(--h);border-radius:calc(var(--w)*.1);background:var(--cream);color:#151515;border:1px solid #0003;box-shadow:0 2px 0 #0002,0 6px 14px #0004;padding:0;display:block;transition:transform .15s,box-shadow .15s;font-family:Nunito,sans-serif;font-weight:900}
+.card.red{color:var(--red)}
+.card .ci{position:absolute;top:5%;left:8%;font-size:calc(var(--w)*.2);line-height:.95;text-align:center}
+.card .cm{position:absolute;inset:0;display:grid;place-items:center;font-size:calc(var(--w)*.48)}
+.card .cb{position:absolute;bottom:5%;right:8%;font-size:calc(var(--w)*.16);transform:rotate(180deg)}
+.card.joker{background:linear-gradient(160deg,#fffaf0 0 55%,#ffe7a3)}
+.card.joker .cm{font-size:calc(var(--w)*.55);color:var(--gold);-webkit-text-stroke:2px currentColor}
+.card.joker.red .cm{color:var(--red)}
+.card.joker .ci{font-size:calc(var(--w)*.15)}
+.card.back{background:repeating-linear-gradient(45deg,#9c1c2e 0 6px,#b8283b 6px 12px);border:3px solid var(--cream);box-shadow:0 2px 6px #0005}
+.card.sm{--w:34px;width:34px;height:48px;border-width:2px;border-radius:5px}
+#hand .card.ok{box-shadow:0 0 0 3px var(--gold),0 6px 14px #0006}
+#hand .card.sel{transform:translateY(-20px);box-shadow:0 0 0 3px #fff,0 12px 20px #0008}
+#hand .card[data-k]::after{content:attr(data-k);position:absolute;top:-10px;right:-8px;background:var(--red);color:#fff;border-radius:50%;width:24px;height:24px;font-size:13px;display:grid;place-items:center}
+@media (hover:hover){#hand .card:hover{transform:translateY(-10px)}#hand .card.sel:hover{transform:translateY(-22px)}}
+/* Fenêtres */
+.dlg{position:fixed;inset:0;background:#021a10cc;display:grid;place-items:center;padding:16px;z-index:20}
+.dlg[hidden]{display:none}
+.box{background:var(--cream);color:#1b2a22;border-radius:20px;padding:22px;max-width:520px;width:100%;max-height:90vh;overflow:auto;box-shadow:0 20px 50px #000a}
+.box h2{font:400 28px/1.1 'Alfa Slab One',Georgia,serif;margin:0 0 12px;color:var(--felt2)}
+.box p{margin:0 0 12px}
+.row{display:grid;gap:4px;margin-bottom:12px}
+.row label{font-weight:700}
+input,select{font:inherit;font-size:16px;padding:10px 12px;border-radius:10px;border:2px solid #0e5a3c55;background:#fff;color:#111;min-height:44px}
+.chk{display:flex;gap:10px;align-items:center;margin-bottom:10px}
+.chk input{width:22px;height:22px;min-height:0}
+.go{background:var(--felt);color:#fff;border:0;border-radius:999px;padding:12px 28px;font-weight:900;font-size:18px;min-height:48px;width:100%;margin-top:6px}
+.go:disabled{opacity:.4}
+.suits{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.suits button{font-size:44px;background:#fff;border:2px solid #0002;border-radius:14px;min-height:80px;color:#111}
+.suits button.r{color:var(--red)}
+.who{background:#fff;border:2px solid #0e5a3c55;border-radius:999px;padding:8px 16px;min-height:44px;font-weight:700;color:#111}
+.who.sel{background:var(--felt);color:#fff}
+.who:disabled{opacity:.35}
+#giveto{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+#givehand{display:flex;flex-wrap:wrap;gap:6px;--w:56px}
+#givehand .card.sel{box-shadow:0 0 0 3px var(--red);transform:translateY(-6px)}
+#rank{font-size:20px;padding-left:0;list-style:none}
+#rank b{display:inline-grid;place-items:center;width:32px;height:32px;border-radius:50%;background:var(--felt);color:#fff;margin-right:8px}
+#rank li{margin-bottom:6px}
+#rulesdlg ul{padding-left:20px;margin:0 0 12px}
+#rulesdlg li{margin-bottom:5px}
+#rulesdlg h3{margin:14px 0 6px;font-size:17px}
+small.note{display:block;color:#555;font-size:13px;margin-top:8px}
+
+.seat{display:inline-grid;vertical-align:1px;margin-right:4px;width:22px;height:22px;border-radius:50%;background:var(--cream);color:var(--felt2);font-weight:900;font-size:13px;display:grid;place-items:center}
+.seat.me{flex:none;margin:0}
+.tag{font-size:12px;color:var(--gold);font-weight:700}
+.tm{font-weight:900;font-size:14px;color:var(--cream)}
+.tm.hot{color:#ff8a8a}
+#order{color:var(--dim);font-size:14px}
+#tbar{position:relative;height:22px;margin:0 12px 10px;background:#0004;border-radius:999px;overflow:hidden}
+#tbar i{position:absolute;inset:0 auto 0 0;background:var(--gold);transition:width .25s linear}
+#tbar.hot i{background:var(--red)}
+#tbar span{position:relative;display:block;text-align:center;font-size:13px;font-weight:900;color:#1b1b1b;line-height:22px}
+#tbar[hidden]{display:none}
+.link{background:none;border:0;color:var(--felt);font-weight:700;text-decoration:underline;min-height:44px;width:100%;margin-top:4px}
+.go.alt{background:var(--red)}
+.sep{margin:18px 0 8px;font-weight:900;color:#5a6b62;text-align:center}
+.joinrow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-top:8px}
+.joinrow .go{width:auto;margin:0}
+#h-code{text-transform:uppercase;letter-spacing:4px;font-weight:900;text-align:center}
+.note{font-size:14px;color:#4b5a52;min-height:1em;margin:10px 0 0}
+.code{display:flex;align-items:center;gap:12px;background:var(--felt);color:#fff;border-radius:14px;padding:10px 16px;margin-bottom:12px}
+.code b{font:400 40px/1 'Alfa Slab One',Georgia,serif;letter-spacing:6px;flex:1}
+.code .link{color:#fff;width:auto;margin:0}
+#lobplayers{padding-left:20px;margin:0 0 12px;font-weight:700}
+#lobplayers small{background:var(--felt);color:#fff;border-radius:6px;padding:1px 6px;font-size:12px;margin-left:4px}
+.box h3{margin:8px 0 6px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:0 10px}
+#chat{position:fixed;right:0;top:0;bottom:0;width:min(340px,92vw);background:#06281b;border-left:2px solid #ffffff22;z-index:15;display:flex;flex-direction:column;box-shadow:-10px 0 30px #0008}
+#chat[hidden]{display:none}
+.chathead{display:flex;align-items:center;justify-content:space-between;padding:10px 12px;border-bottom:1px solid #ffffff22}
+#chatlist{list-style:none;margin:0;padding:12px;flex:1;overflow:auto;display:grid;align-content:start;gap:8px}
+#chatlist li{background:#ffffff14;border-radius:12px;padding:6px 10px;overflow-wrap:anywhere}
+#chatlist li.mine{background:#f2c14e33}
+#chatlist li.empty{background:none;color:var(--dim)}
+#chatlist b{color:var(--gold);margin-right:4px}
+#chatform{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px));border-top:1px solid #ffffff22}
+#chatform .go{width:auto;margin:0;padding:10px 16px;font-size:16px}
+#qr{display:grid;justify-items:center;margin:0 0 10px}
+#qr svg{width:min(200px,60vw);height:auto;background:#fff;border-radius:10px}
+#qr p{margin:6px 0 0;font-weight:700;font-size:14px}
+#qr p.small{font-weight:400;font-size:13px;color:#4b5a52;overflow-wrap:anywhere;text-align:center}
+.brand{font-size:34px!important}.brand b{color:var(--red)}
+.sect{margin:14px 0 8px;font:400 22px/1.1 'Alfa Slab One',Georgia,serif;color:var(--felt2)}
+.modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.mode{display:grid;gap:4px;text-align:left;border:0;border-radius:16px;padding:16px;min-height:96px;background:var(--felt);color:#fff;box-shadow:0 4px 0 var(--felt2)}
+.mode b{font:400 22px/1.1 'Alfa Slab One',Georgia,serif}
+.mode span{font-size:14px;opacity:.9}
+.mode.ex{background:var(--red);box-shadow:0 4px 0 #8a1726}
+.mode:hover{transform:translateY(-2px)}
+.lobmode{margin:-6px 0 10px;font-weight:900;color:var(--red)}
+@media(max-width:560px){#center{grid-template-columns:auto auto;}#info{grid-column:1/-1;justify-items:center;text-align:center}#pend{justify-self:center}.opp{min-width:80px;padding:6px 8px}.fan{height:44px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+/* ---------- Moon : loups-garous, forêt sous la pleine lune ---------- */
+body.moon{background:radial-gradient(90% 60% at 70% 0%,#2a3b72 0%,#101a3a 55%,#060a1c 100%) fixed,#060a1c}
+body.moon main{display:none}
+body.moon header{background:#0d1330;box-shadow:0 3px 0 #04071a}
+body.moon h1 small{color:#cfd8ff}
+#moonview{flex:1;max-width:1100px;width:100%;margin:0 auto;padding:12px max(16px,2vw);display:grid;grid-template-columns:minmax(0,1fr) minmax(260px,340px);gap:16px;align-content:start;position:relative}
+#moonview[hidden]{display:none}
+#moonview::before{content:"";position:fixed;left:0;right:0;bottom:0;height:120px;pointer-events:none;z-index:-1;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 120' preserveAspectRatio='none'%3E%3Cpath d='M0 120 L0 70 L20 30 L40 70 L55 40 L75 80 L95 20 L118 75 L140 45 L160 85 L182 25 L205 78 L228 40 L250 82 L272 30 L296 76 L318 46 L340 84 L362 28 L384 72 L400 50 L400 120 Z' fill='%23061612'/%3E%3C/svg%3E") bottom/100% 100% no-repeat}
+#moonview.day{--sky:1}
+.mhead{grid-column:1/-1;display:flex;align-items:center;gap:14px;background:#0d1330cc;border:1px solid #cfd8ff30;border-radius:18px;padding:12px 16px}
+.mhead .moonic{width:46px;height:46px;border-radius:50%;background:radial-gradient(circle at 40% 40%,#fff6d8,#e7d9a5 60%,#b9a46a);box-shadow:0 0 28px #fff6d866;flex:none}
+#moonview.day .moonic{background:radial-gradient(circle,#ffe27a,#f2a93b);box-shadow:0 0 28px #ffcf5a88}
+.mhead div{flex:1}
+#mphase{font:400 24px/1.1 'Alfa Slab One',Georgia,serif;color:#fff6d8;margin:0}
+#msub{margin:2px 0 0;color:#cfd8ff}
+#mtimer{font-weight:900;font-size:20px;color:#fff6d8;min-width:56px;text-align:right}
+#mtimer.hot{color:#ff6b7a}
+.mleft{display:grid;gap:14px;align-content:start}
+#mplayers{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.mp{display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto;column-gap:10px;text-align:left;background:#ffffff10;color:#eef1ff;border:2px solid #cfd8ff22;border-radius:14px;padding:10px;min-height:64px;cursor:default}
+.mp .av{grid-row:1/3;width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:#24386b;font-weight:900;color:#fff6d8}
+.mp .mn{font-weight:900;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mp .tags{display:flex;flex-wrap:wrap;gap:4px}
+.mp.can{cursor:pointer;border-color:#fff6d866}
+.mp.can:hover{background:#ffffff1c}
+.mp.sel{border-color:#ffd25a;background:#ffd25a22;box-shadow:0 0 0 3px #ffd25a44}
+.mp.dead{opacity:.45;text-decoration:line-through}
+.mp.dead .av{background:#333}
+.tg{font-size:12px;font-weight:700;background:#ffffff1f;border-radius:999px;padding:1px 8px;color:#dfe5ff;text-decoration:none;display:inline-block}
+.tg.me{background:#cfd8ff;color:#0b1430}
+.tg.dy{background:#ffd25a;color:#3a2a00}
+.tg.wf{background:#d7263d;color:#fff}
+.tg.ok{background:#2f9e6a;color:#fff}
+.tg.lv{background:#ff7aa2;color:#3a0016}
+.mchk{display:flex;gap:8px;align-items:center;color:#eef1ff;font-weight:700;margin:6px 0}
+.mchk input{width:22px;height:22px}
+.mhint{color:#cfd8ff;margin:6px 0}
+.tg.vt{background:#f2c14e;color:#2a1e00}
+#mactions .go{background:#3b4fa0}
+#mactions .go.alt{background:#5a2a40}
+#mactions p{color:#cfd8ff;margin:8px 0}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mcardwrap{display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:center;background:#0d1330cc;border:1px solid #cfd8ff30;border-radius:18px;padding:12px}
+.mcard{width:120px;height:180px;display:block;filter:drop-shadow(0 6px 14px #0009)}
+.mcard.back{opacity:.95}
+#mrole{margin:0 0 6px;color:#eef1ff}
+#mextra{margin:0 0 8px;color:#ffd25a;font-weight:700}
+#mreveal{min-height:40px}
+.mright{display:grid;gap:12px;align-content:start}
+.mpanel{background:#0d1330cc;border:1px solid #cfd8ff30;border-radius:18px;padding:12px}
+.mpanel h3{margin:0 0 8px;font:400 18px/1.1 'Alfa Slab One',Georgia,serif;color:#fff6d8}
+#mlog{list-style:none;margin:0;padding:0;max-height:220px;overflow:auto;display:flex;flex-direction:column-reverse;font-size:14px;color:#dfe5ff}
+#mlog li{padding:3px 0;border-bottom:1px solid #ffffff10}
+#mtabs{display:flex;gap:6px;margin-bottom:8px}
+.mtab{background:#ffffff14;color:#dfe5ff;border:0;border-radius:999px;padding:6px 14px;min-height:36px;font-weight:700}
+.mtab.on{background:#cfd8ff;color:#0b1430}
+#mchatlist{list-style:none;margin:0 0 8px;padding:0;max-height:220px;min-height:80px;overflow:auto;font-size:14px;color:#eef1ff}
+#mchatlist li{padding:3px 0}
+#mchatlist li.mine b{color:#ffd25a}
+#mchatlist .empty{color:#9aa6d6}
+#mchatform{display:flex;gap:6px}
+#mchatin{flex:1;border-radius:999px;border:0;padding:10px 14px;font:inherit}
+#mchatform .go{width:auto;margin:0;padding:10px 16px;font-size:16px;background:#3b4fa0}
+.mode.mn{background:linear-gradient(160deg,#24386b,#0b1430);box-shadow:0 4px 0 #04071a;grid-column:1/-1}
+.mcards{display:flex;gap:8px;overflow-x:auto;padding:4px 0 8px}
+.mcards .mcard{width:92px;height:138px;flex:none}
+#lobmoon[hidden],#lob8[hidden]{display:none}
+@media (max-width:760px){#moonview{grid-template-columns:1fr}.mcard{width:96px;height:144px}#mplayers{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}}
+</style>
+</head>
+<body>
+<header>
+  <h1>Majin <b>Game</b><small id="gamename"></small></h1>
+  <button class="tb" id="chatbtn" hidden>Chat</button>
+  <button class="tb" id="rules">Règles</button>
+  <button class="tb" id="new">Menu</button>
+</header>
+<main>
+  <section id="opps" aria-label="Adversaires"></section>
+  <section id="mid">
+    <div id="center">
+      <button id="deck" aria-label="Piocher"><span class="card back"></span><span class="card back"></span><span class="card back"></span><span id="deckn"></span></button>
+      <div id="pile" aria-label="Défausse"></div>
+      <div id="info">
+        <div id="suit"></div>
+        <div id="dir"></div>
+        <div id="order"></div>
+        <div id="pend" hidden></div>
+      </div>
+    </div>
+    <div id="status" role="status"></div>
+    <div id="calls"></div>
+    <ul id="log" aria-label="Journal"></ul>
+  </section>
+  <section id="me">
+    <div id="mebub" hidden></div>
+    <div id="tbar" hidden><i></i><span></span></div>
+    <div id="mebar"><span class="seat me" id="myseat"></span><span id="mename"></span><button class="tb" id="sort">Trier par valeur</button></div>
+    <div id="hand"></div>
+    <div id="acts"><button class="big" id="play" disabled>Poser</button><button class="big" id="draw" disabled>Piocher</button></div>
+  </section>
+</main>
+<section id="moonview" hidden aria-label="Moon">
+  <div class="mhead"><span class="moonic" aria-hidden="true"></span><div><p id="mphase"></p><p id="msub"></p></div><span id="mtimer" aria-live="off"></span></div>
+  <div class="mleft">
+    <div class="mcardwrap"><div id="mycard"></div><div><p id="mrole"></p><p id="mextra"></p><button class="tb" id="mreveal">Voir ma carte</button></div></div>
+    <div id="mplayers"></div>
+    <div id="mactions"></div>
+  </div>
+  <div class="mright">
+    <div class="mpanel"><h3>Chronique du village</h3><ul id="mlog"></ul></div>
+    <div class="mpanel"><div id="mtabs"></div><ul id="mchatlist"></ul><form id="mchatform"><input id="mchatin" maxlength="160" autocomplete="off" aria-label="Message"><button class="go">Envoyer</button></form></div>
+  </div>
+</section>
+<footer>© 2026 Majin Game · by <b>Majin</b></footer>
+
+<div class="dlg" id="setup" hidden><div class="box">
+  <h2 id="setuptitle">Contre l’ordinateur</h2>
+  <div class="row"><label for="f-players">Nombre de joueurs</label>
+    <select id="f-players"><option value="2">2 joueurs (toi + 1)</option><option value="3">3 joueurs</option><option value="4">4 joueurs</option><option value="5">5 joueurs</option><option value="6">6 joueurs</option></select></div>
+  <div class="row"><label for="f-decks">Paquets</label>
+    <select id="f-decks"><option value="1">1 jeu de 54 cartes</option><option value="2">2 jeux (108 cartes)</option></select></div>
+  <div class="row"><label for="f-level">Niveau des robots</label><select id="f-level"><option value="easy">Débutant</option><option value="mid">Intermédiaire</option><option value="pro">Pro</option></select></div>
+  <div class="row"><label for="f-chrono">Chrono par tour</label>
+    <select id="f-chrono"><option value="0">Sans chrono</option><option value="15">15 secondes</option><option value="30">30 secondes</option><option value="45">45 secondes</option><option value="60">1 minute</option></select></div>
+  <label class="chk"><input type="checkbox" id="f-help"> Entourer les cartes jouables</label>
+  <label class="chk"><input type="checkbox" id="f-strict"> Pénalité de 2 cartes pour un coup interdit</label>
+  <button class="go" id="go">Distribuer</button>
+  <button class="link" id="setupback">Retour</button>
+</div></div>
+
+<div class="dlg" id="home" hidden><div class="box">
+  <h2 class="brand">Majin <b>Game</b></h2>
+  <div class="row"><label for="h-name">Ton prénom</label><input id="h-name" maxlength="16" autocomplete="nickname"></div>
+  <h3 class="sect">8 Américain</h3>
+  <div class="modes">
+    <button class="mode" data-v="classic"><b>Classique</b><span>32 cartes, du 7 à l’As</span></button>
+    <button class="mode ex" data-v="extreme"><b>Extrême</b><span>54 cartes, jokers et cartes spéciales</span></button>
+  </div>
+  <h3 class="sect">Moon</h3>
+  <div class="modes">
+    <button class="mode mn" data-game="moon"><b>Moon</b><span>5 à 18 joueurs. La nuit, les Tueurs frappent ; le jour, le village vote.</span></button>
+  </div>
+  <p class="note">D’autres jeux arriveront bientôt.</p>
+  <div class="sep">Tu as un code ?</div>
+  <div class="joinrow"><input id="h-code" maxlength="4" placeholder="Code" autocapitalize="characters" autocomplete="off" aria-label="Code de la partie"><button class="go alt" id="h-join">Rejoindre</button></div>
+  <p id="h-online" class="note" role="status"></p>
+</div></div>
+
+<div class="dlg" id="modedlg" hidden><div class="box">
+  <h2 id="modename"></h2>
+  <p id="modedesc"></p>
+  <button class="go" id="h-solo">Jouer contre l’ordinateur</button>
+  <button class="go alt" id="h-create">Créer une partie en ligne</button>
+  <p id="m-online" class="note" role="status"></p>
+  <button class="link" id="modeback">Retour</button>
+</div></div>
+
+<div class="dlg" id="lobby" hidden><div class="box">
+  <h2>Salon</h2>
+  <p class="lobmode" id="lobmode"></p>
+  <div class="code"><span>Code</span><b id="lobcode"></b><button class="link" id="copycode">Copier le lien</button></div>
+  <div id="qr" hidden></div>
+  <p id="lobmsg"></p>
+  <h3>Joueurs</h3>
+  <ul id="lobplayers"></ul>
+  <div id="lobhost">
+    <div id="lobmoon" hidden><div class="grid2">
+      <div class="row"><label for="l-mbots">Robots en plus</label><select id="l-mbots"></select></div>
+      <div class="row"><label for="l-debate">Durée du débat</label><select id="l-debate"><option value="60">1 min</option><option value="120">2 min</option><option value="180">3 min</option><option value="300">5 min</option></select></div>
+    </div><label class="chk"><input type="checkbox" id="l-reveal" checked> Montrer le rôle des morts</label></div>
+    <div id="lob8"><div class="grid2">
+      <div class="row"><label for="l-bots">Robots en plus</label><select id="l-bots"><option value="0">Aucun</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5">5</option></select></div>
+      <div class="row"><label for="l-decks">Paquets</label><select id="l-decks"><option value="1">1 jeu</option><option value="2">2 jeux</option></select></div>
+      <div class="row"><label for="l-level">Niveau robots</label><select id="l-level"><option value="easy">Débutant</option><option value="mid">Intermédiaire</option><option value="pro">Pro</option></select></div>
+      <div class="row"><label for="l-chrono">Chrono</label><select id="l-chrono"><option value="0">Sans</option><option value="15">15 s</option><option value="30">30 s</option><option value="45">45 s</option><option value="60">1 min</option></select></div>
+    </div>
+    <label class="chk"><input type="checkbox" id="l-strict"> Pénalité de 2 cartes pour un coup interdit</label></div>
+    <p id="lobcount" class="note"></p>
+    <button class="go" id="lobgo" disabled>Lancer la partie</button>
+  </div>
+  <button class="link" id="lobquit">Quitter le salon</button>
+</div></div>
+
+<div class="dlg" id="quitdlg" hidden><div class="box">
+  <h2>Quitter la partie ?</h2>
+  <p>Tu vas quitter la partie en ligne. Si tu es l’hôte, la partie s’arrête pour tout le monde.</p>
+  <button class="go" id="quityes">Quitter</button>
+  <button class="link" id="quitno">Rester</button>
+</div></div>
+
+<aside id="chat" hidden aria-label="Chat">
+  <div class="chathead"><b>Chat</b><button class="tb" id="chatx" aria-label="Fermer le chat">Fermer</button></div>
+  <ul id="chatlist"></ul>
+  <form id="chatform"><input id="chatin" maxlength="120" placeholder="Écris un message…" autocomplete="off" aria-label="Message"><button class="go">Envoyer</button></form>
+</aside>
+
+<div class="dlg" id="suitdlg" hidden><div class="box">
+  <h2>Quelle couleur ?</h2>
+  <p>Ton 8 change la couleur demandée.</p>
+  <div class="suits"><button data-s="H" class="r" aria-label="Cœur">♥</button><button data-s="S" aria-label="Pique">♠</button><button data-s="D" class="r" aria-label="Carreau">♦</button><button data-s="C" aria-label="Trèfle">♣</button></div>
+</div></div>
+
+<div class="dlg" id="givedlg" hidden><div class="box">
+  <h2>Carte 5 : donner</h2>
+  <p id="givet"></p>
+  <div id="giveto"></div>
+  <div id="givehand"></div>
+  <button class="go" id="giveok" disabled>Donner</button>
+</div></div>
+
+<div class="dlg" id="overdlg" hidden><div class="box">
+  <h2 id="overt"></h2>
+  <ol id="rank"></ol>
+  <p id="overwait" class="note">En attente de l’hôte pour une revanche…</p>
+  <button class="go" id="again">Rejouer</button>
+  <button class="link" id="overhome">Menu</button>
+</div></div>
+
+<div class="dlg" id="rulesdlg" hidden><div class="box">
+  <h2>Règles du 8 Américain</h2>
+  <p>Le but : être le premier à ne plus avoir de cartes. On pose une carte de la même couleur ou de la même valeur que la carte du dessus. Plusieurs cartes de même valeur (les 5 avec les 5, les dames avec les dames…) se posent ensemble : leurs effets s'additionnent.</p>
+  <ul>
+    <li>La partie commence avec la Dame ♥, sinon ♠, ♦ puis ♣.</li>
+    <li>Pas de carte jouable : on pioche une carte et c'est au suivant.</li>
+    <li>Coup interdit : pénalité de 2 cartes.</li>
+    <li>Plus qu'une carte : il faut dire « Carte ! », sinon « Contre-carte » et +1 carte.</li>
+    <li>Quand un joueur sort, tous les autres piochent une carte. La partie continue pour les places suivantes.</li>
+    <li>On ne finit jamais avec un 8.</li>
+    <li>À deux joueurs, le Valet et le 7 font rejouer.</li>
+    <li>Avec le chrono, celui qui met trop de temps pioche et passe son tour.</li>
+  </ul>
+  <h3>Cartes spéciales</h3>
+  <ul>
+    <li><b>8</b> : change la couleur, contre l'As, le Joker et la Dame ♣.</li>
+    <li><b>Joker</b> : +4, peut couvrir un As. La couleur reste celle de la carte du dessous.</li>
+    <li><b>As</b> : +2. Se cumule avec un autre As, mais ne contre pas le Joker.</li>
+    <li><b>Dame ♣</b> : le suivant prend 3 cartes, sauf s'il pose un 8.</li>
+    <li><b>10</b> : tu rejoues.</li>
+    <li><b>7</b> : le joueur suivant passe son tour.</li>
+    <li><b>Valet</b> : change le sens du jeu.</li>
+    <li><b>5</b> : tu donnes une carte au joueur de ton choix. Avec deux 5 ou plus, le receveur est tiré au sort.</li>
+    <li><b>Dames et Rois</b> : se posent sur n'importe quelle Dame ou Roi.</li>
+    <li><b>4</b> : il faut dire « 4 ! », sinon « Contre-4 » et +2 cartes.</li>
+    <li><b>3 ♥</b> : rotation, chacun passe son jeu au joueur à sa gauche.</li>
+    <li>2, 3 ♠♦♣, 6, 9, Roi, Dame ♥♠♦ : rien de spécial.</li>
+  </ul>
+  <h3>Mode Classique</h3>
+  <p>Mêmes règles que l’Extrême, mais avec 32 cartes seulement : 7, 8, 9, 10, Valet, Dame, Roi et As. Il n’y a donc pas de Joker, de 5, de 4 ni de 3 ♥. À 5 joueurs on reçoit 5 cartes, à 6 joueurs 4 cartes (avec un seul paquet).</p>
+  <button class="go" id="rulesx">Compris</button>
+</div></div>
+
+<div class="dlg" id="mrulesdlg" hidden><div class="box">
+  <h2>Règles de Moon</h2>
+  <p>Un village caché dans la forêt, sous la pleine lune. Des Tueurs se cachent parmi les habitants. Le site mène la partie : il réveille chacun à son tour et compte les votes.</p>
+  <ul>
+    <li><b>La nuit</b>, les Tueurs choisissent ensemble une victime. Les rôles spéciaux agissent en secret.</li>
+    <li><b>Le jour</b>, le village découvre qui est mort, débat dans le chat puis vote pour éliminer un suspect. En cas d’égalité, on revote entre les ex aequo ; nouvelle égalité, personne ne meurt.</li>
+    <li>Le premier jour, le village élit son <b>Chef</b> : sa voix compte double. S’il meurt, il nomme son successeur.</li>
+    <li>Les Tueurs gagnent quand ils sont aussi nombreux que les autres. Le village gagne quand tous les Tueurs sont morts. Un Tueur et un habitant amoureux gagnent s’ils restent les deux derniers.</li>
+    <li>Les morts ne parlent plus au village, mais ils ont leur propre chat.</li>
+  </ul>
+  <h3>Les cartes</h3>
+  <div class="mcards" id="mrulecards"></div>
+  <ul>
+    <li><b>Tueur</b> : frappe la nuit avec les autres Tueurs, a un chat secret.</li>
+    <li><b>Habitant</b> : aucun pouvoir, juste son flair et sa voix.</li>
+    <li><b>L’Œil</b> : chaque nuit, découvre si un joueur est un Tueur.</li>
+    <li><b>Mage</b> (dès 6 joueurs) : une potion de vie pour sauver la victime, une potion de mort pour éliminer un joueur, une fois chacune.</li>
+    <li><b>Policier</b> (dès 7) : en mourant, tire sur un joueur de son choix.</li>
+    <li><b>Valentin</b> (dès 8) : la première nuit, lie deux amoureux. Si l’un meurt, l’autre meurt de chagrin.</li>
+    <li><b>Petit garçon</b> (dès 9) : espionne les Tueurs la nuit. Il lit leur chat et voit leurs choix, sans leurs noms.</li>
+    <li><b>Échangeur</b> (dès 10) : la première nuit, peut prendre la carte d’un joueur, qui devient Habitant.</li>
+  </ul>
+  <p>Nombre de Tueurs : 1 jusqu’à 6 joueurs, 2 de 7 à 11, 3 à partir de 12.</p>
+  <button class="go" id="mrulesx">Compris</button>
+</div></div>
+
+<script src="/qrcode.js"></script>
+<script>
+/*ENGINE*/
+</script>
+<script>
+/*UI*/
+</script>
+</body>
+</html>

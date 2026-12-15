@@ -1,0 +1,34 @@
+// Assemble le site :
+//  - docs/   : version GitHub Pages (jeu en ligne en direct entre navigateurs, sans serveur)
+//  - public/ : version avec serveur (server.js, par exemple sur Render)
+const fs = require('fs');
+const path = require('path');
+const R = f => fs.readFileSync(path.join(__dirname, f), 'utf8');
+const page = R('page.html');
+const engine = R('engine.js'), room = R('moon.js') + '\n' + R('room.js'), client = R('client.js').replace('/*MOONUI*/', () => R('moon-ui.js'));
+
+function make(target) {
+  const p2p = target === 'p2p';
+  const libs = p2p
+    ? '<script src="vendor/qrcode.js"></script>\n<script src="vendor/peerjs.min.js"></script>'
+    : '<script src="/qrcode.js"></script>';
+  let html = page
+    .replace('<script src="/qrcode.js"></script>', () => libs)
+    .replace('/*ENGINE*/', () => engine + '\n' + room + (p2p ? "\nwindow.MAJIN_TRANSPORT = 'p2p';" : ''))
+    .replace('/*UI*/', () => client);
+  if (p2p) html = html.replace(/href="\/(manifest\.webmanifest|icon\.svg)"/g, 'href="$1"');
+  return html;
+}
+
+const copy = (from, to) => { fs.mkdirSync(path.dirname(to), { recursive: true }); fs.copyFileSync(from, to); };
+fs.mkdirSync(path.join(__dirname, 'public'), { recursive: true });
+fs.writeFileSync(path.join(__dirname, 'public/index.html'), make('ws'));
+fs.writeFileSync(path.join(__dirname, 'docs/index.html'), make('p2p'));
+copy(path.join(__dirname, 'public/icon.svg'), path.join(__dirname, 'docs/icon.svg'));
+const man = JSON.parse(R('public/manifest.webmanifest'));
+man.start_url = './'; man.icons = man.icons.map(i => ({ ...i, src: 'icon.svg' }));
+fs.writeFileSync(path.join(__dirname, 'docs/manifest.webmanifest'), JSON.stringify(man, null, 2));
+copy(path.join(__dirname, 'node_modules/qrcode-generator/qrcode.js'), path.join(__dirname, 'docs/vendor/qrcode.js'));
+copy(path.join(__dirname, 'node_modules/peerjs/dist/peerjs.min.js'), path.join(__dirname, 'docs/vendor/peerjs.min.js'));
+fs.writeFileSync(path.join(__dirname, 'docs/.nojekyll'), '');
+console.log('docs/ (GitHub Pages) et public/ (serveur) prêts');

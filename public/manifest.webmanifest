@@ -1,0 +1,11 @@
+{
+  "name": "Majin Game",
+  "short_name": "Majin Game",
+  "description": "Jeux de cartes : 8 Américain Classique et Extrême, seul ou en ligne entre amis.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#073626",
+  "theme_color": "#0b4d33",
+  "lang": "fr",
+  "icons": [{ "src": "/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}
