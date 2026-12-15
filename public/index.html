@@ -477,7 +477,7 @@ body.moon h1 small{color:#cfd8ff}
   </div>
   <h3 class="sect">Jeux de soirée</h3>
   <div class="modes" id="partytiles">
-    <button class="mode pa" data-game="quiz"><b>Quiz culture G</b><span>QCM, photos, emojis et réponses écrites. Sur 100.</span></button>
+    <button class="mode pa" data-game="quiz"><b>Quiz culture G</b><span>Photos, QCM et réponses écrites, 4 niveaux. Sur 100.</span></button>
     <button class="mode pa" data-game="pendu"><b>Pendu</b><span>Lettres, mots entiers et points. Seul ou à plusieurs.</span></button>
     <button class="mode pa" data-game="dessin"><b>Dessine et devine</b><span>L’un dessine, les autres devinent. 2 à 12 joueurs.</span></button>
     <button class="mode pa" data-game="intrus"><b>L’Intrus</b><span>Mot secret, imposteurs et fantôme. 3 à 12 joueurs.</span></button>
@@ -1851,46 +1851,7 @@ P.QUIZ = [
 ];
 P.QUIZ_CATS = { all: 'Tout', geo: 'Géographie', hist: 'Histoire', sci: 'Sciences', sport: 'Sport', cine: 'Cinéma, séries, jeux', art: 'Arts et musique', nat: 'Nature et animaux', div: 'Divers' };
 })(typeof module !== 'undefined' && module.exports ? require('./party.js') : window.MajinParty);
-// Questions « image » : des emojis à décoder, avec 4 choix
 (function (P) {
-P.QUIZ_IMG = [
-['cine', '🦁👑', 'Quel film Disney ?', 'Le Roi lion', 'Madagascar', 'Le Livre de la jungle', 'Tarzan'],
-['cine', '🧊❄️👸', 'Quel film Disney ?', 'La Reine des neiges', 'Cendrillon', 'Raiponce', 'Vaiana'],
-['cine', '🚢🧊💔', 'Quel film ?', 'Titanic', 'Le Monde de Nemo', 'Pirates des Caraïbes', 'Avatar'],
-['cine', '🕷️🧑', 'Quel super-héros ?', 'Spider-Man', 'Batman', 'Ant-Man', 'Iron Man'],
-['cine', '🐠🔍', 'Quel film Pixar ?', 'Le Monde de Nemo', 'Cars', 'Toy Story', 'Là-haut'],
-['cine', '🏠🎈👴', 'Quel film Pixar ?', 'Là-haut', 'Ratatouille', 'Coco', 'Wall-E'],
-['cine', '🐀👨‍🍳', 'Quel film Pixar ?', 'Ratatouille', 'Le Monde de Nemo', 'Monstres et Cie', 'Les Indestructibles'],
-['cine', '🧙‍♂️⚡👓', 'Quel personnage ?', 'Harry Potter', 'Gandalf', 'Merlin', 'Doctor Strange'],
-['cine', '🦇🌃', 'Quel super-héros ?', 'Batman', 'Superman', 'Flash', 'Hulk'],
-['cine', '🦖🏝️', 'Quel film ?', 'Jurassic Park', 'King Kong', 'Godzilla', 'L’Âge de glace'],
-['cine', '👻🚫', 'Quel film des années 80 ?', 'SOS Fantômes', 'Retour vers le futur', 'E.T.', 'Gremlins'],
-['cine', '👽📞🏠', 'Quel film ?', 'E.T. l’extra-terrestre', 'Men in Black', 'Independence Day', 'Alien'],
-['cine', '🧞‍♂️🪔', 'Quel film Disney ?', 'Aladdin', 'Mulan', 'Hercule', 'Pocahontas'],
-['cine', '🐼🥋', 'Quel film d’animation ?', 'Kung Fu Panda', 'Madagascar', 'Shrek', 'Zootopie'],
-['cine', '🟢👹🏰', 'Quel film d’animation ?', 'Shrek', 'Monstres et Cie', 'Hôtel Transylvanie', 'Les Minions'],
-['cine', '🍫🏭🎫', 'Quel film ?', 'Charlie et la Chocolaterie', 'Wonka', 'Matilda', 'Ratatouille'],
-['geo', '🗼🥖🧀', 'Quel pays ?', 'La France', 'L’Italie', 'La Suisse', 'La Belgique'],
-['geo', '🍕🛵🏛️', 'Quel pays ?', 'L’Italie', 'La Grèce', 'L’Espagne', 'Le Portugal'],
-['geo', '🍣🗻🌸', 'Quel pays ?', 'Le Japon', 'La Chine', 'La Corée du Sud', 'Le Vietnam'],
-['geo', '🦘🐨🏄', 'Quel pays ?', 'L’Australie', 'La Nouvelle-Zélande', 'L’Afrique du Sud', 'Le Brésil'],
-['geo', '🌮🌵🎺', 'Quel pays ?', 'Le Mexique', 'L’Espagne', 'L’Argentine', 'Le Pérou'],
-['geo', '🍁🏒🫎', 'Quel pays ?', 'Le Canada', 'La Russie', 'La Suède', 'Les États-Unis'],
-['geo', '🐪🏜️🔺', 'Quel pays ?', 'L’Égypte', 'Le Maroc', 'L’Inde', 'Le Mexique'],
-['geo', '🫖💂‍♂️🎡', 'Quelle ville ?', 'Londres', 'Paris', 'New York', 'Dublin'],
-['geo', '🗽🍎🚕', 'Quelle ville ?', 'New York', 'Los Angeles', 'Chicago', 'Londres'],
-['div', '🎄🎅🎁', 'Quelle fête ?', 'Noël', 'Halloween', 'Pâques', 'Le Nouvel An'],
-['div', '🎃👻🍬', 'Quelle fête ?', 'Halloween', 'Noël', 'Le carnaval', 'La Toussaint'],
-['div', '🐰🥚🍫', 'Quelle fête ?', 'Pâques', 'Noël', 'La Chandeleur', 'Halloween'],
-['div', '🥞🕯️', 'Quelle fête française se fête avec des crêpes ?', 'La Chandeleur', 'Mardi gras', 'L’Épiphanie', 'Pâques'],
-['sport', '⚽🏆🌍', 'Quelle compétition ?', 'La Coupe du monde', 'La Ligue des champions', 'L’Euro', 'La Copa América'],
-['sport', '🚴‍♂️🟡🇫🇷', 'Quelle course ?', 'Le Tour de France', 'Le Dakar', 'Le marathon de Paris', 'Les 24 Heures du Mans'],
-['sport', '🎾🌱🍓', 'Quel tournoi ?', 'Wimbledon', 'Roland-Garros', 'L’US Open', 'L’Open d’Australie'],
-['art', '👨‍🎨🖼️😊🇮🇹', 'Quel tableau célèbre ?', 'La Joconde', 'La Nuit étoilée', 'Le Cri', 'Guernica'],
-['art', '🌌🌀🌙', 'Quel tableau de Van Gogh ?', 'La Nuit étoilée', 'Les Tournesols', 'La Joconde', 'Impression, soleil levant'],
-['nat', '🐝🍯', 'Quel insecte fabrique ça ?', 'L’abeille', 'La guêpe', 'La fourmi', 'Le papillon'],
-['nat', '🐛➡️🦋', 'Comment s’appelle cette transformation ?', 'La métamorphose', 'La photosynthèse', 'La mue', 'L’hibernation'],
-];
 // Questions à réponse écrite : plusieurs réponses acceptées
 P.QUIZ_TXT = [
 ['geo', 'Quelle est la capitale de l’Italie ?', ['Rome']],
@@ -2005,11 +1966,10 @@ P.QUIZ_PHOTO = [
 const LV = {
   qcm: { 2: [0, 1, 3, 4, 6, 12, 13, 18, 19, 22, 26, 28, 29, 30, 31, 34, 35, 37, 39, 40, 41, 44, 45, 50, 52, 55, 56, 72, 74, 75, 78, 79, 87, 92, 93, 96, 99, 100, 101, 105, 106, 107, 108, 110, 116, 120, 122, 125, 126, 127, 128, 132, 135, 136],
          3: [21, 43, 49, 51, 54, 57, 59, 103, 115, 123] },
-  img: { 2: [5, 10, 11, 15, 23, 28, 32, 35], 3: [31, 33] },
   txt: { 2: [1, 3, 4, 5, 10, 11, 13, 18, 25, 26, 29], 3: [] },
   photo: { 2: [3, 5, 7, 8, 9, 10, 11, 12, 13, 14, 15, 22, 24, 25, 27, 28, 30, 31, 32, 37, 38, 41, 43, 46, 47, 50, 51, 52, 53, 54], 3: [6, 20, 34, 36, 48, 49] },
 };
-const SRC = { qcm: P.QUIZ, img: P.QUIZ_IMG, txt: P.QUIZ_TXT, photo: P.QUIZ_PHOTO };
+const SRC = { qcm: P.QUIZ, txt: P.QUIZ_TXT, photo: P.QUIZ_PHOTO };
 P.QUIZ_LV = {};
 for (const k in SRC) {
   P.QUIZ_LV[k] = SRC[k].map(() => 1);
@@ -2079,13 +2039,116 @@ add('qcm', 3, [
 ['div', 'Quelle est la monnaie de la Suisse ?', 'Le franc suisse', 'L’euro', 'La couronne', 'Le mark'],
 ]);
 
-add('img', 3, [
-['cine', '🧑‍🚀🌽🕳️⏳', 'Quel film ?', 'Interstellar', 'Gravity', 'Seul sur Mars', 'Apollo 13'],
-['cine', '💍🌋🧙‍♂️', 'Quel film ?', 'Le Seigneur des anneaux', 'Harry Potter', 'Narnia', 'Eragon'],
-['art', '🕰️🐇🎩🍵', 'Quel livre ?', 'Alice au pays des merveilles', 'Peter Pan', 'Le Magicien d’Oz', 'Pinocchio'],
-['geo', '🗿🌊🏝️', 'Quelle île ?', 'L’île de Pâques', 'Hawaï', 'Tahiti', 'Madagascar'],
-['hist', '🚀🌕👨‍🚀🇺🇸', 'Quelle mission ?', 'Apollo 11', 'Spoutnik', 'Gemini 4', 'Artemis'],
-['cine', '🦈🏖️🚤', 'Quel film ?', 'Les Dents de la mer', 'Free Willy', 'Le Monde de Nemo', 'Moby Dick'],
+
+add('photo', 1, [
+['sport', 'Michael Jordan', 'Qui est ce basketteur ?', ['Michael Jordan', 'Jordan']],
+['art', 'Beyoncé', 'Qui est cette chanteuse ?', ['Beyoncé']],
+['art', 'Rihanna', 'Qui est cette chanteuse ?', ['Rihanna']],
+['art', 'Taylor Swift', 'Qui est cette chanteuse ?', ['Taylor Swift', 'Swift']],
+['art', 'Bob Marley', 'Qui est ce chanteur ?', ['Bob Marley', 'Marley']],
+['cine', 'Dwayne Johnson', 'Qui est cet acteur ?', ['Dwayne Johnson', 'The Rock', 'Johnson']],
+['cine', 'Will Smith', 'Qui est cet acteur ?', ['Will Smith']],
+['cine', 'Jackie Chan', 'Qui est cet acteur ?', ['Jackie Chan']],
+['hist', 'Nelson Mandela', 'Qui est ce personnage historique ?', ['Nelson Mandela', 'Mandela']],
+['geo', 'Grande Muraille', 'Quel est ce monument ?', ['Grande Muraille', 'Muraille de Chine', 'Grande Muraille de Chine']],
+['geo', 'Château de Versailles', 'Quel est ce monument ?', ['Château de Versailles', 'Versailles']],
+['geo', 'Cathédrale Notre-Dame de Paris', 'Quel est ce monument ?', ['Notre-Dame de Paris', 'Notre-Dame']],
+['geo', 'Pyramide du Louvre', 'Quel est ce monument ?', ['Pyramide du Louvre', 'Louvre']],
+['nat', 'Koala', 'Quel est cet animal ?', ['Koala']],
+['nat', 'Flamant rose', 'Quel est cet animal ?', ['Flamant rose', 'Flamant']],
+['nat', 'Paon bleu', 'Quel est cet animal ?', ['Paon', 'Paon bleu']],
+['nat', 'Hippopotame amphibie', 'Quel est cet animal ?', ['Hippopotame']],
+['geo', 'Drapeau de la France', 'De quel pays est ce drapeau ?', ['France']],
+['geo', 'Drapeau des États-Unis', 'De quel pays est ce drapeau ?', ['États-Unis', 'USA', 'Amérique']],
+['geo', 'Drapeau du Royaume-Uni', 'De quel pays est ce drapeau ?', ['Royaume-Uni', 'Angleterre', 'Grande-Bretagne']],
+['geo', 'Drapeau de l’Espagne', 'De quel pays est ce drapeau ?', ['Espagne']],
+['geo', 'Drapeau de la Chine', 'De quel pays est ce drapeau ?', ['Chine']],
+]);
+
+add('photo', 2, [
+['sport', 'Luka Modrić', 'Qui est ce footballeur ?', ['Luka Modrić', 'Modric']],
+['sport', 'Kevin De Bruyne', 'Qui est ce footballeur ?', ['Kevin De Bruyne', 'De Bruyne']],
+['sport', 'Robert Lewandowski', 'Qui est ce footballeur ?', ['Robert Lewandowski', 'Lewandowski']],
+['sport', 'Vinícius Júnior', 'Qui est ce footballeur ?', ['Vinícius Júnior', 'Vinicius', 'Vini Jr']],
+['sport', 'Jude Bellingham', 'Qui est ce footballeur ?', ['Jude Bellingham', 'Bellingham']],
+['sport', 'Ousmane Dembélé', 'Qui est ce footballeur ?', ['Ousmane Dembélé', 'Dembélé']],
+['sport', 'Riyad Mahrez', 'Qui est ce footballeur ?', ['Riyad Mahrez', 'Mahrez']],
+['sport', 'Sadio Mané', 'Qui est ce footballeur ?', ['Sadio Mané', 'Mané']],
+['sport', 'Lamine Yamal', 'Qui est ce footballeur ?', ['Lamine Yamal', 'Yamal']],
+['sport', 'Harry Kane', 'Qui est ce footballeur ?', ['Harry Kane', 'Kane']],
+['sport', 'Thierry Henry', 'Qui est cet ancien footballeur ?', ['Thierry Henry', 'Henry']],
+['sport', 'Pelé', 'Qui est cet ancien footballeur ?', ['Pelé']],
+['sport', 'Diego Maradona', 'Qui est cet ancien footballeur ?', ['Diego Maradona', 'Maradona']],
+['sport', 'Ronaldinho', 'Qui est cet ancien footballeur ?', ['Ronaldinho']],
+['sport', 'Didier Drogba', 'Qui est cet ancien footballeur ?', ['Didier Drogba', 'Drogba']],
+['sport', 'Stephen Curry', 'Qui est ce basketteur ?', ['Stephen Curry', 'Curry']],
+['sport', 'Victor Wembanyama', 'Qui est ce basketteur ?', ['Victor Wembanyama', 'Wembanyama', 'Wemby']],
+['sport', 'Tony Parker', 'Qui est ce basketteur ?', ['Tony Parker', 'Parker']],
+['sport', 'Novak Djokovic', 'Qui est ce joueur de tennis ?', ['Novak Djokovic', 'Djokovic']],
+['sport', 'Lewis Hamilton', 'Qui est ce pilote de Formule 1 ?', ['Lewis Hamilton', 'Hamilton']],
+['sport', 'Michael Phelps', 'Qui est ce nageur ?', ['Michael Phelps', 'Phelps']],
+['sport', 'Muhammad Ali', 'Qui est ce boxeur ?', ['Muhammad Ali', 'Mohamed Ali', 'Ali', 'Cassius Clay']],
+['sport', 'Mike Tyson', 'Qui est ce boxeur ?', ['Mike Tyson', 'Tyson']],
+['art', 'Aya Nakamura', 'Qui est cette chanteuse ?', ['Aya Nakamura', 'Nakamura']],
+['art', 'Stromae', 'Qui est ce chanteur ?', ['Stromae']],
+['art', 'Elvis Presley', 'Qui est ce chanteur ?', ['Elvis Presley', 'Elvis', 'Presley']],
+['art', 'Freddie Mercury', 'Qui est ce chanteur ?', ['Freddie Mercury', 'Mercury']],
+['cine', 'Leonardo DiCaprio', 'Qui est cet acteur ?', ['Leonardo DiCaprio', 'DiCaprio']],
+['cine', 'Tom Cruise', 'Qui est cet acteur ?', ['Tom Cruise']],
+['cine', 'Charlie Chaplin', 'Qui est cet acteur ?', ['Charlie Chaplin', 'Chaplin', 'Charlot']],
+['cine', 'Jamel Debbouze', 'Qui est cet acteur ?', ['Jamel Debbouze', 'Jamel']],
+['cine', 'Marilyn Monroe', 'Qui est cette actrice ?', ['Marilyn Monroe', 'Marilyn']],
+['hist', 'Martin Luther King', 'Qui est ce personnage historique ?', ['Martin Luther King', 'Luther King', 'MLK']],
+['hist', 'Mohandas Karamchand Gandhi', 'Qui est ce personnage historique ?', ['Gandhi', 'Mahatma Gandhi']],
+['hist', 'Charles de Gaulle', 'Qui est ce personnage historique ?', ['Charles de Gaulle', 'De Gaulle']],
+['div', 'Steve Jobs', 'Qui est cet entrepreneur ?', ['Steve Jobs', 'Jobs']],
+['div', 'Bill Gates', 'Qui est cet entrepreneur ?', ['Bill Gates', 'Gates']],
+['div', 'Mark Zuckerberg', 'Qui est cet entrepreneur ?', ['Mark Zuckerberg', 'Zuckerberg']],
+['geo', 'Stonehenge', 'Quel est ce monument ?', ['Stonehenge']],
+['geo', 'Acropole d’Athènes', 'Quel est ce monument ?', ['Acropole', 'Acropole d’Athènes', 'Parthénon']],
+['geo', 'Kremlin de Moscou', 'Quel est ce monument ?', ['Kremlin']],
+['geo', 'Atomium', 'Quel est ce monument ?', ['Atomium']],
+['geo', 'Mont Rushmore', 'Quel est ce monument ?', ['Mont Rushmore', 'Rushmore']],
+['geo', 'Empire State Building', 'Quel est ce monument ?', ['Empire State Building', 'Empire State']],
+['geo', 'Grand Canyon', 'Quel est ce site ?', ['Grand Canyon']],
+['geo', 'Chutes du Niagara', 'Quel est ce site ?', ['Chutes du Niagara', 'Niagara']],
+['geo', 'Tower Bridge', 'Quel est ce pont ?', ['Tower Bridge']],
+['geo', 'Mont Fuji', 'Quelle est cette montagne ?', ['Mont Fuji', 'Fuji', 'Fujiyama']],
+['geo', 'Everest', 'Quelle est cette montagne ?', ['Everest', 'Mont Everest']],
+['nat', 'Okapi', 'Quel est cet animal ?', ['Okapi']],
+['nat', 'Ornithorynque', 'Quel est cet animal ?', ['Ornithorynque']],
+['nat', 'Panda roux', 'Quel est cet animal ?', ['Panda roux']],
+['nat', 'Fennec', 'Quel est cet animal ?', ['Fennec', 'Renard des sables']],
+['nat', 'Narval', 'Quel est cet animal ?', ['Narval']],
+['nat', 'Suricate', 'Quel est cet animal ?', ['Suricate']],
+['nat', 'Toucan toco', 'Quel est cet animal ?', ['Toucan']],
+['nat', 'Manchot empereur', 'Quel est cet animal ?', ['Manchot empereur', 'Manchot']],
+['geo', 'Drapeau de l’Inde', 'De quel pays est ce drapeau ?', ['Inde']],
+['geo', 'Drapeau de la Grèce', 'De quel pays est ce drapeau ?', ['Grèce']],
+['geo', 'Drapeau de l’Égypte', 'De quel pays est ce drapeau ?', ['Égypte']],
+['geo', 'Drapeau de la Jamaïque', 'De quel pays est ce drapeau ?', ['Jamaïque']],
+['geo', 'Drapeau de la Suède', 'De quel pays est ce drapeau ?', ['Suède']],
+['geo', 'Drapeau de l’Australie', 'De quel pays est ce drapeau ?', ['Australie']],
+['geo', 'Drapeau du Liban', 'De quel pays est ce drapeau ?', ['Liban']],
+['geo', 'Drapeau des Pays-Bas', 'De quel pays est ce drapeau ?', ['Pays-Bas', 'Hollande']],
+]);
+
+add('photo', 3, [
+['sport', 'Yassine Bounou', 'Qui est ce footballeur ?', ['Yassine Bounou', 'Bounou', 'Bono']],
+['sport', 'Léon Marchand', 'Qui est ce nageur ?', ['Léon Marchand', 'Marchand']],
+['geo', 'Porte de Brandebourg', 'Quel est ce monument ?', ['Porte de Brandebourg', 'Brandebourg']],
+['geo', 'Château de Chambord', 'Quel est ce monument ?', ['Château de Chambord', 'Chambord']],
+['geo', 'Cité interdite', 'Quel est ce monument ?', ['Cité interdite']],
+['geo', 'Tours Petronas', 'Quel est ce monument ?', ['Tours Petronas', 'Petronas']],
+['geo', 'Pétra', 'Quel est ce site ?', ['Pétra', 'Petra']],
+['geo', 'Angkor Vat', 'Quel est ce site ?', ['Angkor Vat', 'Angkor', 'Angkor Wat']],
+['geo', 'Chichén Itzá', 'Quel est ce site ?', ['Chichén Itzá', 'Chichen Itza']],
+['geo', 'Viaduc de Millau', 'Quel est ce pont ?', ['Viaduc de Millau', 'Millau']],
+['nat', 'Axolotl', 'Quel est cet animal ?', ['Axolotl']],
+['nat', 'Tamanoir', 'Quel est cet animal ?', ['Tamanoir', 'Fourmilier', 'Fourmilier géant']],
+['geo', 'Drapeau du Nigeria', 'De quel pays est ce drapeau ?', ['Nigeria', 'Nigéria']],
+['geo', 'Drapeau de la Côte d’Ivoire', 'De quel pays est ce drapeau ?', ['Côte d’Ivoire', 'Cote d Ivoire']],
+['geo', 'Drapeau du Cameroun', 'De quel pays est ce drapeau ?', ['Cameroun']],
 ]);
 
 add('txt', 3, [
@@ -2111,7 +2174,7 @@ add('txt', 3, [
 (function (P) {
 const { now, shuffle, norm, clean } = P.util;
 const LVL = { mix: 'Mélange', 1: 'Débutant', 2: 'Intermédiaire', 3: 'Expert' };
-const FMT = { mix: 'Mélange', qcm: 'Choix multiple', photo: 'Photos', img: 'Images emojis', txt: 'Réponse écrite' };
+const FMT = { mix: 'Mélange', qcm: 'Choix multiple', photo: 'Photos', txt: 'Réponse écrite' };
 const strip = h => String(h || '').replace(/<[^>]*>/g, '').replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#039;|&#39;/g, "'").replace(/\s+/g, ' ').trim().slice(0, 120);
 // Cherche la photo principale de chaque article Wikipédia, puis son auteur et sa licence sur Wikimedia Commons
 async function wikiPhotos(titles) {
@@ -2152,7 +2215,7 @@ class QuizRoom extends P.PartyRoom {
   get minMsg() { return 'Il faut au moins 1 joueur.'; }
   cleanCfg(c) { return { time: [10, 15, 20].includes(+c.time) ? +c.time : 15, cat: P.QUIZ_CATS[c.cat] ? c.cat : 'all', fmt: FMT[c.fmt] ? c.fmt : 'mix', lvl: LVL[c.lvl] ? String(c.lvl) : 'mix' }; }
   pool(kind, n) {
-    const cat = this.cfg.cat, src = kind === 'qcm' ? P.QUIZ : kind === 'img' ? P.QUIZ_IMG : kind === 'photo' ? P.QUIZ_PHOTO : P.QUIZ_TXT;
+    const cat = this.cfg.cat, src = kind === 'qcm' ? P.QUIZ : kind === 'photo' ? P.QUIZ_PHOTO : P.QUIZ_TXT;
     const lv = (P.QUIZ_LV && P.QUIZ_LV[kind]) || [], want = this.cfg.lvl;
     const all = src.map((q, i) => i).filter(i => cat === 'all' || src[i][0] === cat);
     // Niveau choisi d'abord ; s'il manque des questions, on complète avec le niveau le plus proche
@@ -2169,19 +2232,30 @@ class QuizRoom extends P.PartyRoom {
       this.used.add(kind + i);
       const q = src[i];
       if (kind === 'qcm') { const o = shuffle(q.slice(2)); return { t: 'qcm', c: q[0], q: q[1], o, k: o.indexOf(q[2]) }; }
-      if (kind === 'img') { const o = shuffle(q.slice(3)); return { t: 'img', c: q[0], pic: q[1], q: q[2], o, k: o.indexOf(q[3]) }; }
-      if (kind === 'photo') return { t: 'photo', c: q[0], w: q[1], q: q[2], acc: q[3], id: kind + i };
+      if (kind === 'photo') {
+        // Photo à choix multiple (toujours en débutant, une fois sur deux en intermédiaire et mélange, jamais en expert)
+        const lvl = this.cfg.lvl, choix = lvl === '1' || (lvl !== '3' && Math.random() < 0.5);
+        if (choix) {
+          const kindOf = x => x[1].startsWith('Drapeau') ? 'flag' : /^Qui est cette /.test(x[2]) ? 'she' : /^Qui est/.test(x[2]) ? 'he' : 'place';
+          const mine = kindOf(q), seen = new Set([norm(q[3][0])]);
+          const rank = x => (x[2] === q[2] ? 0 : x[0] === q[0] ? 1 : 2);
+          const others = shuffle(src.filter(x => x !== q && kindOf(x) === mine)).sort((a, b) => rank(a) - rank(b))
+            .map(x => x[3][0]).filter(w => !seen.has(norm(w)) && seen.add(norm(w))).slice(0, 3);
+          if (others.length === 3) { const o = shuffle([q[3][0], ...others]); return { t: 'pq', c: q[0], w: q[1], q: q[2], o, k: o.indexOf(q[3][0]), acc: q[3], id: kind + i }; }
+        }
+        return { t: 'photo', c: q[0], w: q[1], q: q[2], acc: q[3], id: kind + i };
+      }
       return { t: 'txt', c: q[0], q: q[1], acc: q[2] };
     });
   }
   begin() {
     const st = this.st, f = this.cfg.fmt;
     let qs, photos = [];
-    if (f === 'mix') { photos = this.pool('photo', 7); qs = [...this.pool('qcm', 4), ...this.pool('img', 2), ...this.pool('txt', 2)]; }
+    if (f === 'mix') { photos = this.pool('photo', 10); qs = [...this.pool('qcm', 4), ...this.pool('txt', 2)]; }
     else if (f === 'photo') { photos = this.pool('photo', 16); qs = []; }
     else { qs = this.pool(f, 10); }
     st.n = -1; st.pts = this.seats.map(() => 0); st.ok = this.seats.map(() => 0); st.time = this.seats.map(() => 0);
-    const want = f === 'mix' ? 2 : f === 'photo' ? 10 : 0;
+    const want = f === 'mix' ? 4 : f === 'photo' ? 10 : 0;
     const finish = got => {
       if (!this.st || this.st !== st || st.phase !== 'load') return;
       const ph = photos.filter(p => got[p.w]).slice(0, want).map(p => Object.assign(p, got[p.w]));
@@ -2197,7 +2271,7 @@ class QuizRoom extends P.PartyRoom {
     if (!want) return finish({});
     wikiPhotos(photos.map(p => p.w)).then(finish, () => finish({}));
   }
-  dur() { const q = this.st.qs[this.st.n]; return (this.cfg.time + (q && (q.t === 'txt' || q.t === 'photo') ? 10 : 0)) * 1000; }
+  dur() { const q = this.st.qs[this.st.n]; return (this.cfg.time + (q && (q.t === 'txt' || q.t === 'photo') ? 10 : q && q.t === 'pq' ? 3 : 0)) * 1000; }
   next() {
     const st = this.st;
     st.n++;
@@ -4086,7 +4160,7 @@ PARTY_UI.intrus = {
 // ---------- Quiz culture G ----------
 Object.assign(VNAME, { quiz: 'Quiz culture G' });
 Object.assign(VDESC, { quiz: '10 questions de culture générale : choix multiple, images à deviner et réponses à écrire. Plus tu réponds vite, plus tu gagnes ; une erreur coûte 5 points. Seul ou jusqu’à 12 en ligne.' });
-const QFMT = { mix: 'Mélange', qcm: 'Choix multiple', photo: 'Photos', img: 'Images emojis', txt: 'Réponse écrite' };
+const QFMT = { mix: 'Mélange', qcm: 'Choix multiple', photo: 'Photos', txt: 'Réponse écrite' };
 const QCATS = { all: 'Tout', geo: 'Géographie', hist: 'Histoire', sci: 'Sciences', sport: 'Sport', cine: 'Cinéma, séries, jeux', art: 'Arts et musique', nat: 'Nature et animaux', div: 'Divers' };
 PARTY_UI.quiz = {
   solo: true,
@@ -4097,7 +4171,7 @@ PARTY_UI.quiz = {
   fillCfg: c => { $('#l-qtime').value = c.time || 15; $('#l-qcat').value = c.cat || 'all'; $('#l-qfmt').value = c.fmt || 'mix'; $('#l-qlvl').value = c.lvl || 'mix'; },
   readCfg: () => ({ time: +$('#l-qtime').value, cat: $('#l-qcat').value, fmt: $('#l-qfmt').value, lvl: $('#l-qlvl').value }),
   cfgText: c => `${QFMT[c.fmt] || 'Mélange'}, niveau ${({ 1: 'débutant', 2: 'intermédiaire', 3: 'expert' })[c.lvl] || 'mélangé'}, ${c.time} s par question, thème : ${QCATS[c.cat] || 'Tout'}.`,
-  rules: `<p>10 questions de culture générale. Quatre types de questions : <b>choix multiple</b>, <b>photos</b> (qui est-ce ? quel monument ? quel drapeau ?), <b>images emojis</b> à décoder et <b>réponse écrite</b> (les petites fautes d’orthographe sont acceptées).</p>
+  rules: `<p>10 questions de culture générale. Trois types de questions : <b>choix multiple</b>, <b>photos</b> (qui est-ce ? quel monument ? quel animal ? quel drapeau ?) et <b>réponse écrite</b> (les petites fautes d’orthographe sont acceptées). Les photos se jouent avec 4 choix en Débutant, en réponse écrite en Expert, et un peu des deux sinon.</p>
     <ul><li>Bonne réponse : <b>de 5 à 10 points</b>. Plus tu réponds vite, plus tu gagnes. Le maximum est donc 100.</li>
     <li>Mauvaise réponse : <b>−5 points</b>. Ton score peut passer dans le négatif ! Si tu n’es pas sûr, tu peux ne rien répondre (0 point).</li>
     <li>Une seule réponse par question. Les réponses écrites ont 10 secondes de plus.</li>
@@ -4136,8 +4210,8 @@ PARTY_UI.quiz = {
       rev ? (mine == null ? '' : myGain > 0 ? `<p class="qres ok">Bonne réponse ! +${myGain}</p>` : '<p class="qres ko">Raté… −5</p>') :
       v.pl.length > 1 ? `<p class="mhint">${answered} / ${v.pl.length} ont répondu</p>` : '';
     const sc = me >= 0 ? `<div class="qscore ${v.pts[me] < 0 ? 'neg' : ''}"><span>Ton score</span><b>${v.pts[me]} / 100</b><i style="width:${Math.max(0, v.pts[me])}%"></i></div>` : '';
-    const tag = { qcm: 'Choix multiple', img: 'Image', txt: 'Réponse écrite', photo: 'Photo · réponse écrite' }[v.qt];
-    return `${sc}<div class="qcard"><small class="qtag">${tag}</small>${v.pic ? `<div class="qpic" role="img" aria-label="Image de la question">${esc(v.pic)}</div>` : ''}${v.photo ? `<figure class="qphoto"><img src="${esc(v.photo.src)}" alt="Photo de la question" referrerpolicy="no-referrer"><figcaption><a href="${esc(v.photo.page)}" target="_blank" rel="noopener">${esc(v.photo.credit)}</a></figcaption></figure>` : ''}<p>${esc(v.question)}</p></div>${body}${res}<div class="qbar"><i id="qbar"></i></div>`;
+    const tag = { qcm: 'Choix multiple', pq: 'Photo · choix multiple', txt: 'Réponse écrite', photo: 'Photo · réponse écrite' }[v.qt];
+    return `${sc}<div class="qcard"><small class="qtag">${tag}</small>${v.photo ? `<figure class="qphoto"><img src="${esc(v.photo.src)}" alt="Photo de la question" referrerpolicy="no-referrer"><figcaption><a href="${esc(v.photo.page)}" target="_blank" rel="noopener">${esc(v.photo.credit)}</a></figcaption></figure>` : ''}<p>${esc(v.question)}</p></div>${body}${res}<div class="qbar"><i id="qbar"></i></div>`;
   },
   tick: (v, l) => { const b = document.getElementById('qbar'); if (b) b.style.width = v.ph === 'q' && l != null ? Math.min(100, l / v.dur * 100) + '%' : '0%'; },
   submit: f => { if (f.id === 'qtxtform') { const w = clean($('#qtxtin').value.trim(), 40); if (w) send({ a: 'txt', w }); } },

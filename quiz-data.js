@@ -152,46 +152,7 @@ P.QUIZ = [
 ];
 P.QUIZ_CATS = { all: 'Tout', geo: 'Géographie', hist: 'Histoire', sci: 'Sciences', sport: 'Sport', cine: 'Cinéma, séries, jeux', art: 'Arts et musique', nat: 'Nature et animaux', div: 'Divers' };
 })(typeof module !== 'undefined' && module.exports ? require('./party.js') : window.MajinParty);
-// Questions « image » : des emojis à décoder, avec 4 choix
 (function (P) {
-P.QUIZ_IMG = [
-['cine', '🦁👑', 'Quel film Disney ?', 'Le Roi lion', 'Madagascar', 'Le Livre de la jungle', 'Tarzan'],
-['cine', '🧊❄️👸', 'Quel film Disney ?', 'La Reine des neiges', 'Cendrillon', 'Raiponce', 'Vaiana'],
-['cine', '🚢🧊💔', 'Quel film ?', 'Titanic', 'Le Monde de Nemo', 'Pirates des Caraïbes', 'Avatar'],
-['cine', '🕷️🧑', 'Quel super-héros ?', 'Spider-Man', 'Batman', 'Ant-Man', 'Iron Man'],
-['cine', '🐠🔍', 'Quel film Pixar ?', 'Le Monde de Nemo', 'Cars', 'Toy Story', 'Là-haut'],
-['cine', '🏠🎈👴', 'Quel film Pixar ?', 'Là-haut', 'Ratatouille', 'Coco', 'Wall-E'],
-['cine', '🐀👨‍🍳', 'Quel film Pixar ?', 'Ratatouille', 'Le Monde de Nemo', 'Monstres et Cie', 'Les Indestructibles'],
-['cine', '🧙‍♂️⚡👓', 'Quel personnage ?', 'Harry Potter', 'Gandalf', 'Merlin', 'Doctor Strange'],
-['cine', '🦇🌃', 'Quel super-héros ?', 'Batman', 'Superman', 'Flash', 'Hulk'],
-['cine', '🦖🏝️', 'Quel film ?', 'Jurassic Park', 'King Kong', 'Godzilla', 'L’Âge de glace'],
-['cine', '👻🚫', 'Quel film des années 80 ?', 'SOS Fantômes', 'Retour vers le futur', 'E.T.', 'Gremlins'],
-['cine', '👽📞🏠', 'Quel film ?', 'E.T. l’extra-terrestre', 'Men in Black', 'Independence Day', 'Alien'],
-['cine', '🧞‍♂️🪔', 'Quel film Disney ?', 'Aladdin', 'Mulan', 'Hercule', 'Pocahontas'],
-['cine', '🐼🥋', 'Quel film d’animation ?', 'Kung Fu Panda', 'Madagascar', 'Shrek', 'Zootopie'],
-['cine', '🟢👹🏰', 'Quel film d’animation ?', 'Shrek', 'Monstres et Cie', 'Hôtel Transylvanie', 'Les Minions'],
-['cine', '🍫🏭🎫', 'Quel film ?', 'Charlie et la Chocolaterie', 'Wonka', 'Matilda', 'Ratatouille'],
-['geo', '🗼🥖🧀', 'Quel pays ?', 'La France', 'L’Italie', 'La Suisse', 'La Belgique'],
-['geo', '🍕🛵🏛️', 'Quel pays ?', 'L’Italie', 'La Grèce', 'L’Espagne', 'Le Portugal'],
-['geo', '🍣🗻🌸', 'Quel pays ?', 'Le Japon', 'La Chine', 'La Corée du Sud', 'Le Vietnam'],
-['geo', '🦘🐨🏄', 'Quel pays ?', 'L’Australie', 'La Nouvelle-Zélande', 'L’Afrique du Sud', 'Le Brésil'],
-['geo', '🌮🌵🎺', 'Quel pays ?', 'Le Mexique', 'L’Espagne', 'L’Argentine', 'Le Pérou'],
-['geo', '🍁🏒🫎', 'Quel pays ?', 'Le Canada', 'La Russie', 'La Suède', 'Les États-Unis'],
-['geo', '🐪🏜️🔺', 'Quel pays ?', 'L’Égypte', 'Le Maroc', 'L’Inde', 'Le Mexique'],
-['geo', '🫖💂‍♂️🎡', 'Quelle ville ?', 'Londres', 'Paris', 'New York', 'Dublin'],
-['geo', '🗽🍎🚕', 'Quelle ville ?', 'New York', 'Los Angeles', 'Chicago', 'Londres'],
-['div', '🎄🎅🎁', 'Quelle fête ?', 'Noël', 'Halloween', 'Pâques', 'Le Nouvel An'],
-['div', '🎃👻🍬', 'Quelle fête ?', 'Halloween', 'Noël', 'Le carnaval', 'La Toussaint'],
-['div', '🐰🥚🍫', 'Quelle fête ?', 'Pâques', 'Noël', 'La Chandeleur', 'Halloween'],
-['div', '🥞🕯️', 'Quelle fête française se fête avec des crêpes ?', 'La Chandeleur', 'Mardi gras', 'L’Épiphanie', 'Pâques'],
-['sport', '⚽🏆🌍', 'Quelle compétition ?', 'La Coupe du monde', 'La Ligue des champions', 'L’Euro', 'La Copa América'],
-['sport', '🚴‍♂️🟡🇫🇷', 'Quelle course ?', 'Le Tour de France', 'Le Dakar', 'Le marathon de Paris', 'Les 24 Heures du Mans'],
-['sport', '🎾🌱🍓', 'Quel tournoi ?', 'Wimbledon', 'Roland-Garros', 'L’US Open', 'L’Open d’Australie'],
-['art', '👨‍🎨🖼️😊🇮🇹', 'Quel tableau célèbre ?', 'La Joconde', 'La Nuit étoilée', 'Le Cri', 'Guernica'],
-['art', '🌌🌀🌙', 'Quel tableau de Van Gogh ?', 'La Nuit étoilée', 'Les Tournesols', 'La Joconde', 'Impression, soleil levant'],
-['nat', '🐝🍯', 'Quel insecte fabrique ça ?', 'L’abeille', 'La guêpe', 'La fourmi', 'Le papillon'],
-['nat', '🐛➡️🦋', 'Comment s’appelle cette transformation ?', 'La métamorphose', 'La photosynthèse', 'La mue', 'L’hibernation'],
-];
 // Questions à réponse écrite : plusieurs réponses acceptées
 P.QUIZ_TXT = [
 ['geo', 'Quelle est la capitale de l’Italie ?', ['Rome']],

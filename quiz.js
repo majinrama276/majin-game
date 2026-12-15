@@ -2,7 +2,7 @@
 (function (P) {
 const { now, shuffle, norm, clean } = P.util;
 const LVL = { mix: 'Mélange', 1: 'Débutant', 2: 'Intermédiaire', 3: 'Expert' };
-const FMT = { mix: 'Mélange', qcm: 'Choix multiple', photo: 'Photos', img: 'Images emojis', txt: 'Réponse écrite' };
+const FMT = { mix: 'Mélange', qcm: 'Choix multiple', photo: 'Photos', txt: 'Réponse écrite' };
 const strip = h => String(h || '').replace(/<[^>]*>/g, '').replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#039;|&#39;/g, "'").replace(/\s+/g, ' ').trim().slice(0, 120);
 // Cherche la photo principale de chaque article Wikipédia, puis son auteur et sa licence sur Wikimedia Commons
 async function wikiPhotos(titles) {
@@ -43,7 +43,7 @@ class QuizRoom extends P.PartyRoom {
   get minMsg() { return 'Il faut au moins 1 joueur.'; }
   cleanCfg(c) { return { time: [10, 15, 20].includes(+c.time) ? +c.time : 15, cat: P.QUIZ_CATS[c.cat] ? c.cat : 'all', fmt: FMT[c.fmt] ? c.fmt : 'mix', lvl: LVL[c.lvl] ? String(c.lvl) : 'mix' }; }
   pool(kind, n) {
-    const cat = this.cfg.cat, src = kind === 'qcm' ? P.QUIZ : kind === 'img' ? P.QUIZ_IMG : kind === 'photo' ? P.QUIZ_PHOTO : P.QUIZ_TXT;
+    const cat = this.cfg.cat, src = kind === 'qcm' ? P.QUIZ : kind === 'photo' ? P.QUIZ_PHOTO : P.QUIZ_TXT;
     const lv = (P.QUIZ_LV && P.QUIZ_LV[kind]) || [], want = this.cfg.lvl;
     const all = src.map((q, i) => i).filter(i => cat === 'all' || src[i][0] === cat);
     // Niveau choisi d'abord ; s'il manque des questions, on complète avec le niveau le plus proche
@@ -60,19 +60,30 @@ class QuizRoom extends P.PartyRoom {
       this.used.add(kind + i);
       const q = src[i];
       if (kind === 'qcm') { const o = shuffle(q.slice(2)); return { t: 'qcm', c: q[0], q: q[1], o, k: o.indexOf(q[2]) }; }
-      if (kind === 'img') { const o = shuffle(q.slice(3)); return { t: 'img', c: q[0], pic: q[1], q: q[2], o, k: o.indexOf(q[3]) }; }
-      if (kind === 'photo') return { t: 'photo', c: q[0], w: q[1], q: q[2], acc: q[3], id: kind + i };
+      if (kind === 'photo') {
+        // Photo à choix multiple (toujours en débutant, une fois sur deux en intermédiaire et mélange, jamais en expert)
+        const lvl = this.cfg.lvl, choix = lvl === '1' || (lvl !== '3' && Math.random() < 0.5);
+        if (choix) {
+          const kindOf = x => x[1].startsWith('Drapeau') ? 'flag' : /^Qui est cette /.test(x[2]) ? 'she' : /^Qui est/.test(x[2]) ? 'he' : 'place';
+          const mine = kindOf(q), seen = new Set([norm(q[3][0])]);
+          const rank = x => (x[2] === q[2] ? 0 : x[0] === q[0] ? 1 : 2);
+          const others = shuffle(src.filter(x => x !== q && kindOf(x) === mine)).sort((a, b) => rank(a) - rank(b))
+            .map(x => x[3][0]).filter(w => !seen.has(norm(w)) && seen.add(norm(w))).slice(0, 3);
+          if (others.length === 3) { const o = shuffle([q[3][0], ...others]); return { t: 'pq', c: q[0], w: q[1], q: q[2], o, k: o.indexOf(q[3][0]), acc: q[3], id: kind + i }; }
+        }
+        return { t: 'photo', c: q[0], w: q[1], q: q[2], acc: q[3], id: kind + i };
+      }
       return { t: 'txt', c: q[0], q: q[1], acc: q[2] };
     });
   }
   begin() {
     const st = this.st, f = this.cfg.fmt;
     let qs, photos = [];
-    if (f === 'mix') { photos = this.pool('photo', 7); qs = [...this.pool('qcm', 4), ...this.pool('img', 2), ...this.pool('txt', 2)]; }
+    if (f === 'mix') { photos = this.pool('photo', 10); qs = [...this.pool('qcm', 4), ...this.pool('txt', 2)]; }
     else if (f === 'photo') { photos = this.pool('photo', 16); qs = []; }
     else { qs = this.pool(f, 10); }
     st.n = -1; st.pts = this.seats.map(() => 0); st.ok = this.seats.map(() => 0); st.time = this.seats.map(() => 0);
-    const want = f === 'mix' ? 2 : f === 'photo' ? 10 : 0;
+    const want = f === 'mix' ? 4 : f === 'photo' ? 10 : 0;
     const finish = got => {
       if (!this.st || this.st !== st || st.phase !== 'load') return;
       const ph = photos.filter(p => got[p.w]).slice(0, want).map(p => Object.assign(p, got[p.w]));
@@ -88,7 +99,7 @@ class QuizRoom extends P.PartyRoom {
     if (!want) return finish({});
     wikiPhotos(photos.map(p => p.w)).then(finish, () => finish({}));
   }
-  dur() { const q = this.st.qs[this.st.n]; return (this.cfg.time + (q && (q.t === 'txt' || q.t === 'photo') ? 10 : 0)) * 1000; }
+  dur() { const q = this.st.qs[this.st.n]; return (this.cfg.time + (q && (q.t === 'txt' || q.t === 'photo') ? 10 : q && q.t === 'pq' ? 3 : 0)) * 1000; }
   next() {
     const st = this.st;
     st.n++;
