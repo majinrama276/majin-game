@@ -431,11 +431,31 @@ body.moon h1 small{color:#cfd8ff}
 .mobile .hbrand{order:0}.mobile .hname{order:1}.mobile .hjoin{order:2;background:#fff;border-radius:14px;padding:10px 12px;margin:4px 0}.mobile .hgames{order:3}.mobile .hjoin .sep{margin:0 0 6px}.mobile .hjoin #h-online:empty{display:none}.mobile .hview{text-align:center}
 .mobile button,.mobile .go{min-height:44px}
 .mobile input,.mobile select{font-size:16px}
+
+/* ---------- Ambiance Sahara × Japon ---------- */
+header{background:linear-gradient(90deg,#1d1440,#4a2560 55%,#9c3a63);box-shadow:0 3px 0 #120a28}
+header .logo{width:40px;height:40px;flex:0 0 auto}
+.amb{position:absolute;inset:0;z-index:0;overflow:hidden;background:#1d1440}
+.ambsvg{position:absolute;inset:0;width:100%;height:100%;display:block}
+#home .homebox{position:relative;z-index:1}
+.hbrand .logo{width:64px;height:64px;flex:0 0 auto}
+.pc #home{background:none}
+.pc #home .homebox{max-width:1180px;background:#160d30a6;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid #ffffff26;box-shadow:0 30px 80px #0d0620aa;color:#fff}
+.pc #home .sect{color:#ffd29a}.pc #home .brand{color:#fff!important}.pc #home .htag{color:#ffe3c4;opacity:1}.pc #home .hsoon{color:#ffe3c4}.pc .hbrand{border-bottom-color:#ffffff22!important}.pc .hname,.pc .hjoin{color:#1b2a22}
+.pc .hbrand{align-items:center!important}
+.mobile .ambsvg{width:auto;height:100%;aspect-ratio:16/9;left:50%;transform:translateX(-66%)}
+.mobile #home .homebox{background:transparent;box-shadow:none;overflow:auto}
+.mobile .hbrand{display:flex;flex-direction:column;align-items:center;text-align:center;padding:8px 0 14px;color:#fff}
+.mobile .hbrand .brand{color:#fff!important;text-shadow:0 2px 10px #1d1440}
+.mobile .hbrand .htag{color:#ffe9d0;opacity:1}
+.mobile .hname,.mobile .hgames{background:#fff8eef0;border-radius:16px;padding:12px 14px}
+.mobile .hjoin{background:#fff8eef0!important}
+.mobile .hgames{margin-top:4px}
 </style>
 </head>
 <body>
 <header>
-  <h1>Majin <b>Game</b><small id="gamename"></small></h1>
+  <!--LOGO--><h1>Majin <b>Game</b><small id="gamename"></small></h1>
   <button class="tb" id="chatbtn" hidden>Chat</button>
   <button class="tb" id="rules">Règles</button>
   <button class="tb" id="new">Menu</button>
@@ -503,8 +523,8 @@ body.moon h1 small{color:#cfd8ff}
   <button class="link" id="setupback">Retour</button>
 </div></div>
 
-<div class="dlg" id="home" hidden><div class="box homebox">
-  <div class="hbrand"><h2 class="brand">Majin <b>Game</b></h2><p class="htag">Des jeux à plusieurs, en ligne avec un simple code.</p></div>
+<div class="dlg" id="home" hidden><div class="amb"><!--AMB--></div><div class="box homebox">
+  <div class="hbrand"><!--LOGO--><h2 class="brand">Majin <b>Game</b></h2><p class="htag">Des jeux à plusieurs, en ligne avec un simple code.</p></div>
   <div class="hname"><div class="row"><label for="h-name">Ton prénom</label><input id="h-name" maxlength="16" autocomplete="nickname"></div></div>
   <div class="hgames">
   <section class="hsec"><h3 class="sect">8 Américain</h3>
