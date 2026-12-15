@@ -5,4 +5,5 @@ require('./quiz-data.js');
 require('./quiz.js');
 
 require('./pendu.js');
+require('./dessin.js');
 module.exports = P;

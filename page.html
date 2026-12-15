@@ -326,6 +326,23 @@ body.moon h1 small{color:#cfd8ff}
 .key{min-height:44px;border-radius:10px;border:0;background:#f3e9c6;color:#0b1430;font-weight:900;font-size:18px}
 .key:disabled{opacity:.35;cursor:default}.key.ok{background:#2f9e6a;color:#fff;opacity:.8}.key.ko{background:#5a2a40;color:#fff}
 @media (max-width:520px){.kb{gap:4px}.key{font-size:15px;min-height:40px}.pbox{grid-template-columns:1fr;justify-items:center}}
+
+.dwrap{position:relative;border-radius:16px;overflow:hidden;box-shadow:0 8px 20px #0007;background:#fff}
+#dcanvas{display:block;width:100%;height:auto;aspect-ratio:4/3;background:#fff;touch-action:none}
+#dcanvas.can{cursor:crosshair}
+#dover:empty{display:none}
+#dover{position:absolute;inset:0;display:grid;place-items:center;background:#0b1430cc}
+.dchoose{display:grid;gap:10px;justify-items:center;color:#fff6d8;text-align:center;padding:16px}
+.dchoose p{margin:0;font-weight:700}.dchoose b{font:400 34px/1.1 'Alfa Slab One',Georgia,serif}
+.dchoose .go{width:auto;min-width:200px;background:#3b4fa0}
+.dword{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:8px}
+.dtools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+.dcol{width:36px;height:36px;border-radius:50%;border:3px solid #ffffff44}
+.dcol.on{border-color:#ffd25a;transform:scale(1.12)}
+.dsz{width:40px;height:40px;border-radius:10px;border:2px solid #ffffff33;background:#ffffff14;display:grid;place-items:center}
+.dsz i{background:#fff;border-radius:50%;display:block}.dsz.on{border-color:#ffd25a}
+.dclear{margin-left:auto;min-height:40px}
+#partyview[data-g="dessin"] #pchatlist{max-height:300px;min-height:160px}
 </style>
 </head>
 <body>
@@ -414,6 +431,7 @@ body.moon h1 small{color:#cfd8ff}
   <div class="modes" id="partytiles">
     <button class="mode pa" data-game="quiz"><b>Quiz culture G</b><span>10 questions, sur 100 points. Seul ou à plusieurs.</span></button>
     <button class="mode pa" data-game="pendu"><b>Pendu</b><span>Lettres, mots entiers et points. Seul ou à plusieurs.</span></button>
+    <button class="mode pa" data-game="dessin"><b>Dessine et devine</b><span>L’un dessine, les autres devinent. 2 à 12 joueurs.</span></button>
     <button class="mode pa" data-game="intrus"><b>L’Intrus</b><span>Mot secret, imposteurs et fantôme. 3 à 12 joueurs.</span></button>
   </div>
   <p class="note">D’autres jeux arriveront bientôt.</p>

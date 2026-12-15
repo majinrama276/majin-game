@@ -326,6 +326,23 @@ body.moon h1 small{color:#cfd8ff}
 .key{min-height:44px;border-radius:10px;border:0;background:#f3e9c6;color:#0b1430;font-weight:900;font-size:18px}
 .key:disabled{opacity:.35;cursor:default}.key.ok{background:#2f9e6a;color:#fff;opacity:.8}.key.ko{background:#5a2a40;color:#fff}
 @media (max-width:520px){.kb{gap:4px}.key{font-size:15px;min-height:40px}.pbox{grid-template-columns:1fr;justify-items:center}}
+
+.dwrap{position:relative;border-radius:16px;overflow:hidden;box-shadow:0 8px 20px #0007;background:#fff}
+#dcanvas{display:block;width:100%;height:auto;aspect-ratio:4/3;background:#fff;touch-action:none}
+#dcanvas.can{cursor:crosshair}
+#dover:empty{display:none}
+#dover{position:absolute;inset:0;display:grid;place-items:center;background:#0b1430cc}
+.dchoose{display:grid;gap:10px;justify-items:center;color:#fff6d8;text-align:center;padding:16px}
+.dchoose p{margin:0;font-weight:700}.dchoose b{font:400 34px/1.1 'Alfa Slab One',Georgia,serif}
+.dchoose .go{width:auto;min-width:200px;background:#3b4fa0}
+.dword{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:8px}
+.dtools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+.dcol{width:36px;height:36px;border-radius:50%;border:3px solid #ffffff44}
+.dcol.on{border-color:#ffd25a;transform:scale(1.12)}
+.dsz{width:40px;height:40px;border-radius:10px;border:2px solid #ffffff33;background:#ffffff14;display:grid;place-items:center}
+.dsz i{background:#fff;border-radius:50%;display:block}.dsz.on{border-color:#ffd25a}
+.dclear{margin-left:auto;min-height:40px}
+#partyview[data-g="dessin"] #pchatlist{max-height:300px;min-height:160px}
 </style>
 </head>
 <body>
@@ -414,6 +431,7 @@ body.moon h1 small{color:#cfd8ff}
   <div class="modes" id="partytiles">
     <button class="mode pa" data-game="quiz"><b>Quiz culture G</b><span>10 questions, sur 100 points. Seul ou à plusieurs.</span></button>
     <button class="mode pa" data-game="pendu"><b>Pendu</b><span>Lettres, mots entiers et points. Seul ou à plusieurs.</span></button>
+    <button class="mode pa" data-game="dessin"><b>Dessine et devine</b><span>L’un dessine, les autres devinent. 2 à 12 joueurs.</span></button>
     <button class="mode pa" data-game="intrus"><b>L’Intrus</b><span>Mot secret, imposteurs et fantôme. 3 à 12 joueurs.</span></button>
   </div>
   <p class="note">D’autres jeux arriveront bientôt.</p>
@@ -1454,6 +1472,8 @@ class PartyRoom {
     if (this.st && this.st.phase !== 'over' && i >= 0 && this.onChat(i, t, pl)) return this.after();
     for (const p of this.players) if (p.online) send(p.ws, { t: 'chat', n: pl.name, text: t, mine: p === pl ? 1 : 0, ch: 'village' });
   }
+  tell(i, m) { const s = this.seats[i], pl = s && this.players.find(p => p.pid === s.pid); if (pl && pl.online) send(pl.ws, m); }
+  toAll(m) { for (const p of this.players) if (p.online) send(p.ws, m); }
   sysChat(text) { for (const p of this.players) if (p.online) send(p.ws, { t: 'chat', n: '★', text, mine: 0, ch: 'village' }); }
   leave(pl, forGood) {
     pl.online = false; pl.goneAt = now(); pl.ws = null;
@@ -1957,6 +1977,141 @@ class PenduRoom extends P.PartyRoom {
 }
 P.games.pendu = PenduRoom;
 P.PENDU_CATS = CATS;
+})(typeof module !== 'undefined' && module.exports ? require('./party.js') : window.MajinParty);
+
+// Majin Game · Dessine et devine : un joueur dessine, les autres devinent dans le chat.
+(function (P) {
+const { now, clean, shuffle, norm } = P.util;
+const LIST = ['maison', 'soleil', 'voiture', 'arbre', 'chat', 'chien', 'poisson', 'fleur', 'bateau', 'avion', 'fusée', 'lune', 'étoile', 'nuage', 'pluie', 'parapluie',
+  'pomme', 'banane', 'cerise', 'fraise', 'ananas', 'carotte', 'gâteau', 'pizza', 'glace', 'hamburger', 'frites', 'croissant', 'œuf', 'bonbon', 'café',
+  'téléphone', 'ordinateur', 'télévision', 'lunettes', 'montre', 'chapeau', 'chaussure', 't-shirt', 'pantalon', 'sac', 'clé', 'lampe', 'bougie', 'livre', 'crayon', 'ciseaux',
+  'guitare', 'piano', 'tambour', 'trompette', 'micro', 'ballon', 'vélo', 'trottinette', 'skateboard', 'train', 'camion', 'tracteur', 'hélicoptère', 'sous-marin',
+  'éléphant', 'girafe', 'lion', 'serpent', 'tortue', 'escargot', 'papillon', 'abeille', 'araignée', 'oiseau', 'hibou', 'pingouin', 'requin', 'baleine', 'dauphin', 'crabe', 'pieuvre', 'lapin', 'cochon', 'vache', 'cheval', 'souris',
+  'château', 'tour', 'pont', 'montagne', 'volcan', 'île', 'plage', 'désert', 'forêt', 'cascade', 'arc-en-ciel', 'éclair', 'flocon', 'bonhomme de neige', 'sapin', 'cadeau',
+  'robot', 'fantôme', 'vampire', 'sorcière', 'dragon', 'licorne', 'sirène', 'pirate', 'chevalier', 'princesse', 'couronne', 'épée', 'bouclier', 'trésor',
+  'dent', 'œil', 'nez', 'oreille', 'main', 'pied', 'cœur', 'squelette', 'moustache', 'barbe',
+  'football', 'basket', 'tennis', 'piscine', 'médaille', 'coupe', 'sifflet',
+  'tente', 'feu de camp', 'boussole', 'jumelles', 'appareil photo', 'valise',
+  'escalier', 'fenêtre', 'porte', 'lit', 'canapé', 'baignoire', 'frigo', 'horloge', 'réveil', 'miroir', 'peigne', 'brosse à dents', 'savon',
+  'escargot', 'fourchette', 'casserole', 'bouteille', 'verre', 'ampoule', 'aimant', 'cactus', 'champignon', 'citrouille', 'pastèque', 'raisin'];
+const lev = (a, b) => { const d = Array.from({ length: a.length + 1 }, (_, i) => [i]); for (let j = 1; j <= b.length; j++) d[0][j] = j; for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++) d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); return d[a.length][b.length]; };
+
+class DessinRoom extends P.PartyRoom {
+  constructor(code) { super(code, 'dessin'); this.used = new Set(); }
+  get min() { return 2; }
+  get max() { return 12; }
+  get minMsg() { return 'Il faut au moins 2 joueurs pour Dessine et devine.'; }
+  cleanCfg(c) { return { rounds: [1, 2, 3].includes(+c.rounds) ? +c.rounds : 2, time: [60, 80, 100].includes(+c.time) ? +c.time : 80 }; }
+  begin() {
+    const st = this.st, n = this.seats.length;
+    st.order = shuffle(this.seats.map((s, i) => i)); st.k = -1; st.total = n * this.cfg.rounds; st.pts = this.seats.map(() => 0);
+    this.say(`${st.total} dessins au programme. Devine vite : plus tu trouves tôt, plus tu gagnes de points !`);
+    this.nextTurn();
+  }
+  draw3() {
+    let fresh = [...new Set(LIST)].filter(w => !this.used.has(w));
+    if (fresh.length < 3) { this.used.clear(); fresh = [...new Set(LIST)]; }
+    return shuffle(fresh).slice(0, 3);
+  }
+  nextTurn() {
+    const st = this.st;
+    st.k++;
+    if (st.k >= st.total) return this.end();
+    st.drawer = st.order[st.k % st.order.length];
+    // Un joueur parti ne dessine pas
+    st.choices = this.draw3(); st.word = null; st.found = []; st.strokes = []; st.hints = [];
+    st.phase = 'choose'; st.deadline = now() + 15000;
+    this.toAll({ t: 'pdraw', all: 1, s: [] });
+  }
+  choose(w) {
+    const st = this.st;
+    st.word = w; this.used.add(w); st.phase = 'draw'; st.t0 = now(); st.deadline = now() + this.cfg.time * 1000;
+    st.hintAt = [0.5, 0.75].map(f => st.t0 + this.cfg.time * 1000 * f);
+    this.say(`${this.name(st.drawer)} dessine…`);
+  }
+  mask() {
+    const st = this.st;
+    return st.word.split('').map((c, i) => /[a-zàâäçéèêëîïôöûüœ]/i.test(c) && !st.hints.includes(i) ? '_' : c).join('');
+  }
+  turnEnd() {
+    const st = this.st;
+    if (st.found.length) this.addPts(st.drawer, Math.min(10, 3 * st.found.length));
+    st.phase = 'show'; st.deadline = now() + 5000;
+    this.say(`Le mot était « ${st.word} ».`);
+  }
+  addPts(i, n) { this.st.pts[i] += n; }
+  onTick() {
+    const st = this.st;
+    if (st && st.phase === 'draw' && st.hintAt.length && now() > st.hintAt[0]) {
+      st.hintAt.shift();
+      const idx = st.word.split('').map((c, i) => /[a-zàâäçéèêëîïôöûüœ]/i.test(c) && !st.hints.includes(i) ? i : -1).filter(i => i >= 0);
+      if (idx.length > 2) { st.hints.push(idx[Math.floor(Math.random() * idx.length)]); this.after(); }
+    }
+    super.onTick();
+  }
+  onChat(i, t, pl) {
+    const st = this.st;
+    if (st.phase !== 'draw') return false;
+    const g = norm(t), w = norm(st.word);
+    if (i === st.drawer) return g.includes(w); // le dessinateur ne peut pas souffler le mot
+    if (st.found.includes(i)) { if (g.includes(w)) return true; return false; }
+    if (g === w) {
+      st.found.push(i);
+      const left = Math.max(0, st.deadline - now()) / (this.cfg.time * 1000);
+      const pts = 5 + Math.round(10 * left) + (st.found.length === 1 ? 3 : 0);
+      this.addPts(i, pts);
+      this.sysChat(`${this.name(i)} a trouvé le mot ! (+${pts})`);
+      if (this.seats.every((s, j) => j === st.drawer || st.found.includes(j) || (s.pid && !(this.players.find(p => p.pid === s.pid) || {}).online))) this.turnEnd();
+      return true;
+    }
+    if (w.length > 3 && lev(g, w) === 1) this.tell(i, { t: 'chat', n: '★', text: `« ${clean(t, 30)} » : tout près !`, mine: 0, ch: 'village' });
+    return false;
+  }
+  act(p, a) {
+    const st = this.st;
+    if (!st || p < 0 || !a) return;
+    if (a.a === 'sync') return this.tell(p, { t: 'pdraw', all: 1, s: st.strokes || [] });
+    if (st.phase === 'choose' && p === st.drawer && a.a === 'pick' && st.choices.includes(a.w)) { this.choose(a.w); return this.after(); }
+    if (st.phase !== 'draw' || p !== st.drawer) return;
+    if (a.a === 'draw' && Array.isArray(a.s)) {
+      const ok = [];
+      for (const s of a.s.slice(0, 20)) {
+        if (!s || !Array.isArray(s.p) || s.p.length > 400) continue;
+        const pts = s.p.map(n => Math.max(0, Math.min(1000, Math.round(+n) || 0)));
+        const c = /^#[0-9a-f]{6}$/i.test(s.c) ? s.c : '#111111', w = [3, 8, 20].includes(+s.w) ? +s.w : 8;
+        ok.push({ id: String(s.id).slice(0, 12), c, w, p: pts });
+      }
+      if (!ok.length || st.strokes.length > 3000) return;
+      for (const k of ok) { const j = st.strokes.findIndex(o => o.id === k.id); if (j >= 0) st.strokes[j] = k; else st.strokes.push(k); }
+      this.toAll({ t: 'pdraw', s: ok });
+      return;
+    }
+    if (a.a === 'clear') { st.strokes = []; this.toAll({ t: 'pdraw', all: 1, s: [] }); }
+  }
+  timeout() {
+    const st = this.st;
+    if (st.phase === 'choose') { this.choose(st.choices[0]); }
+    else if (st.phase === 'draw') this.turnEnd();
+    else if (st.phase === 'show') this.nextTurn();
+  }
+  end() {
+    const st = this.st;
+    const order = this.seats.map((s, i) => i).sort((a, b) => st.pts[b] - st.pts[a]);
+    st.rank = order;
+    order.slice(0, 3).forEach((i, k) => this.addScore(i, 3 - k));
+    this.say(`${this.name(order[0])} gagne avec ${st.pts[order[0]]} points !`);
+    this.finish();
+  }
+  view(seat) {
+    const st = this.st, v = this.baseView(seat);
+    const drawer = seat === st.drawer, done = st.phase === 'show' || st.phase === 'over' || (st.found || []).includes(seat);
+    Object.assign(v, { round: st.k + 1, total: st.total, drawer: st.drawer, turn: st.drawer, pts: st.pts, found: st.found, sn: (st.strokes || []).length, rank: st.rank, cfg: this.cfg });
+    if (st.word) v.word = drawer || done ? st.word : this.mask();
+    if (drawer && st.phase === 'choose') v.choices = st.choices;
+    return v;
+  }
+}
+P.games.dessin = DessinRoom;
 })(typeof module !== 'undefined' && module.exports ? require('./party.js') : window.MajinParty);
 
 // Majin Game : salons et déroulement des parties en ligne (serveur ou navigateur hôte)
@@ -2639,6 +2794,8 @@ function onNet(m) {
     if (V && isP(V.game)) return renderPartyChat();
     if (!chatOpen && !m.mine) unread++;
     renderChat();
+  } else if (m.t === 'pdraw') {
+    if (typeof dessinOnDraw === 'function') dessinOnDraw(m);
   } else if (m.t === 'nogame') {
     mode = null; leaving = true; try { if (ws) ws.close(); sessionStorage.removeItem('majin-current'); } catch (e) {}
     openHome(); homeMsg('Aucune partie avec ce code. Vérifie le code.');
@@ -3479,6 +3636,108 @@ document.addEventListener('keydown', e => {
   const L = e.key.toUpperCase();
   if (/^[A-Z]$/.test(L) && !V.tried.includes(L)) send({ a: 'letter', l: L });
 });
+
+// ---------- Dessine et devine ----------
+Object.assign(VNAME, { dessin: 'Dessine et devine' });
+Object.assign(VDESC, { dessin: 'Chacun son tour, un joueur dessine un mot secret et les autres le devinent dans le chat. Plus tu trouves vite, plus tu marques de points. De 2 à 12 joueurs, en ligne.' });
+let dStrokes = [], dKey = '', dCur = null, dBuf = [], dColor = '#111111', dWidth = 8, dTimer = null;
+const DCOLORS = ['#111111', '#ffffff', '#d7263d', '#f2a93b', '#f2d14e', '#2f9e6a', '#2e6fd0', '#7a3bd0', '#8b5a2b', '#ff7aa2'];
+function dCtx() { const c = document.getElementById('dcanvas'); return c ? c.getContext('2d') : null; }
+function dPaint(s) {
+  const x = dCtx(); if (!x || !s.p.length) return;
+  x.strokeStyle = s.c; x.fillStyle = s.c; x.lineWidth = s.w; x.lineCap = 'round'; x.lineJoin = 'round';
+  x.beginPath(); x.moveTo(s.p[0], s.p[1] * 0.75);
+  if (s.p.length === 2) { x.arc(s.p[0], s.p[1] * 0.75, s.w / 2, 0, 7); x.fill(); return; }
+  for (let i = 2; i < s.p.length; i += 2) x.lineTo(s.p[i], s.p[i + 1] * 0.75);
+  x.stroke();
+}
+function dRedraw() { const x = dCtx(); if (!x) return; x.fillStyle = '#ffffff'; x.fillRect(0, 0, 1000, 750); dStrokes.forEach(dPaint); }
+function dessinOnDraw(m) {
+  if (m.all) { dStrokes = m.s.slice(); dRedraw(); return; }
+  // Le dessinateur a déjà ses propres traits
+  m.s.forEach(s => {
+    const o = dStrokes.find(x => x.id === s.id);
+    if (!o) { dStrokes.push(s); dPaint(s); }
+    else if (o !== dCur && s.p.length > o.p.length) { o.p = s.p; dPaint(o); }
+  });
+}
+function dFlush() {
+  if (!dBuf.length) return;
+  send({ a: 'draw', s: dBuf.splice(0) });
+}
+PARTY_UI.dessin = {
+  cfgHTML: () => `<div class="grid2"><div class="row"><label for="l-drounds">Tours (chacun dessine)</label><select id="l-drounds"><option value="1">1 fois</option><option value="2">2 fois</option><option value="3">3 fois</option></select></div>
+    <div class="row"><label for="l-dtime">Temps pour dessiner</label><select id="l-dtime"><option value="60">60 s</option><option value="80">80 s</option><option value="100">100 s</option></select></div></div>`,
+  fillCfg: c => { $('#l-drounds').value = c.rounds || 2; $('#l-dtime').value = c.time || 80; },
+  readCfg: () => ({ rounds: +$('#l-drounds').value, time: +$('#l-dtime').value }),
+  cfgText: c => `Chacun dessine ${c.rounds} fois, ${c.time} s par dessin.`,
+  rules: `<p>À chaque tour, un joueur choisit un mot parmi trois et le <b>dessine</b>. Les autres tapent leurs propositions dans le <b>chat</b>.</p>
+    <ul><li>Bonne réponse : de 5 à 18 points, selon ta rapidité (+3 au premier qui trouve).</li><li>Le dessinateur gagne 3 points par joueur qui trouve (10 au maximum).</li>
+    <li>Des lettres du mot apparaissent au fil du temps pour aider.</li><li>Pas le droit d’écrire le mot ni des lettres sur le dessin !</li><li>« Tout près ! » : il ne te manque qu’une lettre.</li></ul>`,
+  chatHint: v => v.ph === 'draw' && v.drawer !== me && !v.found.includes(me) ? 'Tape ta proposition ici…' : 'Écris un message…',
+  title: v => {
+    if (v.ph === 'over') { const w = v.rank[0]; return ['Fin de la partie !', `${v.pl[w].n} gagne avec ${v.pts[w]} points`]; }
+    const d = v.pl[v.drawer].n;
+    if (v.ph === 'choose') return [`Dessin ${v.round} / ${v.total}`, v.drawer === me ? 'Choisis le mot que tu vas dessiner.' : `${d} choisit son mot…`];
+    if (v.ph === 'show') return [`Dessin ${v.round} / ${v.total}`, `C’était « ${v.word} »`];
+    return [`Dessin ${v.round} / ${v.total}`, v.drawer === me ? 'À toi de dessiner !' : v.found.includes(me) ? 'Trouvé ! Attends les autres.' : `${d} dessine : devine dans le chat !`];
+  },
+  keepMain: v => v.ph !== 'over' && !!document.getElementById('dcanvas') && dKey === v.round + '|' + v.drawer && document.getElementById('dcanvas').dataset.ph === (v.drawer === me && v.ph === 'draw' ? 'd' : 'g'),
+  main: v => {
+    if (v.ph === 'over') return `<ol class="qrank">${v.rank.map((i, k) => `<li class="${i === me ? 'mine' : ''}"><b>${k + 1}</b><span>${esc(v.pl[i].n)}</span><em>${v.pts[i]} pts</em></li>`).join('')}</ol>`;
+    const key = v.round + '|' + v.drawer;
+    dKey = key;
+    const drawing = v.drawer === me && v.ph === 'draw';
+    const tools = drawing ? `<div class="dtools">${DCOLORS.map(c => `<button class="dcol ${c === dColor ? 'on' : ''}" data-dc="${c}" style="background:${c}" aria-label="Couleur"></button>`).join('')}
+      ${[3, 8, 20].map(w => `<button class="dsz ${w === dWidth ? 'on' : ''}" data-dw="${w}" aria-label="Épaisseur ${w}"><i style="width:${w}px;height:${w}px"></i></button>`).join('')}
+      <button class="tb dclear" id="dclear">Effacer</button></div>` : '';
+    return `<div id="dtop"></div><div class="dwrap"><canvas id="dcanvas" data-ph="${drawing ? 'd' : 'g'}" width="1000" height="750" ${drawing ? 'class="can"' : ''}></canvas><div id="dover"></div></div>${tools}`;
+  },
+  after: v => {
+    if (v.ph === 'over') return;
+    // Le bandeau du haut : mot (ou indices), joueurs
+    const chips = v.pl.map((q, i) => `<span class="pchip ${v.drawer === i ? 'on' : ''} ${i === me ? 'mine' : ''}">${v.drawer === i ? '✎ ' : v.found.includes(i) ? '✓ ' : ''}${esc(q.n)} <b>${v.pts[i]}</b></span>`).join('');
+    const word = v.word ? `<div class="dword">${v.word.split('').map(c => c === '_' ? '<span class="pl blank"></span>' : c === ' ' ? '<span class="pl sep">&nbsp;</span>' : `<span class="pl">${esc(c.toUpperCase())}</span>`).join('')}</div>` : '';
+    $('#dtop').innerHTML = `<div class="pchips">${chips}</div>${word}`;
+    const over = $('#dover');
+    if (v.ph === 'choose') over.innerHTML = v.choices ? `<div class="dchoose"><p>Choisis ton mot :</p>${v.choices.map(w => `<button class="go" data-dpick="${esc(w)}">${esc(w)}</button>`).join('')}</div>` : `<div class="dchoose"><p>${esc(v.pl[v.drawer].n)} choisit un mot…</p></div>`;
+    else if (v.ph === 'show') over.innerHTML = `<div class="dchoose"><p>Le mot était</p><b>${esc(v.word)}</b></div>`;
+    else over.innerHTML = '';
+    if (!dStrokes.length && v.sn > 0) send({ a: 'sync' }); else dRedraw();
+    const c = document.getElementById('dcanvas');
+    if (c && !c.dataset.bound && v.drawer === me && v.ph === 'draw') {
+      c.dataset.bound = 1;
+      const pos = e => { const r = c.getBoundingClientRect(); return [Math.round((e.clientX - r.left) / r.width * 1000), Math.round((e.clientY - r.top) / r.height * 1000)]; };
+      c.addEventListener('pointerdown', e => {
+        if (!V || V.ph !== 'draw' || V.drawer !== me) return;
+        e.preventDefault(); c.setPointerCapture(e.pointerId);
+        dCur = { id: Math.random().toString(36).slice(2, 10), c: dColor, w: dWidth, p: pos(e) };
+        dStrokes.push(dCur); dPaint(dCur);
+        clearInterval(dTimer); dTimer = setInterval(() => { if (dCur && dCur.p.length > 2) { dBuf.push({ ...dCur, p: dCur.p.slice() }); dFlush(); } }, 150);
+      });
+      c.addEventListener('pointermove', e => {
+        if (!dCur) return;
+        const [x, y] = pos(e), n = dCur.p.length;
+        if (Math.abs(x - dCur.p[n - 2]) + Math.abs(y - dCur.p[n - 1]) < 4) return;
+        if (dCur.p.length >= 398) { // trait trop long : on le coupe
+          dBuf.push({ ...dCur, p: dCur.p.slice() }); dFlush();
+          dCur = { id: Math.random().toString(36).slice(2, 10), c: dCur.c, w: dCur.w, p: dCur.p.slice(-2) }; dStrokes.push(dCur);
+        }
+        dCur.p.push(x, y); dRedrawLast();
+      });
+      const up = () => { if (!dCur) return; clearInterval(dTimer); dBuf.push({ ...dCur, p: dCur.p.slice() }); dFlush(); dCur = null; };
+      c.addEventListener('pointerup', up); c.addEventListener('pointercancel', up); c.addEventListener('pointerleave', up);
+    }
+  },
+  click: t => {
+    if (t.dataset.dpick) return send({ a: 'pick', w: t.dataset.dpick });
+    if (t.dataset.dc) { dColor = t.dataset.dc; document.querySelectorAll('.dcol').forEach(b => b.classList.toggle('on', b === t)); return; }
+    if (t.dataset.dw) { dWidth = +t.dataset.dw; document.querySelectorAll('.dsz').forEach(b => b.classList.toggle('on', b === t)); return; }
+    if (t.id === 'dclear') { dStrokes = []; dRedraw(); send({ a: 'clear' }); }
+  },
+};
+// Pendant le tracé, on redessine seulement le dernier morceau
+function dRedrawLast() { const s = dCur, x = dCtx(); if (!x || !s) return; const n = s.p.length; x.strokeStyle = s.c; x.lineWidth = s.w; x.lineCap = 'round'; x.beginPath(); x.moveTo(s.p[n - 4], s.p[n - 3] * 0.75); x.lineTo(s.p[n - 2], s.p[n - 1] * 0.75); x.stroke(); }
 
 
 // Reprise d'une partie solo après rechargement

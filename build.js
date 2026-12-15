@@ -5,7 +5,7 @@ const fs = require('fs');
 const path = require('path');
 const R = f => fs.readFileSync(path.join(__dirname, f), 'utf8');
 const page = R('page.html');
-const engine = R('engine.js'), PARTY = ['intrus', 'quiz', 'pendu'];
+const engine = R('engine.js'), PARTY = ['intrus', 'quiz', 'pendu', 'dessin'];
 const room = [R('moon.js'), R('party.js'), ...PARTY.map(g => (g === 'quiz' ? R('quiz-data.js') + '\n' : '') + R(g + '.js')), R('room.js')].join('\n'), client = R('client.js').replace('/*MOONUI*/', () => [R('moon-ui.js'), R('party-ui.js'), ...PARTY.map(g => R(g + '-ui.js'))].join('\n'));
 
 function make(target) {

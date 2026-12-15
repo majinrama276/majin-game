@@ -85,6 +85,8 @@ class PartyRoom {
     if (this.st && this.st.phase !== 'over' && i >= 0 && this.onChat(i, t, pl)) return this.after();
     for (const p of this.players) if (p.online) send(p.ws, { t: 'chat', n: pl.name, text: t, mine: p === pl ? 1 : 0, ch: 'village' });
   }
+  tell(i, m) { const s = this.seats[i], pl = s && this.players.find(p => p.pid === s.pid); if (pl && pl.online) send(pl.ws, m); }
+  toAll(m) { for (const p of this.players) if (p.online) send(p.ws, m); }
   sysChat(text) { for (const p of this.players) if (p.online) send(p.ws, { t: 'chat', n: '★', text, mine: 0, ch: 'village' }); }
   leave(pl, forGood) {
     pl.online = false; pl.goneAt = now(); pl.ws = null;

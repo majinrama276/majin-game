@@ -417,6 +417,8 @@ function onNet(m) {
     if (V && isP(V.game)) return renderPartyChat();
     if (!chatOpen && !m.mine) unread++;
     renderChat();
+  } else if (m.t === 'pdraw') {
+    if (typeof dessinOnDraw === 'function') dessinOnDraw(m);
   } else if (m.t === 'nogame') {
     mode = null; leaving = true; try { if (ws) ws.close(); sessionStorage.removeItem('majin-current'); } catch (e) {}
     openHome(); homeMsg('Aucune partie avec ce code. Vérifie le code.');
