@@ -313,6 +313,19 @@ body.moon h1 small{color:#cfd8ff}
 .qrank b{width:30px;height:30px;border-radius:50%;background:#3b4fa0;display:grid;place-items:center}
 .qrank em{font-style:normal;font-weight:900;color:#ffd25a}
 @media (max-width:520px){.qopts{grid-template-columns:1fr}}
+
+.pchips{display:flex;flex-wrap:wrap;gap:6px}
+.pchip{background:#ffffff14;color:#eef1ff;border-radius:999px;padding:6px 12px;font-weight:700;border:2px solid transparent}
+.pchip b{color:#ffd25a;margin-left:4px}.pchip.on{border-color:#ffd25a;background:#ffd25a22}.pchip.mine{text-decoration:underline}
+.pbox{display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:center;background:#0d1330cc;border:1px solid #cfd8ff30;border-radius:18px;padding:14px}
+.pendu{width:clamp(110px,22vw,170px);height:auto}
+.pword{display:flex;flex-wrap:wrap;gap:6px}
+.pl{display:grid;place-items:center;width:clamp(24px,5vw,38px);height:clamp(34px,7vw,48px);border-bottom:4px solid #f3e9c6;color:#fff6d8;font:400 clamp(20px,4.2vw,30px)/1 'Alfa Slab One',Georgia,serif}
+.pl.miss{color:#ff8a9a}.pl.sep{border:0;width:auto}
+.kb{display:grid;grid-template-columns:repeat(10,1fr);gap:6px}
+.key{min-height:44px;border-radius:10px;border:0;background:#f3e9c6;color:#0b1430;font-weight:900;font-size:18px}
+.key:disabled{opacity:.35;cursor:default}.key.ok{background:#2f9e6a;color:#fff;opacity:.8}.key.ko{background:#5a2a40;color:#fff}
+@media (max-width:520px){.kb{gap:4px}.key{font-size:15px;min-height:40px}.pbox{grid-template-columns:1fr;justify-items:center}}
 </style>
 </head>
 <body>
@@ -400,6 +413,7 @@ body.moon h1 small{color:#cfd8ff}
   <h3 class="sect">Jeux de soirée</h3>
   <div class="modes" id="partytiles">
     <button class="mode pa" data-game="quiz"><b>Quiz culture G</b><span>10 questions, sur 100 points. Seul ou à plusieurs.</span></button>
+    <button class="mode pa" data-game="pendu"><b>Pendu</b><span>Lettres, mots entiers et points. Seul ou à plusieurs.</span></button>
     <button class="mode pa" data-game="intrus"><b>L’Intrus</b><span>Mot secret, imposteurs et fantôme. 3 à 12 joueurs.</span></button>
   </div>
   <p class="note">D’autres jeux arriveront bientôt.</p>

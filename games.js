@@ -3,4 +3,6 @@ const P = require('./party.js');
 require('./intrus.js');
 require('./quiz-data.js');
 require('./quiz.js');
+
+require('./pendu.js');
 module.exports = P;

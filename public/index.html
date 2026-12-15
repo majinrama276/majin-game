@@ -313,6 +313,19 @@ body.moon h1 small{color:#cfd8ff}
 .qrank b{width:30px;height:30px;border-radius:50%;background:#3b4fa0;display:grid;place-items:center}
 .qrank em{font-style:normal;font-weight:900;color:#ffd25a}
 @media (max-width:520px){.qopts{grid-template-columns:1fr}}
+
+.pchips{display:flex;flex-wrap:wrap;gap:6px}
+.pchip{background:#ffffff14;color:#eef1ff;border-radius:999px;padding:6px 12px;font-weight:700;border:2px solid transparent}
+.pchip b{color:#ffd25a;margin-left:4px}.pchip.on{border-color:#ffd25a;background:#ffd25a22}.pchip.mine{text-decoration:underline}
+.pbox{display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:center;background:#0d1330cc;border:1px solid #cfd8ff30;border-radius:18px;padding:14px}
+.pendu{width:clamp(110px,22vw,170px);height:auto}
+.pword{display:flex;flex-wrap:wrap;gap:6px}
+.pl{display:grid;place-items:center;width:clamp(24px,5vw,38px);height:clamp(34px,7vw,48px);border-bottom:4px solid #f3e9c6;color:#fff6d8;font:400 clamp(20px,4.2vw,30px)/1 'Alfa Slab One',Georgia,serif}
+.pl.miss{color:#ff8a9a}.pl.sep{border:0;width:auto}
+.kb{display:grid;grid-template-columns:repeat(10,1fr);gap:6px}
+.key{min-height:44px;border-radius:10px;border:0;background:#f3e9c6;color:#0b1430;font-weight:900;font-size:18px}
+.key:disabled{opacity:.35;cursor:default}.key.ok{background:#2f9e6a;color:#fff;opacity:.8}.key.ko{background:#5a2a40;color:#fff}
+@media (max-width:520px){.kb{gap:4px}.key{font-size:15px;min-height:40px}.pbox{grid-template-columns:1fr;justify-items:center}}
 </style>
 </head>
 <body>
@@ -400,6 +413,7 @@ body.moon h1 small{color:#cfd8ff}
   <h3 class="sect">Jeux de soirée</h3>
   <div class="modes" id="partytiles">
     <button class="mode pa" data-game="quiz"><b>Quiz culture G</b><span>10 questions, sur 100 points. Seul ou à plusieurs.</span></button>
+    <button class="mode pa" data-game="pendu"><b>Pendu</b><span>Lettres, mots entiers et points. Seul ou à plusieurs.</span></button>
     <button class="mode pa" data-game="intrus"><b>L’Intrus</b><span>Mot secret, imposteurs et fantôme. 3 à 12 joueurs.</span></button>
   </div>
   <p class="note">D’autres jeux arriveront bientôt.</p>
@@ -1830,6 +1844,118 @@ class QuizRoom extends P.PartyRoom {
   }
 }
 P.games.quiz = QuizRoom;
+})(typeof module !== 'undefined' && module.exports ? require('./party.js') : window.MajinParty);
+
+// Majin Game · Pendu à points : chacun son tour propose une lettre, ou le mot entier.
+(function (P) {
+const { now, clean, shuffle, norm } = P.util;
+const W = {
+  animaux: 'ELEPHANT GIRAFE CROCODILE KANGOUROU HIPPOPOTAME RHINOCEROS PAPILLON ESCARGOT TORTUE DAUPHIN BALEINE REQUIN PIEUVRE MEDUSE PINGOUIN AUTRUCHE PERROQUET HIBOU CHOUETTE AIGLE ECUREUIL HERISSON LAPIN CHAMEAU DROMADAIRE GORILLE CHIMPANZE PANTHERE LEOPARD GUEPARD JAGUAR ZEBRE ANTILOPE GAZELLE SERPENT LEZARD CAMELEON GRENOUILLE COCCINELLE ABEILLE FOURMI SAUTERELLE ARAIGNEE SCORPION FLAMANT CYGNE CANARD POUSSIN MOUTON COCHON',
+  pays: 'FRANCE MAROC ALGERIE TUNISIE SENEGAL ESPAGNE PORTUGAL ITALIE ALLEMAGNE BELGIQUE SUISSE ANGLETERRE IRLANDE ECOSSE GRECE TURQUIE EGYPTE BRESIL ARGENTINE MEXIQUE CANADA JAPON CHINE INDE RUSSIE AUSTRALIE NORVEGE SUEDE FINLANDE DANEMARK POLOGNE CROATIE CAMEROUN NIGERIA KENYA MADAGASCAR COLOMBIE PEROU CHILI VENEZUELA INDONESIE THAILANDE VIETNAM',
+  metiers: 'BOULANGER BOUCHER POMPIER POLICIER MEDECIN INFIRMIER DENTISTE PHARMACIEN ARCHITECTE INGENIEUR ELECTRICIEN PLOMBIER MENUISIER CHARPENTIER JARDINIER AGRICULTEUR PECHEUR CUISINIER SERVEUR COIFFEUR ESTHETICIENNE PROFESSEUR JOURNALISTE PHOTOGRAPHE ASTRONAUTE PILOTE MECANICIEN AVOCAT JUGE VETERINAIRE CHAUFFEUR FACTEUR LIBRAIRE MUSICIEN CHANTEUR DANSEUR ACTEUR PEINTRE SCULPTEUR DEVELOPPEUR',
+  objets: 'PARAPLUIE ORDINATEUR TELEPHONE TELEVISION REFRIGERATEUR ASPIRATEUR CASSEROLE FOURCHETTE CUILLERE ASSIETTE BOUTEILLE LUNETTES MONTRE BRACELET COLLIER PORTEFEUILLE CARTABLE TROUSSE CRAYON GOMME REGLE CISEAUX AGRAFEUSE CALCULATRICE LAMPADAIRE COUSSIN COUVERTURE OREILLER MIROIR PEIGNE BROSSE SAVON SERVIETTE BALAI ESCABEAU TOURNEVIS MARTEAU PERCEUSE ECHELLE VALISE',
+  cuisine: 'CROISSANT BAGUETTE FROMAGE CHOCOLAT CONFITURE SPAGHETTI LASAGNES RATATOUILLE COUSCOUS TAJINE PAELLA SUSHI HAMBURGER SANDWICH OMELETTE CREPE GAUFRE MADELEINE MACARON ECLAIR CROQUEMONSIEUR QUICHE TARTIFLETTE FONDUE RACLETTE BROCHETTE KEBAB TACOS PIZZA ANANAS FRAMBOISE MYRTILLE PASTEQUE MELON CLEMENTINE CAROTTE COURGETTE AUBERGINE POIVRON CHAMPIGNON CITROUILLE',
+  sport: 'FOOTBALL BASKETBALL HANDBALL VOLLEYBALL RUGBY TENNIS BADMINTON NATATION PLONGEE ESCALADE ATHLETISME MARATHON CYCLISME BOXE KARATE JUDO TAEKWONDO ESCRIME EQUITATION GYMNASTIQUE PATINAGE SKATEBOARD SNOWBOARD SURF AVIRON CANOE GOLF BOWLING BILLARD PETANQUE ARBITRE GARDIEN ATTAQUANT DEFENSEUR STADE MEDAILLE CHAMPION TROPHEE PENALTY CORNER',
+};
+const CATS = { tout: 'Tout', animaux: 'Animaux', pays: 'Pays', metiers: 'Métiers', objets: 'Objets', cuisine: 'Cuisine', sport: 'Sport' };
+const LIST = {}; for (const k of Object.keys(W)) LIST[k] = W[k].split(' ');
+const MAXERR = 8;
+
+class PenduRoom extends P.PartyRoom {
+  constructor(code) { super(code, 'pendu'); this.used = new Set(); }
+  get min() { return 1; }
+  get max() { return 10; }
+  get minMsg() { return 'Il faut au moins 1 joueur.'; }
+  cleanCfg(c) { return { rounds: [3, 5, 8].includes(+c.rounds) ? +c.rounds : 5, cat: CATS[c.cat] ? c.cat : 'tout', time: [15, 20, 30].includes(+c.time) ? +c.time : 20 }; }
+  begin() {
+    const st = this.st;
+    st.round = 0; st.pts = this.seats.map(() => 0); st.first = Math.floor(Math.random() * this.seats.length);
+    this.say(`Pendu en ${this.cfg.rounds} mots. Lettre trouvée : +10 par lettre. Erreur : −5. Mot entier : +30, plus 10 par lettre cachée.`);
+    this.newWord();
+  }
+  pickWord() {
+    const cats = this.cfg.cat === 'tout' ? Object.keys(LIST) : [this.cfg.cat];
+    let pool = []; cats.forEach(c => LIST[c].forEach(w => pool.push([c, w])));
+    let fresh = pool.filter(([, w]) => !this.used.has(w));
+    if (!fresh.length) { this.used.clear(); fresh = pool; }
+    const p = fresh[Math.floor(Math.random() * fresh.length)];
+    this.used.add(p[1]);
+    return p;
+  }
+  newWord() {
+    const st = this.st;
+    st.round++;
+    if (st.round > this.cfg.rounds) return this.end();
+    const [c, w] = this.pickWord();
+    Object.assign(st, { cat: c, word: w, found: new Set(), tried: [], err: 0, phase: 'play', turn: (st.first + st.round - 1) % this.seats.length, solved: null });
+    st.deadline = now() + this.cfg.time * 1000;
+    this.say(`Mot ${st.round} / ${this.cfg.rounds} : ${CATS[c]}, ${w.length} lettres.`);
+  }
+  mask() { const st = this.st; return st.word.split('').map(ch => /[A-Z]/.test(ch) && !st.found.has(ch) ? '_' : ch).join(''); }
+  hidden() { return this.mask().split('').filter(c => c === '_').length; }
+  nextTurn() { const st = this.st; st.turn = (st.turn + 1) % this.seats.length; st.deadline = now() + this.cfg.time * 1000; }
+  wordEnd(solvedBy) {
+    const st = this.st;
+    st.solved = solvedBy; st.phase = 'show'; st.deadline = now() + 4500;
+    if (solvedBy == null) this.say(`Pendu ! Le mot était ${st.word}.`);
+  }
+  act(p, a) {
+    const st = this.st;
+    if (!st || st.phase !== 'play' || p !== st.turn || !a) return;
+    if (a.a === 'letter') {
+      const L = norm(a.l).toUpperCase().slice(0, 1);
+      if (!/^[A-Z]$/.test(L) || st.tried.includes(L)) return;
+      st.tried.push(L);
+      const n = st.word.split('').filter(c => c === L).length;
+      if (n) {
+        st.found.add(L); st.pts[p] += 10 * n;
+        this.say(`${this.name(p)} : ${L} (+${10 * n})`);
+        if (this.hidden() === 0) { st.pts[p] += 20; this.say(`${this.name(p)} complète le mot ${st.word} ! (+20)`); return void (this.wordEnd(p), this.after()); }
+        st.deadline = now() + this.cfg.time * 1000; // il rejoue
+      } else {
+        st.err++; st.pts[p] = Math.max(0, st.pts[p] - 5);
+        this.say(`${this.name(p)} : pas de ${L} (−5)`);
+        if (st.err >= MAXERR) return void (this.wordEnd(null), this.after());
+        this.nextTurn();
+      }
+    } else if (a.a === 'word') {
+      const g = norm(a.w).toUpperCase();
+      if (!g) return;
+      if (g === norm(st.word).toUpperCase()) {
+        const bonus = 30 + 10 * this.hidden();
+        st.pts[p] += bonus; st.word.split('').forEach(c => st.found.add(c));
+        this.say(`${this.name(p)} trouve le mot ${st.word} ! (+${bonus})`);
+        return void (this.wordEnd(p), this.after());
+      }
+      st.err = Math.min(MAXERR, st.err + 1); st.pts[p] = Math.max(0, st.pts[p] - 20);
+      this.say(`${this.name(p)} propose « ${clean(a.w, 30)} »… raté (−20)`);
+      if (st.err >= MAXERR) return void (this.wordEnd(null), this.after());
+      this.nextTurn();
+    } else return;
+    this.after();
+  }
+  timeout() {
+    const st = this.st;
+    if (st.phase === 'play') { this.say(`${this.name(st.turn)} passe son tour.`); this.nextTurn(); }
+    else if (st.phase === 'show') this.newWord();
+  }
+  end() {
+    const st = this.st;
+    const order = this.seats.map((s, i) => i).sort((a, b) => st.pts[b] - st.pts[a]);
+    st.rank = order;
+    if (this.seats.length > 1) order.slice(0, 3).forEach((i, k) => this.addScore(i, 3 - k));
+    this.say(this.seats.length > 1 ? `${this.name(order[0])} gagne avec ${st.pts[order[0]]} points !` : `Score final : ${st.pts[0]} points.`);
+    this.finish();
+  }
+  view(seat) {
+    const st = this.st, v = this.baseView(seat);
+    Object.assign(v, { round: st.round, rounds: this.cfg.rounds, cat: CATS[st.cat], mask: st.phase === 'play' ? this.mask() : st.word, tried: st.tried, err: st.err, maxErr: MAXERR, turn: st.phase === 'play' ? st.turn : -1, pts: st.pts, solved: st.solved, rank: st.rank, cfg: this.cfg });
+    v.found = [...(st.found || [])];
+    return v;
+  }
+}
+P.games.pendu = PenduRoom;
+P.PENDU_CATS = CATS;
 })(typeof module !== 'undefined' && module.exports ? require('./party.js') : window.MajinParty);
 
 // Majin Game : salons et déroulement des parties en ligne (serveur ou navigateur hôte)
@@ -3300,6 +3426,57 @@ PARTY_UI.quiz = {
   tick: (v, l) => { const b = document.getElementById('qbar'); if (b) b.style.width = v.ph === 'q' && l != null ? Math.min(100, l / ((v.cfg.time || 15) * 10)) + '%' : '0%'; },
   click: t => { if (t.dataset.qk != null && !t.disabled) { send({ a: 'ans', k: +t.dataset.qk }); document.querySelectorAll('.qopt').forEach(b => { b.disabled = true; }); t.classList.add('pick'); } },
 };
+
+// ---------- Pendu ----------
+Object.assign(VNAME, { pendu: 'Pendu' });
+Object.assign(VDESC, { pendu: 'Chacun son tour, propose une lettre ou tente le mot entier. Chaque lettre trouvée rapporte des points, chaque erreur fait avancer le pendu. Seul ou jusqu’à 10 en ligne.' });
+const PCATS = { tout: 'Tout', animaux: 'Animaux', pays: 'Pays', metiers: 'Métiers', objets: 'Objets', cuisine: 'Cuisine', sport: 'Sport' };
+function penduSVG(err) {
+  const parts = [
+    '<path d="M20 190 H120" />', '<path d="M50 190 V20" />', '<path d="M50 20 H130" />', '<path d="M130 20 V45" />',
+    '<circle cx="130" cy="62" r="17" />', '<path d="M130 79 V130" />', '<path d="M130 92 L108 115 M130 92 L152 115" />', '<path d="M130 130 L112 165 M130 130 L148 165" />',
+  ];
+  return `<svg class="pendu" viewBox="0 0 180 200" aria-label="Pendu : ${err} erreurs sur 8"><path d="M140 200 Q160 150 180 200 Z M0 200 Q15 160 30 200 Z" fill="#0f2a22"/><g fill="none" stroke="#f3e9c6" stroke-width="6" stroke-linecap="round">${parts.slice(0, err).join('')}</g>${err >= 8 ? '<path d="M122 58 l6 6 m0 -6 l-6 6 M132 58 l6 6 m0 -6 l-6 6" stroke="#ff4d5e" stroke-width="3"/>' : ''}</svg>`;
+}
+PARTY_UI.pendu = {
+  solo: true,
+  cfgHTML: () => `<div class="grid2"><div class="row"><label for="l-prounds">Nombre de mots</label><select id="l-prounds"><option value="3">3</option><option value="5">5</option><option value="8">8</option></select></div>
+    <div class="row"><label for="l-pcat">Thème</label><select id="l-pcat">${Object.entries(PCATS).map(([k, n]) => `<option value="${k}">${n}</option>`).join('')}</select></div>
+    <div class="row"><label for="l-ptime">Temps par tour</label><select id="l-ptime"><option value="15">15 s</option><option value="20">20 s</option><option value="30">30 s</option></select></div></div>`,
+  fillCfg: c => { $('#l-prounds').value = c.rounds || 5; $('#l-pcat').value = c.cat || 'tout'; $('#l-ptime').value = c.time || 20; },
+  readCfg: () => ({ rounds: +$('#l-prounds').value, cat: $('#l-pcat').value, time: +$('#l-ptime').value }),
+  cfgText: c => `${c.rounds} mots, thème : ${PCATS[c.cat] || 'Tout'}.`,
+  rules: `<p>Un mot est caché. Chacun son tour, propose une lettre ou tente le mot entier.</p>
+    <ul><li>Lettre présente : <b>+10 points par lettre</b> dans le mot, et tu rejoues.</li><li>Lettre absente : <b>−5 points</b>, le pendu avance et c’est au suivant.</li>
+    <li>Tu complètes le mot avec une lettre : <b>+20</b> de bonus.</li><li>Tu donnes le mot entier : <b>+30, plus 10 par lettre encore cachée</b>. Faux : −20 et le pendu avance.</li>
+    <li>8 erreurs et le pendu est complet : personne ne gagne de bonus pour ce mot.</li></ul>`,
+  title: v => {
+    if (v.ph === 'over') { const w = v.rank[0]; return ['Fin de la partie !', v.pl.length > 1 ? `${v.pl[w].n} gagne avec ${v.pts[w]} points` : `Ton score : ${v.pts[0]} points`]; }
+    if (v.ph === 'show') return [`Mot ${v.round} / ${v.rounds}`, v.solved != null ? `${v.pl[v.solved].n} a trouvé !` : 'Pendu !'];
+    return [`Mot ${v.round} / ${v.rounds} · ${v.cat}`, v.turn === me ? 'À toi : choisis une lettre.' : `Au tour de ${v.pl[v.turn].n}…`];
+  },
+  main: v => {
+    if (v.ph === 'over') return `<ol class="qrank">${v.rank.map((i, k) => `<li class="${i === me ? 'mine' : ''}"><b>${k + 1}</b><span>${esc(v.pl[i].n)}</span><em>${v.pts[i]} pts</em></li>`).join('')}</ol>`;
+    const my = v.turn === me && v.ph === 'play';
+    const word = v.mask.split('').map(c => c === '_' ? '<span class="pl blank"></span>' : /[A-Z]/.test(c) ? `<span class="pl ${v.found.includes(c) ? '' : 'miss'}">${c}</span>` : `<span class="pl sep">${esc(c)}</span>`).join('');
+    const kb = 'AZERTYUIOPQSDFGHJKLMWXCVBN'.split('').map(L => {
+      const t = v.tried.includes(L), ok = t && v.found.includes(L);
+      return `<button class="key ${t ? (ok ? 'ok' : 'ko') : ''}" data-pk="${L}" ${!my || t ? 'disabled' : ''}>${L}</button>`;
+    }).join('');
+    const players = v.pl.map((q, i) => `<span class="pchip ${v.turn === i ? 'on' : ''} ${i === me ? 'mine' : ''}">${esc(q.n)} <b>${v.pts[i]}</b></span>`).join('');
+    return `<div class="pchips">${players}</div><div class="pbox">${penduSVG(v.err)}<div><div class="pword">${word}</div><p class="mhint">${v.err} / ${v.maxErr} erreurs</p></div></div>
+      <div class="kb">${kb}</div>${my ? `<form id="pwordform" class="inrow"><input id="pwordin" maxlength="30" autocomplete="off" placeholder="Je tente le mot entier…" aria-label="Le mot entier"><button class="go">Tenter</button></form>` : ''}`;
+  },
+  click: t => { if (t.dataset.pk && !t.disabled) { t.disabled = true; send({ a: 'letter', l: t.dataset.pk }); } },
+  submit: f => { if (f.id === 'pwordform') { const w = clean($('#pwordin').value.trim(), 30); if (w) send({ a: 'word', w }); } },
+};
+// Clavier physique : taper une lettre quand c'est son tour
+document.addEventListener('keydown', e => {
+  if (!V || V.game !== 'pendu' || V.ph !== 'play' || V.turn !== me || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (document.activeElement && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) return;
+  const L = e.key.toUpperCase();
+  if (/^[A-Z]$/.test(L) && !V.tried.includes(L)) send({ a: 'letter', l: L });
+});
 
 
 // Reprise d'une partie solo après rechargement
