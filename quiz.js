@@ -45,7 +45,10 @@ class QuizRoom extends P.PartyRoom {
   pool(kind, n) {
     const cat = this.cfg.cat, src = kind === 'qcm' ? P.QUIZ : kind === 'photo' ? P.QUIZ_PHOTO : P.QUIZ_TXT;
     const lv = (P.QUIZ_LV && P.QUIZ_LV[kind]) || [], want = this.cfg.lvl;
-    const all = src.map((q, i) => i).filter(i => cat === 'all' || src[i][0] === cat);
+    const qText = q => kind === 'photo' ? q[2] : q[1];
+    // « Football uniquement » reprend aussi les photos et questions de sport qui parlent de foot
+    const fits = q => cat === 'all' || q[0] === cat || (cat === 'foot' && q[0] === 'sport' && /foot|ballon d’or|coupe du monde/i.test(qText(q)));
+    const all = src.map((q, i) => i).filter(i => fits(src[i]));
     // Niveau choisi d'abord ; s'il manque des questions, on complète avec le niveau le plus proche
     const near = want === 'mix' ? [null] : want === '1' ? ['1', '2', '3'] : want === '3' ? ['3', '2', '1'] : ['2', '1', '3'];
     const picked = [];

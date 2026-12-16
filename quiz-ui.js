@@ -2,7 +2,7 @@
 Object.assign(VNAME, { quiz: 'Quiz culture G' });
 Object.assign(VDESC, { quiz: '10 questions de culture générale : choix multiple, images à deviner et réponses à écrire. Plus tu réponds vite, plus tu gagnes ; une erreur coûte 5 points. Seul ou jusqu’à 12 en ligne.' });
 const QFMT = { mix: 'Mélange', qcm: 'Choix multiple', photo: 'Photos', txt: 'Réponse écrite' };
-const QCATS = { all: 'Tout', geo: 'Géographie', hist: 'Histoire', sci: 'Sciences', sport: 'Sport', cine: 'Cinéma, séries, jeux', art: 'Arts et musique', nat: 'Nature et animaux', div: 'Divers' };
+const QCATS = { all: 'Tout', geo: 'Géographie', hist: 'Histoire', sci: 'Sciences', sport: 'Sport', cine: 'Cinéma, séries, jeux', art: 'Arts et musique', nat: 'Nature et animaux', div: 'Divers', foot: 'Football uniquement', poke: 'Pokémon uniquement', manga: 'Mangas et animés' };
 PARTY_UI.quiz = {
   solo: true,
   cfgHTML: () => `<div class="grid2">${roundsField('l-qnq', 'Nombre de questions', [5, 10, 15, 20], 30)}<div class="row"><label for="l-qtime">Temps par question</label><select id="l-qtime"><option value="10">10 s</option><option value="15">15 s</option><option value="20">20 s</option></select></div>
