@@ -6,7 +6,7 @@ const path = require('path');
 const R = f => fs.readFileSync(path.join(__dirname, f), 'utf8');
 const LOGO = R('art/logo.svg').trim(), AMB = R('art/ambiance.svg').trim();
 const page = R('page.html').replace(/<!--LOGO-->/g, () => LOGO).replace('<!--AMB-->', () => AMB);
-const engine = R('engine.js'), PARTY = ['intrus', 'quiz', 'pendu', 'dessin', 'indics', 'chevaux'];
+const engine = R('engine.js'), PARTY = ['intrus', 'quiz', 'pendu', 'dessin', 'indics', 'chevaux', 'bac'];
 const room = [R('moon.js'), R('party.js'), ...PARTY.map(g => (g === 'quiz' ? R('quiz-data.js') + '\n' + R('quiz-levels.js') + '\n' : '') + R(g + '.js')), R('room.js')].join('\n'), client = R('client.js').replace('/*MOONUI*/', () => [R('moon-ui.js'), R('party-ui.js'), ...PARTY.map(g => R(g + '-ui.js'))].join('\n'));
 
 function make(target) {

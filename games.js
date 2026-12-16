@@ -9,4 +9,5 @@ require('./pendu.js');
 require('./dessin.js');
 require('./indics.js');
 require('./chevaux.js');
+require('./bac.js');
 module.exports = P;

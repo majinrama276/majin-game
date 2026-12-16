@@ -594,6 +594,46 @@ html.light.pc #home .homebox{background:#fff8eee8!important;color:#2a163f!import
 html.light.pc #home .brand{color:#2a163f!important}html.light.pc #home .sect{color:#7a2d5e!important}
 html.light.pc #home .htag,html.light.pc #home .hsoon{color:#6b4a6a!important}
 html.light.pc .hbrand{border-bottom-color:#7a2d5e22!important}
+
+/* ---------- Petit Bac : cahier d'écolier ---------- */
+body.moon:has(#partyview[data-g="bac"]:not([hidden])){background:radial-gradient(ellipse at 30% 20%,#c98d55,transparent 60%),repeating-linear-gradient(93deg,#00000010 0 2px,transparent 2px 38px),linear-gradient(160deg,#a8693a,#7a4422);background-attachment:fixed}
+body:has(#partyview[data-g="bac"]:not([hidden])) header{background:#1f3f8a!important;box-shadow:0 3px 0 #10255a!important}
+#partyview[data-g="bac"] .mpanel,#partyview[data-g="bac"] .mhead{background:#24479af0!important;border:2px solid #ffffff55!important;box-shadow:0 6px 0 #10255a}
+#partyview[data-g="bac"] .mhead .moonic{border-radius:10px;background:#fffdf4;box-shadow:3px 3px 0 #c0392b;display:grid;place-items:center;font:700 26px/1 "Segoe Print","Bradley Hand","Comic Sans MS",cursive;color:#1f3f8a}
+#partyview[data-g="bac"] .moonic::after{content:"Aa"}
+#partyview[data-g="bac"] #pphase{font-family:"Segoe Print","Bradley Hand","Comic Sans MS",cursive}
+#partyview[data-g="bac"] .qrank li{background:#24479af0}
+#home .mode[data-game="bac"]{background:linear-gradient(90deg,transparent 22px,#e05a5a 22px 24px,transparent 24px),repeating-linear-gradient(#fffdf4 0 22px,#9ec3ea 22px 23px);color:#1f3f8a;text-shadow:none}
+#home .mode[data-game="bac"] b{font-family:"Segoe Print","Bradley Hand","Comic Sans MS",cursive;padding-left:14px}#home .mode[data-game="bac"] span{color:#24479a;padding-left:14px}
+.bsheet{position:relative;background:linear-gradient(90deg,transparent 46px,#e05a5a 46px 48px,transparent 48px),repeating-linear-gradient(#0000 0 23px,#9ec3ea66 23px 24px),repeating-linear-gradient(90deg,#0000 0 23px,#9ec3ea44 23px 24px),#fffdf4;color:#1f3f8a;border-radius:6px 14px 14px 6px;padding:18px 18px 20px 62px;box-shadow:0 10px 24px #0006,inset 8px 0 0 #e9e2cc;display:grid;gap:12px;font-family:"Segoe Print","Bradley Hand","Comic Sans MS",cursive}
+.bletter{justify-self:start;width:72px;height:72px;display:grid;place-items:center;font:900 46px/1 Georgia,serif;color:#c0392b;border:4px solid #c0392b;border-radius:50%;transform:rotate(-8deg);background:#fff8;animation:bstamp .45s ease-out}
+@keyframes bstamp{from{transform:scale(2.2) rotate(-20deg);opacity:0}to{transform:rotate(-8deg);opacity:1}}
+#bform{display:grid;gap:8px}
+.brow{display:grid;grid-template-columns:minmax(110px,38%) 1fr;gap:10px;align-items:center;font-weight:700}
+.brow input{font:600 18px/1.2 "Segoe Print","Bradley Hand","Comic Sans MS",cursive;color:#173a8c;background:transparent;border:0;border-bottom:2px dashed #7fa6d6;padding:6px 4px;border-radius:0;min-width:0}
+.brow input:focus{outline:0;border-bottom:2px solid #1f3f8a;background:#fff6}
+.brow input.good{border-bottom:2px solid #2e9a4c;background:linear-gradient(90deg,#2e9a4c18,transparent)}
+.bstop{justify-self:start;background:#c0392b!important;font-size:20px;letter-spacing:1px;padding:10px 26px}
+.bstop:disabled{opacity:.45}
+.bstopmsg{margin:0;color:#c0392b;font-weight:900;font-size:20px;animation:bblink .6s infinite alternate}
+@keyframes bblink{to{opacity:.4}}
+.bsheet .pchip{background:#24479a14;color:#1f3f8a;border-color:#24479a33}.bsheet .pchip b{color:#c0392b}
+.bgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+.bcat h4{margin:0 0 4px;color:#c0392b;font-size:17px;text-decoration:underline wavy #c0392b66}
+.bcat ul{list-style:none;margin:0;padding:0;display:grid;gap:2px}
+.bcat li{display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:center;padding:2px 4px;border-radius:6px;font-size:15px}
+.bcat .bn{font-size:12px;opacity:.7;max-width:80px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-family:Inter,system-ui,sans-serif}
+.bcat .bw{font:700 16px/1.2 inherit;color:#173a8c;text-align:left;background:none;border:0;padding:2px 0;font-family:inherit}
+.bcat button.bw{cursor:pointer;text-decoration:underline dotted #7fa6d6}
+.bcat li.ko .bw{color:#c0392b;text-decoration:line-through}
+.bcat li.mine{background:#c0392b14}
+.bpts{font-style:normal;font-weight:900;color:#2e9a4c}.bpts.p5{color:#d48a00}.bpts.p0{color:#c0392b}.brej{font-style:normal;color:#c0392b;font-weight:900}
+.bsheet .mhint{color:#24479a}
+fieldset.bcats{border:1px solid #ffffff33;border-radius:12px;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:2px 10px;padding:8px 12px;margin:6px 0}
+fieldset.bcats legend{font-weight:700;padding:0 6px}
+.mobile .bsheet{padding:14px 12px 16px 34px;background:linear-gradient(90deg,transparent 24px,#e05a5a 24px 26px,transparent 26px),repeating-linear-gradient(#0000 0 23px,#9ec3ea66 23px 24px),#fffdf4}
+.mobile .brow{grid-template-columns:1fr;gap:0}
+.mobile .bletter{width:58px;height:58px;font-size:36px}
 </style>
 </head>
 <body>
@@ -688,6 +728,7 @@ html.light.pc .hbrand{border-bottom-color:#7a2d5e22!important}
     <button class="mode pa" data-game="pendu"><b>Pendu</b><span>Lettres, mots entiers et points. Seul ou à plusieurs.</span></button>
     <button class="mode pa" data-game="dessin"><b>Dessine et devine</b><span>L’un dessine, les autres devinent. 2 à 12 joueurs.</span></button>
     <button class="mode pa" data-game="intrus"><b>L’Intrus</b><span>Mot secret, imposteurs et fantôme. 3 à 12 joueurs.</span></button>
+    <button class="mode pa" data-game="bac"><b>Petit Bac</b><span>Une lettre, des catégories, puis « Stop ! ». Seul ou à 12.</span></button>
   </div></section>
   <section class="hsec"><h3 class="sect">Jeux d’équipe</h3>
   <div class="modes">
