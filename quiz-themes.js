@@ -238,3 +238,21 @@ T(1, [
 ['cine', 'Quel est le frère de Mario ?', ['Luigi']],
 ]);
 })(typeof module !== 'undefined' && module.exports ? require('./party.js') : window.MajinParty);
+// Mangas : photos libres de droits (auteurs et lieux réels, via Wikimédia Commons), jamais d'images d'animés
+(function (P) {
+const add = (l, list) => list.forEach(q => { P.QUIZ_PHOTO.push(q); P.QUIZ_LV.photo.push(l); });
+add(1, [
+['manga', 'Hayao Miyazaki', 'Qui est ce réalisateur de films d’animation japonais ?', ['Hayao Miyazaki', 'Miyazaki']],
+['manga', 'Akira Toriyama', 'Qui est ce mangaka, créateur de Dragon Ball ?', ['Akira Toriyama', 'Toriyama']],
+['manga', 'Akihabara', 'Quel quartier de Tokyo, paradis des mangas et des jeux vidéo, voit-on ici ?', ['Akihabara']],
+]);
+add(2, [
+['manga', 'Eiichirō Oda', 'Qui est ce mangaka ?', ['Eiichiro Oda', 'Eiichirō Oda', 'Oda']],
+['manga', 'Masashi Kishimoto', 'Qui est ce mangaka ?', ['Masashi Kishimoto', 'Kishimoto']],
+['manga', 'Musée Ghibli', 'Quel musée consacré à un célèbre studio d’animation voit-on ici ?', ['Musée Ghibli', 'Ghibli', 'Studio Ghibli']],
+]);
+add(3, [
+['manga', 'Osamu Tezuka', 'Qui est ce mangaka surnommé « le dieu du manga » ?', ['Osamu Tezuka', 'Tezuka']],
+['manga', 'Isao Takahata', 'Qui est ce réalisateur, cofondateur du studio Ghibli ?', ['Isao Takahata', 'Takahata']],
+]);
+})(typeof module !== 'undefined' && module.exports ? require('./party.js') : window.MajinParty);

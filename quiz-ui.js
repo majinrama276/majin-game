@@ -37,7 +37,7 @@ PARTY_UI.quiz = {
         const rows = v.pl.map((p, i) => v.picks[i] != null ? `<li class="${v.gain[i] > 0 ? 'ok' : 'ko'}"><span>${esc(p.n)}</span><em>${esc(v.picks[i])}</em><b>${gainTxt(v.gain[i])}</b></li>` : `<li class="none"><span>${esc(p.n)}</span><em>pas de réponse</em><b>0</b></li>`).join('');
         body = `<div class="qanswer">Réponse : <b>${esc(v.good)}</b></div><ul class="qtxt">${rows}</ul>`;
       } else if (mine != null || me < 0) body = `<p class="qres">${me < 0 ? '' : `Réponse envoyée : « ${esc(mine)} »`}</p>`;
-      else body = `<form id="qtxtform" class="inrow"><input id="qtxtin" maxlength="40" autocomplete="off" placeholder="Écris ta réponse" aria-label="Ta réponse"><button class="go">Valider</button></form>`;
+      else body = `<form id="qtxtform" class="inrow"><input id="qtxtin" maxlength="40" autocomplete="off" placeholder="Écris ta réponse (validée toute seule si elle est bonne)" autocapitalize="words" spellcheck="false" enterkeyhint="send" aria-label="Ta réponse"><button class="go">Valider</button></form>`;
     } else {
       const who = k => rev && v.picks ? Object.keys(v.picks).filter(i => v.picks[i] === k).map(i => `${esc(v.pl[i].n)} ${gainTxt(v.gain[i])}`).join(', ') : '';
       body = `<div class="qopts">${v.opts.map((o, k) => {
@@ -55,6 +55,19 @@ PARTY_UI.quiz = {
     return `${sc}<div class="qcard"><small class="qtag">${tag}</small>${v.photo ? `<figure class="qphoto"><img src="${esc(v.photo.src)}" alt="Photo de la question" referrerpolicy="no-referrer"><figcaption><a href="${esc(v.photo.page)}" target="_blank" rel="noopener">${esc(v.photo.credit)}</a></figcaption></figure>` : ''}<p>${esc(v.question)}</p></div>${body}${res}<div class="qbar"><i id="qbar"></i></div>`;
   },
   tick: (v, l) => { const b = document.getElementById('qbar'); if (b) b.style.width = v.ph === 'q' && l != null ? Math.min(100, l / v.dur * 100) + '%' : '0%'; },
+  after: v => {
+    const i = document.getElementById('qtxtin'), ae = document.activeElement;
+    if (i && !pState.qf && !(ae && /INPUT|TEXTAREA|SELECT/.test(ae.tagName) && ae !== i)) { pState.qf = 1; i.focus({ preventScroll: true }); }
+  },
   submit: f => { if (f.id === 'qtxtform') { const w = clean($('#qtxtin').value.trim(), 40); if (w) send({ a: 'txt', w }); } },
   click: t => { if (t.dataset.qk != null && !t.disabled) { send({ a: 'ans', k: +t.dataset.qk }); document.querySelectorAll('.qopt').forEach(b => { b.disabled = true; }); t.classList.add('pick'); } },
 };
+
+// Réponse écrite : envoyée en douce pendant la frappe, validée dès qu'elle est bonne
+let qTry = 0;
+document.addEventListener('input', e => {
+  if (e.target.id !== 'qtxtin' || !V || V.game !== 'quiz') return;
+  clearTimeout(qTry);
+  const w = clean(e.target.value.trim(), 40);
+  if (w.length >= 2) qTry = setTimeout(() => send({ a: 'try', w }), 220);
+});

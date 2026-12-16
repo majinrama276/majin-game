@@ -892,7 +892,7 @@ function sfx(kind) {
   if (navigator.vibrate && (kind === 'turn' || kind === 'over' || kind === 'bad')) try { navigator.vibrate(kind === 'turn' ? [70, 50, 70] : kind === 'bad' ? 120 : [60, 40, 60, 40, 120]); } catch (e) {}
 }
 function soundLabel() { const b = $('#sndbtn'); if (b) { const on = settings.sound !== false; b.textContent = on ? 'Son' : 'Muet'; b.classList.toggle('off', !on); b.setAttribute('aria-pressed', on); } }
-document.addEventListener('click', e => { if (e.target.id === 'sndbtn') { settings.sound = settings.sound === false; saveSettings(); soundLabel(); if (settings.sound) sfx('join'); } });
+document.addEventListener('click', e => { if (e.target.id === 'sndbtn') { settings.sound = settings.sound === false; saveSettings(); soundLabel(); if (settings.sound) { sfx('join'); moonAmb(ambWant); } else moonAmb(null); } });
 // Repère les moments importants dans ce qui arrive : à toi de jouer, bonne ou mauvaise réponse, fin de partie
 let fxLast = {};
 function fxView(v) {
@@ -910,9 +910,88 @@ function fxView(v) {
     if (v.ph === 'rev' && fxLast.qk !== qk && v.gain && me >= 0 && v.gain[me] != null) sfx(v.gain[me] > 0 ? 'ok' : 'bad');
     fxLast.qk = qk;
   }
+  if (g === 'moon') {
+    const alive = (v.pl || []).filter(p => p.a).length, night = ['setup', 'night', 'mage'].includes(v.ph);
+    const dawn = fxLast.mNight && !night && v.ph !== 'over';
+    if (fxLast.alive != null && alive < fxLast.alive) moonFx(fxLast.mNight && !night ? 'scream' : 'toll');
+    else if (dawn) moonFx('dawn');
+    fxLast.alive = alive; fxLast.mNight = night;
+    ambWant = v.ph === 'over' ? null : night ? 'night' : 'day';
+    setTimeout(() => moonAmb(ambWant), 60);
+  } else { fxLast.alive = null; ambWant = null; moonAmb(null); }
   if (v.ph === 'over' && fxLast.ph !== 'over' && fxLast.ph) sfx('over');
   fxLast.turn = turn; fxLast.ph = v.ph;
   soireeRecord(v);
+}
+// Moon : ambiance sonore fabriquée par le navigateur (aucun fichier son) : grillons et chouette la nuit, oiseaux le jour
+let ambWant = null, ambMode = null, ambTimer = 0, ambNext = 0, ambOwl = 0, ambBus = null, ambWind = null;
+function ambCtx() { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); if (actx.state === 'suspended') actx.resume(); return actx; }
+function noiseBuf(c) { const b = c.createBuffer(1, c.sampleRate * 2, c.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; return b; }
+function tone(c, out, { f, f2, t, d, type = 'sine', vol = .05, att = .01 }) {
+  const o = c.createOscillator(), g = c.createGain();
+  o.type = type; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + d);
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + att); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+  o.connect(g); g.connect(out); o.start(t); o.stop(t + d + .05);
+}
+function moonAmb(mode) {
+  if (settings.sound === false || !document.getElementById('moonview') || document.getElementById('moonview').hidden) mode = null;
+  if (mode === ambMode) return;
+  ambMode = mode;
+  try {
+    if (!mode) { clearInterval(ambTimer); ambTimer = 0; if (ambBus) { const b = ambBus, w = ambWind; b.gain.setTargetAtTime(0.0001, actx.currentTime, .4); setTimeout(() => { try { w.stop(); b.disconnect(); } catch (e) {} }, 1500); ambBus = ambWind = null; } return; }
+    const c = ambCtx();
+    if (!ambBus) {
+      ambBus = c.createGain(); ambBus.gain.value = 0.0001; ambBus.connect(c.destination);
+      ambWind = c.createBufferSource(); ambWind.buffer = noiseBuf(c); ambWind.loop = true;
+      const bp = c.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 500; bp.Q.value = .6;
+      const wg = c.createGain(); wg.gain.value = .025; ambWind.connect(bp); bp.connect(wg); wg.connect(ambBus); ambWind.start();
+      ambBus.wind = bp;
+    }
+    ambBus.gain.setTargetAtTime(1, c.currentTime, .8);
+    ambBus.wind.frequency.setTargetAtTime(mode === 'night' ? 380 : 900, c.currentTime, 1);
+    ambNext = c.currentTime + .3;
+    clearInterval(ambTimer);
+    ambTimer = setInterval(() => {
+      if (!ambMode || !ambBus) return;
+      if (!V || V.game !== 'moon' || settings.sound === false || document.getElementById('moonview').hidden) return moonAmb(null);
+      const c = actx, now = c.currentTime;
+      while (ambNext < now + .6) {
+        const t = ambNext;
+        if (ambMode === 'night') {
+          // Grillon : petites rafales très aiguës
+          const f = 4200 + Math.random() * 600;
+          for (let k = 0; k < 3 + (Math.random() * 3 | 0); k++) tone(c, ambBus, { f, t: t + k * .045, d: .03, vol: .012 });
+          if (now > ambOwl) { ambOwl = now + 12 + Math.random() * 12; tone(c, ambBus, { f: 420, f2: 380, t: t + .2, d: .35, vol: .05, att: .06 }); tone(c, ambBus, { f: 410, f2: 360, t: t + .75, d: .6, vol: .045, att: .08 }); }
+          ambNext += .5 + Math.random() * 1.1;
+        } else {
+          // Oiseaux : gazouillis glissés
+          const n = 2 + (Math.random() * 4 | 0), base = 2200 + Math.random() * 1800;
+          for (let k = 0; k < n; k++) tone(c, ambBus, { f: base * (0.9 + Math.random() * .3), f2: base * (1.2 + Math.random() * .5), t: t + k * .11, d: .08, vol: .025 });
+          ambNext += 1 + Math.random() * 2.2;
+        }
+      }
+    }, 250);
+  } catch (e) {}
+}
+function moonFx(kind) {
+  if (settings.sound === false) return;
+  try {
+    const c = ambCtx(), t = c.currentTime + .05, out = c.createGain(); out.gain.value = 1; out.connect(c.destination);
+    // Cloche du village
+    const bell = (t0, vol) => [[220, 1], [440, .5], [660, .3], [587, .2]].forEach(([f, a]) => tone(c, out, { f, t: t0, d: 3.2, vol: vol * a, att: .005 }));
+    if (kind === 'dawn') { tone(c, out, { f: 523, t, d: .5, vol: .05 }); tone(c, out, { f: 784, t: t + .25, d: .9, vol: .05 }); return; }
+    if (kind === 'toll') { bell(t, .09); return; }
+    // Cri : voix qui monte puis s'effondre, filtrée comme une voix humaine, puis la cloche
+    const o = c.createOscillator(), vib = c.createOscillator(), vg = c.createGain(), g = c.createGain(), f1 = c.createBiquadFilter(), f2 = c.createBiquadFilter();
+    o.type = 'sawtooth'; o.frequency.setValueAtTime(520, t); o.frequency.exponentialRampToValueAtTime(980, t + .25); o.frequency.setValueAtTime(980, t + .7); o.frequency.exponentialRampToValueAtTime(260, t + 1.6);
+    vib.frequency.value = 6.5; vg.gain.value = 18; vib.connect(vg); vg.connect(o.frequency);
+    f1.type = 'bandpass'; f1.frequency.value = 1100; f1.Q.value = 3; f2.type = 'bandpass'; f2.frequency.value = 2600; f2.Q.value = 4;
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(.35, t + .08); g.gain.setValueAtTime(.3, t + .9); g.gain.exponentialRampToValueAtTime(0.0001, t + 1.7);
+    o.connect(f1); o.connect(f2); f1.connect(g); f2.connect(g); g.connect(out);
+    o.start(t); vib.start(t); o.stop(t + 1.8); vib.stop(t + 1.8);
+    bell(t + 1.6, .08);
+    if (navigator.vibrate) navigator.vibrate([200, 80, 200]);
+  } catch (e) {}
 }
 // Thème des menus : clair ou sombre
 function applyTheme() {

@@ -108,7 +108,7 @@ class QuizRoom extends P.PartyRoom {
     const st = this.st;
     st.n++;
     if (st.n >= st.qs.length) return this.end();
-    st.phase = 'q'; st.ans = {}; st.gain = {}; st.t0 = now(); st.deadline = now() + this.dur();
+    st.phase = 'q'; st.ans = {}; st.gain = {}; st.tries = {}; st.t0 = now(); st.deadline = now() + this.dur();
   }
   reveal() {
     const st = this.st;
@@ -128,6 +128,13 @@ class QuizRoom extends P.PartyRoom {
     if (!st || st.phase !== 'q' || p < 0 || !a || st.ans[p] != null) return;
     const q = st.qs[st.n], spent = now() - st.t0, left = Math.max(0, 1 - spent / this.dur());
     let good;
+    if ((q.t === 'txt' || q.t === 'photo') && a.a === 'try') {
+      // Validation automatique pendant la frappe : on ne garde que les bonnes réponses, sans pénalité
+      st.tries = st.tries || {}; st.tries[p] = (st.tries[p] || 0) + 1;
+      const w = clean(a.w, 40);
+      if (st.tries[p] > 120 || !w || !okText(w, q.acc)) return;
+      a = { a: 'txt', w };
+    }
     if (q.t === 'txt' || q.t === 'photo') { if (a.a !== 'txt') return; const w = clean(a.w, 40); if (!w) return; st.ans[p] = w; good = okText(w, q.acc); }
     else { if (a.a !== 'ans') return; const k = Number(a.k); if (!(k >= 0 && k < 4)) return; st.ans[p] = k; good = k === q.k; }
     st.time[p] += spent;

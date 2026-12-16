@@ -2770,6 +2770,24 @@ T(1, [
 ['cine', 'Quel est le frère de Mario ?', ['Luigi']],
 ]);
 })(typeof module !== 'undefined' && module.exports ? require('./party.js') : window.MajinParty);
+// Mangas : photos libres de droits (auteurs et lieux réels, via Wikimédia Commons), jamais d'images d'animés
+(function (P) {
+const add = (l, list) => list.forEach(q => { P.QUIZ_PHOTO.push(q); P.QUIZ_LV.photo.push(l); });
+add(1, [
+['manga', 'Hayao Miyazaki', 'Qui est ce réalisateur de films d’animation japonais ?', ['Hayao Miyazaki', 'Miyazaki']],
+['manga', 'Akira Toriyama', 'Qui est ce mangaka, créateur de Dragon Ball ?', ['Akira Toriyama', 'Toriyama']],
+['manga', 'Akihabara', 'Quel quartier de Tokyo, paradis des mangas et des jeux vidéo, voit-on ici ?', ['Akihabara']],
+]);
+add(2, [
+['manga', 'Eiichirō Oda', 'Qui est ce mangaka ?', ['Eiichiro Oda', 'Eiichirō Oda', 'Oda']],
+['manga', 'Masashi Kishimoto', 'Qui est ce mangaka ?', ['Masashi Kishimoto', 'Kishimoto']],
+['manga', 'Musée Ghibli', 'Quel musée consacré à un célèbre studio d’animation voit-on ici ?', ['Musée Ghibli', 'Ghibli', 'Studio Ghibli']],
+]);
+add(3, [
+['manga', 'Osamu Tezuka', 'Qui est ce mangaka surnommé « le dieu du manga » ?', ['Osamu Tezuka', 'Tezuka']],
+['manga', 'Isao Takahata', 'Qui est ce réalisateur, cofondateur du studio Ghibli ?', ['Isao Takahata', 'Takahata']],
+]);
+})(typeof module !== 'undefined' && module.exports ? require('./party.js') : window.MajinParty);
 
 // Majin Game · Quiz culture G : 10 questions, jusqu'à 10 points chacune (plus tu es rapide, plus tu gagnes), −5 si faux
 (function (P) {
@@ -2881,7 +2899,7 @@ class QuizRoom extends P.PartyRoom {
     const st = this.st;
     st.n++;
     if (st.n >= st.qs.length) return this.end();
-    st.phase = 'q'; st.ans = {}; st.gain = {}; st.t0 = now(); st.deadline = now() + this.dur();
+    st.phase = 'q'; st.ans = {}; st.gain = {}; st.tries = {}; st.t0 = now(); st.deadline = now() + this.dur();
   }
   reveal() {
     const st = this.st;
@@ -2901,6 +2919,13 @@ class QuizRoom extends P.PartyRoom {
     if (!st || st.phase !== 'q' || p < 0 || !a || st.ans[p] != null) return;
     const q = st.qs[st.n], spent = now() - st.t0, left = Math.max(0, 1 - spent / this.dur());
     let good;
+    if ((q.t === 'txt' || q.t === 'photo') && a.a === 'try') {
+      // Validation automatique pendant la frappe : on ne garde que les bonnes réponses, sans pénalité
+      st.tries = st.tries || {}; st.tries[p] = (st.tries[p] || 0) + 1;
+      const w = clean(a.w, 40);
+      if (st.tries[p] > 120 || !w || !okText(w, q.acc)) return;
+      a = { a: 'txt', w };
+    }
     if (q.t === 'txt' || q.t === 'photo') { if (a.a !== 'txt') return; const w = clean(a.w, 40); if (!w) return; st.ans[p] = w; good = okText(w, q.acc); }
     else { if (a.a !== 'ans') return; const k = Number(a.k); if (!(k >= 0 && k < 4)) return; st.ans[p] = k; good = k === q.k; }
     st.time[p] += spent;
@@ -5178,7 +5203,7 @@ PARTY_UI.quiz = {
         const rows = v.pl.map((p, i) => v.picks[i] != null ? `<li class="${v.gain[i] > 0 ? 'ok' : 'ko'}"><span>${esc(p.n)}</span><em>${esc(v.picks[i])}</em><b>${gainTxt(v.gain[i])}</b></li>` : `<li class="none"><span>${esc(p.n)}</span><em>pas de réponse</em><b>0</b></li>`).join('');
         body = `<div class="qanswer">Réponse : <b>${esc(v.good)}</b></div><ul class="qtxt">${rows}</ul>`;
       } else if (mine != null || me < 0) body = `<p class="qres">${me < 0 ? '' : `Réponse envoyée : « ${esc(mine)} »`}</p>`;
-      else body = `<form id="qtxtform" class="inrow"><input id="qtxtin" maxlength="40" autocomplete="off" placeholder="Écris ta réponse" aria-label="Ta réponse"><button class="go">Valider</button></form>`;
+      else body = `<form id="qtxtform" class="inrow"><input id="qtxtin" maxlength="40" autocomplete="off" placeholder="Écris ta réponse (validée toute seule si elle est bonne)" autocapitalize="words" spellcheck="false" enterkeyhint="send" aria-label="Ta réponse"><button class="go">Valider</button></form>`;
     } else {
       const who = k => rev && v.picks ? Object.keys(v.picks).filter(i => v.picks[i] === k).map(i => `${esc(v.pl[i].n)} ${gainTxt(v.gain[i])}`).join(', ') : '';
       body = `<div class="qopts">${v.opts.map((o, k) => {
@@ -5196,9 +5221,22 @@ PARTY_UI.quiz = {
     return `${sc}<div class="qcard"><small class="qtag">${tag}</small>${v.photo ? `<figure class="qphoto"><img src="${esc(v.photo.src)}" alt="Photo de la question" referrerpolicy="no-referrer"><figcaption><a href="${esc(v.photo.page)}" target="_blank" rel="noopener">${esc(v.photo.credit)}</a></figcaption></figure>` : ''}<p>${esc(v.question)}</p></div>${body}${res}<div class="qbar"><i id="qbar"></i></div>`;
   },
   tick: (v, l) => { const b = document.getElementById('qbar'); if (b) b.style.width = v.ph === 'q' && l != null ? Math.min(100, l / v.dur * 100) + '%' : '0%'; },
+  after: v => {
+    const i = document.getElementById('qtxtin'), ae = document.activeElement;
+    if (i && !pState.qf && !(ae && /INPUT|TEXTAREA|SELECT/.test(ae.tagName) && ae !== i)) { pState.qf = 1; i.focus({ preventScroll: true }); }
+  },
   submit: f => { if (f.id === 'qtxtform') { const w = clean($('#qtxtin').value.trim(), 40); if (w) send({ a: 'txt', w }); } },
   click: t => { if (t.dataset.qk != null && !t.disabled) { send({ a: 'ans', k: +t.dataset.qk }); document.querySelectorAll('.qopt').forEach(b => { b.disabled = true; }); t.classList.add('pick'); } },
 };
+
+// Réponse écrite : envoyée en douce pendant la frappe, validée dès qu'elle est bonne
+let qTry = 0;
+document.addEventListener('input', e => {
+  if (e.target.id !== 'qtxtin' || !V || V.game !== 'quiz') return;
+  clearTimeout(qTry);
+  const w = clean(e.target.value.trim(), 40);
+  if (w.length >= 2) qTry = setTimeout(() => send({ a: 'try', w }), 220);
+});
 
 // ---------- Pendu ----------
 Object.assign(VNAME, { pendu: 'Pendu' });
@@ -5639,7 +5677,7 @@ function sfx(kind) {
   if (navigator.vibrate && (kind === 'turn' || kind === 'over' || kind === 'bad')) try { navigator.vibrate(kind === 'turn' ? [70, 50, 70] : kind === 'bad' ? 120 : [60, 40, 60, 40, 120]); } catch (e) {}
 }
 function soundLabel() { const b = $('#sndbtn'); if (b) { const on = settings.sound !== false; b.textContent = on ? 'Son' : 'Muet'; b.classList.toggle('off', !on); b.setAttribute('aria-pressed', on); } }
-document.addEventListener('click', e => { if (e.target.id === 'sndbtn') { settings.sound = settings.sound === false; saveSettings(); soundLabel(); if (settings.sound) sfx('join'); } });
+document.addEventListener('click', e => { if (e.target.id === 'sndbtn') { settings.sound = settings.sound === false; saveSettings(); soundLabel(); if (settings.sound) { sfx('join'); moonAmb(ambWant); } else moonAmb(null); } });
 // Repère les moments importants dans ce qui arrive : à toi de jouer, bonne ou mauvaise réponse, fin de partie
 let fxLast = {};
 function fxView(v) {
@@ -5657,9 +5695,88 @@ function fxView(v) {
     if (v.ph === 'rev' && fxLast.qk !== qk && v.gain && me >= 0 && v.gain[me] != null) sfx(v.gain[me] > 0 ? 'ok' : 'bad');
     fxLast.qk = qk;
   }
+  if (g === 'moon') {
+    const alive = (v.pl || []).filter(p => p.a).length, night = ['setup', 'night', 'mage'].includes(v.ph);
+    const dawn = fxLast.mNight && !night && v.ph !== 'over';
+    if (fxLast.alive != null && alive < fxLast.alive) moonFx(fxLast.mNight && !night ? 'scream' : 'toll');
+    else if (dawn) moonFx('dawn');
+    fxLast.alive = alive; fxLast.mNight = night;
+    ambWant = v.ph === 'over' ? null : night ? 'night' : 'day';
+    setTimeout(() => moonAmb(ambWant), 60);
+  } else { fxLast.alive = null; ambWant = null; moonAmb(null); }
   if (v.ph === 'over' && fxLast.ph !== 'over' && fxLast.ph) sfx('over');
   fxLast.turn = turn; fxLast.ph = v.ph;
   soireeRecord(v);
+}
+// Moon : ambiance sonore fabriquée par le navigateur (aucun fichier son) : grillons et chouette la nuit, oiseaux le jour
+let ambWant = null, ambMode = null, ambTimer = 0, ambNext = 0, ambOwl = 0, ambBus = null, ambWind = null;
+function ambCtx() { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); if (actx.state === 'suspended') actx.resume(); return actx; }
+function noiseBuf(c) { const b = c.createBuffer(1, c.sampleRate * 2, c.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; return b; }
+function tone(c, out, { f, f2, t, d, type = 'sine', vol = .05, att = .01 }) {
+  const o = c.createOscillator(), g = c.createGain();
+  o.type = type; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + d);
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + att); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+  o.connect(g); g.connect(out); o.start(t); o.stop(t + d + .05);
+}
+function moonAmb(mode) {
+  if (settings.sound === false || !document.getElementById('moonview') || document.getElementById('moonview').hidden) mode = null;
+  if (mode === ambMode) return;
+  ambMode = mode;
+  try {
+    if (!mode) { clearInterval(ambTimer); ambTimer = 0; if (ambBus) { const b = ambBus, w = ambWind; b.gain.setTargetAtTime(0.0001, actx.currentTime, .4); setTimeout(() => { try { w.stop(); b.disconnect(); } catch (e) {} }, 1500); ambBus = ambWind = null; } return; }
+    const c = ambCtx();
+    if (!ambBus) {
+      ambBus = c.createGain(); ambBus.gain.value = 0.0001; ambBus.connect(c.destination);
+      ambWind = c.createBufferSource(); ambWind.buffer = noiseBuf(c); ambWind.loop = true;
+      const bp = c.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 500; bp.Q.value = .6;
+      const wg = c.createGain(); wg.gain.value = .025; ambWind.connect(bp); bp.connect(wg); wg.connect(ambBus); ambWind.start();
+      ambBus.wind = bp;
+    }
+    ambBus.gain.setTargetAtTime(1, c.currentTime, .8);
+    ambBus.wind.frequency.setTargetAtTime(mode === 'night' ? 380 : 900, c.currentTime, 1);
+    ambNext = c.currentTime + .3;
+    clearInterval(ambTimer);
+    ambTimer = setInterval(() => {
+      if (!ambMode || !ambBus) return;
+      if (!V || V.game !== 'moon' || settings.sound === false || document.getElementById('moonview').hidden) return moonAmb(null);
+      const c = actx, now = c.currentTime;
+      while (ambNext < now + .6) {
+        const t = ambNext;
+        if (ambMode === 'night') {
+          // Grillon : petites rafales très aiguës
+          const f = 4200 + Math.random() * 600;
+          for (let k = 0; k < 3 + (Math.random() * 3 | 0); k++) tone(c, ambBus, { f, t: t + k * .045, d: .03, vol: .012 });
+          if (now > ambOwl) { ambOwl = now + 12 + Math.random() * 12; tone(c, ambBus, { f: 420, f2: 380, t: t + .2, d: .35, vol: .05, att: .06 }); tone(c, ambBus, { f: 410, f2: 360, t: t + .75, d: .6, vol: .045, att: .08 }); }
+          ambNext += .5 + Math.random() * 1.1;
+        } else {
+          // Oiseaux : gazouillis glissés
+          const n = 2 + (Math.random() * 4 | 0), base = 2200 + Math.random() * 1800;
+          for (let k = 0; k < n; k++) tone(c, ambBus, { f: base * (0.9 + Math.random() * .3), f2: base * (1.2 + Math.random() * .5), t: t + k * .11, d: .08, vol: .025 });
+          ambNext += 1 + Math.random() * 2.2;
+        }
+      }
+    }, 250);
+  } catch (e) {}
+}
+function moonFx(kind) {
+  if (settings.sound === false) return;
+  try {
+    const c = ambCtx(), t = c.currentTime + .05, out = c.createGain(); out.gain.value = 1; out.connect(c.destination);
+    // Cloche du village
+    const bell = (t0, vol) => [[220, 1], [440, .5], [660, .3], [587, .2]].forEach(([f, a]) => tone(c, out, { f, t: t0, d: 3.2, vol: vol * a, att: .005 }));
+    if (kind === 'dawn') { tone(c, out, { f: 523, t, d: .5, vol: .05 }); tone(c, out, { f: 784, t: t + .25, d: .9, vol: .05 }); return; }
+    if (kind === 'toll') { bell(t, .09); return; }
+    // Cri : voix qui monte puis s'effondre, filtrée comme une voix humaine, puis la cloche
+    const o = c.createOscillator(), vib = c.createOscillator(), vg = c.createGain(), g = c.createGain(), f1 = c.createBiquadFilter(), f2 = c.createBiquadFilter();
+    o.type = 'sawtooth'; o.frequency.setValueAtTime(520, t); o.frequency.exponentialRampToValueAtTime(980, t + .25); o.frequency.setValueAtTime(980, t + .7); o.frequency.exponentialRampToValueAtTime(260, t + 1.6);
+    vib.frequency.value = 6.5; vg.gain.value = 18; vib.connect(vg); vg.connect(o.frequency);
+    f1.type = 'bandpass'; f1.frequency.value = 1100; f1.Q.value = 3; f2.type = 'bandpass'; f2.frequency.value = 2600; f2.Q.value = 4;
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(.35, t + .08); g.gain.setValueAtTime(.3, t + .9); g.gain.exponentialRampToValueAtTime(0.0001, t + 1.7);
+    o.connect(f1); o.connect(f2); f1.connect(g); f2.connect(g); g.connect(out);
+    o.start(t); vib.start(t); o.stop(t + 1.8); vib.stop(t + 1.8);
+    bell(t + 1.6, .08);
+    if (navigator.vibrate) navigator.vibrate([200, 80, 200]);
+  } catch (e) {}
 }
 // Thème des menus : clair ou sombre
 function applyTheme() {
