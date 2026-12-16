@@ -5724,7 +5724,7 @@ function moonAmb(mode) {
   ambMode = mode;
   try {
     if (!mode) { clearInterval(ambTimer); ambTimer = 0; if (ambBus) { const b = ambBus, w = ambWind; b.gain.setTargetAtTime(0.0001, actx.currentTime, .4); setTimeout(() => { try { w.stop(); b.disconnect(); } catch (e) {} }, 1500); ambBus = ambWind = null; } return; }
-    const c = ambCtx();
+    const c = ambCtx(); if (window.MOON_HAS_CRY) loadCry();
     if (!ambBus) {
       ambBus = c.createGain(); ambBus.gain.value = 0.0001; ambBus.connect(c.destination);
       ambWind = c.createBufferSource(); ambWind.buffer = noiseBuf(c); ambWind.loop = true;
@@ -5766,18 +5766,59 @@ function moonFx(kind) {
     const bell = (t0, vol) => [[220, 1], [440, .5], [660, .3], [587, .2]].forEach(([f, a]) => tone(c, out, { f, t: t0, d: 3.2, vol: vol * a, att: .005 }));
     if (kind === 'dawn') { tone(c, out, { f: 523, t, d: .5, vol: .05 }); tone(c, out, { f: 784, t: t + .25, d: .9, vol: .05 }); return; }
     if (kind === 'toll') { bell(t, .09); return; }
-    // Cri : voix qui monte puis s'effondre, filtrée comme une voix humaine, puis la cloche
-    const o = c.createOscillator(), vib = c.createOscillator(), vg = c.createGain(), g = c.createGain(), f1 = c.createBiquadFilter(), f2 = c.createBiquadFilter();
-    o.type = 'sawtooth'; o.frequency.setValueAtTime(520, t); o.frequency.exponentialRampToValueAtTime(980, t + .25); o.frequency.setValueAtTime(980, t + .7); o.frequency.exponentialRampToValueAtTime(260, t + 1.6);
-    vib.frequency.value = 6.5; vg.gain.value = 18; vib.connect(vg); vg.connect(o.frequency);
-    f1.type = 'bandpass'; f1.frequency.value = 1100; f1.Q.value = 3; f2.type = 'bandpass'; f2.frequency.value = 2600; f2.Q.value = 4;
-    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(.35, t + .08); g.gain.setValueAtTime(.3, t + .9); g.gain.exponentialRampToValueAtTime(0.0001, t + 1.7);
-    o.connect(f1); o.connect(f2); f1.connect(g); f2.connect(g); g.connect(out);
-    o.start(t); vib.start(t); o.stop(t + 1.8); vib.stop(t + 1.8);
-    bell(t + 1.6, .08);
+    // Cri lointain dans la forêt : un vrai enregistrement s'il est fourni (sons/cri.mp3), sinon une voix fabriquée
+    if (window.MOON_CRY) { const src = c.createBufferSource(); src.buffer = window.MOON_CRY; const cg = c.createGain(); cg.gain.value = .8; src.connect(cg); cg.connect(moonVerb(c, out, .35)); cg.connect(out); src.start(t); bell(t + window.MOON_CRY.duration * .85, .08); if (navigator.vibrate) navigator.vibrate([200, 80, 200]); return; }
+    moonCry(c, out, t);
+    bell(t + 1.9, .07);
     if (navigator.vibrate) navigator.vibrate([200, 80, 200]);
   } catch (e) {}
 }
+// Réverbération : comme un cri qui résonne entre les arbres
+function moonVerb(c, out, wet) {
+  if (!c._verb) {
+    const len = c.sampleRate * 2.6, b = c.createBuffer(2, len, c.sampleRate);
+    for (let ch = 0; ch < 2; ch++) { const d = b.getChannelData(ch); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3.2); }
+    c._verb = c.createConvolver(); c._verb.buffer = b;
+  }
+  const g = c.createGain(); g.gain.value = wet; g.connect(c._verb); c._verb.connect(out);
+  return g;
+}
+// Voix fabriquée : souffle + cordes vocales irrégulières, filtrées sur les formants d'un « A » crié, avec réverbération
+function moonCry(c, out, t) {
+  const D = 1.75, bus = c.createGain(); bus.gain.value = .55;
+  const dry = c.createGain(); dry.gain.value = .55; bus.connect(dry); dry.connect(out); bus.connect(moonVerb(c, out, .9));
+  // Hauteur : attaque, tenue tremblante, puis la voix qui casse et retombe
+  const pitch = [[0, 640], [.12, 1050], [.5, 1120], [.95, 1010], [1.25, 760], [D, 380]];
+  const src = c.createGain(); src.gain.value = 1;
+  const jit = c.createBufferSource(); jit.buffer = noiseBuf(c); jit.loop = true;
+  const jl = c.createBiquadFilter(); jl.type = 'lowpass'; jl.frequency.value = 22; const jg = c.createGain(); jg.gain.value = 70;
+  jit.connect(jl); jl.connect(jg);
+  const vib = c.createOscillator(), vg = c.createGain(); vib.frequency.value = 7.3; vg.gain.value = 22; vib.connect(vg);
+  const oscs = [['sawtooth', 1, .5], ['square', 1.004, .18], ['sawtooth', .5, .12]].map(([type, mul, vol]) => {
+    const o = c.createOscillator(), g = c.createGain(); o.type = type; g.gain.value = vol;
+    pitch.forEach(([dt, f], k) => k ? o.frequency.exponentialRampToValueAtTime(f * mul, t + dt) : o.frequency.setValueAtTime(f * mul, t));
+    jg.connect(o.frequency); vg.connect(o.frequency); o.connect(g); g.connect(src); o.start(t); o.stop(t + D + .1);
+    return o;
+  });
+  // Souffle (bruit) mêlé à la voix
+  const br = c.createBufferSource(); br.buffer = noiseBuf(c); const bh = c.createBiquadFilter(); bh.type = 'highpass'; bh.frequency.value = 900; const bg = c.createGain(); bg.gain.value = .22;
+  br.connect(bh); bh.connect(bg); bg.connect(src); br.start(t); br.stop(t + D + .1);
+  // Saturation légère : la voix « déchire »
+  const sh = c.createWaveShaper(), curve = new Float32Array(1024); for (let i = 0; i < 1024; i++) { const x = i / 512 - 1; curve[i] = Math.tanh(2.6 * x); } sh.curve = curve;
+  src.connect(sh);
+  // Formants d'un « A » crié
+  const env = c.createGain();
+  [[950, 6, 1], [1550, 8, .7], [2900, 10, .45], [3700, 12, .2]].forEach(([f, q, a]) => {
+    const bp = c.createBiquadFilter(), fg = c.createGain(); bp.type = 'bandpass'; bp.frequency.setValueAtTime(f, t); bp.frequency.linearRampToValueAtTime(f * .82, t + D); bp.Q.value = q; fg.gain.value = a * 2.2;
+    sh.connect(bp); bp.connect(fg); fg.connect(env);
+  });
+  env.gain.setValueAtTime(0.0001, t); env.gain.exponentialRampToValueAtTime(1, t + .06); env.gain.setValueAtTime(.9, t + .55);
+  env.gain.linearRampToValueAtTime(.75, t + 1.05); env.gain.exponentialRampToValueAtTime(0.0001, t + D);
+  env.connect(bus);
+  jit.start(t); vib.start(t); jit.stop(t + D + .1); vib.stop(t + D + .1);
+}
+// Enregistrement du cri, si le site en contient un
+function loadCry() { if (loadCry.d) return; loadCry.d = 1; fetch('sons/cri.mp3').then(r => r.ok ? r.arrayBuffer() : null).then(b => { if (b) actx.decodeAudioData(b, d => { window.MOON_CRY = d; }, () => {}); }).catch(() => {}); }
 // Thème des menus : clair ou sombre
 function applyTheme() {
   const d = document.documentElement, dark = settings.theme ? settings.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
