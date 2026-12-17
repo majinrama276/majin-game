@@ -634,6 +634,43 @@ fieldset.bcats legend{font-weight:700;padding:0 6px}
 .mobile .bsheet{padding:14px 12px 16px 34px;background:linear-gradient(90deg,transparent 24px,#e05a5a 24px 26px,transparent 26px),repeating-linear-gradient(#0000 0 23px,#9ec3ea66 23px 24px),#fffdf4}
 .mobile .brow{grid-template-columns:1fr;gap:0}
 .mobile .bletter{width:58px;height:58px;font-size:36px}
+
+/* ---------- Patate chaude : feu de camp la nuit ---------- */
+body.moon:has(#partyview[data-g="bombe"]:not([hidden])){background:radial-gradient(ellipse 70% 40% at 50% 100%,#ff7a1a55,transparent 70%),radial-gradient(circle at 20% 15%,#ffffff22 1px,transparent 2px) 0 0/60px 60px,linear-gradient(#0b1026,#1c1530 60%,#3a1e12);background-attachment:fixed}
+body:has(#partyview[data-g="bombe"]:not([hidden])) header{background:#2a1408!important;box-shadow:0 3px 0 #120700!important}
+#partyview[data-g="bombe"] .mpanel,#partyview[data-g="bombe"] .mhead{background:#24140ccc!important;border:1px solid #ff9a3c55!important}
+#partyview[data-g="bombe"] .mhead .moonic{background:radial-gradient(circle at 40% 40%,#ffe2a8,#ff8a2a 55%,#7a3410);box-shadow:0 0 26px #ff8a2a99}
+#partyview[data-g="bombe"] #pphase{color:#ffcf7a;letter-spacing:.5px}
+#partyview[data-g="bombe"] #pscore b,#partyview[data-g="bombe"] .qrank em{color:#ffb050}
+#partyview[data-g="bombe"] .qrank li{background:#24140ccc}
+#home .mode[data-game="bombe"]{background:radial-gradient(circle at 85% 80%,#ff9a3c,#c2410c 35%,transparent 60%),linear-gradient(160deg,#1c1530,#3a1e12)}
+.bfire{position:relative;aspect-ratio:1.25;max-height:62vh;margin:0 auto;width:100%;border-radius:50%/40%;background:radial-gradient(ellipse at 50% 58%,#ff8a2a33,transparent 55%),radial-gradient(ellipse at 50% 50%,#2a1a10,#120a06 70%);box-shadow:inset 0 0 60px #000a}
+.bfire.shake{animation:bshk .5s}
+@keyframes bshk{0%,100%{transform:none}20%{transform:translate(-8px,4px)}40%{transform:translate(7px,-5px)}60%{transform:translate(-5px,3px)}80%{transform:translate(3px,-2px)}}
+.bcenter{position:absolute;left:50%;top:50%;width:30%;transform:translate(-50%,-50%);display:grid;place-items:center}
+.bpot{width:100%;filter:drop-shadow(0 0 calc(10px + var(--h,0)*30px) #ff7a1a);animation:bwob calc(1.2s - var(--h,0)*.9s) ease-in-out infinite}
+.bpot.boom{animation:bexp .6s ease-out}
+@keyframes bwob{50%{transform:scale(1.06) rotate(-3deg)}}
+@keyframes bexp{from{transform:scale(.3);opacity:.4}to{transform:scale(1.2)}}
+.bspark{animation:bspk .25s infinite alternate}@keyframes bspk{to{transform:translate(44px,-42px) scale(1.4) rotate(30deg)}}
+.bsyl{position:absolute;top:52%;left:46%;transform:translate(-50%,-50%);font:900 clamp(22px,4.5vw,40px)/1 'Alfa Slab One',Georgia,serif;color:#fff;text-shadow:0 2px 0 #5a2408,0 0 12px #000;letter-spacing:1px}
+.bpoint{position:absolute;inset:-34%;pointer-events:none;transition:transform .45s cubic-bezier(.3,1.4,.5,1)}
+.bpoint::before{content:"";position:absolute;left:50%;top:4%;width:0;height:0;border:12px solid transparent;border-bottom:22px solid #ffcf7a;transform:translateX(-50%);filter:drop-shadow(0 0 6px #ff8a2a)}
+.bseat{position:absolute;transform:translate(-50%,-50%);display:grid;justify-items:center;gap:2px;color:#ffe9c8;text-align:center;max-width:24%;transition:transform .2s}
+.bseat b{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.bav{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:#3b2418;border:2px solid #ff9a3c66;font-weight:900;font-size:15px}
+.bseat.hold .bav{border-color:#ffcf7a;box-shadow:0 0 18px #ff8a2a;background:#6b3010}
+.bseat.hold{transform:translate(-50%,-50%) scale(1.12)}
+.bseat.mine b{text-decoration:underline}
+.bseat.dead{opacity:.35;filter:grayscale(1)}
+.bhearts i{font-style:normal;color:#ff4b4b;font-size:13px}.bhearts i.lost{color:#ffffff33}
+.btyping{background:#fff3e0;color:#3a1e12;border-radius:8px;padding:2px 8px;font-weight:800;font-size:14px;max-width:160px;overflow:hidden;text-overflow:ellipsis}
+.blast{text-align:center;margin:6px 0 0;color:#ffe9c8;font-weight:700}.blast.ok{color:#9cf0a8}.blast.ko{color:#ff9a8a}
+#bwin{max-width:520px;margin:8px auto 0;flex-wrap:wrap}#bwin input{font-size:20px;font-weight:800;text-transform:uppercase;letter-spacing:1px}
+#bwin.bad{animation:bshk .35s}.bwhy{flex-basis:100%;margin:4px 0 0;color:#ff9a8a;font-weight:700;min-height:1.2em;text-align:center}
+#partyview[data-g="bombe"] #bwin .go{background:#d9480f}
+.mobile .bfire{aspect-ratio:.95;border-radius:30px}
+.mobile .bcenter{width:40%}.mobile .bav{width:36px;height:36px;font-size:13px}.mobile .bseat b{font-size:11px}
 </style>
 </head>
 <body>
@@ -729,6 +766,7 @@ fieldset.bcats legend{font-weight:700;padding:0 6px}
     <button class="mode pa" data-game="dessin"><b>Dessine et devine</b><span>L’un dessine, les autres devinent. 2 à 12 joueurs.</span></button>
     <button class="mode pa" data-game="intrus"><b>L’Intrus</b><span>Mot secret, imposteurs et fantôme. 3 à 12 joueurs.</span></button>
     <button class="mode pa" data-game="bac"><b>Petit Bac</b><span>Une lettre, des catégories, puis « Stop ! ». Seul ou à 12.</span></button>
+    <button class="mode pa" data-game="bombe"><b>Patate chaude</b><span>Un mot avec la syllabe, vite, avant que la patate n’explose ! 1, 3 ou 5 vies.</span></button>
   </div></section>
   <section class="hsec"><h3 class="sect">Jeux d’équipe</h3>
   <div class="modes">

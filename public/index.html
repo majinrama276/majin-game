@@ -634,6 +634,43 @@ fieldset.bcats legend{font-weight:700;padding:0 6px}
 .mobile .bsheet{padding:14px 12px 16px 34px;background:linear-gradient(90deg,transparent 24px,#e05a5a 24px 26px,transparent 26px),repeating-linear-gradient(#0000 0 23px,#9ec3ea66 23px 24px),#fffdf4}
 .mobile .brow{grid-template-columns:1fr;gap:0}
 .mobile .bletter{width:58px;height:58px;font-size:36px}
+
+/* ---------- Patate chaude : feu de camp la nuit ---------- */
+body.moon:has(#partyview[data-g="bombe"]:not([hidden])){background:radial-gradient(ellipse 70% 40% at 50% 100%,#ff7a1a55,transparent 70%),radial-gradient(circle at 20% 15%,#ffffff22 1px,transparent 2px) 0 0/60px 60px,linear-gradient(#0b1026,#1c1530 60%,#3a1e12);background-attachment:fixed}
+body:has(#partyview[data-g="bombe"]:not([hidden])) header{background:#2a1408!important;box-shadow:0 3px 0 #120700!important}
+#partyview[data-g="bombe"] .mpanel,#partyview[data-g="bombe"] .mhead{background:#24140ccc!important;border:1px solid #ff9a3c55!important}
+#partyview[data-g="bombe"] .mhead .moonic{background:radial-gradient(circle at 40% 40%,#ffe2a8,#ff8a2a 55%,#7a3410);box-shadow:0 0 26px #ff8a2a99}
+#partyview[data-g="bombe"] #pphase{color:#ffcf7a;letter-spacing:.5px}
+#partyview[data-g="bombe"] #pscore b,#partyview[data-g="bombe"] .qrank em{color:#ffb050}
+#partyview[data-g="bombe"] .qrank li{background:#24140ccc}
+#home .mode[data-game="bombe"]{background:radial-gradient(circle at 85% 80%,#ff9a3c,#c2410c 35%,transparent 60%),linear-gradient(160deg,#1c1530,#3a1e12)}
+.bfire{position:relative;aspect-ratio:1.25;max-height:62vh;margin:0 auto;width:100%;border-radius:50%/40%;background:radial-gradient(ellipse at 50% 58%,#ff8a2a33,transparent 55%),radial-gradient(ellipse at 50% 50%,#2a1a10,#120a06 70%);box-shadow:inset 0 0 60px #000a}
+.bfire.shake{animation:bshk .5s}
+@keyframes bshk{0%,100%{transform:none}20%{transform:translate(-8px,4px)}40%{transform:translate(7px,-5px)}60%{transform:translate(-5px,3px)}80%{transform:translate(3px,-2px)}}
+.bcenter{position:absolute;left:50%;top:50%;width:30%;transform:translate(-50%,-50%);display:grid;place-items:center}
+.bpot{width:100%;filter:drop-shadow(0 0 calc(10px + var(--h,0)*30px) #ff7a1a);animation:bwob calc(1.2s - var(--h,0)*.9s) ease-in-out infinite}
+.bpot.boom{animation:bexp .6s ease-out}
+@keyframes bwob{50%{transform:scale(1.06) rotate(-3deg)}}
+@keyframes bexp{from{transform:scale(.3);opacity:.4}to{transform:scale(1.2)}}
+.bspark{animation:bspk .25s infinite alternate}@keyframes bspk{to{transform:translate(44px,-42px) scale(1.4) rotate(30deg)}}
+.bsyl{position:absolute;top:52%;left:46%;transform:translate(-50%,-50%);font:900 clamp(22px,4.5vw,40px)/1 'Alfa Slab One',Georgia,serif;color:#fff;text-shadow:0 2px 0 #5a2408,0 0 12px #000;letter-spacing:1px}
+.bpoint{position:absolute;inset:-34%;pointer-events:none;transition:transform .45s cubic-bezier(.3,1.4,.5,1)}
+.bpoint::before{content:"";position:absolute;left:50%;top:4%;width:0;height:0;border:12px solid transparent;border-bottom:22px solid #ffcf7a;transform:translateX(-50%);filter:drop-shadow(0 0 6px #ff8a2a)}
+.bseat{position:absolute;transform:translate(-50%,-50%);display:grid;justify-items:center;gap:2px;color:#ffe9c8;text-align:center;max-width:24%;transition:transform .2s}
+.bseat b{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.bav{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:#3b2418;border:2px solid #ff9a3c66;font-weight:900;font-size:15px}
+.bseat.hold .bav{border-color:#ffcf7a;box-shadow:0 0 18px #ff8a2a;background:#6b3010}
+.bseat.hold{transform:translate(-50%,-50%) scale(1.12)}
+.bseat.mine b{text-decoration:underline}
+.bseat.dead{opacity:.35;filter:grayscale(1)}
+.bhearts i{font-style:normal;color:#ff4b4b;font-size:13px}.bhearts i.lost{color:#ffffff33}
+.btyping{background:#fff3e0;color:#3a1e12;border-radius:8px;padding:2px 8px;font-weight:800;font-size:14px;max-width:160px;overflow:hidden;text-overflow:ellipsis}
+.blast{text-align:center;margin:6px 0 0;color:#ffe9c8;font-weight:700}.blast.ok{color:#9cf0a8}.blast.ko{color:#ff9a8a}
+#bwin{max-width:520px;margin:8px auto 0;flex-wrap:wrap}#bwin input{font-size:20px;font-weight:800;text-transform:uppercase;letter-spacing:1px}
+#bwin.bad{animation:bshk .35s}.bwhy{flex-basis:100%;margin:4px 0 0;color:#ff9a8a;font-weight:700;min-height:1.2em;text-align:center}
+#partyview[data-g="bombe"] #bwin .go{background:#d9480f}
+.mobile .bfire{aspect-ratio:.95;border-radius:30px}
+.mobile .bcenter{width:40%}.mobile .bav{width:36px;height:36px;font-size:13px}.mobile .bseat b{font-size:11px}
 </style>
 </head>
 <body>
@@ -781,6 +818,7 @@ fieldset.bcats legend{font-weight:700;padding:0 6px}
     <button class="mode pa" data-game="dessin"><b>Dessine et devine</b><span>L’un dessine, les autres devinent. 2 à 12 joueurs.</span></button>
     <button class="mode pa" data-game="intrus"><b>L’Intrus</b><span>Mot secret, imposteurs et fantôme. 3 à 12 joueurs.</span></button>
     <button class="mode pa" data-game="bac"><b>Petit Bac</b><span>Une lettre, des catégories, puis « Stop ! ». Seul ou à 12.</span></button>
+    <button class="mode pa" data-game="bombe"><b>Patate chaude</b><span>Un mot avec la syllabe, vite, avant que la patate n’explose ! 1, 3 ou 5 vies.</span></button>
   </div></section>
   <section class="hsec"><h3 class="sect">Jeux d’équipe</h3>
   <div class="modes">
@@ -3639,6 +3677,149 @@ P.games.bac = BacRoom;
 P.BAC_CATS = CATS; P.BAC_DEF = DEF;
 })(typeof module !== 'undefined' && module.exports ? require('./party.js') : window.MajinParty);
 
+// Majin Game · Patate chaude : tape un mot qui contient la syllabe avant que la patate n'explose dans tes mains.
+(function (P) {
+const { now, clean, shuffle, pick, clampN } = P.util;
+const BOTS = ['Robot Braise', 'Robot Tison', 'Robot Cendre', 'Robot Flammèche'];
+const FUSE = { court: [6, 14], normal: [10, 24], long: [16, 34] };
+const LVL = { 1: 'Facile', 2: 'Moyen', 3: 'Difficile', mix: 'Mélange' };
+const nrm = s => String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/œ/g, 'oe').replace(/æ/g, 'ae').replace(/[^a-z]/g, '');
+// Dictionnaire (318 000 mots français, sans accents) et syllabes classées par difficulté
+const D = { words: null, syl: null, loading: null };
+function loadDict() {
+  if (D.words) return Promise.resolve(D);
+  if (D.loading) return D.loading;
+  if (typeof window === 'undefined') {
+    const fs = require('fs'), path = require('path');
+    D.words = new Set(fs.readFileSync(path.join(__dirname, 'data/mots.txt'), 'utf8').split('\n'));
+    D.syl = JSON.parse(fs.readFileSync(path.join(__dirname, 'data/syllabes.json'), 'utf8'));
+    return Promise.resolve(D);
+  }
+  D.loading = Promise.all([fetch('mots.txt').then(r => r.text()), fetch('syllabes.json').then(r => r.json())])
+    .then(([t, s]) => { D.words = new Set(t.split('\n')); D.syl = s; D.list = [...D.words]; return D; })
+    .catch(e => { D.loading = null; throw e; });
+  return D.loading;
+}
+class BombeRoom extends P.PartyRoom {
+  constructor(code) { super(code, 'bombe'); }
+  get min() { return 1; }
+  get max() { return 12; }
+  get chain() { return true; }
+  get minMsg() { return 'Il faut au moins 2 joueurs : invite un ami ou ajoute un robot.'; }
+  cleanCfg(c) {
+    return { lives: [1, 3, 5].includes(+c.lives) ? +c.lives : 3, fuse: FUSE[c.fuse] ? c.fuse : 'normal', lvl: LVL[c.lvl] ? String(c.lvl) : '1',
+      bots: ['auto', '0', '1', '2', '3', '4'].includes(String(c.bots)) ? String(c.bots) : 'auto' };
+  }
+  bots() {
+    const humans = this.players.filter(p => p.online).length;
+    const n = this.cfg.bots === 'auto' ? (humans === 1 ? 3 : 0) : +this.cfg.bots;
+    return BOTS.slice(0, Math.max(0, Math.min(this.max - humans, n)));
+  }
+  start() {
+    const humans = this.players.filter(p => p.online).length;
+    if (Math.min(this.max, humans + this.bots().length) < 2) return false;
+    return super.start();
+  }
+  begin() {
+    const st = this.st;
+    st.lives = this.seats.map(() => this.cfg.lives); st.used = new Set(); st.words = this.seats.map(() => 0);
+    st.typing = ''; st.last = null; st.boom = null; st.turn = Math.floor(Math.random() * this.seats.length);
+    st.phase = 'load'; st.deadline = now() + 20000;
+    loadDict().then(() => { if (this.st === st && st.phase === 'load') { this.newPotato(); this.after(); } },
+      () => { if (this.st === st) { this.say('Impossible de charger le dictionnaire. Réessaie.'); st.phase = 'over'; this.finish(); this.after(); } });
+  }
+  alive() { return this.seats.map((s, i) => i).filter(i => this.st.lives[i] > 0); }
+  nextAlive(i) { const n = this.seats.length; for (let k = 1; k <= n; k++) { const j = (i + k) % n; if (this.st.lives[j] > 0) return j; } return i; }
+  newSyl() {
+    const st = this.st, lv = this.cfg.lvl === 'mix' ? pick(['1', '2', '3']) : this.cfg.lvl;
+    let s; for (let k = 0; k < 20; k++) { s = pick(D.syl[lv]); if (s !== st.syl) break; }
+    st.syl = s; st.typing = '';
+  }
+  // Nouvelle patate : nouvelle mèche, d'une durée cachée
+  newPotato() {
+    const st = this.st, [a, b] = FUSE[this.cfg.fuse];
+    st.phase = 'play'; st.boom = null; st.fuseAt = now() + (a + Math.random() * (b - a)) * 1000; st.deadline = st.fuseAt;
+    st.potAt = st.turnAt = now(); this.newSyl(); st.potato = (st.potato || 0) + 1;
+  }
+  act(p, a) {
+    const st = this.st;
+    if (!st || st.phase !== 'play' || p !== st.turn || !a) return;
+    if (a.a === 'type') { st.typing = clean(a.w, 30); return this.after(); }
+    if (a.a !== 'word') return;
+    this.tryWord(p, a.w);
+    this.after();
+  }
+  tryWord(p, raw) {
+    const st = this.st, w = nrm(raw);
+    let why = '';
+    if (!w) return;
+    if (!w.includes(st.syl)) why = `ne contient pas « ${st.syl.toUpperCase()} »`;
+    else if (!D.words.has(w)) why = 'n’est pas dans le dictionnaire';
+    else if (st.used.has(w)) why = 'a déjà été dit';
+    if (why) { st.last = { p, w: clean(raw, 30), ok: 0, why }; st.typing = ''; return false; }
+    st.used.add(w); st.words[p]++;
+    st.last = { p, w: clean(raw, 30), ok: 1 };
+    st.turn = this.nextAlive(p); st.turnAt = now(); this.newSyl();
+    return true;
+  }
+  timeout() {
+    const st = this.st;
+    if (st.phase === 'load') { st.phase = 'over'; this.say('Le dictionnaire met trop de temps à charger.'); return this.finish(); }
+    if (st.phase === 'play') {
+      const p = st.turn; st.lives[p]--;
+      st.boom = { p, syl: st.syl, ex: this.example(st.syl) };
+      this.say(st.lives[p] > 0 ? `BOUM ! ${this.name(p)} perd une vie (${st.lives[p]} restante${st.lives[p] > 1 ? 's' : ''}).` : `BOUM ! ${this.name(p)} est éliminé.`);
+      st.phase = 'boom'; st.deadline = now() + 3200; st.last = null; st.typing = '';
+      if (this.alive().length <= 1) { st.deadline = now() + 2500; st.ending = true; }
+      return;
+    }
+    if (st.phase === 'boom') {
+      if (st.ending) return this.end();
+      st.turn = st.lives[st.boom.p] > 0 ? st.boom.p : this.nextAlive(st.boom.p);
+      this.newPotato();
+    }
+  }
+  // Un mot possible, montré après l'explosion
+  example(s) { const l = D.list || [...D.words]; for (let k = 0; k < 400; k++) { const w = l[Math.floor(Math.random() * l.length)]; if (w.includes(s) && w.length < 11 && !this.st.used.has(w)) return w; } return ''; }
+  end() {
+    const st = this.st, al = this.alive();
+    const order = this.seats.map((s, i) => i).sort((a, b) => st.lives[b] - st.lives[a] || st.words[b] - st.words[a]);
+    st.rank = order; st.winner = al.length ? al[0] : order[0];
+    order.slice(0, 3).forEach((i, k) => this.addScore(i, 3 - k));
+    this.say(`${this.name(st.winner)} survit à la patate chaude !`);
+    this.finish();
+  }
+  botMove() {
+    const st = this.st;
+    if (!st || st.phase !== 'play' || !this.isBot(st.turn)) return false;
+    if (now() - st.turnAt < 1400 + Math.random() * 2500) return false;
+    const l = D.list || (D.list = [...D.words]);
+    // Les robots ratent parfois, surtout sur les syllabes difficiles
+    const miss = { 1: .12, 2: .25, 3: .4 }[D.syl[1].includes(st.syl) ? 1 : D.syl[2].includes(st.syl) ? 2 : 3];
+    if (Math.random() < miss) { st.turnAt = now() + 1500; st.typing = '…'; return true; }
+    let w = '';
+    for (let k = 0; k < 6000 && !w; k++) { const x = l[Math.floor(Math.random() * l.length)]; if (x.includes(st.syl) && x.length <= 12 && !st.used.has(x)) w = x; }
+    if (!w) { st.turnAt = now(); return false; }
+    this.tryWord(st.turn, w);
+    return true;
+  }
+  schedule() {
+    clearTimeout(this.botTimer);
+    if (!this.st || this.st.phase !== 'play' || !this.isBot(this.st.turn)) return;
+    this.botTimer = setTimeout(() => { if (this.botMove()) this.after(); else this.schedule(); }, 500);
+  }
+  view(seat) {
+    const st = this.st, v = this.baseView(seat);
+    v.tl = null; // la mèche est secrète
+    Object.assign(v, { syl: st.syl, turn: st.phase === 'play' ? st.turn : -1, lives: st.lives, max: this.cfg.lives, typing: st.typing, last: st.last, boom: st.boom,
+      words: st.words, rank: st.rank, winner: st.winner, potato: st.potato || 0, heat: st.phase === 'play' ? Math.min(1, (now() - st.potAt) / (FUSE[this.cfg.fuse][1] * 1000)) : 0 });
+    return v;
+  }
+}
+P.games.bombe = BombeRoom;
+P.BOMBE_LVL = LVL;
+})(typeof module !== 'undefined' && module.exports ? require('./party.js') : window.MajinParty);
+
 // Majin Game : salons et déroulement des parties en ligne (serveur ou navigateur hôte)
 (function (E, Moon, Party) {
 // ---------- Outils ----------
@@ -5640,6 +5821,98 @@ document.addEventListener('keydown', e => {
     e.preventDefault(); const n = document.querySelector(`#bform input[data-bk="${+e.target.dataset.bk + 1}"]`);
     bacSave(true); if (n) n.focus(); else e.target.blur();
   }
+});
+
+// ---------- Patate chaude ----------
+Object.assign(VNAME, { bombe: 'Patate chaude' });
+Object.assign(VDESC, { bombe: 'Une syllabe tombe : tape vite un mot qui la contient pour passer la patate au suivant. Si elle explose pendant ton tour, tu perds une vie. Le dernier survivant gagne. Seul avec des robots ou jusqu’à 12 en ligne.' });
+let bTypeT = 0, bLastBoom = '', bShake = '';
+function potatoSVG(heat, boom) {
+  const glow = Math.round(40 + heat * 60), red = boom ? '#ff4b1f' : `hsl(${28 - heat * 22} 90% ${55 - heat * 8}%)`;
+  if (boom) return `<svg viewBox="-60 -60 120 120" class="bpot boom" aria-label="La patate explose"><g fill="#ffb020">${[...Array(12)].map((_, k) => `<path d="M0 0 L${Math.cos(k * .52) * 56} ${Math.sin(k * .52) * 56} L${Math.cos(k * .52 + .2) * 30} ${Math.sin(k * .52 + .2) * 30} Z" />`).join('')}</g><circle r="22" fill="#ff4b1f"/><circle r="11" fill="#fff3b0"/></svg>`;
+  return `<svg viewBox="-60 -60 120 120" class="bpot" style="--h:${heat.toFixed(2)}" aria-label="La patate chaude">
+    <defs><radialGradient id="bpg" cx="40%" cy="35%"><stop offset="0" stop-color="#ffe2a8"/><stop offset=".55" stop-color="${red}"/><stop offset="1" stop-color="#7a3410"/></radialGradient></defs>
+    <ellipse cx="0" cy="10" rx="${glow / 1.6}" ry="${glow / 2.2}" fill="#ff7a1a" opacity=".25"/>
+    <path d="M-34 8 C-38 -18 -12 -30 6 -26 C30 -22 40 -6 36 14 C32 34 6 38 -12 34 C-28 30 -32 22 -34 8 Z" fill="url(#bpg)" stroke="#5a2408" stroke-width="2.5"/>
+    <g fill="#5a2408" opacity=".55"><circle cx="-14" cy="-8" r="2.4"/><circle cx="12" cy="4" r="2"/><circle cx="-4" cy="18" r="2.2"/><circle cx="20" cy="-12" r="1.8"/></g>
+    <path d="M22 -22 Q30 -40 44 -42" fill="none" stroke="#3b2a1a" stroke-width="3" stroke-linecap="round"/>
+    <g class="bspark" transform="translate(44 -42)"><circle r="5" fill="#fff3b0"/><path d="M0 -10V10M-10 0H10M-7 -7L7 7M-7 7L7 -7" stroke="#ffb020" stroke-width="2"/></g></svg>`;
+}
+function hearts(n, max) { return max > 5 ? `❤️×${n}` : [...Array(max)].map((_, k) => `<i class="${k < n ? '' : 'lost'}">❤</i>`).join(''); }
+function bombeBoom() {
+  if (settings.sound === false) return;
+  try {
+    const c = ambCtx(), t = c.currentTime + .02, src = c.createBufferSource(); src.buffer = noiseBuf(c);
+    const lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.setValueAtTime(2400, t); lp.frequency.exponentialRampToValueAtTime(120, t + 1.1);
+    const g = c.createGain(); g.gain.setValueAtTime(.9, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 1.3);
+    src.connect(lp); lp.connect(g); g.connect(c.destination); src.start(t); src.stop(t + 1.4);
+    tone(c, c.destination, { f: 90, f2: 35, t, d: .9, vol: .5, att: .005 });
+  } catch (e) {}
+  if (navigator.vibrate) try { navigator.vibrate([300, 60, 120]); } catch (e) {}
+}
+PARTY_UI.bombe = {
+  solo: true, soloLabel: 'Jouer contre des robots',
+  cfgHTML: () => `${roundsField('l-bsets', 'Nombre de manches', [1, 3, 5, 10], 20)}<div class="grid2">
+    <div class="row"><label for="l-blives">Vies</label><select id="l-blives"><option value="1">Mort subite (1 vie)</option><option value="3">3 vies</option><option value="5">5 vies</option></select></div>
+    <div class="row"><label for="l-blvl">Syllabes</label><select id="l-blvl"><option value="1">Faciles</option><option value="2">Moyennes</option><option value="3">Difficiles</option><option value="mix">Mélange</option></select></div>
+    <div class="row"><label for="l-bfuse">Mèche</label><select id="l-bfuse"><option value="court">Courte (6 à 14 s)</option><option value="normal">Normale (10 à 24 s)</option><option value="long">Longue (16 à 34 s)</option></select></div>
+    <div class="row"><label for="l-bbbots">Robots</label><select id="l-bbbots"><option value="auto">Automatique</option><option value="0">Aucun</option><option value="1">1 robot</option><option value="2">2 robots</option><option value="3">3 robots</option><option value="4">4 robots</option></select></div></div>`,
+  fillCfg: c => { fillRounds('l-bsets', c.sets || 1, [1, 3, 5, 10]); $('#l-blives').value = c.lives || 3; $('#l-blvl').value = c.lvl || '1'; $('#l-bfuse').value = c.fuse || 'normal'; $('#l-bbbots').value = c.bots || 'auto'; },
+  readCfg: () => ({ sets: readRounds('l-bsets', 20, 1), lives: +$('#l-blives').value, lvl: $('#l-blvl').value, fuse: $('#l-bfuse').value, bots: $('#l-bbbots').value }),
+  cfgText: c => `${c.lives === 1 ? 'Mort subite' : c.lives + ' vies'}, syllabes ${({ 1: 'faciles', 2: 'moyennes', 3: 'difficiles', mix: 'mélangées' })[c.lvl] || 'faciles'}, mèche ${c.fuse || 'normale'}.`,
+  rules: `<p>Une syllabe s’affiche sur la patate. Quand c’est ton tour, tape un mot français qui la <b>contient</b> (n’importe où dans le mot) et appuie sur Entrée.</p>
+    <ul><li>Mot accepté : la patate passe au joueur suivant, avec une nouvelle syllabe.</li>
+    <li>La mèche a une durée <b>secrète</b> : la patate peut exploser à tout moment. Si elle explose pendant ton tour, tu perds une vie.</li>
+    <li>Un mot ne peut servir qu’une fois par partie. Les accents ne comptent pas.</li>
+    <li>Mort subite (1 vie), 3 vies ou 5 vies : le dernier joueur encore en vie gagne.</li></ul>`,
+  title: v => {
+    if (v.ph === 'load') return ['Patate chaude', 'On allume le feu… (chargement du dictionnaire)'];
+    if (v.ph === 'over') return ['Fin de la partie !', v.winner != null && v.pl[v.winner] ? `${v.pl[v.winner].n} survit à la patate chaude !` : ''];
+    if (v.ph === 'boom') return ['BOUM !', `${v.pl[v.boom.p].n} ${v.lives[v.boom.p] > 0 ? 'perd une vie' : 'est éliminé'}.`];
+    return [`Syllabe : ${v.syl.toUpperCase()}`, v.turn === me ? 'À toi ! Tape un mot qui contient la syllabe.' : `${v.pl[v.turn].n} a la patate…`];
+  },
+  keepMain: v => v.ph === 'play' && v.turn === me && !!document.getElementById('bwin') && $('#bwin').dataset.k === v.syl + '|' + v.potato,
+  main: v => {
+    if (v.ph === 'over' || v.ph === 'load') {
+      if (v.ph === 'load') return `<div class="bfire"><div class="bcenter">${potatoSVG(0)}</div></div>`;
+      return `<ol class="qrank">${(v.rank || []).map((i, k) => `<li class="${i === me ? 'mine' : ''}"><b>${k + 1}</b><span>${esc(v.pl[i].n)}</span><em>${v.lives[i] > 0 ? '❤ ' + v.lives[i] : '💀'} · ${v.words[i]} mot${v.words[i] > 1 ? 's' : ''}</em></li>`).join('')}</ol>`;
+    }
+    const n = v.pl.length, boom = v.ph === 'boom';
+    const holder = boom ? v.boom.p : v.turn;
+    const seats = v.pl.map((q, i) => {
+      const a = (i / n) * Math.PI * 2 - Math.PI / 2, x = 50 + Math.cos(a) * 40, y = 50 + Math.sin(a) * 38;
+      const dead = v.lives[i] <= 0, typing = i === v.turn && !boom && v.typing ? `<span class="btyping">${esc(v.typing)}</span>` : '';
+      return `<div class="bseat ${i === holder ? 'hold' : ''} ${dead ? 'dead' : ''} ${i === me ? 'mine' : ''}" style="left:${x}%;top:${y}%"><span class="bav">${esc(q.n.replace(/^Robot /, '').slice(0, 2))}</span><b>${esc(q.n)}</b><span class="bhearts">${dead ? '💀' : hearts(v.lives[i], v.max)}</span>${typing}</div>`;
+    }).join('');
+    const ang = (holder / n) * 360;
+    const last = v.last ? `<p class="blast ${v.last.ok ? 'ok' : 'ko'}">${esc(v.pl[v.last.p].n)} : « ${esc(v.last.w)} » ${v.last.ok ? '✔' : '✘ ' + esc(v.last.why)}</p>` : '';
+    const ex = boom && v.boom.ex ? `<p class="blast">Il y avait par exemple : « ${esc(v.boom.ex)} »</p>` : '';
+    const my = !boom && v.turn === me;
+    const form = my ? `<form id="bwin" class="inrow" data-k="${esc(v.syl + '|' + v.potato)}" autocomplete="off"><input id="bwinput" maxlength="30" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="send" placeholder="Un mot avec « ${esc(v.syl.toUpperCase())} »" aria-label="Ton mot"><button class="go">Lancer</button><p id="bwhy" class="bwhy" aria-live="polite"></p></form>` : '';
+    return `<div class="bfire ${boom ? 'shake' : ''}"><div class="bring">${seats}</div>
+      <div class="bcenter"><div class="bpoint" style="transform:rotate(${ang}deg)"></div>${potatoSVG(v.heat || 0, boom)}${boom ? '' : `<div class="bsyl">${esc(v.syl.toUpperCase())}</div>`}</div></div>${last}${ex}${form}`;
+  },
+  after: v => {
+    const i = document.getElementById('bwinput');
+    if (i && document.activeElement !== i) i.focus({ preventScroll: true });
+    const k = v.ph === 'boom' ? v.potato + '|' + v.boom.p : '';
+    if (k && k !== bLastBoom) { bLastBoom = k; bombeBoom(); }
+    if (v.last && !v.last.ok && v.last.p === me) {
+      const key = v.last.w + v.last.why;
+      const y = $('#bwhy'); if (y) y.textContent = `« ${v.last.w} » ${v.last.why}.`;
+      if (key !== bShake) { bShake = key; const f = $('#bwin'); if (f) { f.classList.remove('bad'); void f.offsetWidth; f.classList.add('bad'); } if (typeof sfx === 'function') sfx('bad'); }
+    }
+  },
+  submit: f => {
+    if (f.id !== 'bwin') return;
+    const i = $('#bwinput'), w = clean(i.value.trim(), 30);
+    if (w) { send({ a: 'word', w }); i.value = ''; }
+  },
+};
+document.addEventListener('input', e => {
+  if (e.target.id !== 'bwinput' || !V || V.game !== 'bombe') return;
+  clearTimeout(bTypeT); const w = e.target.value;
+  bTypeT = setTimeout(() => send({ a: 'type', w }), 120);
 });
 
 

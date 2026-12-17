@@ -11,4 +11,5 @@ require('./dessin.js');
 require('./indics.js');
 require('./chevaux.js');
 require('./bac.js');
+require('./bombe.js');
 module.exports = P;
