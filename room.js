@@ -261,7 +261,7 @@ function connect(ws, opts = {}) {
     if (m.t === 'config' && me.owner && (!room.st || room.st.phase === 'over')) return room.setCfg(m.cfg || {});
     if (m.t === 'start' && me.owner && (!room.st || room.st.phase === 'over')) { if (!room.start()) send(ws, { t: 'error', msg: room.minMsg ? room.minMsg : room.game === 'moon' ? 'Il faut au moins 5 joueurs (ajoute des robots).' : 'Il faut au moins 2 joueurs (ajoute des robots).' }); room.lobby(); return; }
     if (m.t === 'act') return room.act(room.seatOf(me.pid), m.a);
-    if (m.t === 'chat') return room.chat(me, m.text, m.ch);
+    if (m.t === 'chat') return room.chat(me, m.text, m.ch, typeof m.to === 'string' ? clean(m.to, 40) : '');
     if (m.t === 'leave') { const r = room, n = me.name; room.leave(me, true); notice(r, `${n} a quitté la partie.`); room = null; me = null; return; }
     if (m.t === 'away') return close(true);
   };

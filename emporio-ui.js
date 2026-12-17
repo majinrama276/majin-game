@@ -1,17 +1,18 @@
-// ---------- Emporio (jeu de plateau : devenez l'empereur de la ville) ----------
-Object.assign(VNAME, { emporio: 'Emporio' });
-Object.assign(VDESC, { emporio: 'Devenez l’empereur de la ville ! Choisis ton pion, achète des rues et baptise-les, réunis les quartiers pour bâtir villas et palais, négocie, enchéris, tente ta chance au Casino, achète des coups bas à la Boutique du M et affronte les crises économiques. 2 à 6 joueurs, robots possibles.' });
+// ---------- Kingdom, ex-Emporio (jeu de plateau au Moyen Âge : deviens le roi de la ville) ----------
+Object.assign(VNAME, { emporio: 'Kingdom' });
+Object.assign(VDESC, { emporio: 'Deviens le roi de la ville ! Un jeu de plateau au Moyen Âge : achète des rues et baptise-les, bâtis villas et palais, enchéris, négocie, évade-toi des Oubliettes, tente ta chance au Casino, achète des coups bas à la Boutique du M et affronte le roi Majin. 2 à 6 joueurs, robots possibles.' });
 const EM = (() => {
   const R = window.MajinParty && MajinParty.games.emporio;
   return {
     B: R ? R.BOARD : [], Q: R ? R.Q : [], K: R ? R.K : {}, PIONS: R ? R.PIONS : [], EVENTS: R ? R.EVENTS : {}, CARDS: R ? R.CARDS : {}, WHEEL: R ? R.CASINO : [],
     COL: ['#e04848', '#2f74d8', '#2fa35a', '#e6a417', '#9b4fc4', '#13a3ad'],
-    ICON: { start: '🏛️', destin: '🔮', tax: '📜', jail: '⛓️', court: '⚖️', pot: '💰', rail: '🚆', port: '⚓', air: '✈️', resto: '🍜', shop: '🛍️', casino: '🎰', castle: '🏰' },
-    CICON: { expel: '🚪', strike: '✊', audit: '🧾', loaded: '🎲', shield: '🛡️', pass: '🎫' },
-    EICON: { cost: '🧱', crisis: '📉', boom: '🏙️', subsidy: '🏦', tech: '💡' },
-    KIND: { rail: 'Gare', port: 'Port', air: 'Aéroport' },
+    ICON: { start: '🏛️', destin: '🔮', tax: '📜', jail: '⛓️', court: '⚖️', pot: '💰', rail: '🐎', port: '⚓', air: '🦅', resto: '🍜', shop: '🛍️', casino: '🎰', castle: '🏰' },
+    CICON: { pass: '🎫', exempt: '📜', inspect: '🔍', double: '🎲', shield: '🛡️', counter: '🔁', loaded: '🎯', block: '🚧', steal: '💰', expel: '🚪', sabotage: '🔥', teleport: '🌀' },
+    RAR: { c: 'Commune', r: 'Rare', l: 'Légendaire' },
+    EICON: { boom: '🏘️', golden: '🌟', subsidy: '🏦', taxcut: '🪶', crisis: '📉', inflation: '🎈', shortage: '🧱', taxup: '⚖️', manif: '📢', festival: '🎪' },
+    KIND: { rail: 'Relais de diligences', port: 'Port', air: 'Volière' },
     port: false, cellSig: [], cash: null, moveId: 0, rollId: 0, evId: 0, flashId: 0, cardId: 0, panelSig: '', anim: {}, spin: [0, 0], wheelId: 0,
-    modal: null, tr: null, use: null, draft: '', ren: '', ren_i: -1, deedsMine: false, lastOver: false, namingFor: -1,
+    modal: null, tr: null, use: null, pickCell: null, zoom: false, draft: '', ren: '', ren_i: -1, deedsMine: false, lastOver: false, namingFor: -1,
   };
 })();
 const emNorm = s => String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]/g, '');
@@ -20,6 +21,7 @@ const emShort = (s, n) => s.length > n ? s.slice(0, n - 1) + '…' : s;
 const emPName = (v, i) => esc(v.pl[i] ? v.pl[i].n : '?');
 const emQC = i => EM.B[i].t === 'street' ? EM.Q[EM.B[i].q].c : '#4a5a75';
 const emIsPort = () => document.documentElement.classList.contains('mobile') || innerWidth < 760;
+const emIsTab = () => !emIsPort() && innerWidth < 1180;
 // Plateau carré 12 × 12 : la Porte en bas à droite, puis on tourne dans le sens des aiguilles d'une montre
 function emXY(i) {
   if (i === 0) return [11, 11];
@@ -152,28 +154,28 @@ function emCellInner(v, i) {
   const houses = l === 4 ? '<b class="empal">♛</b>' : '<b class="emh"></b>'.repeat(l);
   const band = c.t === 'street' ? `<div class="emband">${houses}</div>` : '';
   return `${band}<div class="embody">${c.t === 'infra' ? `<div class="emic sm">${EM.ICON[c.k]}</div>` : ''}<div class="emcn">${esc(emShort(n, 30))}</div>
-    <div class="emcp">${o >= 0 ? `<span class="emownr" style="--oc:${EM.COL[o]}">${v.ps[o].pi || ''}</span>${r}` : c.p}</div></div>${struck ? '<span class="emstrike" title="En grève">✊</span>' : ''}`;
+    <div class="emcp">${o >= 0 ? r : c.p}</div></div>${o >= 0 ? `<span class="emflag" style="--oc:${EM.COL[o]}">${v.ps[o].pi || ''}</span>` : ''}${struck ? '<span class="emstrike" title="Sabotée : ne rapporte rien">🔥</span>' : ''}`;
 }
 function emBuild(v) {
   const old = document.getElementById('emmodal'); if (old) old.remove();
-  EM.port = emIsPort();
+  EM.port = emIsPort(); EM.tab = emIsTab(); EM.gameSig = emGameSig(v);
   EM.cellSig = []; EM.panelSig = ''; EM.cash = null; EM.anim = {}; EM.evSig = ''; EM.sideSig = '';
   let cells = '';
   EM.B.forEach((c, i) => {
     const [x, y] = emXY(i), sd = emSide(i);
-    cells += `<div class="emc t-${c.t} s-${sd} ${sd === 'k' ? 'corner' : ''}" data-pp="em" data-ci="${i}" role="button" tabindex="0" aria-label="${esc(c.n)}" style="grid-column:${x + 1};grid-row:${y + 1};${c.t === 'street' ? `--qc:${EM.Q[c.q].c}` : ''}"></div>`;
+    cells += `<div class="emc t-${c.t} s-${sd} ${sd === 'k' ? 'corner' : ''} ${c.t === 'street' || c.t === 'infra' || sd === 'k' ? '' : 'misc'}" data-pp="em" data-ci="${i}" role="button" tabindex="0" aria-label="${esc(c.n)}" style="grid-column:${x + 1};grid-row:${y + 1};${c.t === 'street' ? `--qc:${EM.Q[c.q].c}` : ''}"></div>`;
   });
   const tools = `<div class="emtools" id="emtools"><button data-em="deeds" title="Titres de propriété">📜<span>Titres</span></button><button data-em="cards" id="emcardsbtn" title="Mes cartes">🃏<span>Mes cartes</span><em id="emhandn"></em></button>
-    <button data-em="trade" id="emtradebtn" title="Proposer un échange">🤝<span>Échanger</span></button><button data-em="music" id="emmusic" title="Musique">♪<span>Musique</span></button>
+    <button data-em="trade" id="emtradebtn" title="Proposer un échange">🤝<span>Échanger</span></button><button data-em="music" id="emmusic" title="Musique">♪<span>Musique</span></button>${EM.port ? '<button data-em="zoom" id="emzoom" title="Agrandir le plateau">🔍<span>Zoom</span></button>' : ''}
     <button data-em="chat" title="Chat">💬<span>Chat</span></button><button data-em="quit" class="danger" title="Abandonner">🏳️<span>Abandonner</span></button></div>`;
   const panel = `<div id="empanel" class="empanel"></div>`;
-  return `<div id="emroot" class="${EM.port ? 'port' : 'land'}">
+  return `<div id="emroot" class="${EM.port ? 'port' : EM.tab ? 'land tab' : 'land'} ${EM.zoom && EM.port ? 'zoom' : ''}">
     <div class="emside left"><div id="emchips" class="emchips"></div>${EM.port ? '' : '<div id="emout" class="emout" hidden></div>'}</div>
     <div class="emmid">
       ${EM.port ? '<div id="emout" class="emout" hidden></div>' : ''}
-      <div class="emboard" id="emboard">${cells}
+      <div class="emboardwrap"><div class="emboard" id="emboard">${cells}
         <div class="emcenter">
-          <div class="emlogo"><span class="emcrownlogo">♛</span>EMPORIO<small>Devenez l’empereur de la ville</small></div>
+          <div class="emlogo">${EM_LOGO}<span>KINGDOM</span><small>Deviens le roi de la ville</small></div>
           <div id="emevent" class="emevent" hidden></div>
           <div class="emdice" id="emdice"><div class="emdie">${emCubeHTML()}</div><div class="emdie">${emCubeHTML()}</div></div>
           ${EM.port ? '' : panel}
@@ -183,13 +185,16 @@ function emBuild(v) {
           <div id="emflash" class="emflash" hidden></div>
         </div>
         <div class="empawns" id="empawns"></div>
-      </div>
+      </div></div>
       ${EM.port ? panel : ''}
     </div>
     <div class="emside right">${tools}<div id="emhandbox" class="emhandbox"></div></div>
     <div id="emmodal" class="emmodal" hidden></div>
   </div>`;
 }
+// Le blason de Kingdom : un château doré sous une couronne
+const EM_LOGO = `<svg class="emcrest" viewBox="0 0 64 56" aria-hidden="true"><path d="M20 10l6 6 6-10 6 10 6-6-2 10H22z" fill="#f3d36b" stroke="#8a6a12" stroke-width="1.5"/><path d="M8 28h6v-5h5v5h6v-5h5v5h4v-5h5v5h6v-5h5v5h6v24H8z" fill="#6b4a2b" stroke="#3a2614" stroke-width="1.5"/><path d="M27 52V41a5 5 0 0 1 10 0v11z" fill="#2b1a0e"/><rect x="14" y="34" width="5" height="7" rx="2.5" fill="#f3d36b"/><rect x="45" y="34" width="5" height="7" rx="2.5" fill="#f3d36b"/></svg>`;
+function emGameSig(v) { return v.pl.map(p => p.n).join('|') + '#' + v.ps.length; }
 function emPawnPos(i, k, n) {
   const [x, y] = emXY(i);
   const off = n <= 1 ? [0, 0] : [[-1, -1], [1, -1], [-1, 1], [1, 1], [0, -1.9], [0, 1.9]][k] || [0, 0];
@@ -198,6 +203,7 @@ function emPawnPos(i, k, n) {
 }
 function emPlacePawns(v, skip) {
   const box = $('#empawns'); if (!box) return;
+  box.querySelectorAll('.empawn').forEach(el => { if (+el.dataset.p >= v.ps.length) el.remove(); });
   v.ps.forEach((p, i) => {
     let el = box.querySelector(`[data-p="${i}"]`);
     if (p.out || !p.pi) { if (el) el.remove(); return; }
@@ -230,7 +236,7 @@ function emAnimate(v, m, delay) {
   return total;
 }
 function emBadges(p) {
-  return `${p.j ? '<i title="Aux Oubliettes">⛓️</i>' : ''}${p.nh ? `<i title="Cartes en main">🃏${p.nh}</i>` : ''}${p.sh ? `<i title="Bouclier">🛡️${p.sh > 1 ? p.sh : ''}</i>` : ''}${p.ml ? '<i title="Bien nourri : 3 dés au prochain lancer">🍜</i>' : ''}${p.ld ? '<i title="Dé pipé prêt">🎲</i>' : ''}${p.fr ? '<i title="Prochaine construction gratuite">🏗️</i>' : ''}`;
+  return `${p.j ? '<i title="Aux Oubliettes">⛓️</i>' : ''}${p.nh ? `<i title="Cartes en main">🃏${p.nh}</i>` : ''}${p.hd ? `<i title="Au cachot">🔒${p.hd}</i>` : ''}${p.nb ? '<i title="Ne peut pas construire">🚧</i>' : ''}${p.aw ? '<i title="Absent : un robot joue pour lui">💤</i>' : ''}${p.ml ? '<i title="Bien nourri : 3 dés au prochain lancer">🍜</i>' : ''}${p.ld ? '<i title="Dé pipé prêt">🎲</i>' : ''}${p.fr ? '<i title="Prochaine construction gratuite">🏗️</i>' : ''}`;
 }
 function emChips(v) {
   return v.pl.map((q, i) => {
@@ -255,18 +261,20 @@ function emWheel(sp) {
   const rot = 360 * 6 - (sp.seg * seg + seg / 2);
   if (fresh) { EM.wheelId = sp.id; setTimeout(() => emSfx2('wheel'), 50); setTimeout(() => emSfx(sp.mult ? 'win' : 'bad'), 4000); }
   return `<div class="emwheelbox"><div class="emwheelptr">▼</div><div class="emwheel ${fresh && !reduce ? 'spin' : ''}" style="--r:${rot}deg;background:conic-gradient(${grad})">${labels}<div class="emwhub">🎰</div></div>
-    <p class="emwres ${fresh && !reduce ? 'late' : ''}">${sp.mult ? `Gagné ! Mise ${sp.bet} × ${sp.mult} = <b>+${sp.win} écus</b>` : `Perdu… les ${sp.bet} écus partent au Trésor collectif.`}</p></div>`;
+    <p class="emwres ${fresh && !reduce ? 'late' : ''}">${sp.mult ? `Gagné ! Mise ${sp.bet} × ${sp.mult}${sp.fest ? ' × 2 (festival)' : ''} = <b>+${sp.win} écus</b>` : `Perdu… les ${sp.bet} écus partent au Trésor collectif.`}</p></div>`;
 }
 
 // ---------- Panneau d'actions ----------
 function emCardTile(k, extra) {
   const c = EM.CARDS[k];
-  return `<div class="emshopcard ${c.bad ? 'bad' : ''}"><div class="emsci">${EM.CICON[k]}</div><b>${esc(c.n)}</b><p>${esc(c.d)}</p>${extra || ''}</div>`;
+  return `<div class="emshopcard r-${c.r} ${c.bad ? 'bad' : ''}"><em class="emrar">${EM.RAR[c.r]}</em><div class="emsci">${EM.CICON[k]}</div><b>${esc(c.n)}</b><p>${esc(c.d)}</p>${extra || ''}</div>`;
 }
 function emSpecialResult(v) {
   const sp = v.special;
   if (!sp || !sp.done) return '';
   if (sp.k === 'casino') return emWheel(sp);
+  if (sp.k === 'manif') return `<p class="emnote">📢 ${sp.paid ? `Tu as payé ${EM.K.MANIF} écus pour passer.` : `Bagarre : ${sp.d} ${sp.ok ? '→ tu forces le passage !' : '→ les gardes t’embarquent aux Oubliettes.'}`}</p>`;
+  if (sp.k === 'challenge') return `<p class="emnote">🏰 ${sp.no ? 'Épreuve refusée.' : sp.c === 'luck' ? `Dés : ${sp.d.join(' + ')} → ${sp.ok ? '<b>réussi, +250 écus !</b>' : 'raté, −80 écus.'}` : 'Épreuve de courage acceptée : +250 écus et un séjour aux Oubliettes.'}</p>`;
   if (sp.k === 'resto') return `<p class="emnote">🍜 ${sp.work ? `Service au Resto : ${sp.work} × 25 = <b>+${sp.a} écus</b> de pourboires.` : 'Festin avalé ! Au prochain lancer : <b>3 dés</b>, on garde les 2 meilleurs.'}</p>`;
   return '';
 }
@@ -285,7 +293,7 @@ function emPanel(v) {
       <p class="embig emreveal" style="--d:${v.pl.length * 0.35 + 0.3}s">${emPName(v, v.first)} commence !</p>`;
   }
   if (v.ph === 'over') {
-    return `<div class="emwin"><div class="emcrownbig">♛</div><h3>${emPName(v, v.winner)} devient l’Empereur de la ville !</h3>
+    return `<div class="emwin"><div class="emcrownbig">♛</div><h3>${emPName(v, v.winner)} devient le roi de la ville !</h3>
       <ol class="emrank">${v.rank.map((i, k) => `<li class="${i === me ? 'mine' : ''}" style="--pc:${EM.COL[i]}"><b>${k + 1}</b><span class="empi">${v.ps[i].pi}</span><span>${emPName(v, i)}</span><em>${v.fort[i] < 0 ? 'éliminé' : emMoney(v.fort[i]) + ' écus'}</em></li>`).join('')}</ol></div>`;
   }
   if (v.ph === 'auction') {
@@ -311,18 +319,19 @@ function emPanel(v) {
   }
   if (!mine) {
     const sp = v.offer != null ? esc(v.cells[v.offer][2]) : '';
-    const what = { roll: ps.j ? 'est aux Oubliettes du H et tente sa chance…' : 'va lancer les dés…', buy: `hésite à acheter « ${sp} »…`, travel: 'choisit s’il emprunte son réseau…', manage: 'termine son tour…', resto: 'est au Resto : travailler ou manger ?', shop: 'fait ses achats à la Boutique du M…', casino: 'hésite devant la roulette du Casino…' }[v.ph] || 'joue…';
+    const what = { roll: ps.hd ? 'purge sa peine au cachot…' : ps.j ? 'est aux Oubliettes du H et tente sa chance…' : 'va lancer les dés…', buy: `hésite à acheter « ${sp} »…`, travel: 'choisit s’il emprunte son réseau…', manage: 'termine son tour…', resto: 'est au Resto : travailler ou manger ?', shop: 'fait ses achats à la Boutique du M…', casino: 'hésite devant la roulette du Casino…', escape: 's’est évadé et choisit sa cachette…', manif: 'est bloqué par la manifestation : payer ou se battre ?', challenge: 'réfléchit à l’épreuve du roi Majin…' }[v.ph] || 'joue…';
     return `<h3 class="emwho"><span class="empi" style="--pc:${EM.COL[v.turn]}">${ps.pi}</span> ${who} ${what} ${T}</h3>${v.ph === 'manage' ? emSpecialResult(v) : ''}${me < 0 ? '<p class="emsmall">Tu regardes la partie.</p>' : ''}`;
   }
   const hand = v.ps[me].hand || [];
   if (v.ph === 'roll') {
+    if (ps.hd) return `<h3>🔒 Au cachot ${T}</h3><p class="emsmall">Ton évasion a raté : encore ${ps.hd} tour${ps.hd > 1 ? 's' : ''} à attendre.</p><div class="embtns"><button class="go big" data-em="wait">Attendre</button></div>`;
     if (ps.j) {
       const pk = hand.indexOf('pass');
-      return `<h3>⛓️ Tu es aux Oubliettes du H ${T}</h3><p class="emsmall">Essai ${ps.j} sur 3 : fais un double pour sortir, paie la caution ou montre un laissez-passer.</p>
-      <div class="embtns"><button class="go big" data-em="roll">🎲 Tenter un double</button><button class="go alt" data-em="bail" ${ps.c < EM.K.BAIL ? 'disabled' : ''}>Payer ${EM.K.BAIL} écus</button>${pk >= 0 ? `<button class="go" data-em="usenow" data-k="${pk}">🎫 Laissez-passer</button>` : ''}</div>`;
+      return `<h3>⛓️ Tu es aux Oubliettes du H ${T}</h3><p class="emsmall">Essai ${ps.j} sur 3. Fais un double, paie la caution ou tente l’évasion (1 chance sur 3 : tu files où tu veux ; si on t’attrape, ${EM.K.FINE} écus d’amende et 3 tours de plus).</p>
+      <div class="embtns"><button class="go big" data-em="roll">🎲 Tenter un double</button><button class="go alt" data-em="bail" ${ps.c < EM.K.BAIL ? 'disabled' : ''}>Payer ${EM.K.BAIL} écus</button><button class="go" data-em="escape">🏃 S’évader</button>${pk >= 0 ? `<button class="go" data-em="usenow" data-k="${pk}">🎫 Laissez-passer</button>` : ''}</div>`;
     }
-    const lk = hand.indexOf('loaded');
-    return `<h3>${v.again ? 'Double ! Relance les dés' : 'À toi de jouer !'} ${T}</h3><div class="embtns"><button class="go big pulse" data-em="roll">🎲 Lancer les dés</button>${lk >= 0 && !ps.ld ? `<button class="go alt" data-em="cards">🎲 Dé pipé</button>` : ''}</div>
+    const lk = hand.some(k => k === 'loaded' || k === 'teleport');
+    return `<h3>${v.again ? 'Double ! Relance les dés' : 'À toi de jouer !'} ${T}</h3><div class="embtns"><button class="go big pulse" data-em="roll">🎲 Lancer les dés</button>${lk && !ps.ld ? `<button class="go alt" data-em="cards">🃏 Jouer une carte</button>` : ''}</div>
       ${ps.ld ? '<p class="emsmall">Ton dé pipé est prêt.</p>' : ps.ml ? '<p class="emsmall">🍜 Bien nourri : tu lances 3 dés et tu gardes les 2 meilleurs.</p>' : ''}`;
   }
   if (v.ph === 'buy') {
@@ -332,9 +341,14 @@ function emPanel(v) {
       <p class="emsmall">Tu as ${emMoney(ps.c)} écus. Touche la carte pour voir le titre.</p>`;
   }
   if (v.ph === 'travel') {
-    return `<h3>🚆 Ton réseau t’attend ${T}</h3><p class="emsmall">Tu es sur ta propre infrastructure : voyage gratuit vers une autre des tiennes.</p>
-      <div class="embtns">${(v.travel || []).map(i => `<button class="go" data-em="travel" data-i="${i}">${EM.ICON[EM.B[i].k]} ${esc(v.cells[i][2])}</button>`).join('')}<button class="go alt" data-em="stay">Rester ici</button></div>`;
+    return `<h3>🐎 Ton réseau t’attend ${T}</h3><p class="emsmall">Tu es sur ta propre infrastructure : pour ${EM.K.TRAVEL} écus, file vers une autre des tiennes (sans passer par la Porte).</p>
+      <div class="embtns">${(v.travel || []).map(i => `<button class="go" data-em="travel" data-i="${i}" ${ps.c < EM.K.TRAVEL ? 'disabled' : ''}>${EM.ICON[EM.B[i].k]} ${esc(v.cells[i][2])} · ${EM.K.TRAVEL}</button>`).join('')}<button class="go alt" data-em="stay">Rester ici</button></div>`;
   }
+  if (v.ph === 'escape') return `<h3>🏃 Évasion réussie ! ${T}</h3><p class="emsmall">Touche la case du plateau où tu veux aller (sauf le Tribunal).</p>`;
+  if (v.ph === 'manif') return `<h3>📢 Manifestation ! ${T}</h3><p class="emsmall">La route est bloquée. Il te reste ${v.block} case${v.block > 1 ? 's' : ''} à avancer.</p>
+    <div class="emchoice"><button class="emopt" data-em="manifpay" ${ps.c < EM.K.MANIF ? 'disabled' : ''}><span>💰</span><b>Payer ${EM.K.MANIF} écus</b><small>Tu passes tranquillement</small></button>
+    <button class="emopt" data-em="manifight"><span>👊</span><b>Bagarre</b><small>Un dé : 4, 5 ou 6 tu passes gratuitement. Sinon, direction les Oubliettes !</small></button></div>`;
+  if (v.ph === 'challenge') return `<h3>🏰 Le défi du roi Majin ${T}</h3><p>${esc(v.special.t)}</p><div class="embtns"><button class="go big" data-em="chyes">J’accepte</button><button class="go alt" data-em="chno">Non merci</button></div>`;
   if (v.ph === 'resto') {
     return `<h3>🍜 Le Resto ${T}</h3><div class="emchoice"><button class="emopt" data-em="resto" data-c="work"><span>🧑‍🍳</span><b>Travailler</b><small>Fais le service : 25 écus × un dé de pourboires</small></button>
       <button class="emopt" data-em="resto" data-c="eat" ${ps.c < 40 ? 'disabled' : ''}><span>🍝</span><b>Manger</b><small>40 écus : au prochain lancer, 3 dés et tu gardes les 2 meilleurs</small></button></div>`;
@@ -350,7 +364,8 @@ function emPanel(v) {
   }
   if (v.ph === 'manage') {
     const n = (v.canB || []).filter(Boolean).length;
-    return `${emSpecialResult(v)}<h3>${v.again ? 'Double ! Tu rejoues.' : 'Fin de ton tour ?'} ${T}</h3><div class="embtns"><button class="go big" data-em="end">${v.again ? '🎲 Rejouer' : 'Fin du tour ➜'}</button></div>
+    const dk = hand.indexOf('double');
+    return `${emSpecialResult(v)}<h3>${v.again ? 'Double ! Tu rejoues.' : 'Fin de ton tour ?'} ${T}</h3><div class="embtns"><button class="go big" data-em="end">${v.again ? '🎲 Rejouer' : 'Fin du tour ➜'}</button>${dk >= 0 && !v.again && !v.usedDouble && !ps.j ? `<button class="go alt" data-em="usenow" data-k="${dk}">🎲 Double lancer</button>` : ''}</div>
       ${n ? `<p class="emsmall">🏗️ Tu peux construire : touche une rue de ton quartier.</p>` : ''}`;
   }
   return '';
@@ -360,13 +375,13 @@ function emPanel(v) {
 const EM_DESC = {
   start: () => `Chaque passage rapporte ${V && V.sal || EM.K.SALARY} écus.`,
   destin: () => 'Pioche un Destin : bonus, pénalité, voyage… ou un événement économique qui touche toute la ville.',
-  jail: () => `Pour sortir : payer ${EM.K.BAIL} écus, montrer un laissez-passer ou faire un double (3 essais). Si tu tombes juste dessus : simple visite.`,
+  jail: () => `Pour sortir : payer ${EM.K.BAIL} écus, montrer un laissez-passer, faire un double (3 essais) ou t’évader (1 chance sur 3 : tu vas où tu veux ; raté = ${EM.K.FINE} écus d’amende et 3 tours de plus). Si tu tombes juste dessus : simple visite.`,
   court: () => 'Le Tribunal de Boomix te condamne : direction les Oubliettes du H, sans passer par la Porte de la Cité.',
   pot: () => `Taxes, amendes, mises perdues et achats de la Boutique s’y accumulent. Qui s’arrête ici rafle tout : ${V ? emMoney(V.pot) : 0} écus !`,
   resto: () => 'Travailler (25 écus × un dé de pourboires) ou manger (40 écus : au prochain lancer, 3 dés et tu gardes les 2 meilleurs).',
-  shop: () => 'Achète des cartes à garder en main (3 au maximum) : Expulsion, Grève, Contrôle fiscal, Dé pipé, Bouclier, Laissez-passer. Coups bas garantis !',
+  shop: () => `3 cartes en rayon à chaque passage, à garder en main (3 au maximum). Communes, rares et légendaires : ${Object.values(EM.CARDS).map(c => c.n).join(', ')}.`,
   casino: () => 'Mise 50, 100 ou 200 écus et fais tourner la roue : ✕ tu perds, ×2, ×3 ou ×5 tu gagnes. Facultatif.',
-  castle: () => 'Le roi Majin te reçoit : il peut te récompenser (écus, carte, construction gratuite, hommage des joueurs)… ou te punir (impôt, confiscation, Oubliettes).',
+  castle: () => 'Le roi Majin te reçoit : récompense (bourse, carte, héritage…), sanction (amende, exil, Oubliettes…), décision pour tout le royaume, ou défi à relever.',
   tax: c => ({ fixed: 'Payer 100 écus au Trésor collectif.', luxe: 'Payer 150 écus au Trésor collectif.', land: '20 écus par propriété + 30 par construction (entre 50 et 400), au Trésor collectif.', prestige: '10 % de ta fortune (entre 50 et 300), au Trésor collectif.' })[c.k],
 };
 function emDeed(v, i, small) {
@@ -377,8 +392,8 @@ function emDeed(v, i, small) {
   if (c.t === 'street') {
     const base = Math.round(c.p / 10), X = EM.K.LEVEL_X, lv = ['Terrain nu', 'Avec 1 villa', 'Avec 2 villas', 'Avec 3 villas', 'Avec le palais'];
     body = `<table class="emrent">${lv.map((t, k) => `<tr class="${o >= 0 && l === k ? 'on' : ''}"><td>${t}</td><td>${base * X[k]}</td></tr>`).join('')}</table>
-      ${small ? '' : `<p class="emdsmall">Quartier complet : loyer du terrain nu doublé.<br>Villa ou palais : ${v.bc ? v.bc[c.q] : EM.Q[c.q].b} écus chacun.<br>Revente à la Cité : moitié prix.</p>`}`;
-  } else body = `<table class="emrent">${EM.K.NET_RENT.slice(1).map((x, k) => `<tr><td>${k + 1} infrastructure${k ? 's' : ''}</td><td>${x}</td></tr>`).join('')}</table>${small ? '' : '<p class="emdsmall">Les deux gares : +50 %. Port + aéroport : +50 %. S’arrêter sur la sienne permet de voyager vers une autre.</p>'}`;
+      ${small ? '' : `<p class="emdsmall">Quartier complet : loyer du terrain nu doublé, et tu peux construire sur la rue de ton choix.<br>Villa ou palais : ${v.bc ? v.bc[c.q] : EM.Q[c.q].b} écus chacun.<br>Revente à la Cité : moitié prix.</p>`}`;
+  } else body = `<table class="emrent">${EM.K.NET_RENT.slice(1).map((x, k) => `<tr><td>${k + 1} infrastructure${k ? 's' : ''}</td><td>${x}</td></tr>`).join('')}</table>${small ? '' : `<p class="emdsmall">Les deux relais : +20 %. Port + volière : +20 %. S’arrêter sur la sienne permet de voyager vers une autre (${EM.K.TRAVEL} écus).</p>`}`;
   return `<div class="emdeed ${small ? 'small' : ''}" ${small ? 'data-em="deed" data-pp="emd" role="button" tabindex="0"' : ''} data-i="${i}" style="--qc:${emQC(i)}">
     <div class="emdh"><small>Titre de propriété</small><b>${c.t === 'infra' ? EM.ICON[c.k] + ' ' : ''}${esc(n)}</b>${n !== c.n ? `<i>ex-« ${esc(c.n)} »</i>` : ''}<em>${c.t === 'street' ? EM.Q[c.q].n : EM.KIND[c.k]}</em></div>
     <div class="emdb">${body}<p class="emdowner">${o >= 0 ? `<span class="empi" style="--pc:${EM.COL[o]}">${v.ps[o].pi}</span> ${emPName(v, o)} · loyer <b>${r}</b>${struck ? ' · ✊ en grève' : ''}` : `À vendre · <b>${c.p} écus</b>`}${c.t === 'street' && l ? ` · ${l === 4 ? '♛ palais' : l + ' villa' + (l > 1 ? 's' : '')}` : ''}</p></div></div>`;
@@ -423,10 +438,12 @@ function emQuitModal() {
 }
 // Mes cartes : les jouer (avec une cible si besoin)
 function emCardUsable(v, k) {
-  const p = v.ps[me];
+  const p = v.ps[me], roll = v.ph === 'roll' && !p.hd;
+  if (['shield', 'counter', 'exempt'].includes(k)) return 'Agit toute seule, au bon moment.';
   if (!v.canUse) return 'Pendant ton tour seulement.';
-  if (k === 'pass') return p.j && v.ph === 'roll' ? '' : 'Sert à sortir des Oubliettes, au début de ton tour.';
-  if (k === 'loaded') return v.ph === 'roll' && !p.j && !p.ld ? '' : 'Se joue juste avant de lancer les dés.';
+  if (k === 'pass') return p.j && roll ? '' : 'Sert à sortir des Oubliettes, au début de ton tour.';
+  if (k === 'loaded' || k === 'teleport') return roll && !p.j && !p.ld ? '' : 'Se joue à la place ou juste avant ton lancer de dés.';
+  if (k === 'double') return v.ph === 'manage' && !v.again && !v.usedDouble && !p.j ? '' : 'Se joue après ton déplacement.';
   return '';
 }
 function emCardsModal(v) {
@@ -436,14 +453,15 @@ function emCardsModal(v) {
     const c = EM.CARDS[u.c];
     let targets = '';
     if (c.target === 'player') targets = v.pl.map((q, i) => i).filter(i => i !== me && !v.ps[i].out).map(i => `<button class="go" data-em="usego" data-t="${i}"><span class="empi" style="--pc:${EM.COL[i]}">${v.ps[i].pi}</span> ${emPName(v, i)} · ${emMoney(v.ps[i].c)}</button>`).join('');
+    else if (u.c === 'teleport') targets = '<p>Ferme cette fenêtre et touche la case du plateau où tu veux aller.</p>';
     else if (c.target === 'cell') targets = v.cells.map((x, i) => x && x[0] >= 0 && x[0] !== me && !x[4] ? i : -1).filter(i => i >= 0).sort((a, b) => v.cells[b][3] - v.cells[a][3]).map(i => `<button class="emtag" data-em="usego" data-t="${i}" style="--qc:${emQC(i)}">${esc(emShort(v.cells[i][2], 22))} · ${v.cells[i][3]}</button>`).join('') || '<p>Aucune propriété adverse.</p>';
     else if (c.target === 'number') targets = `<div class="emnums">${[2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map(n => `<button class="go" data-em="usego" data-t="${n}">${n}</button>`).join('')}</div>`;
     body = `${emCardTile(u.c)}<h4>${c.target === 'player' ? 'Sur qui ?' : c.target === 'cell' ? 'Quelle propriété ?' : 'Quel total veux-tu faire ?'}</h4><div class="emtargets">${targets}</div><div class="embtns"><button class="go alt" data-em="useback">Retour</button></div>`;
   } else {
     EM.use = null;
     body = `<div class="emshop">${hand.map((k, idx) => { const why = emCardUsable(v, k); return emCardTile(k, why ? `<small class="emwhy">${why}</small>` : `<button class="go" data-em="usecard" data-k="${idx}">Jouer</button>`); }).join('')}
-      ${p.sh ? `<div class="emshopcard"><div class="emsci">🛡️</div><b>Bouclier${p.sh > 1 ? ' × ' + p.sh : ''}</b><p>${esc(EM.CARDS.shield.d)}</p><small class="emwhy">Actif automatiquement</small></div>` : ''}</div>
-      ${hand.length || p.sh ? '' : '<p>Tu n’as aucune carte. Passe à la Boutique du M pour en acheter !</p>'}`;
+</div>
+      ${hand.length ? '' : '<p>Tu n’as aucune carte. Passe à la Boutique du M pour en acheter !</p>'}`;
   }
   return `<div class="emmbox wide"><button class="emx" data-em="close" aria-label="Fermer">✕</button><h3>🃏 Mes cartes</h3>${body}</div>`;
 }
@@ -522,6 +540,8 @@ function emUpdate(v) {
     el.classList.toggle('offer', (v.ph === 'buy' && v.offer === i) || (v.ph === 'auction' && !!v.auc && v.auc.i === i));
     el.classList.toggle('canb', !!(v.canB && v.canB[i]));
     el.classList.toggle('struck', !!(cell && cell[4]));
+    el.classList.toggle('manif', v.manif === i);
+    el.classList.toggle('pickable', !!emPicking(v) && i !== EM.K.JAIL && i !== 33);
   });
   // Effets des événements (après le déplacement du pion)
   if (fresh.length && !first) setTimeout(() => {
@@ -542,7 +562,7 @@ function emUpdate(v) {
   }, wait);
   if (fresh.length) EM.evId = fresh[fresh.length - 1].id;
   // Joueurs, Trésor, événement économique
-  const chipSig = JSON.stringify([v.ps.map(p => [p.c, p.out, p.j, p.nh, p.sh, p.ml, p.ld, p.fr, p.pi]), v.turn, v.ph === 'over', v.pl.map(p => p.n)]);
+  const chipSig = JSON.stringify([v.ps.map(p => [p.c, p.out, p.j, p.nh, p.hd, p.nb, p.aw, p.ml, p.ld, p.fr, p.pi]), v.turn, v.ph === 'over', v.pl.map(p => p.n)]);
   if (chipSig !== EM.sideSig) { EM.sideSig = chipSig; $('#emchips').innerHTML = emChips(v); }
   EM.cash = v.ps.map(p => p.c);
   $('#empot').textContent = emMoney(v.pot);
@@ -574,9 +594,9 @@ function emUpdate(v) {
   // Main de cartes (colonne de droite sur ordinateur) et boutons
   const myP = me >= 0 ? v.ps[me] : null;
   const hand = myP && myP.hand || [];
-  const hn = $('#emhandn'); if (hn) hn.textContent = hand.length + (myP && myP.sh ? myP.sh : 0) || '';
+  const hn = $('#emhandn'); if (hn) hn.textContent = hand.length || '';
   const hb = $('#emhandbox');
-  if (hb) hb.innerHTML = EM.port || !myP || myP.out ? '' : (hand.length || myP.sh ? `<h4>Mes cartes</h4>${hand.map(k => `<button class="emmini" data-em="cards" title="${esc(EM.CARDS[k].d)}">${EM.CICON[k]} ${esc(EM.CARDS[k].n)}</button>`).join('')}${myP.sh ? `<button class="emmini" data-em="cards">🛡️ Bouclier${myP.sh > 1 ? ' × ' + myP.sh : ''}</button>` : ''}` : '');
+  if (hb) hb.innerHTML = EM.port || !myP || myP.out ? '' : (hand.length ? `<h4>Mes cartes</h4>${hand.map(k => `<button class="emmini r-${EM.CARDS[k].r}" data-em="cards" title="${esc(EM.CARDS[k].d)}">${EM.CICON[k]} ${esc(EM.CARDS[k].n)}</button>`).join('')}` : '');
   const tb = $('#emtradebtn'); if (tb) tb.disabled = !v.canTrade;
   const cb = $('#emcardsbtn'); if (cb) cb.disabled = !myP || !!myP.out;
   const mb = $('#emmusic'); if (mb) mb.classList.toggle('off', settings.emMusic === false);
@@ -612,6 +632,14 @@ function emPanelRender(v) {
     if (phaseChange && v.turn === me && ['shop', 'resto', 'casino'].includes(v.ph)) emSfx2(v.ph === 'shop' ? 'shop' : v.ph === 'resto' ? 'resto' : 'shop');
   }
 }
+function emToast(m) { const box = $('#emflash'); if (!box) return; box.className = 'emflash k-name'; box.textContent = m; box.hidden = false; clearTimeout(EM.flashT); EM.flashT = setTimeout(() => { box.hidden = true; }, 2900); }
+// Choisir une case sur le plateau (évasion, téléportation)
+function emPicking(v) {
+  if (!v || v.turn !== me || me < 0) return null;
+  if (v.ph === 'escape') return { a: 'goto' };
+  if (EM.pickCell && v.ph === 'roll' && v.ps[me].hand && v.ps[me].hand[EM.pickCell.k] === 'teleport') return { a: 'use', k: EM.pickCell.k };
+  EM.pickCell = null; return null;
+}
 function emConfetti() {
   const box = $('#emboard'); if (!box || reduce) return;
   for (let k = 0; k < 80; k++) {
@@ -629,28 +657,31 @@ PARTY_UI.emporio = {
   fillCfg: c => { $('#l-embots').value = c.bots || 'auto'; $('#l-emlim').value = c.limit || 'm60'; $('#l-emt').value = c.time || 30; },
   readCfg: () => ({ bots: $('#l-embots').value, limit: $('#l-emlim').value, time: +$('#l-emt').value }),
   cfgText: c => `Durée : ${{ m30: '30 min', m45: '45 min', m60: '1 h', m90: '1 h 30', r15: '15 tours', r25: '25 tours', r40: '40 tours', none: 'jusqu’à la ruine' }[c.limit] || '1 h'}, robots : ${c.bots === 'auto' ? 'automatique (3 si tu es seul)' : c.bots}.`,
-  rules: `<p><b>Devenez l’empereur de la ville !</b> Chacun choisit son pion et commence avec 1 500 écus. Un tirage aux dés désigne qui commence. À la fin du temps (ou quand tous les autres sont ruinés), la plus grande <b>fortune</b> gagne : écus + valeur des propriétés + constructions.</p>
-    <ul><li>Le plateau a 4 coins : la <b>Porte de la Cité</b> (+200 à chaque passage), les <b>Oubliettes du H</b> (la prison), le <b>Trésor collectif</b> (qui s’y arrête rafle la cagnotte) et le <b>Tribunal de Boomix</b> (direction les Oubliettes).</li>
-    <li>Chaque côté a la même structure : 2 quartiers de 3 rues, un <b>Destin</b>, une <b>infrastructure</b>, une <b>case spéciale</b> et une <b>taxe</b>.</li>
-    <li><b>Acheter</b> : sur une case libre, achète-la… ou laisse-la partir aux <b>enchères</b>, où tout le monde peut enchérir. Chaque rue achetée reçoit le nom que tu veux (renommage plus tard : 50 écus).</li>
-    <li><b>Construire</b> : il faut posséder <b>les 3 rues du quartier</b>. On construit de façon équilibrée : villa, villa, villa, puis le palais.</li>
-    <li><b>Le Resto</b> : travailler (pourboires) ou manger (3 dés au prochain lancer). <b>La Boutique du M</b> : cartes à garder (Expulsion, Grève, Contrôle fiscal, Dé pipé, Bouclier, Laissez-passer). <b>Le Casino</b> : roue de la fortune facultative. <b>Le Château de Majin</b> : le roi récompense… ou punit.</li>
-    <li><b>Événements économiques</b> (par les Destins ou au hasard) : hausse des coûts de construction, crise, boom immobilier, subvention, développement technologique. Ils durent 2 tours.</li>
-    <li><b>Infrastructures</b> (2 gares, port, aéroport) : plus tu en as, plus le loyer monte. S’arrêter sur la sienne permet de voyager vers une autre.</li>
-    <li><b>Échanger</b> : pendant ton tour, propose rues et écus aux autres joueurs pour compléter tes quartiers.</li>
-    <li>Si tu ne peux pas payer, tes constructions puis tes rues sont revendues. Sans rien à vendre, c’est la ruine. Tu peux aussi <b>abandonner</b>.</li></ul>`,
-
+  rules: `<p><b>Deviens le roi de la ville !</b> Chacun choisit son pion et commence avec 1 500 écus. Un tirage aux dés désigne qui commence. À la fin du temps (ou quand tous les autres sont ruinés), la plus grande <b>fortune</b> gagne : écus + valeur des propriétés + constructions.</p>
+    <ul><li>4 coins : la <b>Porte de la Cité</b> (+200 à chaque passage), les <b>Oubliettes du H</b> (la prison), le <b>Trésor collectif</b> (qui s’y arrête rafle la cagnotte) et le <b>Tribunal de Boomix</b> (direction les Oubliettes).</li>
+    <li>Chaque côté : 2 quartiers de 3 rues, un <b>Destin</b>, une <b>infrastructure</b>, une <b>case spéciale</b> et une <b>taxe</b>.</li>
+    <li><b>Acheter</b> une case libre, ou la laisser partir aux <b>enchères</b>. Chaque rue achetée reçoit le nom que tu veux (renommage plus tard : 50 écus). Une propriété achetée est entourée de la couleur de son propriétaire.</li>
+    <li><b>Construire</b> : il faut les 3 rues du quartier. Ensuite, construis où tu veux : jusqu’à 3 villas puis un palais par rue.</li>
+    <li><b>Oubliettes</b> : double aux dés, caution de 50, laissez-passer… ou <b>évasion</b> (1 chance sur 3 : tu files où tu veux ; si on t’attrape, 100 écus d’amende et 3 tours de plus).</li>
+    <li><b>Le Resto</b> : travailler ou manger. <b>La Boutique du M</b> : 12 cartes communes, rares ou légendaires. <b>Le Casino</b> : la roue de la fortune. <b>Le Château de Majin</b> : récompense, sanction, décision pour tout le royaume ou défi.</li>
+    <li><b>10 événements</b> (Destins ou hasard) : Boom immobilier, Âge d’or, Subvention royale, Baisse des impôts, Crise, Inflation, Pénurie de matériaux, Hausse des impôts, Manifestation (une case bloquée : payer 50 ou bagarre), Festival royal.</li>
+    <li><b>Infrastructures</b> (2 relais de diligences, port, volière des griffons) : loyer 25 / 40 / 65 / 100 selon le nombre possédé. Voyager entre les siennes coûte 40 écus.</li>
+    <li><b>Échanger</b> pendant ton tour. <b>Chat privé</b> : choisis un joueur dans le chat. Si tu quittes, un robot joue pour toi jusqu’à ton retour. Bouton <b>Abandonner</b> pour arrêter pour de bon.</li></ul>`,
   title: v => {
-    if (v.ph === 'over') return ['Fin de la partie', `${v.pl[v.winner].n} devient l’Empereur de la ville !`];
-    if (v.ph === 'pick' || v.ph === 'order') return ['Emporio', 'Préparation de la partie'];
-    return ['Emporio · ' + emLimit(v), me >= 0 && v.ps[me] && v.ps[me].out ? 'Tu regardes la fin de la partie' : v.turn === me ? 'À toi de jouer' : `Au tour de ${v.pl[v.turn].n}`];
+    if (v.ph === 'over') return ['Fin de la partie', `${v.pl[v.winner].n} devient le roi de la ville !`];
+    if (v.ph === 'pick' || v.ph === 'order') return ['Kingdom', 'Préparation de la partie'];
+    return ['Kingdom · ' + emLimit(v), me >= 0 && v.ps[me] && v.ps[me].out ? 'Tu regardes la fin de la partie' : v.turn === me ? 'À toi de jouer' : `Au tour de ${v.pl[v.turn].n}`];
   },
-  keepMain: v => !!$('#emroot') && emIsPort() === EM.port,
+  keepMain: v => !!$('#emroot') && emIsPort() === EM.port && emIsTab() === EM.tab && emGameSig(v) === EM.gameSig && !(v.ph === 'pick' && EM.lastPh && EM.lastPh !== 'pick'),
   main: v => emBuild(v),
-  after: v => emUpdate(v),
+  after: v => { emUpdate(v); EM.lastPh = v.ph; },
   tick: (v, l) => { const t = $('#emtime'); if (t) { t.textContent = l == null ? '' : Math.ceil(l / 1000) + ' s'; t.classList.toggle('hot', l != null && l < 8000); } },
   click: t => {
-    if (t.dataset.pp === 'em' && t.dataset.ci != null) { EM.modal = { t: 'deed', i: +t.dataset.ci }; return emRenderModal(V); }
+    if (t.dataset.pp === 'em' && t.dataset.ci != null) {
+      const ci = +t.dataset.ci, pk = emPicking(V);
+      if (pk && ci !== EM.K.JAIL && ci !== 33) { EM.pickCell = null; return send(pk.a === 'goto' ? { a: 'goto', i: ci } : { a: 'use', k: pk.k, t: ci }); }
+      EM.modal = { t: 'deed', i: ci }; return emRenderModal(V);
+    }
     const a = t.dataset.em;
     if (!a) return;
     const i = +t.dataset.i;
@@ -663,13 +694,18 @@ PARTY_UI.emporio = {
       case 'quit': EM.modal = { t: 'quit' }; return emRenderModal(V);
       case 'quitok': EM.modal = null; emRenderModal(V); return send({ a: 'quit' });
       case 'music': settings.emMusic = settings.emMusic === false; saveSettings(); t.classList.toggle('off', settings.emMusic === false); return;
-      case 'chat': $('#partyview').classList.toggle('emchat'); if ($('#partyview').classList.contains('emchat')) setTimeout(() => $('#pchatin').focus(), 50); return;
+      case 'chat': {
+        const pv = $('#partyview'), on = pv.classList.toggle('emchat');
+        const mr = pv.querySelector('.mright'); if (mr && !mr.querySelector('.emchatx')) mr.insertAdjacentHTML('afterbegin', '<button class="emchatx" data-em="chat" aria-label="Fermer le chat">✕ Fermer</button>');
+        if (on && !EM.port) setTimeout(() => $('#pchatin').focus(), 50); return;
+      }
       case 'trade': case 'tradefor': EM.tr = { to: a === 'tradefor' ? V.cells[i][0] : EM.tr && EM.tr.to, give: new Set(), get: new Set(a === 'tradefor' ? [i] : []), gc: 0, rc: 0 }; EM.modal = { t: 'trade' }; return emRenderModal(V);
       case 'trto': EM.tr.to = i; EM.tr.get = new Set(); EM.tr.rc = 0; return emRenderModal(V);
       case 'trsel': { const s = EM.tr[t.dataset.side]; s.has(i) ? s.delete(i) : s.add(i); return emRenderModal(V); }
       case 'trsend': { const tr = EM.tr; EM.modal = null; emRenderModal(V); return send({ a: 'trade', to: tr.to, give: [...tr.give], get: [...tr.get], gc: tr.gc || 0, rc: tr.rc || 0 }); }
       case 'cards': EM.use = null; EM.modal = { t: 'cards' }; return emRenderModal(V);
-      case 'usecard': { const k = +t.dataset.k, c = V.ps[me].hand[k], cd = EM.CARDS[c]; if (cd && cd.target) { EM.use = { k, c }; return emRenderModal(V); } EM.modal = null; emRenderModal(V); return send({ a: 'use', k }); }
+      case 'usecard': { const k = +t.dataset.k, c = V.ps[me].hand[k], cd = EM.CARDS[c]; if (c === 'teleport') { EM.pickCell = { k }; EM.modal = null; emRenderModal(V); emUpdate(V); return emToast('Touche la case où tu veux te téléporter.'); } if (cd && cd.target) { EM.use = { k, c }; return emRenderModal(V); } EM.modal = null; emRenderModal(V); return send({ a: 'use', k }); }
+      case 'zoom': EM.zoom = !EM.zoom; $('#emroot').classList.toggle('zoom', EM.zoom); return setTimeout(() => emPlacePawns(V), 50);
       case 'usego': { const u = EM.use; EM.use = null; EM.modal = null; emRenderModal(V); return u && send({ a: 'use', k: u.k, t: +t.dataset.t }); }
       case 'useback': EM.use = null; return emRenderModal(V);
       case 'usenow': t.disabled = true; return send({ a: 'use', k: +t.dataset.k });

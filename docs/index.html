@@ -284,7 +284,9 @@ body.moon h1 small{color:#cfd8ff}
 #pchatlist li.mine b{color:#ffd25a}
 #pchatlist li.sys{color:#7be0a0}
 #pchatlist .empty{color:#9aa6d6}
-#pchatform{display:flex;gap:6px}
+#pchatform{display:flex;gap:6px;flex-wrap:wrap}
+#pchatto{max-width:130px;border-radius:999px;border:0;padding:8px 10px;font:inherit;font-size:13px}
+#pchatlist li.priv{color:#ffb3e6}
 #pchatin{flex:1;border-radius:999px;border:0;padding:10px 14px;font:inherit}
 #pchatform .go{width:auto;margin:0;padding:10px 16px;font-size:16px;background:#3b4fa0}
 #pover:empty{display:none}
@@ -478,11 +480,11 @@ body:has(#partyview[data-g="chevaux"]:not([hidden])) footer{color:#eaf6dd}
 #partyview[data-g="chevaux"] .pchip{background:#5a3a1ecc;color:#fff7e6}
 #partyview[data-g="chevaux"] .moonic{background:radial-gradient(circle at 40% 40%,#fff3b0,#ffc93c 60%,#f08a24);box-shadow:0 0 28px #ffc93c88}
 #partyview[data-g="chevaux"] .qrank li{background:#5a3a1ee6;color:#fff7e6}
-/* ---------- Emporio : cité impériale, pourpre, marbre et or ---------- */
-.mode.em{background:radial-gradient(circle at 85% 20%,#f3d36b 0 9%,transparent 10%),radial-gradient(circle at 50% 120%,#6a2f86,transparent 60%),linear-gradient(160deg,#2b1238,#4a1f5e 60%,#7a3a8f);box-shadow:0 4px 0 #170820;color:#fff6dc;text-shadow:0 1px 3px #000a;border:2px solid #c9a227}
+/* ---------- Kingdom (ex-Emporio) : village médiéval, pierre, parchemin, bois et or ---------- */
+.mode.em{background:radial-gradient(circle at 85% 22%,#ffe9a8 0 7%,transparent 8%),linear-gradient(transparent 62%,#2a1d14 62%),linear-gradient(160deg,#2b2340,#5a3a3a 60%,#a0582d);box-shadow:0 4px 0 #1a120b;color:#fff6dc;text-shadow:0 1px 3px #000a;border:2px solid #b8892e}
 .mode.em b{color:#f3d36b;letter-spacing:1px}
-body.moon:has(#partyview[data-g="emporio"]:not([hidden])){background:radial-gradient(ellipse 70% 50% at 50% 0%,#6a2f8699,transparent 70%),repeating-linear-gradient(45deg,#ffffff05 0 2px,transparent 2px 24px),linear-gradient(#1d0a27,#2b1238 50%,#140619);background-attachment:fixed}
-body:has(#partyview[data-g="emporio"]:not([hidden])) header{background:#22102c!important;box-shadow:0 2px 0 #c9a227!important}
+body.moon:has(#partyview[data-g="emporio"]:not([hidden])){background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1600 500' preserveAspectRatio='xMidYMax slice'><path d='M0 420 Q300 360 620 410 T1200 400 T1600 390 V500 H0z' fill='%233a2a1e'/><g fill='%232a1d14'><rect x='90' y='230' width='60' height='190'/><rect x='150' y='290' width='170' height='130'/><rect x='320' y='200' width='70' height='220'/><path d='M80 230 l15 -20 h50 l15 20z M310 200 l15 -25 h60 l15 25z'/><path d='M90 230 h12 v-14 h12 v14 h12 v-14 h12 v14 h12 M150 290 h14 v-14 h14 v14 h14 v-14 h14 v14 h14 v-14 h14 v14 h14 v-14 h14 v14 h14 v-14 h14 v14 h14 v-14 h14 v14 h10'/><path d='M200 120 l25 -50 l25 50z'/><rect x='205' y='120' width='40' height='170'/></g><g fill='%23f3d36b' opacity='.55'><rect x='112' y='280' width='10' height='18' rx='5'/><rect x='345' y='250' width='10' height='18' rx='5'/><rect x='220' y='170' width='10' height='18' rx='5'/></g><g fill='%232a1d14'><path d='M1100 420 V300 Q1300 250 1500 300 V420z'/></g><g fill='%23a8643a' opacity='.55'><rect x='1115' y='318' width='20' height='34' rx='10'/><rect x='1153' y='318' width='20' height='34' rx='10'/><rect x='1191' y='318' width='20' height='34' rx='10'/><rect x='1229' y='318' width='20' height='34' rx='10'/><rect x='1267' y='318' width='20' height='34' rx='10'/><rect x='1305' y='318' width='20' height='34' rx='10'/><rect x='1343' y='318' width='20' height='34' rx='10'/><rect x='1381' y='318' width='20' height='34' rx='10'/><rect x='1419' y='318' width='20' height='34' rx='10'/><rect x='1457' y='318' width='20' height='34' rx='10'/><rect x='1115' y='370' width='20' height='38' rx='10'/><rect x='1153' y='370' width='20' height='38' rx='10'/><rect x='1191' y='370' width='20' height='38' rx='10'/><rect x='1229' y='370' width='20' height='38' rx='10'/><rect x='1267' y='370' width='20' height='38' rx='10'/><rect x='1305' y='370' width='20' height='38' rx='10'/><rect x='1343' y='370' width='20' height='38' rx='10'/><rect x='1381' y='370' width='20' height='38' rx='10'/><rect x='1419' y='370' width='20' height='38' rx='10'/><rect x='1457' y='370' width='20' height='38' rx='10'/></g></svg>") bottom center/100% auto no-repeat fixed,radial-gradient(circle at 78% 18%,#ffe9a888 0 3%,transparent 4%),radial-gradient(ellipse 80% 60% at 50% 100%,#c46a2e66,transparent 70%),linear-gradient(#1b1630,#3b2a3a 55%,#7a4a2e);background-attachment:fixed}
+body:has(#partyview[data-g="emporio"]:not([hidden])) header{background:#2a1d14!important;box-shadow:0 2px 0 #b8892e!important}
 body:has(#partyview[data-g="emporio"]:not([hidden])) footer{color:#e8d9a8}
 #partyview[data-g="emporio"]{max-width:1500px;grid-template-columns:1fr;gap:8px;padding-top:6px}
 #partyview[data-g="emporio"] .mhead{background:transparent!important;border:0!important;box-shadow:none!important;padding:0 4px!important;min-height:0;color:#fff6dc}
@@ -491,10 +493,10 @@ body:has(#partyview[data-g="emporio"]:not([hidden])) footer{color:#e8d9a8}
 #partyview[data-g="emporio"] .mright{display:none}
 #partyview[data-g="emporio"].emchat .mright{display:grid;position:fixed;right:12px;bottom:12px;width:min(360px,calc(100vw - 24px));z-index:60;box-shadow:0 12px 40px #000b}
 #partyview[data-g="emporio"].emchat .mright .mpanel:not(:last-child){display:none}
-#partyview[data-g="emporio"] .mpanel{background:#2b1238f2!important;border:1px solid #c9a22788!important;color:#fff6dc}
+#partyview[data-g="emporio"] .mpanel{background:#2a1d14f2!important;border:1px solid #c9a22788!important;color:#fff6dc}
 #emroot [hidden]{display:none!important}
 #partyview[data-g="emporio"]>div,#emroot,#emroot>*,.emtop>*{min-width:0}
-#emroot{--gold:#e0b52e;--ink:#2b1238;display:grid;gap:12px;align-items:start}
+#emroot{--gold:#e0b52e;--ink:#2a1d14;display:grid;gap:12px;align-items:start}
 #emroot.land{grid-template-columns:200px minmax(0,1fr) 200px}
 #emroot.port{grid-template-columns:minmax(0,1fr)}
 .emside{display:grid;gap:10px;align-content:start;min-width:0}
@@ -513,21 +515,26 @@ body:has(#partyview[data-g="emporio"]:not([hidden])) footer{color:#e8d9a8}
 /* Outils */
 .emtools{display:grid;gap:6px}
 .emtools button{position:relative;display:flex;align-items:center;gap:8px;background:#ffffff12;color:#fff6dc;border:1px solid #c9a22766;border-radius:12px;padding:9px 12px;font-weight:800;cursor:pointer;font-size:14px;text-align:left}
-.emtools button>span{flex:1}.emtools em{font-style:normal;background:#e0b52e;color:#2b1238;border-radius:999px;padding:0 7px;font-size:12px}.emtools em:empty{display:none}
+.emtools button>span{flex:1}.emtools em{font-style:normal;background:#e0b52e;color:#2a1d14;border-radius:999px;padding:0 7px;font-size:12px}.emtools em:empty{display:none}
 .emtools button:hover:not(:disabled){background:#e0b52e33}.emtools button:disabled{opacity:.35;cursor:default}
 .emtools button.off{opacity:.5;text-decoration:line-through}.emtools button.danger{border-color:#e0525288;margin-top:6px}
 .emhandbox{display:grid;gap:6px}.emhandbox h4{margin:6px 0 0;color:#f3d36b;font-size:13px;text-transform:uppercase;letter-spacing:.1em}
-.emmini{background:#fffaf0;color:#2b1238;border:0;border-left:5px solid #7a3a8f;border-radius:10px;padding:8px 10px;font-weight:800;text-align:left;cursor:pointer;font-size:13px}
+.emmini{background:#fffaf0;color:#2a1d14;border:0;border-left:5px solid #9a4a28;border-radius:10px;padding:8px 10px;font-weight:800;text-align:left;cursor:pointer;font-size:13px}
 .emfloat{position:absolute;right:6px;top:-6px;font-weight:900;font-size:16px;pointer-events:none;animation:emfloat 1.7s ease-out forwards;text-shadow:0 2px 3px #000a}
 .emfloat.plus{color:#7dff9b}.emfloat.minus{color:#ff8a8a}
 @keyframes emfloat{0%{opacity:0;transform:translateY(8px) scale(.7)}15%{opacity:1;transform:translateY(-6px) scale(1.15)}100%{opacity:0;transform:translateY(-34px)}}
 /* Plateau carré : coins 1,6 fois plus grands */
-.emboard{position:relative;display:grid;grid-template-columns:1.6fr repeat(10,1fr) 1.6fr;grid-template-rows:1.6fr repeat(10,1fr) 1.6fr;gap:3px;padding:8px;border-radius:18px;background:linear-gradient(135deg,#c9a227,#f3d36b 30%,#9c7a14 60%,#e9c75a);box-shadow:0 18px 40px #000a,inset 0 0 0 2px #fff4;width:min(100%,calc(100vh - 150px));aspect-ratio:1;margin:0 auto;box-sizing:border-box}
-.emc{position:relative;background:linear-gradient(#fffaf0,#f3e9d2);border-radius:5px;display:flex;overflow:hidden;cursor:pointer;color:var(--ink);box-shadow:inset 0 0 0 0 var(--oc,transparent);transition:transform .15s,box-shadow .2s;min-width:0;min-height:0}
+.emboard{position:relative;display:grid;grid-template-columns:1.6fr repeat(10,1fr) 1.6fr;grid-template-rows:1.6fr repeat(10,1fr) 1.6fr;gap:3px;padding:8px;border-radius:18px;background:repeating-linear-gradient(90deg,#0000 0 46px,#0002 46px 48px),repeating-linear-gradient(0deg,#6b5a4a 0 22px,#5c4c3e 22px 24px);border:4px solid #3a2a1e;box-shadow:0 18px 40px #000c,inset 0 0 0 2px #b8892e;width:min(100%,calc(100vh - 150px));aspect-ratio:1;margin:0 auto;box-sizing:border-box}
+.emc{position:relative;background:linear-gradient(#fbf3e0,#ecdcb8);border-radius:5px;display:flex;overflow:hidden;cursor:pointer;color:var(--ink);box-shadow:inset 0 0 0 0 var(--oc,transparent);transition:transform .15s,box-shadow .2s;min-width:0;min-height:0}
 .emc.s-b{flex-direction:column}.emc.s-t{flex-direction:column-reverse}.emc.s-l{flex-direction:row-reverse}.emc.s-r{flex-direction:row}
 .emc:hover{transform:scale(1.08);z-index:3;box-shadow:0 6px 14px #0007}
-.emc.owned{box-shadow:inset 0 0 0 3px var(--oc)}
-.emc.corner{background:radial-gradient(circle at 50% 40%,#fff6d0,#f0d27a)}
+.emc.owned{box-shadow:inset 0 0 0 4px var(--oc),0 0 0 2px var(--oc);z-index:1}
+.emflag{position:absolute;display:grid;place-items:center;width:20px;height:20px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ffffff99,transparent 45%),var(--oc);border:2px solid #fff;font-size:11px;box-shadow:0 2px 4px #0008;z-index:2;pointer-events:none}
+.emc.s-b .emflag{bottom:3px;right:3px}.emc.s-t .emflag{top:3px;right:3px}.emc.s-l .emflag{left:3px;bottom:3px}.emc.s-r .emflag{right:3px;bottom:3px}.emc.corner .emflag{display:none}
+.emc.misc{background:repeating-linear-gradient(0deg,#0000 0 9px,#0001 9px 10px),linear-gradient(#b8a684,#94815f)!important;box-shadow:inset 0 0 0 2px #6b5a40}.emc.misc .emcn{color:#3a2a1e}
+.emc.manif::before{content:'📢';position:absolute;inset:0;display:grid;place-items:center;font-size:22px;background:#c2385f88;z-index:2;animation:embob .6s infinite alternate}
+.emc.pickable{outline:3px dashed #f3d36b;outline-offset:-3px;animation:empick 1s infinite alternate}@keyframes empick{to{filter:brightness(1.15)}}
+.emc.corner{background:radial-gradient(circle at 50% 40%,#f6ead0,#c9a86a)}
 .emc.t-destin{background:linear-gradient(#f3ebff,#e0d0f5)}.emc.t-tax{background:linear-gradient(#fff1e6,#f5dcc8)}.emc.t-infra{background:linear-gradient(#eef3fb,#d9e3f2)}
 .emc.t-resto{background:linear-gradient(#fff3e0,#ffd9a8)}.emc.t-shop{background:linear-gradient(#ffe9f3,#f5c4dc)}.emc.t-casino{background:linear-gradient(#e6fff0,#b6e8c8)}.emc.t-castle{background:linear-gradient(#efe6ff,#cdb8f0)}
 .emc.t-court{background:radial-gradient(circle at 50% 40%,#ffe3e3,#f0a0a0)}.emc.t-jail{background:radial-gradient(circle at 50% 40%,#e8e8ee,#b4b4c4)}.emc.t-pot{background:radial-gradient(circle at 50% 40%,#fff8d0,#f3d36b)}
@@ -538,7 +545,7 @@ body:has(#partyview[data-g="emporio"]:not([hidden])) footer{color:#e8d9a8}
 .empal{color:#fff;font-size:14px;line-height:1;text-shadow:0 1px 2px #0008;animation:empop .4s}
 .emcn{font-weight:800;font-size:clamp(7px,.62vw,11px);line-height:1.1;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word;max-width:100%}
 .emcp{font-size:clamp(7px,.6vw,10.5px);font-weight:800;color:#6b5a73;display:flex;align-items:center;gap:3px}
-.emownr{display:inline-grid;place-items:center;width:15px;height:15px;border-radius:50%;background:var(--oc);font-size:9px}
+.emownr{display:none;display:inline-grid;place-items:center;width:15px;height:15px;border-radius:50%;background:var(--oc);font-size:9px}
 .emic{font-size:clamp(14px,1.5vw,24px);line-height:1}.emic.sm{font-size:clamp(12px,1.1vw,18px)}.emic.big{font-size:60px}
 .emc.corner .emic{font-size:clamp(20px,2.4vw,38px)}.emc.corner .emcn{font-size:clamp(8px,.7vw,12px)}
 .emstrike{position:absolute;top:1px;right:1px;font-size:12px;animation:embob .7s infinite alternate}
@@ -552,9 +559,9 @@ body:has(#partyview[data-g="emporio"]:not([hidden])) footer{color:#e8d9a8}
 .emcenter{grid-column:2/12;grid-row:2/12;position:relative;background:radial-gradient(ellipse at 50% 40%,#fffdf6 0%,#f1e6cf 55%,#d9c59b 100%);border-radius:10px;margin:3px;padding:12px 16px;display:flex;flex-direction:column;align-items:center;gap:8px;overflow:hidden;box-shadow:inset 0 0 0 3px #c9a22766,inset 0 0 40px #b8860b33;color:var(--ink);min-width:0;min-height:0}
 .emcenter>*{flex-shrink:0}.emcenter>.emfeed{flex-shrink:1;min-height:0;overflow:hidden}
 .emcenter::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(120deg,transparent 0 40px,#b8860b0a 40px 42px);pointer-events:none}
-.emlogo{font-family:Georgia,'Times New Roman',serif;font-weight:900;font-size:clamp(22px,2.4vw,40px);letter-spacing:.3em;color:#4a1f5e;text-align:center;line-height:1;text-shadow:0 2px 0 #f3d36b}
+.emlogo{font-family:Georgia,'Times New Roman',serif;font-weight:900;font-size:clamp(22px,2.4vw,40px);letter-spacing:.3em;color:#6b2a1a;text-align:center;line-height:1;text-shadow:0 2px 0 #f3d36b}
 .emlogo small{display:block;font-size:clamp(10px,.85vw,13px);letter-spacing:.05em;font-style:italic;color:#8a6a12;font-weight:600;margin-top:4px;text-shadow:none}
-.emcrownlogo{display:block;font-size:.8em;color:#d4a62a;letter-spacing:0}
+.emcrest{display:block;width:clamp(40px,4vw,64px);margin:0 auto 2px}.emlogo>span{display:block}
 #emroot.setup .emlogo small,#emroot.setup .emdice{display:none}
 .emevent{z-index:2;display:flex;gap:10px;align-items:center;border-radius:14px;padding:6px 14px;max-width:min(100%,520px);text-align:left;animation:emin .5s;box-shadow:0 4px 12px #0002}
 .emevent.good{background:#dff5e3;border:2px solid #2fa35a}.emevent.bad{background:#fde3e3;border:2px solid #c2385f}
@@ -564,7 +571,7 @@ body:has(#partyview[data-g="emporio"]:not([hidden])) footer{color:#e8d9a8}
 .emdie{width:48px;height:48px;position:relative}
 .emcube{position:absolute;inset:0;transform-style:preserve-3d;transform:rotateX(-20deg) rotateY(25deg)}
 .emface{position:absolute;inset:0;background:linear-gradient(145deg,#fffefa,#efe4c8);border-radius:10px;display:grid;grid-template-columns:repeat(3,1fr);padding:6px;gap:1px;box-shadow:inset 0 0 0 2px #e6d6ae,inset 0 -4px 6px #c9a22733;backface-visibility:hidden}
-.emface i{border-radius:50%;margin:2px}.emface i.on{background:radial-gradient(circle at 35% 35%,#7a3a8f,#2b1238)}
+.emface i{border-radius:50%;margin:2px}.emface i.on{background:radial-gradient(circle at 35% 35%,#9a4a28,#2a1d14)}
 .emface.f1{transform:translateZ(24px)}.emface.f6{transform:rotateY(180deg) translateZ(24px)}
 .emface.f2{transform:rotateY(90deg) translateZ(24px)}.emface.f5{transform:rotateY(-90deg) translateZ(24px)}
 .emface.f3{transform:rotateX(90deg) translateZ(24px)}.emface.f4{transform:rotateX(-90deg) translateZ(24px)}
@@ -573,56 +580,56 @@ body:has(#partyview[data-g="emporio"]:not([hidden])) footer{color:#e8d9a8}
 @keyframes emtoss{0%{transform:translate(-60px,-40px) scale(.7)}35%{transform:translate(-10px,-46px) scale(1.15)}65%{transform:translate(0,0) scale(1)}80%{transform:translateY(-10px)}100%{transform:none}}
 .empanel{position:relative;z-index:2;width:min(100%,560px);text-align:center}
 .empanel.in{animation:emin .35s ease-out}@keyframes emin{from{opacity:0;transform:translateY(8px)}}
-.empanel h3{margin:2px 0 6px;font-size:clamp(15px,1.3vw,19px);color:#4a1f5e;display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}
+.empanel h3{margin:2px 0 6px;font-size:clamp(15px,1.3vw,19px);color:#6b2a1a;display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap}
 .empanel p{margin:4px 0}
-.emtime{font-size:13px;background:#4a1f5e;color:#f3d36b;border-radius:999px;padding:2px 9px;font-variant-numeric:tabular-nums}.emtime:empty{display:none}.emtime.hot{background:#c2385f;color:#fff;animation:embob .5s infinite alternate}
+.emtime{font-size:13px;background:#6b2a1a;color:#f3d36b;border-radius:999px;padding:2px 9px;font-variant-numeric:tabular-nums}.emtime:empty{display:none}.emtime.hot{background:#c2385f;color:#fff;animation:embob .5s infinite alternate}
 .embtns{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:6px}.embtns .go{margin:0;flex:0 1 auto}
-:is(#emroot,#emmodal) .go{width:auto;background:linear-gradient(#7a3a8f,#4a1f5e);box-shadow:0 4px 0 #2b1238;color:#fff6dc;border:0;border-radius:12px;padding:10px 16px;font-weight:900;cursor:pointer}
-:is(#emroot,#emmodal) .go.big{font-size:18px;padding:13px 24px;background:linear-gradient(#f6dc7a,#c9a227);color:#2b1238;box-shadow:0 5px 0 #8a6a12,0 8px 16px #0003}
-:is(#emroot,#emmodal) .go.alt{background:linear-gradient(#fff,#efe4d0);color:#4a1f5e;box-shadow:0 4px 0 #c8b48a}
-:is(#emroot,#emmodal) .go.ghost{background:transparent;color:#4a1f5e;box-shadow:inset 0 0 0 2px #4a1f5e55}
+:is(#emroot,#emmodal) .go{width:auto;background:linear-gradient(#9a4a28,#6b2a1a);box-shadow:0 4px 0 #2a1d14;color:#fff6dc;border:0;border-radius:12px;padding:10px 16px;font-weight:900;cursor:pointer}
+:is(#emroot,#emmodal) .go.big{font-size:18px;padding:13px 24px;background:linear-gradient(#f6dc7a,#c9a227);color:#2a1d14;box-shadow:0 5px 0 #8a6a12,0 8px 16px #0003}
+:is(#emroot,#emmodal) .go.alt{background:linear-gradient(#fff,#efe4d0);color:#6b2a1a;box-shadow:0 4px 0 #c8b48a}
+:is(#emroot,#emmodal) .go.ghost{background:transparent;color:#6b2a1a;box-shadow:inset 0 0 0 2px #6b2a1a55}
 :is(#emroot,#emmodal) .go:disabled{opacity:.4;cursor:default}
 :is(#emroot,#emmodal) .go:not(:disabled):active{transform:translateY(3px)}
 :is(#emroot,#emmodal) .go.pulse{animation:empulse 1.1s infinite}@keyframes empulse{50%{transform:scale(1.07);box-shadow:0 5px 0 #8a6a12,0 0 30px #f3d36b}}
 .emsmall{font-size:13px;opacity:.75}
 .emwho{color:var(--ink)}
-#emname{width:100%;font-size:18px;padding:11px 14px;border-radius:12px;border:2px solid #c9a227;background:#fffdf6;color:#2b1238;box-sizing:border-box;text-align:center}
+#emname{width:100%;font-size:18px;padding:11px 14px;border-radius:12px;border:2px solid #c9a227;background:#fffdf6;color:#2a1d14;box-sizing:border-box;text-align:center}
 .emerr{color:#c2385f;font-weight:800;min-height:1em;margin:4px 0 0}
 .emfeed{list-style:none;margin:auto 0 0;padding:0;font-size:12.5px;color:#5a4566;text-align:center;max-width:560px;z-index:1}
 .emfeed li{opacity:.55;line-height:1.35}.emfeed li:first-child{opacity:1;font-weight:700}
-.empotbox{font-size:13px;color:#8a6a12;background:#fff8e0;border:1px solid #e0b52e88;border-radius:999px;padding:3px 12px;z-index:1}.empotbox b{color:#4a1f5e}
+.empotbox{font-size:13px;color:#8a6a12;background:#fff8e0;border:1px solid #e0b52e88;border-radius:999px;padding:3px 12px;z-index:1}.empotbox b{color:#6b2a1a}
 .empotbox.pop{animation:empopc .7s}
 .emauc b{font-size:1.05em}
 .empions{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
 .empion{position:relative;font-size:30px;background:#fffdf6;border:2px solid #c9a22788;border-radius:14px;aspect-ratio:1;cursor:pointer;display:grid;place-items:center;transition:transform .15s}
-.empion:hover:not(:disabled){transform:scale(1.12) rotate(-6deg);border-color:#4a1f5e}
+.empion:hover:not(:disabled){transform:scale(1.12) rotate(-6deg);border-color:#6b2a1a}
 .empion.taken{background:var(--pc);border-color:#fff;opacity:.9}.empion.me{box-shadow:0 0 0 4px #e0b52e}
 .empion small{position:absolute;bottom:-2px;left:0;right:0;font-size:9px;font-weight:800;color:#fff;background:#0007;border-radius:0 0 12px 12px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .empion:disabled{cursor:default}
 .emorder{display:grid;gap:6px;max-width:420px;margin:0 auto}
 .emord{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;background:#fff8e6;border-radius:12px;padding:6px 12px;opacity:0;animation:emin .4s forwards;animation-delay:var(--d)}
 .emord.best{background:#f6dc7a;box-shadow:0 0 0 2px #c9a227}
-.embig{font-size:20px;font-weight:900;color:#4a1f5e}.emreveal{opacity:0;animation:emin .5s forwards;animation-delay:var(--d)}
+.embig{font-size:20px;font-weight:900;color:#6b2a1a}.emreveal{opacity:0;animation:emin .5s forwards;animation-delay:var(--d)}
 .emtradebox{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center;background:#fff8e6;border-radius:12px;padding:8px}
-.emtradebox small{display:block;font-weight:800;color:#8a6a12;margin-bottom:4px}.emarrow{font-size:24px;color:#4a1f5e}
-.emtag{display:inline-block;border:0;border-left:5px solid var(--qc,#c9a227);background:#fff;color:#2b1238;border-radius:8px;padding:5px 9px;margin:2px;font-weight:800;font-size:13px;box-shadow:0 1px 3px #0002}
+.emtradebox small{display:block;font-weight:800;color:#8a6a12;margin-bottom:4px}.emarrow{font-size:24px;color:#6b2a1a}
+.emtag{display:inline-block;border:0;border-left:5px solid var(--qc,#c9a227);background:#fff;color:#2a1d14;border-radius:8px;padding:5px 9px;margin:2px;font-weight:800;font-size:13px;box-shadow:0 1px 3px #0002}
 .emtag.cash{border-left-color:#e0b52e;background:#fff3c4}
-button.emtag{cursor:pointer}button.emtag.on{background:#4a1f5e;color:#fff6dc;box-shadow:0 0 0 2px #e0b52e}button.emtag:disabled{opacity:.35;cursor:not-allowed}
+button.emtag{cursor:pointer}button.emtag.on{background:#6b2a1a;color:#fff6dc;box-shadow:0 0 0 2px #e0b52e}button.emtag:disabled{opacity:.35;cursor:not-allowed}
 .emwin{text-align:center}.emcrownbig{font-size:70px;color:#d4a62a;line-height:1;animation:emcrown 1.2s ease-out}
 @keyframes emcrown{from{transform:translateY(-60px) scale(.3) rotate(-30deg);opacity:0}}
 .emrank{list-style:none;padding:0;margin:8px auto;display:grid;gap:6px;max-width:420px}
 .emrank li{display:grid;grid-template-columns:22px auto 1fr auto;gap:8px;align-items:center;background:#fff8e6;padding:7px 12px;border-radius:12px;text-align:left}
-.emrank li:first-child{background:#f6dc7a;box-shadow:0 0 0 2px #c9a227}.emrank em{font-style:normal;font-weight:900;color:#4a1f5e}.emrank li.mine{outline:2px solid #4a1f5e}
+.emrank li:first-child{background:#f6dc7a;box-shadow:0 0 0 2px #c9a227}.emrank em{font-style:normal;font-weight:900;color:#6b2a1a}.emrank li.mine{outline:2px solid #6b2a1a}
 /* Carte Destin et annonces */
-.emcardov{position:absolute;inset:0;display:grid;place-items:center;z-index:5;background:#2b123855;perspective:900px;cursor:pointer}
+.emcardov{position:absolute;inset:0;display:grid;place-items:center;z-index:5;background:#2a1d1433;perspective:900px;pointer-events:none}
 .emcardin{width:min(80%,340px);aspect-ratio:1.55;position:relative;transform-style:preserve-3d;animation:emflip 1s cubic-bezier(.2,.8,.3,1.2) forwards}
 @keyframes emflip{0%{transform:translateY(-40px) rotateY(180deg) scale(.6)}100%{transform:rotateY(0) scale(1)}}
 .emcardback,.emcardfront{position:absolute;inset:0;border-radius:16px;backface-visibility:hidden;display:grid;place-items:center;box-shadow:0 14px 34px #000a}
-.emcardback{background:linear-gradient(135deg,#4a1f5e,#2b1238);font-size:60px;transform:rotateY(180deg);border:3px solid #e0b52e}
-.emcardfront{background:linear-gradient(160deg,#fffdf6,#f3e7c8);border:4px solid #4a1f5e;padding:14px 18px;text-align:center;align-content:center;gap:6px}
-.emcardfront b{color:#8a6a12;letter-spacing:.3em;font-size:14px}.emcardfront p{margin:0;font-weight:800;font-size:clamp(14px,1.3vw,18px);color:#2b1238;line-height:1.3}.emcardfront small{color:#8a6a12}
+.emcardback{background:linear-gradient(135deg,#6b2a1a,#2a1d14);font-size:60px;transform:rotateY(180deg);border:3px solid #e0b52e}
+.emcardfront{background:linear-gradient(160deg,#fffdf6,#f3e7c8);border:4px solid #6b2a1a;padding:14px 18px;text-align:center;align-content:center;gap:6px}
+.emcardfront b{color:#8a6a12;letter-spacing:.3em;font-size:14px}.emcardfront p{margin:0;font-weight:800;font-size:clamp(14px,1.3vw,18px);color:#2a1d14;line-height:1.3}.emcardfront small{color:#8a6a12}
 .emcardov.k-gain .emcardfront,.emcardov.k-gold .emcardfront{border-color:#2fa35a}.emcardov.k-loss .emcardfront,.emcardov.k-jail .emcardfront{border-color:#c2385f}
-.emflash{position:absolute;top:10px;left:50%;transform:translateX(-50%);z-index:6;background:linear-gradient(#f6dc7a,#c9a227);color:#2b1238;font-weight:900;padding:8px 18px;border-radius:999px;box-shadow:0 8px 20px #0006;max-width:92%;text-align:center;animation:emflash 2.9s forwards;pointer-events:none}
+.emflash{position:absolute;top:10px;left:50%;transform:translateX(-50%);z-index:6;background:linear-gradient(#f6dc7a,#c9a227);color:#2a1d14;font-weight:900;padding:8px 18px;border-radius:999px;box-shadow:0 8px 20px #0006;max-width:92%;text-align:center;animation:emflash 2.9s forwards;pointer-events:none}
 .emflash.k-bad{background:linear-gradient(#ff7a7a,#c2385f);color:#fff}.emflash.k-pay{background:#fff}.emflash.k-name{background:linear-gradient(#e6d0ff,#b28be0)}
 @keyframes emflash{0%{opacity:0;transform:translate(-50%,-14px) scale(.8)}10%{opacity:1;transform:translate(-50%,0) scale(1.05)}15%,85%{transform:translate(-50%,0) scale(1);opacity:1}100%{opacity:0}}
 /* Pions */
@@ -635,14 +642,14 @@ button.emtag{cursor:pointer}button.emtag.on{background:#4a1f5e;color:#fff6dc;box
 .emmodal[hidden]{display:none!important}
 .emmodal{position:fixed;inset:0;z-index:70;background:#14061acc;display:grid;place-items:center;padding:16px;animation:emfade .2s}
 @keyframes emfade{from{opacity:0}}
-.emmbox{position:relative;background:#fffaf0;color:#2b1238;border-radius:20px;padding:20px;width:min(420px,100%);max-height:90vh;overflow:auto;box-shadow:0 20px 60px #000c;border:3px solid #c9a227;animation:emin .25s}
-.emmbox.wide{width:min(980px,100%)}.emmbox h3{margin:0 0 10px;color:#4a1f5e}
-.emx{position:sticky;float:right;top:0;margin:-6px -6px 0 0;border:0;background:#4a1f5e;color:#fff;width:32px;height:32px;border-radius:50%;font-weight:900;cursor:pointer;z-index:2}
-.emdeed{background:#fffdf7;border:2px solid #2b1238;border-radius:12px;overflow:hidden;box-shadow:0 6px 16px #0003}
+.emmbox{position:relative;background:#fffaf0;color:#2a1d14;border-radius:20px;padding:20px;width:min(420px,100%);max-height:90vh;overflow:auto;box-shadow:0 20px 60px #000c;border:3px solid #c9a227;animation:emin .25s}
+.emmbox.wide{width:min(980px,100%)}.emmbox h3{margin:0 0 10px;color:#6b2a1a}
+.emx{position:sticky;float:right;top:0;margin:-6px -6px 0 0;border:0;background:#6b2a1a;color:#fff;width:32px;height:32px;border-radius:50%;font-weight:900;cursor:pointer;z-index:2}
+.emdeed{background:#fffdf7;border:2px solid #2a1d14;border-radius:12px;overflow:hidden;box-shadow:0 6px 16px #0003}
 .emdh{background:var(--qc);color:#fff;text-align:center;padding:10px 12px;display:grid;gap:2px;text-shadow:0 1px 2px #0007}
 .emdh small{text-transform:uppercase;letter-spacing:.2em;font-size:10px;opacity:.9}.emdh b{font-size:20px;line-height:1.15}.emdh i{font-size:12px;opacity:.85}.emdh em{font-style:normal;font-size:12px;opacity:.9}
 .emdb{padding:10px 14px}
-.emrent{width:100%;border-collapse:collapse;font-size:14px}.emrent td{padding:4px 4px;border-bottom:1px dashed #2b123822}.emrent td:last-child{text-align:right;font-weight:900}
+.emrent{width:100%;border-collapse:collapse;font-size:14px}.emrent td{padding:4px 4px;border-bottom:1px dashed #2a1d1422}.emrent td:last-child{text-align:right;font-weight:900}
 .emrent tr.on{background:#f6dc7a88}
 .emdsmall{font-size:12px;color:#6b5a73;margin:8px 0 0;text-align:center}
 .emdowner{display:flex;align-items:center;gap:6px;justify-content:center;margin:10px 0 0;font-size:14px;flex-wrap:wrap}
@@ -652,8 +659,8 @@ button.emtag{cursor:pointer}button.emtag.on{background:#4a1f5e;color:#fff6dc;box
 .emdeed.small{cursor:pointer;transition:transform .15s}.emdeed.small:hover{transform:translateY(-4px) rotate(-1deg)}
 .emdeed.small .emdh b{font-size:14px}.emdeed.small .emrent{font-size:12px}.emdeed.small .emdb{padding:6px 8px}.emdeed.small .emdowner{font-size:12px;margin-top:6px}
 .emseg{display:flex;gap:6px;flex-wrap:wrap}
-.emseg button{border:2px solid #4a1f5e33;background:#fff;color:#2b1238;border-radius:999px;padding:6px 14px;font-weight:800;cursor:pointer;display:flex;align-items:center;gap:6px}
-.emseg button.on{background:#4a1f5e;color:#fff6dc;border-color:#4a1f5e}
+.emseg button{border:2px solid #6b2a1a33;background:#fff;color:#2a1d14;border-radius:999px;padding:6px 14px;font-weight:800;cursor:pointer;display:flex;align-items:center;gap:6px}
+.emseg button.on{background:#6b2a1a;color:#fff6dc;border-color:#6b2a1a}
 .emtradecols{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:14px 0}
 .emtradecols>div{background:#f6efe0;border-radius:14px;padding:12px}.emtradecols h4{margin:0 0 8px}
 .emtradecols label{display:flex;align-items:center;gap:8px;margin-top:10px;font-weight:800}.emtradecols input{width:110px;font-size:16px;padding:6px 8px;border-radius:8px;border:2px solid #c9a227}
@@ -662,16 +669,16 @@ button.emtag{cursor:pointer}button.emtag.on{background:#4a1f5e;color:#fff6dc;box
 @keyframes emconf{to{transform:translate(var(--x),110vh) rotate(720deg)}}
 /* Nouveaux panneaux */
 .empanel.ph-auction,.empanel.ph-buy{min-height:0}
-.emauction,.emoffer{display:grid;gap:2px;justify-items:center;background:#fffdf7;border:2px solid #2b1238;border-top:14px solid var(--qc);border-radius:12px;padding:8px 18px;margin:4px auto;max-width:320px;box-shadow:0 6px 14px #0002}
-.emoffer{cursor:pointer}.emoffer span,.emacat{font-size:12px;color:#8a6a12;font-weight:700}.emoffer b,.emaname{font-size:19px;font-weight:900;line-height:1.15}.emoffer em{font-style:normal;font-weight:900;color:#4a1f5e}
-.emabid{display:flex;align-items:center;gap:8px;margin-top:4px;min-height:34px}.emabid b{font-size:22px;color:#4a1f5e}.emabid small{opacity:.75;font-weight:700}
+.emauction,.emoffer{display:grid;gap:2px;justify-items:center;background:#fffdf7;border:2px solid #2a1d14;border-top:14px solid var(--qc);border-radius:12px;padding:8px 18px;margin:4px auto;max-width:320px;box-shadow:0 6px 14px #0002}
+.emoffer{cursor:pointer}.emoffer span,.emacat{font-size:12px;color:#8a6a12;font-weight:700}.emoffer b,.emaname{font-size:19px;font-weight:900;line-height:1.15}.emoffer em{font-style:normal;font-weight:900;color:#6b2a1a}
+.emabid{display:flex;align-items:center;gap:8px;margin-top:4px;min-height:34px}.emabid b{font-size:22px;color:#6b2a1a}.emabid small{opacity:.75;font-weight:700}
 .embtns.bids .go{display:grid;line-height:1.1}.embtns.bids small{font-size:11px;opacity:.8;font-weight:700}
 .emchoice{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px}
-.emopt{display:grid;gap:4px;justify-items:center;background:#fffdf7;border:2px solid #c9a227;border-radius:14px;padding:12px 10px;cursor:pointer;color:#2b1238;font:inherit;transition:transform .15s}
+.emopt{display:grid;gap:4px;justify-items:center;background:#fffdf7;border:2px solid #c9a227;border-radius:14px;padding:12px 10px;cursor:pointer;color:#2a1d14;font:inherit;transition:transform .15s}
 .emopt:hover:not(:disabled){transform:translateY(-3px);box-shadow:0 8px 16px #0002}.emopt:disabled{opacity:.4;cursor:default}
 .emopt span{font-size:32px}.emopt b{font-size:17px}.emopt small{font-size:12px;opacity:.8}
 .emshop{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-top:6px}
-.emshopcard{display:grid;gap:4px;justify-items:center;align-content:start;background:linear-gradient(170deg,#fffdf7,#f3e7c8);border:2px solid #7a3a8f;border-radius:14px;padding:10px;text-align:center;box-shadow:0 4px 10px #0002}
+.emshopcard{display:grid;gap:4px;justify-items:center;align-content:start;background:linear-gradient(170deg,#fffdf7,#f3e7c8);border:2px solid #9a4a28;border-radius:14px;padding:10px;text-align:center;box-shadow:0 4px 10px #0002}
 .emshopcard.bad{border-color:#c2385f}.emsci{font-size:30px;line-height:1}.emshopcard b{font-size:15px}.emshopcard p{font-size:12px;margin:0;opacity:.85;line-height:1.3}
 .emshopcard .go{margin-top:4px}.emwhy{font-size:11px;color:#8a6a12;font-weight:700}
 .emtargets{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:8px 0}
@@ -687,7 +694,7 @@ button.emtag{cursor:pointer}button.emtag.on{background:#4a1f5e;color:#fff6dc;box
 .emwhub{position:absolute;inset:38%;border-radius:50%;background:#fffaf0;display:grid;place-items:center;font-size:20px;box-shadow:0 2px 6px #0006}
 .emwres{margin:2px 0;font-weight:700}.emwres.late{opacity:0;animation:emshow .4s 4s forwards}@keyframes emshow{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 /* Château */
-.emcardov.castle .emcardback{background:linear-gradient(135deg,#1f3f8c,#2b1238)}.emcardov.castle .emcardfront{border-color:#1f3f8c}
+.emcardov.castle .emcardback{background:linear-gradient(135deg,#1f3f8c,#2a1d14)}.emcardov.castle .emcardfront{border-color:#1f3f8c}
 .emcardov.k-event .emcardfront{border-color:#e0b52e;background:linear-gradient(160deg,#fff8dc,#f3e0a0)}
 /* Téléphone */
 #emroot.port .emside.left{order:0}#emroot.port .emmid{order:1}#emroot.port .emside.right{order:2}
@@ -743,6 +750,36 @@ button.emtag{cursor:pointer}button.emtag.on{background:#4a1f5e;color:#fff6dc;box
 .cvlast{animation:cvspin 6s linear infinite;transform-box:fill-box;transform-origin:center}@keyframes cvspin{to{transform:rotate(360deg)}}
 @media (max-width:620px){.cvwrap{grid-template-columns:1fr}.cvside{grid-auto-flow:column;align-items:center;justify-content:center}.cvdie{width:78px;height:78px}}
 
+/* Kingdom : nouveautés */
+.emc{container-type:size}
+.emrar{font-style:normal;font-size:10px;font-weight:900;text-transform:uppercase;letter-spacing:.08em;border-radius:999px;padding:1px 8px;background:#8a8a8a;color:#fff}
+.emshopcard.r-r{border-color:#2f74d8}.emshopcard.r-r .emrar{background:#2f74d8}
+.emshopcard.r-l{border-color:#d4a62a;background:linear-gradient(170deg,#fff8dc,#f3dc8a);box-shadow:0 0 0 2px #f3d36b,0 6px 18px #d4a62a66}.emshopcard.r-l .emrar{background:linear-gradient(90deg,#b8892e,#f3d36b);color:#2a1d14}
+.emmini.r-r{border-left-color:#2f74d8}.emmini.r-l{border-left-color:#d4a62a;background:#fff3c4}
+.emchatx{display:none}
+#partyview[data-g="emporio"].emchat .emchatx{display:block;justify-self:end;background:#b8892e;color:#2a1d14;border:0;border-radius:999px;padding:6px 14px;font-weight:900;cursor:pointer}
+html.mobile #partyview[data-g="emporio"].emchat .mright,#partyview[data-g="emporio"].emchat .mright{max-height:70vh;overflow:auto}
+.emboardwrap{min-width:0}
+/* Tablette : plateau au centre, joueurs au-dessus, outils en dessous */
+#emroot.tab{grid-template-columns:minmax(0,1fr)}
+#emroot.tab .emchips{display:flex;flex-wrap:wrap;justify-content:center}#emroot.tab .emchip{min-width:170px}
+#emroot.tab .emtools{grid-template-columns:repeat(6,1fr)}#emroot.tab .emhandbox{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}#emroot.tab .emhandbox h4{width:100%;text-align:center}
+#emroot.tab .emboard{width:min(100%,calc(100vh - 230px),900px)}
+#emroot.tab .emcn{font-size:clamp(7px,.85vw,11px)}
+/* Téléphone : noms lisibles (verticaux en haut et en bas) + zoom */
+#emroot.port .emc:not(.corner) .emcn{display:-webkit-box;font-size:7.5px;line-height:1.05;-webkit-line-clamp:4;padding:0}
+#emroot.port .emc.s-b:not(.corner) .emcn,#emroot.port .emc.s-t:not(.corner) .emcn{writing-mode:vertical-rl;transform:rotate(180deg);-webkit-line-clamp:2;max-height:100%}
+#emroot.port .emc.misc .emcn{display:none!important}
+#emroot.port .emc.owned:not(.corner) .embody::after{display:none}
+#emroot.port .emflag{width:13px;height:13px;font-size:7px;border-width:1.5px}
+#emroot.port .emc.s-b .emflag{bottom:1px;right:1px}#emroot.port .emc.s-t .emflag{top:1px;right:1px}#emroot.port .emc.s-l .emflag{left:1px;bottom:1px}#emroot.port .emc.s-r .emflag{right:1px;bottom:1px}
+#emroot.port .emc.owned{box-shadow:inset 0 0 0 2.5px var(--oc),0 0 0 1px var(--oc)}
+#emroot.port .emtools{grid-template-columns:repeat(7,1fr)}
+#emroot.port .emboardwrap{overflow:auto;border-radius:12px}
+#emroot.port.zoom .emboard{width:190%}
+#emroot.port.zoom .emc:not(.corner) .emcn{font-size:10px}
+#emroot.port.zoom .emc .emcp{display:flex!important;font-size:9px}
+#emroot.port.zoom .empawn{width:28px;height:28px;margin:-14px 0 0 -14px;font-size:16px}
 /* ---------- Un univers par jeu de soirée ---------- */
 body.moon:has(#partyview[data-g="quiz"]:not([hidden])){background:radial-gradient(ellipse 40% 60% at 15% -5%,#6f7dff66,transparent 70%),radial-gradient(ellipse 40% 60% at 85% -5%,#ff4fd866,transparent 70%),radial-gradient(ellipse 60% 30% at 50% 105%,#ffd25a33,transparent 70%),linear-gradient(#0a0f3d,#1a0b3d 70%,#2a0b45);background-attachment:fixed}
 body:has(#partyview[data-g="quiz"]:not([hidden])) header{background:linear-gradient(90deg,#120a3d,#3a1fa0 60%,#a0249a)!important;box-shadow:0 3px 0 #0006!important}
@@ -809,6 +846,8 @@ body:has(#partyview[data-g="dessin"]:not([hidden])) header .tb{background:#0004}
 /* ---------- Avatars, son, joueurs connectés, soirée, thème clair / sombre ---------- */
 .avlab{margin:8px 0 4px!important;font-weight:700;font-size:14px}
 .avrow{display:flex;flex-wrap:wrap;gap:4px}
+.avown{display:flex;gap:6px;align-items:center;margin-top:8px}.avown input{flex:1;min-width:0;border-radius:10px;border:2px solid #0002;padding:7px 10px;font:inherit}
+#h-share{width:auto;display:inline-block;padding:8px 18px;margin:0}
 .av{width:36px;height:36px;min-height:0!important;padding:0;border-radius:10px;border:2px solid transparent;background:#0000000d;font-size:20px;line-height:1;display:grid;place-items:center}
 .av.on{border-color:#ff8a3d;background:#ff8a3d33;transform:scale(1.08)}
 .tb.off{opacity:.6;text-decoration:line-through}
@@ -1013,10 +1052,10 @@ body:has(#partyview[data-g="bombe"]:not([hidden])) header{background:#2a1408!imp
   <div class="mright">
     <div class="mpanel"><h3>Scores</h3><ul id="pscore"></ul></div>
     <div class="mpanel"><h3>Ce qui se passe</h3><ul id="plog"></ul></div>
-    <div class="mpanel"><h3>Chat</h3><ul id="pchatlist"></ul><form id="pchatform"><input id="pchatin" maxlength="160" autocomplete="off" aria-label="Message"><button class="go">Envoyer</button></form></div>
+    <div class="mpanel"><h3>Chat</h3><ul id="pchatlist"></ul><form id="pchatform"><select id="pchatto" aria-label="Destinataire" hidden></select><input id="pchatin" maxlength="160" autocomplete="off" aria-label="Message"><button class="go">Envoyer</button></form></div>
   </div>
 </section>
-<footer>© 2026 Majin Game · by <b>Majin</b></footer>
+<footer>© 2026 Majin Game · by <b>Majin</b> &amp; <b>Haz</b></footer>
 
 <div class="dlg" id="setup" hidden><div class="box">
   <h2 id="setuptitle">Contre l’ordinateur</h2>
@@ -1049,7 +1088,7 @@ body:has(#partyview[data-g="bombe"]:not([hidden])) header{background:#2a1408!imp
 </g>
 <circle cx="32" cy="32" r="30" fill="none" stroke="#f6c27a" stroke-width="2.5"/>
 </svg><h2 class="brand">Majin <b>Game</b></h2><p class="htag">Des jeux à plusieurs, en ligne avec un simple code.</p></div>
-  <div class="hname"><div class="row"><label for="h-name">Ton prénom</label><input id="h-name" maxlength="16" autocomplete="nickname"></div><p class="avlab">Ton avatar</p><div class="avrow" id="h-av"></div></div>
+  <div class="hname"><div class="row"><label for="h-name">Ton prénom</label><input id="h-name" maxlength="16" autocomplete="nickname"></div><p class="avlab">Ton avatar</p><div class="avrow" id="h-av"></div><div class="avown"><input id="h-avin" maxlength="16" placeholder="Ou ton propre emoji : 😎" aria-label="Ton propre emoji" autocomplete="off"><button type="button" class="linkbtn" id="h-avok">OK</button></div></div>
   <div class="hgames">
   <section class="hsec"><h3 class="sect">8 Américain</h3>
   <div class="modes">
@@ -1075,7 +1114,7 @@ body:has(#partyview[data-g="bombe"]:not([hidden])) header{background:#2a1408!imp
   </div></section>
   <section class="hsec"><h3 class="sect">Jeux de plateau</h3>
   <div class="modes">
-    <button class="mode em" data-game="emporio"><b>Emporio</b><span>Devenez l’empereur de la ville : rues à baptiser, palais, réseaux et Destins. 2 à 6 joueurs, robots possibles.</span></button>
+    <button class="mode em" data-game="emporio"><b>Kingdom</b><span>Deviens le roi de la ville : rues à baptiser, palais, enchères, Casino, Boutique du M et le roi Majin</span></button>
     <button class="mode cv" data-game="chevaux"><b>Cavalcade</b><span>La course des écuries : dé, chevaux et coups bas. 2 à 4 joueurs, robots possibles.</span></button>
   </div></section>
   <p class="note hsoon">D’autres jeux arriveront bientôt.</p>
@@ -1086,6 +1125,7 @@ body:has(#partyview[data-g="bombe"]:not([hidden])) header{background:#2a1408!imp
   <p id="h-online" class="note" role="status"></p>
   <p class="hlive" id="h-live" hidden></p>
   <p class="hsoiree" id="h-soiree"></p>
+  <p class="hview"><button type="button" class="go alt" id="h-share">🔗 Partager le site</button></p>
   <p class="hview">Thème : <button type="button" class="linkbtn" id="h-theme"></button></p>
   <p class="hview">Affichage : <button type="button" class="linkbtn" id="h-view"></button></p>
   </div>
@@ -2163,10 +2203,17 @@ class PartyRoom {
   broadcast() { this.after(); }
   // Le chat : un jeu peut l'intercepter (par exemple pour deviner un mot)
   onChat(i, text) { return false; }
-  chat(pl, text) {
+  chat(pl, text, ch, to) {
     const t = clean(text, 160);
     if (!t || now() - (pl.lastChat || 0) < 350) return;
     pl.lastChat = now();
+    // Message privé : seulement pour le destinataire (et l'envoyeur)
+    if (to) {
+      const dest = this.players.find(p => p.pid === to || p.name === to);
+      if (!dest || dest === pl) return;
+      for (const p of [pl, dest]) if (p.online) send(p.ws, { t: 'chat', n: pl.name, text: t, mine: p === pl ? 1 : 0, ch: 'village', priv: dest.name });
+      return;
+    }
     const i = this.seatOf(pl.pid);
     if (this.st && this.st.phase !== 'over' && i >= 0 && this.onChat(i, t, pl)) return this.after();
     for (const p of this.players) if (p.online) send(p.ws, { t: 'chat', n: pl.name, text: t, mine: p === pl ? 1 : 0, ch: 'village' });
@@ -4072,14 +4119,14 @@ P.games.bombe = BombeRoom;
 P.BOMBE_LVL = LVL;
 })(typeof module !== 'undefined' && module.exports ? require('./party.js') : window.MajinParty);
 
-// Majin Game · Emporio : « Devenez l'empereur de la ville ! »
+// Majin Game · Kingdom (ex-Emporio) : « Devenez le roi de la ville ! »
 // Plateau carré de 44 cases : 4 coins (Porte de la Cité, Oubliettes du H, Trésor collectif, Tribunal de Boomix)
 // et 10 cases par côté, toujours rangées pareil : 3 rues, Destin, infrastructure, case spéciale, taxe, 3 rues.
 // Cases spéciales : Le Resto, la Boutique du M, le Casino, le Château de Majin. Événements économiques globaux.
 // Enchères, échanges, abandon. Durée limitée : à la fin, la plus grosse fortune gagne.
 (function (P) {
 const { now, shuffle, pick, clean, norm } = P.util;
-const N = 44, JAIL = 11, POT = 22, COURT = 33, START_CASH = 1500, SALARY = 200, BAIL = 50, RENAME = 50, NAME_MS = 90000;
+const N = 44, JAIL = 11, POT = 22, COURT = 33, START_CASH = 1500, SALARY = 200, BAIL = 50, RENAME = 50, NAME_MS = 90000, TRAVEL = 40, ESCAPE = 0.35, FINE = 100, MANIF = 50;
 const Q = [
   { n: 'Les Docks', c: '#2a9d8f', b: 50 },
   { n: 'Le Vieux Marché', c: '#e0a43a', b: 50 },
@@ -4097,38 +4144,50 @@ const X = (k, n) => ({ t: 'tax', k, n });
 const BOARD = [
   { t: 'start', n: 'Porte de la Cité' },
   // En bas
-  S(0, 60, 'Quai des Mouettes'), S(0, 60, 'Rue des Cordages'), S(0, 80, 'Impasse du Phare'), D, I('rail', 'Gare du Levant'), { t: 'resto', n: 'Le Resto' }, X('fixed', 'Octroi de la Cité'), S(1, 100, 'Rue des Épices'), S(1, 100, 'Place aux Herbes'), S(1, 120, 'Rue du Pain Chaud'),
+  S(0, 60, 'Quai des Mouettes'), S(0, 60, 'Rue des Cordages'), S(0, 80, 'Impasse du Phare'), D, I('rail', 'Relais du Levant'), { t: 'resto', n: 'Le Resto' }, X('fixed', 'Octroi de la Cité'), S(1, 100, 'Rue des Épices'), S(1, 100, 'Place aux Herbes'), S(1, 120, 'Rue du Pain Chaud'),
   { t: 'jail', n: 'Les Oubliettes du H' },
   // À gauche
   S(2, 140, 'Allée des Tilleuls'), S(2, 140, 'Rue des Glycines'), S(2, 160, 'Square des Fontaines'), D, I('port', 'Port Impérial'), { t: 'shop', n: 'La Boutique du M' }, X('land', 'Taxe foncière'), S(3, 180, 'Rue des Forgerons'), S(3, 180, 'Passage des Tisserands'), S(3, 200, 'Cour des Potiers'),
   { t: 'pot', n: 'Trésor collectif' },
   // En haut
-  S(4, 220, 'Rue des Peintres'), S(4, 220, 'Place du Théâtre'), S(4, 240, 'Passage des Sculpteurs'), D, I('rail', 'Gare du Couchant'), { t: 'casino', n: 'Le Casino' }, X('luxe', 'Taxe de luxe'), S(5, 260, 'Allée des Bains'), S(5, 260, 'Rue des Sources'), S(5, 280, 'Place des Vapeurs'),
+  S(4, 220, 'Rue des Peintres'), S(4, 220, 'Place du Théâtre'), S(4, 240, 'Passage des Sculpteurs'), D, I('rail', 'Relais du Couchant'), { t: 'casino', n: 'Le Casino' }, X('luxe', 'Taxe de luxe'), S(5, 260, 'Allée des Bains'), S(5, 260, 'Rue des Sources'), S(5, 280, 'Place des Vapeurs'),
   { t: 'court', n: 'Tribunal de Boomix' },
   // À droite
-  S(6, 300, 'Boulevard des Consuls'), S(6, 300, 'Rue des Ambassades'), S(6, 320, 'Place de la Couronne'), D, I('air', 'Aéroport des Nuées'), { t: 'castle', n: 'Château de Majin' }, X('prestige', 'Taxe de prestige'), S(7, 350, 'Terrasse du Mont'), S(7, 370, 'Allée des Aigles'), S(7, 400, 'Avenue de l’Empereur'),
+  S(6, 300, 'Boulevard des Consuls'), S(6, 300, 'Rue des Ambassades'), S(6, 320, 'Place de la Couronne'), D, I('air', 'Volière des Griffons'), { t: 'castle', n: 'Château de Majin' }, X('prestige', 'Taxe de prestige'), S(7, 350, 'Terrasse du Mont'), S(7, 370, 'Allée des Aigles'), S(7, 400, 'Avenue de l’Empereur'),
 ];
 const LEVEL_X = [1, 5, 15, 40, 60];      // loyer : terrain nu, 1 à 3 villas, palais (× loyer de base)
-const NET_RENT = [0, 25, 50, 100, 200];  // loyer d'une infrastructure selon le nombre possédé
+const NET_RENT = [0, 25, 40, 65, 100];   // loyer d'une infrastructure selon le nombre possédé
 const LIMITS = { r15: ['r', 15], r25: ['r', 25], r40: ['r', 40], m30: ['m', 30], m45: ['m', 45], m60: ['m', 60], m90: ['m', 90], none: ['n', 0] };
 const PIONS = ['👑', '🎩', '🚗', '🐎', '⛵', '🦁', '🐉', '💎', '🎸', '🚀', '🦊', '🍀'];
-// Événements économiques : durent 2 tours de table
+// Événements économiques : durent 2 tours de table (1 tour pour l'Âge d'or et la Manifestation)
 const EVENTS = {
-  cost: { n: 'Hausse des coûts de construction', d: 'Villas et palais coûtent 50 % de plus.', good: 0 },
+  boom: { n: 'Boom immobilier', d: 'Les loyers des rues montent de 30 %, mais acheter coûte 20 % de plus.', good: 1 },
+  golden: { n: 'Âge d’or', d: 'Le royaume prospère : chaque joueur reçoit 150 écus.', good: 1, len: 1 },
+  subsidy: { n: 'Subvention royale', d: 'Villas et palais coûtent moitié prix.', good: 1 },
+  taxcut: { n: 'Baisse des impôts', d: 'Toutes les taxes sont divisées par deux.', good: 1 },
   crisis: { n: 'Crise économique', d: 'Les loyers baissent de 40 % et la Porte de la Cité ne rapporte que 100 écus.', good: 0 },
-  boom: { n: 'Boom immobilier', d: 'Les loyers des rues montent de 40 %, mais acheter coûte 25 % de plus.', good: 1 },
-  subsidy: { n: 'Subvention gouvernementale', d: 'Villas et palais coûtent moitié prix.', good: 1 },
-  tech: { n: 'Développement technologique', d: 'Les infrastructures rapportent un loyer doublé.', good: 1 },
+  inflation: { n: 'Inflation', d: 'Acheter une propriété coûte 30 % de plus.', good: 0 },
+  shortage: { n: 'Pénurie de matériaux', d: 'Villas et palais coûtent 50 % de plus.', good: 0 },
+  taxup: { n: 'Hausse des impôts', d: 'Toutes les taxes augmentent de 50 %.', good: 0 },
+  manif: { n: 'Manifestation', d: 'Une case est bloquée : pour passer, paie 50 écus ou tente la bagarre.', good: 2, len: 1 },
+  festival: { n: 'Festival royal', d: 'Jour de fête au Casino : les gains sont doublés.', good: 2 },
 };
-// Cartes de la Boutique du M
+// Cartes de la Boutique du M : communes, rares, légendaires (les coups bas les plus forts coûtent cher)
 const CARDS = {
-  expel: { n: 'Expulsion', d: 'Envoie un adversaire aux Oubliettes du H.', p: 150, target: 'player', bad: 1 },
-  strike: { n: 'Grève', d: 'Une rue (ou infrastructure) d’un adversaire ne rapporte plus rien pendant un tour de table.', p: 100, target: 'cell', bad: 1 },
-  audit: { n: 'Contrôle fiscal', d: 'Un adversaire paie 100 écus au Trésor collectif.', p: 70, target: 'player', bad: 1 },
-  loaded: { n: 'Dé pipé', d: 'Choisis le total de ton prochain lancer (de 2 à 12).', p: 120, target: 'number' },
-  shield: { n: 'Bouclier', d: 'Annule automatiquement le prochain loyer que tu dois payer.', p: 90, target: '' },
-  pass: { n: 'Laissez-passer', d: 'Sors gratuitement des Oubliettes du H.', p: 50, target: '' },
+  pass: { n: 'Laissez-passer', d: 'Sors gratuitement des Oubliettes du H.', p: 50, r: 'c', target: '' },
+  exempt: { n: 'Passe-droit', d: 'Ta prochaine taxe est annulée automatiquement.', p: 60, r: 'c', target: '' },
+  inspect: { n: 'Inspection royale', d: 'Un adversaire paie 100 écus d’amende au Trésor collectif.', p: 80, r: 'c', target: 'player', bad: 1 },
+  double: { n: 'Double lancer', d: 'Après ton déplacement, relance les dés une fois de plus.', p: 90, r: 'c', target: '' },
+  shield: { n: 'Bouclier', d: 'Annule automatiquement le prochain loyer que tu dois payer.', p: 130, r: 'r', target: '' },
+  counter: { n: 'Contre-attaque', d: 'Annule automatiquement le prochain coup bas joué contre toi.', p: 140, r: 'r', target: '' },
+  loaded: { n: 'Dé pipé', d: 'Choisis le total de ton prochain lancer (de 2 à 12).', p: 150, r: 'r', target: 'number' },
+  block: { n: 'Blocage', d: 'Un adversaire ne peut plus construire pendant un tour de table.', p: 120, r: 'r', target: 'player', bad: 1 },
+  steal: { n: 'Vol royal', d: 'Vole 100 écus à un adversaire.', p: 160, r: 'r', target: 'player', bad: 1 },
+  expel: { n: 'Expulsion', d: 'Envoie un adversaire aux Oubliettes du H.', p: 250, r: 'l', target: 'player', bad: 1 },
+  sabotage: { n: 'Sabotage', d: 'Une propriété d’un adversaire ne rapporte plus rien pendant un tour de table.', p: 220, r: 'l', target: 'cell', bad: 1 },
+  teleport: { n: 'Téléportation', d: 'Au lieu de lancer les dés, va directement sur la case de ton choix.', p: 260, r: 'l', target: 'cell' },
 };
+const RARITY = { c: 60, r: 30, l: 10 };
 const CASINO = [0, 2, 0, 0, 3, 0, 2, 0, 0, 2, 0, 5, 0, 2, 0, 0, 2, 0, 0, 2]; // la roue : 20 secteurs (gain = mise × valeur)
 const BOTS = ['Robot Baron', 'Robot Duchesse', 'Robot Consul', 'Robot Marquise', 'Robot Doge'];
 const BOT_NAMES = ['Rue des Boulons', 'Avenue du Silicium', 'Impasse des Circuits', 'Boulevard des Octets', 'Place du Processeur',
@@ -4162,12 +4221,12 @@ class EmporioRoom extends P.PartyRoom {
   }
   begin() {
     const st = this.st;
-    st.ps = this.seats.map(() => ({ cash: START_CASH, pos: 0, jail: 0, out: 0, free: 0, pion: '', hand: [], shield: 0, loaded: 0, meal: 0 }));
+    st.ps = this.seats.map(() => ({ cash: START_CASH, pos: 0, jail: 0, out: 0, free: 0, pion: '', hand: [], loaded: 0, meal: 0, held: 0, noBuild: 0 }));
     st.cells = BOARD.map(c => c.t === 'street' || c.t === 'infra' ? { o: -1, l: 0, n: c.n } : null);
     st.pot = 100; st.round = 1; st.first = 0; st.turn = 0;
     st.dice = [0, 0]; st.rollId = 0; st.dbl = 0; st.again = false; st.card = null; st.cardId = 0; st.moveId = 0; st.flash = null; st.ev = []; st.evId = 0;
     st.deck = shuffle(DESTINS.map((d, k) => k));
-    st.trades = 0; st.tradeId = 0; st.event = null; st.strikes = {}; st.special = null;
+    st.trades = 0; st.tradeId = 0; st.event = null; st.strikes = {}; st.special = null; st.manif = null; st.block = null; st.usedDouble = 0;
     this.say('Choisissez vos pions !');
     st.phase = 'pick'; st.deadline = now() + 30000; st.pickAt = now();
   }
@@ -4213,8 +4272,9 @@ class EmporioRoom extends P.PartyRoom {
   // ---------- Argent ----------
   give(p, a, why) { if (a) { this.st.ps[p].cash += a; this.ev({ k: 'cash', p, a, w: why || '' }); } }
   salary() { return this.evk() === 'crisis' ? 100 : SALARY; }
-  price(i) { return Math.round(BOARD[i].p * (this.evk() === 'boom' ? 1.25 : 1) / 10) * 10; }
-  buildCost(q) { const k = this.evk(); return Math.round(Q[q].b * (k === 'cost' ? 1.5 : k === 'subsidy' ? 0.5 : 1)); }
+  price(i) { const k = this.evk(); return Math.round(BOARD[i].p * (k === 'boom' ? 1.2 : k === 'inflation' ? 1.3 : 1) / 10) * 10; }
+  buildCost(q) { const k = this.evk(); return Math.round(Q[q].b * (k === 'shortage' ? 1.5 : k === 'subsidy' ? 0.5 : 1)); }
+  taxMult() { const k = this.evk(); return k === 'taxcut' ? 0.5 : k === 'taxup' ? 1.5 : 1; }
   fortune(p) {
     const st = this.st;
     let f = st.ps[p].cash;
@@ -4251,7 +4311,7 @@ class EmporioRoom extends P.PartyRoom {
   levelsOf(q) { return streetsOf(q).map(j => this.st.cells[j].l); }
   canSellBuilding(p, i) {
     const c = this.st.cells[i], b = BOARD[i];
-    return !!c && b.t === 'street' && c.o === p && c.l > 0 && c.l === Math.max(...this.levelsOf(b.q));
+    return !!c && b.t === 'street' && c.o === p && c.l > 0;
   }
   sellOne(p, i, forced) {
     const st = this.st, c = st.cells[i], b = BOARD[i];
@@ -4274,7 +4334,7 @@ class EmporioRoom extends P.PartyRoom {
     if (pl.out) return;
     const heir = typeof to === 'number' && !st.ps[to].out ? to : -1;
     if (heir >= 0 && pl.cash > 0) this.give(heir, pl.cash);
-    pl.out = 1; pl.cash = 0; pl.jail = 0; pl.hand = []; pl.shield = 0; pl.meal = 0; pl.loaded = 0; pl.free = 0;
+    pl.out = 1; pl.cash = 0; pl.jail = 0; pl.held = 0; pl.hand = []; pl.meal = 0; pl.loaded = 0; pl.free = 0;
     st.cells.forEach((c, i) => { if (c && c.o === p) { c.o = heir; if (heir < 0) c.l = 0; this.ev({ k: 'own', i, o: heir }); } });
     this.say(quit ? `${this.name(p)} abandonne la partie. Ses biens reviennent à la Cité.` : heir >= 0 ? `${this.name(p)} est ruiné : ${this.name(heir)} récupère tous ses biens !` : `${this.name(p)} est ruiné et quitte la course à l’empire. Ses biens reviennent à la Cité.`);
     this.flash(quit ? `${this.name(p)} abandonne` : `${this.name(p)} fait faillite !`, 'bad');
@@ -4290,8 +4350,8 @@ class EmporioRoom extends P.PartyRoom {
   netBonus(p, i) {
     const own = this.infraOf(p).map(j => BOARD[j].k), k = BOARD[i].k;
     let x = 1;
-    if (k === 'rail' && own.filter(z => z === 'rail').length === 2) x += 0.5;
-    if ((k === 'port' || k === 'air') && own.includes('port') && own.includes('air')) x += 0.5;
+    if (k === 'rail' && own.filter(z => z === 'rail').length === 2) x += 0.2;
+    if ((k === 'port' || k === 'air') && own.includes('port') && own.includes('air')) x += 0.2;
     return x;
   }
   struck(i) { const s = this.st.strikes[i]; return s != null && s >= this.st.round; }
@@ -4299,10 +4359,10 @@ class EmporioRoom extends P.PartyRoom {
     const st = this.st, c = st.cells[i], b = BOARD[i], k = this.evk();
     if (!c || c.o < 0 || this.struck(i)) return 0;
     let r;
-    if (b.t === 'infra') r = NET_RENT[this.infraOf(c.o).length] * this.netBonus(c.o, i) * (k === 'tech' ? 2 : 1);
+    if (b.t === 'infra') r = NET_RENT[this.infraOf(c.o).length] * this.netBonus(c.o, i);
     else r = c.l === 0 ? (this.hasQuarter(c.o, b.q) ? baseRent(i) * 2 : baseRent(i)) : baseRent(i) * LEVEL_X[c.l];
     if (k === 'crisis') r *= 0.6;
-    if (k === 'boom' && b.t === 'street') r *= 1.4;
+    if (k === 'boom' && b.t === 'street') r *= 1.3;
     return Math.round(r);
   }
 
@@ -4310,11 +4370,20 @@ class EmporioRoom extends P.PartyRoom {
   startEvent(k) {
     const st = this.st;
     k = k || pick(Object.keys(EVENTS).filter(x => x !== this.evk()));
-    st.event = { k, until: st.round + 1 };
+    const e = EVENTS[k];
+    st.event = { k, until: st.round + (e.len || 2) - 1 };
+    st.manif = null;
     this.ev({ k: 'event', e: k });
-    this.say(`Événement économique : ${EVENTS[k].n} ! ${EVENTS[k].d} (2 tours)`);
-    this.flash(`📈 ${EVENTS[k].n} !`, EVENTS[k].good ? 'gold' : 'bad');
+    this.say(`Événement : ${e.n} ! ${e.d} (${e.len || 2} tour${(e.len || 2) > 1 ? 's' : ''})`);
+    this.flash(`${e.n} !`, e.good === 1 ? 'gold' : e.good === 0 ? 'bad' : '');
+    if (k === 'golden') this.alive().forEach(i => this.give(i, 150));
+    if (k === 'manif') {
+      const opts = BOARD.map((b, i) => i).filter(i => (b => b.t === 'street' || b.t === 'infra')(BOARD[i]) && !this.st.ps.some(q => !q.out && q.pos === i));
+      st.manif = pick(opts);
+      this.say(`La manifestation bloque « ${st.cells[st.manif].n} ».`);
+    }
   }
+  endEvent() { const st = this.st; this.say(`Fin de l’événement : ${EVENTS[st.event.k].n}.`); st.event = null; st.manif = null; }
 
   // ---------- Déplacements ----------
   rollDice(p) {
@@ -4333,6 +4402,34 @@ class EmporioRoom extends P.PartyRoom {
     if (n > 0 && from + n >= N) { const s = this.salary(); this.give(p, s, 'start'); this.say(`${this.name(p)} passe la Porte de la Cité : +${s} écus.`); }
   }
   moveTo(p, i) { const pos = this.st.ps[p].pos; this.moveBy(p, ((i - pos) % N + N) % N || N); }
+  // Saut direct (voyage, évasion, téléportation) : on ne touche pas le salaire de la Porte
+  jumpTo(p, i) { const st = this.st, pl = st.ps[p], from = pl.pos; pl.pos = i; st.moveId++; st.moved = { p, from, to: i, n: 0, id: st.moveId, jump: 1, fly: 1 }; }
+  // Avance avec les dés : une manifestation peut bloquer la route
+  advance(p, n) {
+    const st = this.st, pos = st.ps[p].pos;
+    if (st.manif != null) for (let k = 1; k < n; k++) if ((pos + k) % N === st.manif) {
+      this.moveBy(p, k);
+      st.block = { p, left: n - k }; st.special = { k: 'manif' };
+      st.phase = 'manif'; st.deadline = now() + this.T();
+      this.say(`${this.name(p)} tombe sur la manifestation : payer ${MANIF} écus ou tenter la bagarre ?`);
+      return;
+    }
+    this.moveBy(p, n); this.land(p);
+  }
+  manifPass(p, pay) {
+    const st = this.st, b = st.block;
+    if (!b || b.p !== p) return false;
+    if (pay) {
+      if (st.ps[p].cash < MANIF) return false;
+      this.pay(p, MANIF, 'pot'); st.block = null; st.special = { k: 'manif', done: 1, paid: 1 };
+      this.say(`${this.name(p)} paie ${MANIF} écus pour traverser la manifestation.`);
+      this.moveBy(p, b.left); return this.land(p) || true;
+    }
+    const d = dice(); st.block = null; st.special = { k: 'manif', done: 1, d, ok: d >= 4 ? 1 : 0 };
+    if (d >= 4) { this.say(`Bagarre ! ${this.name(p)} fait ${d} et force le passage.`); this.moveBy(p, b.left); this.land(p); }
+    else { this.goJail(p, `Bagarre ! ${this.name(p)} fait ${d} : les gardes l’embarquent aux Oubliettes du H.`); this.toManage(); }
+    return true;
+  }
   goJail(p, why) {
     const st = this.st, pl = st.ps[p], from = pl.pos;
     pl.pos = JAIL; pl.jail = 1; if (st.turn === p) { st.again = false; st.dbl = 0; }
@@ -4345,11 +4442,11 @@ class EmporioRoom extends P.PartyRoom {
     const st = this.st, pl = st.ps[p];
     const dbl = this.rollDice(p), sum = st.dice[0] + st.dice[1];
     if (pl.jail) {
-      if (dbl) { pl.jail = 0; this.say(`${this.name(p)} fait un double (${st.dice.join('-')}) et s’évade des Oubliettes !`); st.again = false; this.moveBy(p, sum); return this.land(p); }
+      if (dbl) { pl.jail = 0; this.say(`${this.name(p)} fait un double (${st.dice.join('-')}) et sort des Oubliettes !`); st.again = false; return this.advance(p, sum); }
       if (pl.jail >= 3) {
         this.say(`${this.name(p)} rate son 3e essai et paie la caution de ${BAIL} écus.`);
         if (!this.pay(p, BAIL, 'pot')) return this.toManage();
-        pl.jail = 0; st.again = false; this.moveBy(p, sum); return this.land(p);
+        pl.jail = 0; st.again = false; return this.advance(p, sum);
       }
       pl.jail++; this.say(`${this.name(p)} fait ${st.dice.join('-')} : pas de double, il reste aux Oubliettes.`);
       st.again = false; return this.toManage();
@@ -4360,8 +4457,7 @@ class EmporioRoom extends P.PartyRoom {
       st.again = true;
     } else { st.again = false; st.dbl = 0; }
     this.say(`${this.name(p)} fait ${st.dice[0]} et ${st.dice[1]}${dbl ? ' (double, il rejouera)' : ''}.`);
-    this.moveBy(p, sum);
-    this.land(p);
+    this.advance(p, sum);
   }
   land(p, depth = 0) {
     const st = this.st, pl = st.ps[p], i = pl.pos, b = BOARD[i], c = st.cells[i], who = this.name(p);
@@ -4369,11 +4465,11 @@ class EmporioRoom extends P.PartyRoom {
       if (c.o < 0) { st.phase = 'buy'; st.offer = i; st.deadline = now() + this.T(); return; }
       if (c.o === p) {
         const others = this.infraOf(p).filter(j => j !== i);
-        if (b.t === 'infra' && depth === 0 && others.length) { st.travel = others; st.phase = 'travel'; st.deadline = now() + this.T(); return; }
+        if (b.t === 'infra' && depth === 0 && others.length && pl.cash >= TRAVEL) { st.travel = others; st.phase = 'travel'; st.deadline = now() + this.T(); return; }
       } else {
         const r = this.rent(i);
         if (this.struck(i)) this.say(`« ${c.n} » est en grève : ${who} ne paie rien !`);
-        else if (pl.shield && r > 0) { pl.shield--; this.say(`${who} brandit son Bouclier : pas de loyer à payer !`); this.flash(`🛡️ Bouclier ! ${who} ne paie pas`, 'gold'); }
+        else if (pl.hand.includes('shield') && r > 0) { pl.hand.splice(pl.hand.indexOf('shield'), 1); this.say(`${who} brandit son Bouclier : pas de loyer à payer !`); this.flash(`🛡️ Bouclier ! ${who} ne paie pas`, 'gold'); }
         else if (r > 0) {
           this.say(`${who} paie ${r} écus de loyer à ${this.name(c.o)} pour « ${c.n} ».`);
           this.flash(`${who} paie ${r} écus à ${this.name(c.o)}`, 'pay');
@@ -4383,7 +4479,8 @@ class EmporioRoom extends P.PartyRoom {
     } else if (b.t === 'destin') return this.destin(p, depth);
     else if (b.t === 'tax') {
       const own = st.cells.filter(x => x && x.o === p), blds = own.reduce((s, x) => s + x.l, 0);
-      const a = b.k === 'fixed' ? 100 : b.k === 'luxe' ? 150 : b.k === 'land' ? Math.max(50, Math.min(400, own.length * 20 + blds * 30)) : Math.max(50, Math.min(300, Math.round(this.fortune(p) * 0.1 / 10) * 10));
+      const a = Math.round((b.k === 'fixed' ? 100 : b.k === 'luxe' ? 150 : b.k === 'land' ? Math.max(50, Math.min(400, own.length * 20 + blds * 30)) : Math.max(50, Math.min(300, Math.round(this.fortune(p) * 0.1 / 10) * 10))) * this.taxMult() / 10) * 10;
+      if (pl.hand.includes('exempt')) { pl.hand.splice(pl.hand.indexOf('exempt'), 1); this.say(`${who} montre son Passe-droit : pas de ${b.n} !`); this.flash(`📜 Passe-droit ! ${who} ne paie pas la taxe`, 'gold'); return this.toManage(); }
       this.say(`${who} paie ${a} écus (${b.n}) : ils vont au Trésor collectif.`);
       this.flash(`${b.n} : ${a} écus au Trésor`, 'pay');
       this.pay(p, a, 'pot');
@@ -4395,10 +4492,10 @@ class EmporioRoom extends P.PartyRoom {
     else if (b.t === 'jail') this.say(`${who} rend une simple visite aux Oubliettes du H.`);
     else if (b.t === 'resto') { st.special = { k: 'resto' }; st.phase = 'resto'; st.deadline = now() + this.T(); return; }
     else if (b.t === 'shop') {
-      st.special = { k: 'shop', offers: shuffle(Object.keys(CARDS)).slice(0, 3) };
+      st.special = { k: 'shop', offers: this.shopOffers() };
       st.phase = 'shop'; st.deadline = now() + this.T(); return;
     } else if (b.t === 'casino') { st.special = { k: 'casino' }; st.phase = 'casino'; st.deadline = now() + this.T(); return; }
-    else if (b.t === 'castle') return this.castle(p);
+    else if (b.t === 'castle') return this.castle(p, depth);
     this.toManage();
   }
   destin(p, depth) {
@@ -4411,12 +4508,50 @@ class EmporioRoom extends P.PartyRoom {
     if (r === 'moved') return this.land(p, depth + 1);
     this.toManage();
   }
-  castle(p) {
-    const st = this.st, d = pick(CASTLE);
+  castle(p, depth) {
+    const st = this.st, d = pickW(CASTLE);
     st.cardId++; st.card = { id: st.cardId, t: d.t, k: d.k, p, s: 'castle' };
     this.say(`Le roi Majin et ${this.name(p)} : ${d.t}`);
-    d.f.call(this, p);
+    if (d.challenge) { st.special = { k: 'challenge', c: d.challenge, t: d.t }; st.phase = 'challenge'; st.deadline = now() + this.T() + 4000; return; }
+    const r = d.f.call(this, p);
+    if (r === 'moved' && !st.ps[p].out) return this.land(p, (depth || 0) + 1);
     this.toManage();
+  }
+  challenge(p, yes) {
+    const st = this.st, sp = st.special, pl = st.ps[p];
+    if (!sp || sp.k !== 'challenge' || sp.done) return false;
+    if (!yes) { sp.done = 1; sp.no = 1; this.say(`${this.name(p)} refuse l’épreuve du roi.`); return this.toManage() || true; }
+    if (sp.c === 'luck') {
+      const d = [dice(), dice()]; st.dice = d; st.rollId++;
+      const ok = d[0] === d[1] || d[0] + d[1] >= 10;
+      sp.done = 1; sp.ok = ok ? 1 : 0; sp.d = d;
+      if (ok) { this.say(`${this.name(p)} fait ${d.join('-')} : épreuve réussie, +250 écus !`); this.give(p, 250); this.flash(`Épreuve réussie : +250 écus !`, 'gold'); }
+      else { this.say(`${this.name(p)} fait ${d.join('-')} : épreuve ratée, −80 écus.`); this.pay(p, 80, 'pot'); }
+    } else {
+      sp.done = 1; sp.ok = 1;
+      this.give(p, 250); this.goJail(p, `${this.name(p)} accepte l’épreuve de courage : 250 écus… et direction les Oubliettes !`);
+    }
+    if (!pl.out) this.toManage();
+    return true;
+  }
+  shopOffers() {
+    const out = [], keys = Object.keys(CARDS);
+    while (out.length < 3) {
+      let r = Math.random() * 100, rar = 'c';
+      for (const k of ['l', 'r', 'c']) { if (r < RARITY[k]) { rar = k; break; } r -= RARITY[k]; }
+      const k = pick(keys.filter(x => CARDS[x].r === rar && !out.includes(x)));
+      if (k) out.push(k);
+    }
+    return out;
+  }
+  // Une Contre-attaque dans la main de la cible annule le coup bas
+  countered(t, by, k) {
+    const h = this.st.ps[t].hand, i = h.indexOf('counter');
+    if (i < 0) return false;
+    h.splice(i, 1);
+    this.say(`${this.name(t)} sort sa Contre-attaque : la carte « ${CARDS[k].n} » de ${this.name(by)} ne fait rien !`);
+    this.flash(`🔁 Contre-attaque de ${this.name(t)} !`, 'gold');
+    return true;
   }
 
   // ---------- Cases spéciales ----------
@@ -4437,9 +4572,9 @@ class EmporioRoom extends P.PartyRoom {
   }
   buyCard(p, k) {
     const st = this.st, pl = st.ps[p], c = CARDS[k];
-    if (!c || !st.special || !st.special.offers.includes(k) || pl.cash < c.p || (k !== 'shield' && pl.hand.length >= 3)) return false;
+    if (!c || !st.special || !st.special.offers.includes(k) || pl.cash < c.p || pl.hand.length >= 3) return false;
     pl.cash -= c.p; this.ev({ k: 'cash', p, a: -c.p }); st.pot += c.p; this.ev({ k: 'pot', a: c.p });
-    if (k === 'shield') pl.shield++; else pl.hand.push(k);
+    pl.hand.push(k);
     this.say(`${this.name(p)} achète la carte « ${c.n} » à la Boutique du M.`);
     st.special.offers = st.special.offers.filter(x => x !== k);
     if (!st.special.offers.length || pl.hand.length >= 3) this.toManage();
@@ -4448,22 +4583,28 @@ class EmporioRoom extends P.PartyRoom {
   useCard(p, idx, target) {
     const st = this.st, pl = st.ps[p], k = pl.hand[idx], c = CARDS[k];
     if (!c) return 'Carte introuvable.';
-    const t = Number(target);
-    if (k === 'pass') { if (!pl.jail || st.phase !== 'roll') return 'Le laissez-passer sert à sortir des Oubliettes, au début de ton tour.'; pl.jail = 0; this.say(`${this.name(p)} montre son laissez-passer et sort des Oubliettes.`); }
-    else if (k === 'loaded') { if (st.phase !== 'roll' || pl.jail) return 'Le dé pipé s’utilise juste avant de lancer les dés.'; if (!(t >= 2 && t <= 12)) return 'Choisis un total entre 2 et 12.'; pl.loaded = Math.round(t); this.say(`${this.name(p)} sort un dé pipé de sa poche…`); }
-    else if (c.target === 'player') {
-      if (!st.ps[t] || t === p || st.ps[t].out) return 'Choisis un adversaire.';
-      if (k === 'expel') { this.goJail(t, `${this.name(p)} joue « Expulsion » : ${this.name(t)} est envoyé aux Oubliettes du H !`); }
-      if (k === 'audit') { this.say(`${this.name(p)} joue « Contrôle fiscal » sur ${this.name(t)} : 100 écus au Trésor !`); this.pay(t, 100, 'pot'); }
-    } else if (k === 'strike') {
-      const cell = st.cells[t];
-      if (!cell || cell.o < 0 || cell.o === p) return 'Choisis une propriété d’un adversaire.';
-      st.strikes[t] = st.round + 1;
-      this.say(`${this.name(p)} joue « Grève » : « ${cell.n} » ne rapporte plus rien pendant un tour de table !`);
-    }
+    const t = Number(target), roll = st.phase === 'roll' && !pl.held;
+    if (['shield', 'counter', 'exempt'].includes(k)) return 'Cette carte agit toute seule, au bon moment.';
+    if (k === 'pass') { if (!pl.jail || !roll) return 'Le laissez-passer sert à sortir des Oubliettes, au début de ton tour.'; }
+    else if (k === 'loaded') { if (!roll || pl.jail) return 'Le dé pipé se joue juste avant de lancer les dés.'; if (!(t >= 2 && t <= 12)) return 'Choisis un total entre 2 et 12.'; }
+    else if (k === 'teleport') { if (!roll || pl.jail) return 'La téléportation se joue à la place de ton lancer de dés.'; if (!(t >= 0 && t < N) || t === JAIL || t === COURT || t === pl.pos) return 'Choisis une autre case.'; }
+    else if (k === 'double') { if (st.phase !== 'manage' || st.again || st.usedDouble || pl.jail) return 'Le double lancer se joue après ton déplacement.'; }
+    else if (c.target === 'player') { if (!st.ps[t] || t === p || st.ps[t].out) return 'Choisis un adversaire.'; }
+    else if (k === 'sabotage') { const cell = st.cells[t]; if (!cell || cell.o < 0 || cell.o === p) return 'Choisis une propriété d’un adversaire.'; }
     pl.hand.splice(idx, 1);
     this.ev({ k: 'usecard', p, c: k });
     this.flash(`🃏 ${this.name(p)} joue « ${c.n} » !`, c.bad ? 'bad' : 'gold');
+    const victim = c.target === 'player' ? t : k === 'sabotage' ? st.cells[t].o : -1;
+    if (c.bad && victim >= 0 && this.countered(victim, p, k)) return null;
+    if (k === 'pass') { pl.jail = 0; this.say(`${this.name(p)} montre son laissez-passer et sort des Oubliettes.`); }
+    else if (k === 'loaded') { pl.loaded = Math.round(t); this.say(`${this.name(p)} sort un dé pipé de sa poche…`); }
+    else if (k === 'double') { st.again = true; st.usedDouble = 1; this.say(`${this.name(p)} joue « Double lancer » : il relance les dés !`); }
+    else if (k === 'inspect') { this.say(`Inspection royale chez ${this.name(t)} : 100 écus d’amende au Trésor !`); this.pay(t, 100, 'pot'); }
+    else if (k === 'steal') { const a = Math.min(100, st.ps[t].cash); this.say(`${this.name(p)} vole ${a} écus à ${this.name(t)} !`); st.ps[t].cash -= a; this.ev({ k: 'cash', p: t, a: -a }); this.give(p, a); }
+    else if (k === 'block') { st.ps[t].noBuild = st.round + 1; this.say(`${this.name(t)} ne peut plus construire pendant un tour de table (Blocage).`); }
+    else if (k === 'expel') this.goJail(t, `${this.name(p)} joue « Expulsion » : ${this.name(t)} est envoyé aux Oubliettes du H !`);
+    else if (k === 'sabotage') { st.strikes[t] = st.round + 1; this.say(`${this.name(p)} sabote « ${st.cells[t].n} » : plus aucun loyer pendant un tour de table !`); }
+    else if (k === 'teleport') { this.say(`${this.name(p)} se téléporte sur « ${st.cells[t] ? st.cells[t].n : BOARD[t].n} » !`); this.jumpTo(p, t); this.land(p, 1); }
     return null;
   }
   casino(p, bet) {
@@ -4473,9 +4614,11 @@ class EmporioRoom extends P.PartyRoom {
     const seg = Math.floor(Math.random() * CASINO.length), mult = CASINO[seg];
     pl.cash -= bet; this.ev({ k: 'cash', p, a: -bet });
     const win = bet * mult;
-    if (win) this.give(p, win, 'casino'); else { st.pot += bet; this.ev({ k: 'pot', a: bet }); }
-    st.special = { k: 'casino', done: 1, bet, seg, mult, win, id: (st.rollId + 1) * 100 + seg };
-    this.say(mult ? `Casino : ${this.name(p)} mise ${bet} et gagne ×${mult} : +${win} écus !` : `Casino : ${this.name(p)} mise ${bet}… et perd tout. La mise part au Trésor collectif.`);
+    if (win && this.evk() === 'festival') { this.say('Festival royal : le gain est doublé !'); }
+    const win2 = this.evk() === 'festival' ? win * 2 : win;
+    if (win2) this.give(p, win2, 'casino'); else { st.pot += bet; this.ev({ k: 'pot', a: bet }); }
+    st.special = { k: 'casino', done: 1, bet, seg, mult, win: win2, fest: this.evk() === 'festival' ? 1 : 0, id: (st.rollId + 1) * 100 + seg };
+    this.say(mult ? `Casino : ${this.name(p)} mise ${bet} et gagne ×${mult} : +${win2} écus !` : `Casino : ${this.name(p)} mise ${bet}… et perd tout. La mise part au Trésor collectif.`);
     this.toManage();
     st.deadline = now() + Math.max(this.T(), 8000);
     return true;
@@ -4563,10 +4706,10 @@ class EmporioRoom extends P.PartyRoom {
     if (st.round > r0) {
       if ((l.k === 'r' && st.round > l.n) || (l.k === 'm' && now() >= l.endAt) || st.round > 80) return this.endGame('temps');
       if (l.k === 'r' && st.round === l.n) this.say('Dernier tour de table !');
-      if (st.event && st.round > st.event.until) { this.say(`Fin de l’événement : ${EVENTS[st.event.k].n}.`); st.event = null; }
+      if (st.event && st.round > st.event.until) this.endEvent();
       if (!st.event && st.round >= 3 && Math.random() < 0.22) this.startEvent();
     }
-    st.turn = t; st.card = null; st.built = 0; st.trades = 0; st.botTraded = 0; st.botUsed = 0;
+    st.turn = t; st.card = null; st.built = 0; st.trades = 0; st.botTraded = 0; st.botUsed = 0; st.usedDouble = 0;
     this.toRoll();
   }
   endGame(why) {
@@ -4576,21 +4719,29 @@ class EmporioRoom extends P.PartyRoom {
     st.rank = this.seats.map((s, i) => i).sort((a, b) => st.fort[b] - st.fort[a]);
     st.winner = st.rank[0];
     st.rank.slice(0, 3).forEach((i, k) => { if (st.fort[i] >= 0) this.addScore(i, 3 - k); });
-    this.say(why === 'ruine' ? `${this.name(st.winner)} est le dernier debout : il devient l’Empereur de la ville !` : `Fin du temps ! ${this.name(st.winner)} a la plus grande fortune (${st.fort[st.winner]} écus) : il devient l’Empereur de la ville !`);
+    this.say(why === 'ruine' ? `${this.name(st.winner)} est le dernier debout : il devient le roi de la ville !` : `Fin du temps ! ${this.name(st.winner)} a la plus grande fortune (${st.fort[st.winner]} écus) : il devient le roi de la ville !`);
     st.naming = null; st.travel = null; st.offer = null; st.auc = null; st.trade = null; st.special = null;
     this.finish();
   }
-  // Un joueur qui quitte la partie pour de bon abandonne : la partie ne l'attend pas
+  // Un joueur qui quitte n'est plus éliminé : un robot joue à sa place jusqu'à son retour
   leave(pl, forGood) {
-    const i = this.seatOf(pl.pid), st = this.st;
+    const st = this.st;
     super.leave(pl, forGood);
-    if (forGood && st && st.phase !== 'over' && i >= 0 && st.ps && !st.ps[i].out) {
-      if (['pick', 'order'].includes(st.phase)) { st.ps[i].out = 1; if (!st.ps[i].pion) st.ps[i].pion = PIONS.find(x => !st.ps.some(z => z.pion === x)); }
-      else this.doAct(i, { a: 'quit' });
-      this.after();
-    }
+    if (forGood && st && st.phase !== 'over' && this.seatOf(pl.pid) >= 0) pl.goneAt = now() - 15000;
     if (st && st.phase !== 'over' && !this.players.some(p => p.online)) { clearInterval(this.tick); clearTimeout(this.botTimer); this.tick = null; }
   }
+  waitCell(p) {
+    const pl = this.st.ps[p];
+    pl.held--; this.say(`${this.name(p)} purge sa peine aux Oubliettes${pl.held ? ` (encore ${pl.held} tour${pl.held > 1 ? 's' : ''})` : ''}.`);
+    this.toManage(); return true;
+  }
+  // Un joueur parti (ou déconnecté depuis un moment) est joué par un robot : il n'est pas éliminé et peut revenir
+  away(i) {
+    const s = this.seats[i]; if (!s || s.k === 'bot') return false;
+    const pl = this.players.find(q => q.pid === s.pid);
+    return !pl || (!pl.online && now() - (pl.goneAt || 0) > 15000);
+  }
+  isBot(i) { return super.isBot(i) || (!!this.st && !!this.st.ps && this.st.phase !== 'over' && this.away(i)); }
 
   // ---------- Noms de rues ----------
   nameTaken(n, except) { const k = norm(n); return this.st.cells.some((c, i) => c && i !== except && norm(c.n) === k); }
@@ -4626,7 +4777,7 @@ class EmporioRoom extends P.PartyRoom {
   canBuild(p, i) {
     const st = this.st, c = st.cells[i], b = BOARD[i];
     if (!b || b.t !== 'street' || c.o !== p || c.l >= 4 || !this.hasQuarter(p, b.q)) return false;
-    if (c.l > Math.min(...this.levelsOf(b.q))) return false; // construction équilibrée
+    if ((st.ps[p].noBuild || 0) >= st.round) return false; // Blocage ou interdiction du roi
     return st.ps[p].free || st.ps[p].cash >= this.buildCost(b.q);
   }
   build(p, i) {
@@ -4649,7 +4800,25 @@ class EmporioRoom extends P.PartyRoom {
     const mine = p === st.turn, i = Number(a.i), free = ['roll', 'manage'].includes(st.phase);
     switch (a.a) {
       case 'pion': return this.pickPion(p, Number(a.k));
-      case 'roll': if (!mine || st.phase !== 'roll') return false; this.doRoll(p); return true;
+      case 'roll': if (!mine || st.phase !== 'roll') return false; if (st.ps[p].held) return this.waitCell(p); this.doRoll(p); return true;
+      case 'wait': if (!mine || st.phase !== 'roll' || !st.ps[p].held) return false; return this.waitCell(p);
+      case 'escape': {
+        const pl = st.ps[p];
+        if (!mine || st.phase !== 'roll' || !pl.jail || pl.held) return false;
+        if (Math.random() < ESCAPE) { st.phase = 'escape'; st.deadline = now() + this.T(); st.special = { k: 'escape' }; this.say(`${this.name(p)} s’évade des Oubliettes ! Où va-t-il se cacher ?`); this.flash(`🏃 ${this.name(p)} s’évade !`, 'gold'); return true; }
+        pl.held = 3; pl.jail = 1; this.say(`${this.name(p)} se fait attraper en pleine évasion : ${FINE} écus d’amende et 3 tours de plus au cachot !`); this.flash(`🚨 ${this.name(p)} rattrapé par les gardes !`, 'bad');
+        this.pay(p, FINE, 'pot'); this.toManage(); return true;
+      }
+      case 'goto': {
+        if (!mine || st.phase !== 'escape' || !(i >= 0 && i < N) || i === JAIL || i === COURT) return false;
+        st.ps[p].jail = 0; st.special = null;
+        this.say(`${this.name(p)} réapparaît sur « ${st.cells[i] ? st.cells[i].n : BOARD[i].n} ».`);
+        this.jumpTo(p, i); this.land(p, 1); return true;
+      }
+      case 'manifpay': return mine && st.phase === 'manif' && this.manifPass(p, true);
+      case 'manifight': return mine && st.phase === 'manif' && this.manifPass(p, false);
+      case 'chyes': return mine && st.phase === 'challenge' && this.challenge(p, true);
+      case 'chno': return mine && st.phase === 'challenge' && this.challenge(p, false);
       case 'bail':
         if (!mine || st.phase !== 'roll' || !st.ps[p].jail || st.ps[p].cash < BAIL) return false;
         this.pay(p, BAIL, 'pot'); st.ps[p].jail = 0; this.say(`${this.name(p)} paie la caution de ${BAIL} écus et sort des Oubliettes.`); return true;
@@ -4684,10 +4853,11 @@ class EmporioRoom extends P.PartyRoom {
       case 'build': return mine && free && this.build(p, i);
       case 'sell': return mine && free && this.sellOne(p, i, false);
       case 'travel': {
-        if (!mine || st.phase !== 'travel' || !st.travel.includes(i)) return false;
+        if (!mine || st.phase !== 'travel' || !st.travel.includes(i) || st.ps[p].cash < TRAVEL) return false;
         st.travel = null;
-        this.say(`${this.name(p)} emprunte son réseau jusqu’à « ${st.cells[i].n} ».`);
-        this.moveTo(p, i); this.land(p, 1); return true;
+        this.say(`${this.name(p)} paie ${TRAVEL} écus et emprunte son réseau jusqu’à « ${st.cells[i].n} ».`);
+        this.pay(p, TRAVEL, 'pot');
+        this.jumpTo(p, i); this.land(p, 1); return true;
       }
       case 'stay': if (!mine || st.phase !== 'travel') return false; st.travel = null; this.toManage(); return true;
       case 'resto': return mine && st.phase === 'resto' && this.resto(p, a.c);
@@ -4699,8 +4869,6 @@ class EmporioRoom extends P.PartyRoom {
         if (!mine || !free) return false;
         const err = this.useCard(p, Number(a.k), a.t);
         if (err) { this.tell(p, { t: 'error', msg: err }); return false; }
-        if (st.ps[p].jail && st.phase === 'manage') {} // déjà en prison : rien
-        if (st.turn === p && st.ps[p].pos === JAIL && st.ps[p].jail && st.phase === 'roll') {}
         return true;
       }
       case 'end': if (!mine || st.phase !== 'manage') return false; this.endTurn(); return true;
@@ -4781,18 +4949,28 @@ class EmporioRoom extends P.PartyRoom {
     for (let k = 0; k < pl.hand.length; k++) {
       const c = pl.hand[k];
       if (c === 'pass' && pl.jail && st.phase === 'roll') return !this.useCard(p, k);
-      if ((c === 'expel' || c === 'audit') && rich != null && Math.random() < 0.6) return !this.useCard(p, k, rich);
-      if (c === 'strike') { const best = st.cells.map((x, i) => x && x.o >= 0 && x.o !== p ? i : -1).filter(i => i >= 0).sort((a, b) => this.rent(b) - this.rent(a))[0]; if (best != null && this.rent(best) >= 60) return !this.useCard(p, k, best); }
+      if (rich == null) continue;
+      if (['expel', 'inspect', 'steal', 'block'].includes(c) && Math.random() < 0.6) return !this.useCard(p, k, rich);
+      if (c === 'sabotage') { const best = st.cells.map((x, i) => x && x.o >= 0 && x.o !== p ? i : -1).filter(i => i >= 0).sort((a, b) => this.rent(b) - this.rent(a))[0]; if (best != null && this.rent(best) >= 60) return !this.useCard(p, k, best); }
     }
     return false;
+  }
+  // Où un robot évadé va se cacher : le Trésor s'il est bien rempli, sinon une rue libre
+  botHideout(p) {
+    const st = this.st;
+    if (st.pot >= 250) return POT;
+    const free = st.cells.map((c, i) => c && c.o < 0 ? i : -1).filter(i => i >= 0);
+    return free.length ? pick(free) : 0;
   }
   botMove() {
     const st = this.st, p = st.turn;
     if (!st || st.phase === 'over' || !this.isBot(p)) return false;
     const pl = st.ps[p];
     if (st.phase === 'roll') {
+      if (pl.held) return this.waitCell(p);
       if (this.botUseCard(p)) return true;
       if (pl.jail && pl.cash > 400 && st.round < 12) return this.doAct(p, { a: 'bail' });
+      if (pl.jail && Math.random() < 0.25 && pl.cash > FINE + 100) return this.doAct(p, { a: 'escape' });
       if (this.botBuild(p)) return true;
       this.doRoll(p); return true;
     }
@@ -4800,15 +4978,19 @@ class EmporioRoom extends P.PartyRoom {
       const pr = this.price(st.offer), keep = st.round < 6 ? 60 : 150;
       return this.doAct(p, { a: pl.cash - pr >= keep ? 'buy' : 'pass' });
     }
-    if (st.phase === 'travel') return this.doAct(p, Math.random() < 0.4 ? { a: 'travel', i: pick(st.travel) } : { a: 'stay' });
+    if (st.phase === 'travel') return this.doAct(p, Math.random() < 0.3 && pl.cash > 300 ? { a: 'travel', i: pick(st.travel) } : { a: 'stay' });
+    if (st.phase === 'escape') return this.doAct(p, { a: 'goto', i: this.botHideout(p) });
+    if (st.phase === 'manif') return this.manifPass(p, pl.cash > MANIF + 300);
+    if (st.phase === 'challenge') return this.challenge(p, st.special.c === 'luck' ? pl.cash > 300 && Math.random() < 0.6 : pl.cash < 700);
     if (st.phase === 'resto') return this.doAct(p, { a: 'resto', c: pl.cash > 600 && Math.random() < 0.4 ? 'eat' : 'work' });
     if (st.phase === 'shop') {
-      const o = st.special.offers.filter(k => CARDS[k].p <= pl.cash - 300 && k !== 'loaded');
+      const o = st.special.offers.filter(k => CARDS[k].p <= pl.cash - 300 && !['loaded', 'teleport'].includes(k));
       return o.length && Math.random() < 0.6 ? this.doAct(p, { a: 'card', c: pick(o) }) : this.doAct(p, { a: 'leaveshop' });
     }
     if (st.phase === 'casino') return this.doAct(p, pl.cash > 700 && Math.random() < 0.5 ? { a: 'bet', v: pl.cash > 1500 ? 200 : pl.cash > 1000 ? 100 : 50 } : { a: 'nobet' });
     if (st.phase === 'manage') {
       if (this.botTrade(p)) return true;
+      { const k = pl.hand.indexOf('double'); if (k >= 0 && !st.again && !st.usedDouble && !pl.jail && Math.random() < 0.5) return !this.useCard(p, k); }
       if (this.botBuild(p)) return true;
       this.endTurn(); return true;
     }
@@ -4841,6 +5023,7 @@ class EmporioRoom extends P.PartyRoom {
       return () => { const i = pick(want), step = a.bid < 100 ? 10 : a.bid < 300 ? 20 : 50; return this.bid(i, Math.min(this.botMaxBid(i, a.i), Math.max(10, a.bid + step))); };
     }
     if (st.phase === 'trade') return this.isBot(st.trade.to) ? () => { this.closeTrade(this.botLikesTrade(st.trade.to, st.trade)); return true; } : null;
+    if (st.phase === 'name' && st.naming && this.isBot(st.naming.p)) return () => { this.botName(st.naming.p); return true; };
     if (this.isBot(st.turn) && st.phase !== 'name' && st.phase !== 'order') return () => this.botMove();
     return null;
   }
@@ -4857,7 +5040,10 @@ class EmporioRoom extends P.PartyRoom {
     const st = this.st, p = st.turn;
     if (st.phase === 'pick') return this.drawOrder();
     if (st.phase === 'order') return this.startPlay();
-    if (st.phase === 'roll') { this.say(`${this.name(p)} tarde : les dés sont lancés pour lui.`); return this.doRoll(p); }
+    if (st.phase === 'roll') { if (st.ps[p].held) return this.waitCell(p); this.say(`${this.name(p)} tarde : les dés sont lancés pour lui.`); return this.doRoll(p); }
+    if (st.phase === 'escape') return this.doAct(p, { a: 'goto', i: this.botHideout(p) });
+    if (st.phase === 'manif') return this.manifPass(p, st.ps[p].cash >= MANIF + 200);
+    if (st.phase === 'challenge') return this.challenge(p, false);
     if (st.phase === 'buy') { this.say(`${this.name(p)} n’a pas décidé à temps : la rue part aux enchères.`); return this.startAuction(st.offer); }
     if (st.phase === 'auction') return this.endAuction();
     if (st.phase === 'name') { this.say('Le temps est écoulé : la rue garde un nom par défaut.'); return this.endNaming(true); }
@@ -4870,11 +5056,11 @@ class EmporioRoom extends P.PartyRoom {
   view(seat) {
     const st = this.st, v = this.baseView(seat), mine = seat >= 0 && seat === st.turn && ['roll', 'manage'].includes(st.phase);
     Object.assign(v, {
-      turn: st.turn, ps: st.ps.map((p, i) => ({ c: p.cash, pos: p.pos, j: p.jail, out: p.out, fr: p.free, pi: p.pion, nh: p.hand.length, sh: p.shield, ld: p.loaded ? 1 : 0, ml: p.meal, hand: i === seat ? p.hand : undefined })),
+      turn: st.turn, ps: st.ps.map((p, i) => ({ c: p.cash, pos: p.pos, j: p.jail, out: p.out, fr: p.free, pi: p.pion, nh: p.hand.length, ld: p.loaded ? 1 : 0, ml: p.meal, hd: p.held, nb: (p.noBuild || 0) >= st.round ? 1 : 0, aw: this.away(i) ? 1 : 0, hand: i === seat ? p.hand : undefined })),
       cells: st.cells.map((c, i) => c ? [c.o, c.l, c.n, this.rent(i), this.struck(i) ? 1 : 0] : null), pot: st.pot, dice: st.dice, rollId: st.rollId, again: st.again,
       offer: st.offer, price: st.offer != null ? this.price(st.offer) : 0, naming: st.naming, travel: seat === st.turn ? st.travel : null, card: st.card, moved: st.moved, flash: st.flash, ev: st.ev,
       auc: st.auc ? { i: st.auc.i, bid: st.auc.bid, by: st.auc.by } : null, trade: st.trade, order: st.order, first: st.first, round: st.round,
-      event: st.event ? { k: st.event.k, left: st.event.until - st.round + 1 } : null, special: st.special,
+      event: st.event ? { k: st.event.k, left: st.event.until - st.round + 1 } : null, special: st.special, manif: st.manif, block: st.block ? st.block.left : 0, usedDouble: st.usedDouble,
       bc: Q.map((q, k) => this.buildCost(k)), sal: this.salary(),
       lim: st.lim ? { k: st.lim.k, n: st.lim.n, ms: st.lim.k === 'm' ? Math.max(0, st.lim.endAt - now()) : 0 } : null,
       fort: st.ps.map((p, i) => p.out ? -1 : this.fortune(i)), rank: st.rank, winner: st.winner, cfg: this.cfg,
@@ -4897,10 +5083,10 @@ const DESTINS = [
   { t: 'Tu organises la fête de quartier : tu offres 20 écus à chaque joueur.', k: 'loss', f(p) { this.st.ps.forEach((q, i) => { if (i !== p && !q.out) this.pay(p, 20, i); }); } },
   { t: 'Amende : ton char était garé devant le palais. 50 écus au Trésor collectif.', k: 'loss', f(p) { this.pay(p, 50, 'pot'); } },
   { t: 'Grands travaux : 25 écus par villa et 100 par palais, au Trésor collectif.', k: 'loss', f(p) { let a = 0; this.st.cells.forEach(c => { if (c && c.o === p) a += c.l === 4 ? 100 : c.l * 25; }); if (a) this.pay(p, a, 'pot'); else this.say('Aucune construction : rien à payer.'); } },
-  { t: 'Un garde te doit un service : tu reçois un Laissez-passer (garde-le).', k: 'keep', f(p) { const h = this.st.ps[p].hand; if (h.length < 3) h.push('pass'); else this.give(p, 50); } },
+  { t: 'Un garde te doit un service : tu reçois un Laissez-passer (garde-le).', k: 'keep', f(p) { giveCard(this, p, 'pass'); } },
   { t: 'Boomix te soupçonne de contrebande : direction les Oubliettes du H !', k: 'jail', f(p) { this.goJail(p); } },
   { t: 'Tu as oublié ton chapeau : recule de 3 cases.', k: 'move', f(p) { this.moveBy(p, -3); return 'moved'; } },
-  { t: 'Tu sautes dans le premier train : avance jusqu’à la prochaine gare.', k: 'move', f(p) { this.moveTo(p, nextOf(this.st, p, b => b.k === 'rail')); return 'moved'; } },
+  { t: 'Tu sautes dans la première diligence : avance jusqu’au prochain relais.', k: 'move', f(p) { this.moveTo(p, nextOf(this.st, p, b => b.k === 'rail')); return 'moved'; } },
   { t: 'Voyage d’affaires : rends-toi au Port Impérial.', k: 'move', f(p) { this.moveTo(p, 16); return 'moved'; } },
   { t: 'Promenade au sommet : avance jusqu’à la dernière rue du Mont Impérial.', k: 'move', f(p) { this.moveTo(p, 43); return 'moved'; } },
   { t: 'Coup de cœur immobilier : avance jusqu’à la prochaine rue sans propriétaire.', k: 'move', f(p) { const st = this.st, i = nextOf(st, p, (b, j) => b.t === 'street' && st.cells[j].o < 0); if (i < 0) { this.say('Toutes les rues ont un propriétaire : tu restes là.'); return; } this.moveTo(p, i); return 'moved'; } },
@@ -4909,26 +5095,46 @@ const DESTINS = [
   { t: 'Cambriolage dans ta villa : tu perds 100 écus, qui finissent au Trésor collectif.', k: 'loss', f(p) { this.pay(p, 100, 'pot'); } },
   { t: 'Jour de chance : tu récupères la moitié du Trésor collectif.', k: 'gold', f(p) { const st = this.st, a = Math.floor(st.pot / 2); st.pot -= a; this.ev({ k: 'pot', a: -a }); this.give(p, a, 'pot'); } },
   { t: 'Anniversaire de l’Empereur : tout le monde reçoit 50 écus de la Cité.', k: 'gain', f(p) { this.st.ps.forEach((q, i) => { if (!q.out) this.give(i, 50); }); } },
-  { t: 'Un vol t’attend : envole-toi jusqu’à l’Aéroport des Nuées.', k: 'move', f(p) { this.moveTo(p, 38); return 'moved'; } },
-  { t: 'Rumeur à la Bourse : les chantiers flambent ! Hausse des coûts de construction.', k: 'event', f() { this.startEvent('cost'); } },
+  { t: 'Un griffon t’attend : envole-toi jusqu’à la Volière des Griffons.', k: 'move', f(p) { this.moveTo(p, 38); return 'moved'; } },
+  { t: 'Les carrières sont vides : pénurie de matériaux !', k: 'event', f() { this.startEvent('shortage'); } },
   { t: 'Krach à la Bourse de la Cité : la crise économique frappe !', k: 'event', f() { this.startEvent('crisis'); } },
   { t: 'Tout le monde veut vivre en ville : c’est le boom immobilier !', k: 'event', f() { this.startEvent('boom'); } },
-  { t: 'Le gouvernement débloque une subvention pour les constructions !', k: 'event', f() { this.startEvent('subsidy'); } },
-  { t: 'Une invention géniale : développement technologique des infrastructures !', k: 'event', f() { this.startEvent('tech'); } },
+  { t: 'Le roi débloque une subvention pour les constructions !', k: 'event', f() { this.startEvent('subsidy'); } },
+  { t: 'Les marchands en colère descendent dans la rue : manifestation !', k: 'event', f() { this.startEvent('manif'); } },
+  { t: 'Les prix s’envolent au marché : c’est l’inflation !', k: 'event', f() { this.startEvent('inflation'); } },
+  { t: 'Une mine d’or est découverte sous le château : c’est l’Âge d’or !', k: 'event', f() { this.startEvent('golden'); } },
 ];
-// ---------- Le Château de Majin : le roi récompense… ou punit ----------
+// ---------- Le Château de Majin : récompenses, sanctions, décisions pour tout le royaume, défis ----------
+const giveCard = (room, p, k) => { const h = room.st.ps[p].hand; if (h.length < 3) { h.push(k); room.say(`${room.name(p)} reçoit la carte « ${CARDS[k].n} ».`); } else room.give(p, 100); };
 const CASTLE = [
-  { t: 'Le roi Majin est d’humeur généreuse : il t’offre 150 écus.', k: 'gain', f(p) { this.give(p, 150); } },
-  { t: 'Le roi Majin réclame l’impôt royal : 100 écus au Trésor collectif.', k: 'loss', f(p) { this.pay(p, 100, 'pot'); } },
-  { t: 'Le roi Majin t’offre une carte de la Boutique du M !', k: 'gain', f(p) { const h = this.st.ps[p].hand, k = pick(['expel', 'strike', 'audit', 'loaded', 'pass']); if (h.length < 3) { h.push(k); this.say(`${this.name(p)} reçoit la carte « ${CARDS[k].n} ».`); } else this.give(p, 100); } },
-  { t: 'Le roi Majin t’adoube chevalier : chaque joueur te verse 30 écus d’hommage.', k: 'gain', f(p) { this.st.ps.forEach((q, i) => { if (i !== p && !q.out) this.pay(i, 30, p); }); } },
-  { t: 'Le roi Majin te trouve insolent : direction les Oubliettes du H !', k: 'jail', f(p) { this.goJail(p); } },
-  { t: 'Le roi Majin finance tes travaux : ta prochaine construction est gratuite.', k: 'gain', f(p) { this.st.ps[p].free = 1; } },
-  { t: 'Le roi Majin confisque 10 % de tes écus pour son trésor.', k: 'loss', f(p) { this.pay(p, Math.round(this.st.ps[p].cash * 0.1), 'pot'); } },
+  // Récompenses
+  { w: 6, t: 'Bourse royale : le roi Majin t’offre 150 écus.', k: 'gain', f(p) { this.give(p, 150); } },
+  { w: 6, t: 'Faveur du roi : une carte de la Boutique du M t’est offerte (ou 100 écus si ta main est pleine).', k: 'gain', f(p) { giveCard(this, p, pick(['exempt', 'inspect', 'double', 'loaded', 'block', 'steal'])); } },
+  { w: 6, t: 'Protection royale : tu reçois un Bouclier (ou 100 écus si ta main est pleine).', k: 'gain', f(p) { giveCard(this, p, 'shield'); } },
+  { w: 4, t: 'Héritage royal : le roi te lègue une propriété libre !', k: 'gold', f(p) { const st = this.st, free = st.cells.map((c, i) => c && c.o < 0 ? i : -1).filter(i => i >= 0); if (!free.length) { this.say('Plus aucune propriété libre : tu reçois 200 écus à la place.'); return this.give(p, 200); } const i = pick(free); st.cells[i].o = p; this.ev({ k: 'own', i, o: p }); this.say(`${this.name(p)} hérite de « ${st.cells[i].n} » !`); } },
+  { w: 6, t: 'Promotion : ta prochaine construction est gratuite.', k: 'gain', f(p) { this.st.ps[p].free = 1; } },
+  { w: 3, t: 'Richesse impériale : le roi t’offre 300 écus !', k: 'gold', f(p) { this.give(p, 300); } },
+  // Sanctions
+  { w: 6, t: 'Amende royale : 100 écus au Trésor collectif.', k: 'loss', f(p) { this.pay(p, 100, 'pot'); } },
+  { w: 5, t: 'Taxe exceptionnelle : le roi prend 10 % de tes écus.', k: 'loss', f(p) { this.pay(p, Math.max(20, Math.round(this.st.ps[p].cash * 0.1)), 'pot'); } },
+  { w: 5, t: 'Confiscation : le roi te prend une carte (ou 50 écus si tu n’en as pas).', k: 'loss', f(p) { const h = this.st.ps[p].hand; if (h.length) { const k = h.splice(Math.floor(Math.random() * h.length), 1)[0]; this.say(`${this.name(p)} perd sa carte « ${CARDS[k].n} ».`); } else this.pay(p, 50, 'pot'); } },
+  { w: 4, t: 'Exil : le roi t’envoie au hasard dans la ville.', k: 'move', f(p) { const opts = BOARD.map((b, i) => i).filter(i => ![JAIL, COURT, 39, this.st.ps[p].pos].includes(i)); this.jumpTo(p, pick(opts)); return 'moved'; } },
+  { w: 5, t: 'Interdiction de construire pendant un tour de table.', k: 'loss', f(p) { this.st.ps[p].noBuild = this.st.round + 1; } },
+  { w: 4, t: 'Le roi te trouve insolent : direction les Oubliettes du H !', k: 'jail', f(p) { this.goJail(p); } },
+  // Décisions pour tout le royaume
+  { w: 3, t: 'Festivités royales : tous les joueurs reçoivent 100 écus.', k: 'gold', f() { this.alive().forEach(i => this.give(i, 100)); } },
+  { w: 3, t: 'Impôt impérial : chaque joueur verse 50 écus au Trésor collectif.', k: 'loss', f() { this.alive().forEach(i => this.pay(i, 50, 'pot')); } },
+  { w: 3, t: 'Grâce générale : tous les prisonniers sortent des Oubliettes.', k: 'gain', f() { this.st.ps.forEach(q => { q.jail = 0; q.held = 0; }); } },
+  // Défis
+  { w: 3, t: 'Épreuve de chance : lance les dés. Un double ou 10 et plus : +250 écus. Sinon : −80 écus.', k: 'event', challenge: 'luck' },
+  { w: 3, t: 'Épreuve de courage : accepte un séjour aux Oubliettes et le roi te donne 250 écus.', k: 'event', challenge: 'courage' },
+  { w: 3, t: 'Épreuve de richesse : si tu as au moins 1 000 écus en caisse, le roi te donne 150 écus. Sinon, tu paies 50.', k: 'event', f(p) { if (this.st.ps[p].cash >= 1000) { this.say('Épreuve réussie !'); this.give(p, 150); } else { this.say('Épreuve ratée…'); this.pay(p, 50, 'pot'); } } },
+  { w: 3, t: 'Épreuve immobilière : si tu possèdes au moins 5 propriétés, le roi te donne 200 écus. Sinon, tu paies 50.', k: 'event', f(p) { if (this.ownedBy(p).length >= 5) { this.say('Épreuve réussie !'); this.give(p, 200); } else { this.say('Épreuve ratée…'); this.pay(p, 50, 'pot'); } } },
 ];
+const pickW = list => { let r = Math.random() * list.reduce((s, x) => s + x.w, 0); for (const x of list) { r -= x.w; if (r <= 0) return x; } return list[list.length - 1]; };
 
-EmporioRoom.BOARD = BOARD; EmporioRoom.Q = Q; EmporioRoom.PIONS = PIONS; EmporioRoom.EVENTS = EVENTS; EmporioRoom.CARDS = CARDS; EmporioRoom.CASINO = CASINO;
-EmporioRoom.K = { N, JAIL, START_CASH, SALARY, BAIL, RENAME, NAME_MS, LEVEL_X, NET_RENT };
+EmporioRoom.BOARD = BOARD; EmporioRoom.Q = Q; EmporioRoom.PIONS = PIONS; EmporioRoom.EVENTS = EVENTS; EmporioRoom.CARDS = CARDS; EmporioRoom.CASINO = CASINO; EmporioRoom.CASTLE = CASTLE;
+EmporioRoom.K = { N, JAIL, START_CASH, SALARY, BAIL, RENAME, NAME_MS, LEVEL_X, NET_RENT, TRAVEL, ESCAPE, FINE, MANIF };
 P.games.emporio = EmporioRoom;
 })(typeof module !== 'undefined' && module.exports ? require('./party.js') : window.MajinParty);
 
@@ -5195,7 +5401,7 @@ function connect(ws, opts = {}) {
     if (m.t === 'config' && me.owner && (!room.st || room.st.phase === 'over')) return room.setCfg(m.cfg || {});
     if (m.t === 'start' && me.owner && (!room.st || room.st.phase === 'over')) { if (!room.start()) send(ws, { t: 'error', msg: room.minMsg ? room.minMsg : room.game === 'moon' ? 'Il faut au moins 5 joueurs (ajoute des robots).' : 'Il faut au moins 2 joueurs (ajoute des robots).' }); room.lobby(); return; }
     if (m.t === 'act') return room.act(room.seatOf(me.pid), m.a);
-    if (m.t === 'chat') return room.chat(me, m.text, m.ch);
+    if (m.t === 'chat') return room.chat(me, m.text, m.ch, typeof m.to === 'string' ? clean(m.to, 40) : '');
     if (m.t === 'leave') { const r = room, n = me.name; room.leave(me, true); notice(r, `${n} a quitté la partie.`); room = null; me = null; return; }
     if (m.t === 'away') return close(true);
   };
@@ -5643,7 +5849,7 @@ function onNet(m) {
     $('#lobby').hidden = true;
     render();
   } else if (m.t === 'chat') {
-    chatLog.push({ n: clean(m.n, 22), t: clean(m.text, 160), mine: !!m.mine, ch: m.ch || 'village' });
+    chatLog.push({ n: clean(m.n, 22), t: clean(m.text, 160), mine: !!m.mine, ch: m.ch || 'village', priv: m.priv ? clean(m.priv, 22) : '' });
     chatLog = chatLog.slice(-120);
     if (V && V.game === 'moon') return renderMoonChat();
     if (V && isP(V.game)) return renderPartyChat();
@@ -6347,7 +6553,15 @@ function renderParty() {
 }
 function renderPartyChat() {
   const box = $('#pchatlist');
-  box.innerHTML = chatLog.map(m => `<li class="${m.mine ? 'mine' : ''} ${m.n === '★' ? 'sys' : ''}"><b>${esc(m.n)}</b> ${esc(m.t)}</li>`).join('') || '<li class="empty">Pas encore de message.</li>';
+  box.innerHTML = chatLog.map(m => `<li class="${m.mine ? 'mine' : ''} ${m.n === '★' ? 'sys' : ''} ${m.priv ? 'priv' : ''}"><b>${m.priv ? '🔒 ' + (m.mine ? 'À ' + esc(m.priv) : esc(m.n) + ' (privé)') : esc(m.n)}</b> ${esc(m.t)}</li>`).join('') || '<li class="empty">Pas encore de message.</li>';
+  // Destinataire : tout le monde ou un joueur en privé
+  const sel = $('#pchatto');
+  if (sel && V && V.pl) {
+    const opts = V.pl.map((p, i) => i).filter(i => i !== me && !V.pl[i].b).map(i => V.pl[i].n);
+    const key = opts.join('|');
+    if (sel.dataset.k !== key) { const cur = sel.value; sel.dataset.k = key; sel.innerHTML = `<option value="">Tout le monde</option>` + opts.map(n => `<option value="${esc(n)}">🔒 ${esc(n)}</option>`).join(''); sel.value = opts.includes(cur) ? cur : ''; }
+    sel.hidden = !opts.length;
+  }
   box.scrollTop = box.scrollHeight;
   const ui = V && PARTY_UI[V.game];
   $('#pchatin').placeholder = ui && ui.chatHint ? ui.chatHint(V) : 'Écris un message…';
@@ -6374,7 +6588,8 @@ $('#partyview').addEventListener('submit', e => {
     const t = clean($('#pchatin').value.trim(), 160);
     if (!t) return;
     $('#pchatin').value = '';
-    return wsSend({ t: 'chat', text: t });
+    const to = $('#pchatto') ? $('#pchatto').value : '';
+    return wsSend(to ? { t: 'chat', text: t, to } : { t: 'chat', text: t });
   }
   const ui = V && PARTY_UI[V.game];
   if (ui && ui.submit) ui.submit(e.target);
@@ -7038,20 +7253,21 @@ document.addEventListener('input', e => {
   bTypeT = setTimeout(() => send({ a: 'type', w }), 120);
 });
 
-// ---------- Emporio (jeu de plateau : devenez l'empereur de la ville) ----------
-Object.assign(VNAME, { emporio: 'Emporio' });
-Object.assign(VDESC, { emporio: 'Devenez l’empereur de la ville ! Choisis ton pion, achète des rues et baptise-les, réunis les quartiers pour bâtir villas et palais, négocie, enchéris, tente ta chance au Casino, achète des coups bas à la Boutique du M et affronte les crises économiques. 2 à 6 joueurs, robots possibles.' });
+// ---------- Kingdom, ex-Emporio (jeu de plateau au Moyen Âge : deviens le roi de la ville) ----------
+Object.assign(VNAME, { emporio: 'Kingdom' });
+Object.assign(VDESC, { emporio: 'Deviens le roi de la ville ! Un jeu de plateau au Moyen Âge : achète des rues et baptise-les, bâtis villas et palais, enchéris, négocie, évade-toi des Oubliettes, tente ta chance au Casino, achète des coups bas à la Boutique du M et affronte le roi Majin. 2 à 6 joueurs, robots possibles.' });
 const EM = (() => {
   const R = window.MajinParty && MajinParty.games.emporio;
   return {
     B: R ? R.BOARD : [], Q: R ? R.Q : [], K: R ? R.K : {}, PIONS: R ? R.PIONS : [], EVENTS: R ? R.EVENTS : {}, CARDS: R ? R.CARDS : {}, WHEEL: R ? R.CASINO : [],
     COL: ['#e04848', '#2f74d8', '#2fa35a', '#e6a417', '#9b4fc4', '#13a3ad'],
-    ICON: { start: '🏛️', destin: '🔮', tax: '📜', jail: '⛓️', court: '⚖️', pot: '💰', rail: '🚆', port: '⚓', air: '✈️', resto: '🍜', shop: '🛍️', casino: '🎰', castle: '🏰' },
-    CICON: { expel: '🚪', strike: '✊', audit: '🧾', loaded: '🎲', shield: '🛡️', pass: '🎫' },
-    EICON: { cost: '🧱', crisis: '📉', boom: '🏙️', subsidy: '🏦', tech: '💡' },
-    KIND: { rail: 'Gare', port: 'Port', air: 'Aéroport' },
+    ICON: { start: '🏛️', destin: '🔮', tax: '📜', jail: '⛓️', court: '⚖️', pot: '💰', rail: '🐎', port: '⚓', air: '🦅', resto: '🍜', shop: '🛍️', casino: '🎰', castle: '🏰' },
+    CICON: { pass: '🎫', exempt: '📜', inspect: '🔍', double: '🎲', shield: '🛡️', counter: '🔁', loaded: '🎯', block: '🚧', steal: '💰', expel: '🚪', sabotage: '🔥', teleport: '🌀' },
+    RAR: { c: 'Commune', r: 'Rare', l: 'Légendaire' },
+    EICON: { boom: '🏘️', golden: '🌟', subsidy: '🏦', taxcut: '🪶', crisis: '📉', inflation: '🎈', shortage: '🧱', taxup: '⚖️', manif: '📢', festival: '🎪' },
+    KIND: { rail: 'Relais de diligences', port: 'Port', air: 'Volière' },
     port: false, cellSig: [], cash: null, moveId: 0, rollId: 0, evId: 0, flashId: 0, cardId: 0, panelSig: '', anim: {}, spin: [0, 0], wheelId: 0,
-    modal: null, tr: null, use: null, draft: '', ren: '', ren_i: -1, deedsMine: false, lastOver: false, namingFor: -1,
+    modal: null, tr: null, use: null, pickCell: null, zoom: false, draft: '', ren: '', ren_i: -1, deedsMine: false, lastOver: false, namingFor: -1,
   };
 })();
 const emNorm = s => String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]/g, '');
@@ -7060,6 +7276,7 @@ const emShort = (s, n) => s.length > n ? s.slice(0, n - 1) + '…' : s;
 const emPName = (v, i) => esc(v.pl[i] ? v.pl[i].n : '?');
 const emQC = i => EM.B[i].t === 'street' ? EM.Q[EM.B[i].q].c : '#4a5a75';
 const emIsPort = () => document.documentElement.classList.contains('mobile') || innerWidth < 760;
+const emIsTab = () => !emIsPort() && innerWidth < 1180;
 // Plateau carré 12 × 12 : la Porte en bas à droite, puis on tourne dans le sens des aiguilles d'une montre
 function emXY(i) {
   if (i === 0) return [11, 11];
@@ -7192,28 +7409,28 @@ function emCellInner(v, i) {
   const houses = l === 4 ? '<b class="empal">♛</b>' : '<b class="emh"></b>'.repeat(l);
   const band = c.t === 'street' ? `<div class="emband">${houses}</div>` : '';
   return `${band}<div class="embody">${c.t === 'infra' ? `<div class="emic sm">${EM.ICON[c.k]}</div>` : ''}<div class="emcn">${esc(emShort(n, 30))}</div>
-    <div class="emcp">${o >= 0 ? `<span class="emownr" style="--oc:${EM.COL[o]}">${v.ps[o].pi || ''}</span>${r}` : c.p}</div></div>${struck ? '<span class="emstrike" title="En grève">✊</span>' : ''}`;
+    <div class="emcp">${o >= 0 ? r : c.p}</div></div>${o >= 0 ? `<span class="emflag" style="--oc:${EM.COL[o]}">${v.ps[o].pi || ''}</span>` : ''}${struck ? '<span class="emstrike" title="Sabotée : ne rapporte rien">🔥</span>' : ''}`;
 }
 function emBuild(v) {
   const old = document.getElementById('emmodal'); if (old) old.remove();
-  EM.port = emIsPort();
+  EM.port = emIsPort(); EM.tab = emIsTab(); EM.gameSig = emGameSig(v);
   EM.cellSig = []; EM.panelSig = ''; EM.cash = null; EM.anim = {}; EM.evSig = ''; EM.sideSig = '';
   let cells = '';
   EM.B.forEach((c, i) => {
     const [x, y] = emXY(i), sd = emSide(i);
-    cells += `<div class="emc t-${c.t} s-${sd} ${sd === 'k' ? 'corner' : ''}" data-pp="em" data-ci="${i}" role="button" tabindex="0" aria-label="${esc(c.n)}" style="grid-column:${x + 1};grid-row:${y + 1};${c.t === 'street' ? `--qc:${EM.Q[c.q].c}` : ''}"></div>`;
+    cells += `<div class="emc t-${c.t} s-${sd} ${sd === 'k' ? 'corner' : ''} ${c.t === 'street' || c.t === 'infra' || sd === 'k' ? '' : 'misc'}" data-pp="em" data-ci="${i}" role="button" tabindex="0" aria-label="${esc(c.n)}" style="grid-column:${x + 1};grid-row:${y + 1};${c.t === 'street' ? `--qc:${EM.Q[c.q].c}` : ''}"></div>`;
   });
   const tools = `<div class="emtools" id="emtools"><button data-em="deeds" title="Titres de propriété">📜<span>Titres</span></button><button data-em="cards" id="emcardsbtn" title="Mes cartes">🃏<span>Mes cartes</span><em id="emhandn"></em></button>
-    <button data-em="trade" id="emtradebtn" title="Proposer un échange">🤝<span>Échanger</span></button><button data-em="music" id="emmusic" title="Musique">♪<span>Musique</span></button>
+    <button data-em="trade" id="emtradebtn" title="Proposer un échange">🤝<span>Échanger</span></button><button data-em="music" id="emmusic" title="Musique">♪<span>Musique</span></button>${EM.port ? '<button data-em="zoom" id="emzoom" title="Agrandir le plateau">🔍<span>Zoom</span></button>' : ''}
     <button data-em="chat" title="Chat">💬<span>Chat</span></button><button data-em="quit" class="danger" title="Abandonner">🏳️<span>Abandonner</span></button></div>`;
   const panel = `<div id="empanel" class="empanel"></div>`;
-  return `<div id="emroot" class="${EM.port ? 'port' : 'land'}">
+  return `<div id="emroot" class="${EM.port ? 'port' : EM.tab ? 'land tab' : 'land'} ${EM.zoom && EM.port ? 'zoom' : ''}">
     <div class="emside left"><div id="emchips" class="emchips"></div>${EM.port ? '' : '<div id="emout" class="emout" hidden></div>'}</div>
     <div class="emmid">
       ${EM.port ? '<div id="emout" class="emout" hidden></div>' : ''}
-      <div class="emboard" id="emboard">${cells}
+      <div class="emboardwrap"><div class="emboard" id="emboard">${cells}
         <div class="emcenter">
-          <div class="emlogo"><span class="emcrownlogo">♛</span>EMPORIO<small>Devenez l’empereur de la ville</small></div>
+          <div class="emlogo">${EM_LOGO}<span>KINGDOM</span><small>Deviens le roi de la ville</small></div>
           <div id="emevent" class="emevent" hidden></div>
           <div class="emdice" id="emdice"><div class="emdie">${emCubeHTML()}</div><div class="emdie">${emCubeHTML()}</div></div>
           ${EM.port ? '' : panel}
@@ -7223,13 +7440,16 @@ function emBuild(v) {
           <div id="emflash" class="emflash" hidden></div>
         </div>
         <div class="empawns" id="empawns"></div>
-      </div>
+      </div></div>
       ${EM.port ? panel : ''}
     </div>
     <div class="emside right">${tools}<div id="emhandbox" class="emhandbox"></div></div>
     <div id="emmodal" class="emmodal" hidden></div>
   </div>`;
 }
+// Le blason de Kingdom : un château doré sous une couronne
+const EM_LOGO = `<svg class="emcrest" viewBox="0 0 64 56" aria-hidden="true"><path d="M20 10l6 6 6-10 6 10 6-6-2 10H22z" fill="#f3d36b" stroke="#8a6a12" stroke-width="1.5"/><path d="M8 28h6v-5h5v5h6v-5h5v5h4v-5h5v5h6v-5h5v5h6v24H8z" fill="#6b4a2b" stroke="#3a2614" stroke-width="1.5"/><path d="M27 52V41a5 5 0 0 1 10 0v11z" fill="#2b1a0e"/><rect x="14" y="34" width="5" height="7" rx="2.5" fill="#f3d36b"/><rect x="45" y="34" width="5" height="7" rx="2.5" fill="#f3d36b"/></svg>`;
+function emGameSig(v) { return v.pl.map(p => p.n).join('|') + '#' + v.ps.length; }
 function emPawnPos(i, k, n) {
   const [x, y] = emXY(i);
   const off = n <= 1 ? [0, 0] : [[-1, -1], [1, -1], [-1, 1], [1, 1], [0, -1.9], [0, 1.9]][k] || [0, 0];
@@ -7238,6 +7458,7 @@ function emPawnPos(i, k, n) {
 }
 function emPlacePawns(v, skip) {
   const box = $('#empawns'); if (!box) return;
+  box.querySelectorAll('.empawn').forEach(el => { if (+el.dataset.p >= v.ps.length) el.remove(); });
   v.ps.forEach((p, i) => {
     let el = box.querySelector(`[data-p="${i}"]`);
     if (p.out || !p.pi) { if (el) el.remove(); return; }
@@ -7270,7 +7491,7 @@ function emAnimate(v, m, delay) {
   return total;
 }
 function emBadges(p) {
-  return `${p.j ? '<i title="Aux Oubliettes">⛓️</i>' : ''}${p.nh ? `<i title="Cartes en main">🃏${p.nh}</i>` : ''}${p.sh ? `<i title="Bouclier">🛡️${p.sh > 1 ? p.sh : ''}</i>` : ''}${p.ml ? '<i title="Bien nourri : 3 dés au prochain lancer">🍜</i>' : ''}${p.ld ? '<i title="Dé pipé prêt">🎲</i>' : ''}${p.fr ? '<i title="Prochaine construction gratuite">🏗️</i>' : ''}`;
+  return `${p.j ? '<i title="Aux Oubliettes">⛓️</i>' : ''}${p.nh ? `<i title="Cartes en main">🃏${p.nh}</i>` : ''}${p.hd ? `<i title="Au cachot">🔒${p.hd}</i>` : ''}${p.nb ? '<i title="Ne peut pas construire">🚧</i>' : ''}${p.aw ? '<i title="Absent : un robot joue pour lui">💤</i>' : ''}${p.ml ? '<i title="Bien nourri : 3 dés au prochain lancer">🍜</i>' : ''}${p.ld ? '<i title="Dé pipé prêt">🎲</i>' : ''}${p.fr ? '<i title="Prochaine construction gratuite">🏗️</i>' : ''}`;
 }
 function emChips(v) {
   return v.pl.map((q, i) => {
@@ -7295,18 +7516,20 @@ function emWheel(sp) {
   const rot = 360 * 6 - (sp.seg * seg + seg / 2);
   if (fresh) { EM.wheelId = sp.id; setTimeout(() => emSfx2('wheel'), 50); setTimeout(() => emSfx(sp.mult ? 'win' : 'bad'), 4000); }
   return `<div class="emwheelbox"><div class="emwheelptr">▼</div><div class="emwheel ${fresh && !reduce ? 'spin' : ''}" style="--r:${rot}deg;background:conic-gradient(${grad})">${labels}<div class="emwhub">🎰</div></div>
-    <p class="emwres ${fresh && !reduce ? 'late' : ''}">${sp.mult ? `Gagné ! Mise ${sp.bet} × ${sp.mult} = <b>+${sp.win} écus</b>` : `Perdu… les ${sp.bet} écus partent au Trésor collectif.`}</p></div>`;
+    <p class="emwres ${fresh && !reduce ? 'late' : ''}">${sp.mult ? `Gagné ! Mise ${sp.bet} × ${sp.mult}${sp.fest ? ' × 2 (festival)' : ''} = <b>+${sp.win} écus</b>` : `Perdu… les ${sp.bet} écus partent au Trésor collectif.`}</p></div>`;
 }
 
 // ---------- Panneau d'actions ----------
 function emCardTile(k, extra) {
   const c = EM.CARDS[k];
-  return `<div class="emshopcard ${c.bad ? 'bad' : ''}"><div class="emsci">${EM.CICON[k]}</div><b>${esc(c.n)}</b><p>${esc(c.d)}</p>${extra || ''}</div>`;
+  return `<div class="emshopcard r-${c.r} ${c.bad ? 'bad' : ''}"><em class="emrar">${EM.RAR[c.r]}</em><div class="emsci">${EM.CICON[k]}</div><b>${esc(c.n)}</b><p>${esc(c.d)}</p>${extra || ''}</div>`;
 }
 function emSpecialResult(v) {
   const sp = v.special;
   if (!sp || !sp.done) return '';
   if (sp.k === 'casino') return emWheel(sp);
+  if (sp.k === 'manif') return `<p class="emnote">📢 ${sp.paid ? `Tu as payé ${EM.K.MANIF} écus pour passer.` : `Bagarre : ${sp.d} ${sp.ok ? '→ tu forces le passage !' : '→ les gardes t’embarquent aux Oubliettes.'}`}</p>`;
+  if (sp.k === 'challenge') return `<p class="emnote">🏰 ${sp.no ? 'Épreuve refusée.' : sp.c === 'luck' ? `Dés : ${sp.d.join(' + ')} → ${sp.ok ? '<b>réussi, +250 écus !</b>' : 'raté, −80 écus.'}` : 'Épreuve de courage acceptée : +250 écus et un séjour aux Oubliettes.'}</p>`;
   if (sp.k === 'resto') return `<p class="emnote">🍜 ${sp.work ? `Service au Resto : ${sp.work} × 25 = <b>+${sp.a} écus</b> de pourboires.` : 'Festin avalé ! Au prochain lancer : <b>3 dés</b>, on garde les 2 meilleurs.'}</p>`;
   return '';
 }
@@ -7325,7 +7548,7 @@ function emPanel(v) {
       <p class="embig emreveal" style="--d:${v.pl.length * 0.35 + 0.3}s">${emPName(v, v.first)} commence !</p>`;
   }
   if (v.ph === 'over') {
-    return `<div class="emwin"><div class="emcrownbig">♛</div><h3>${emPName(v, v.winner)} devient l’Empereur de la ville !</h3>
+    return `<div class="emwin"><div class="emcrownbig">♛</div><h3>${emPName(v, v.winner)} devient le roi de la ville !</h3>
       <ol class="emrank">${v.rank.map((i, k) => `<li class="${i === me ? 'mine' : ''}" style="--pc:${EM.COL[i]}"><b>${k + 1}</b><span class="empi">${v.ps[i].pi}</span><span>${emPName(v, i)}</span><em>${v.fort[i] < 0 ? 'éliminé' : emMoney(v.fort[i]) + ' écus'}</em></li>`).join('')}</ol></div>`;
   }
   if (v.ph === 'auction') {
@@ -7351,18 +7574,19 @@ function emPanel(v) {
   }
   if (!mine) {
     const sp = v.offer != null ? esc(v.cells[v.offer][2]) : '';
-    const what = { roll: ps.j ? 'est aux Oubliettes du H et tente sa chance…' : 'va lancer les dés…', buy: `hésite à acheter « ${sp} »…`, travel: 'choisit s’il emprunte son réseau…', manage: 'termine son tour…', resto: 'est au Resto : travailler ou manger ?', shop: 'fait ses achats à la Boutique du M…', casino: 'hésite devant la roulette du Casino…' }[v.ph] || 'joue…';
+    const what = { roll: ps.hd ? 'purge sa peine au cachot…' : ps.j ? 'est aux Oubliettes du H et tente sa chance…' : 'va lancer les dés…', buy: `hésite à acheter « ${sp} »…`, travel: 'choisit s’il emprunte son réseau…', manage: 'termine son tour…', resto: 'est au Resto : travailler ou manger ?', shop: 'fait ses achats à la Boutique du M…', casino: 'hésite devant la roulette du Casino…', escape: 's’est évadé et choisit sa cachette…', manif: 'est bloqué par la manifestation : payer ou se battre ?', challenge: 'réfléchit à l’épreuve du roi Majin…' }[v.ph] || 'joue…';
     return `<h3 class="emwho"><span class="empi" style="--pc:${EM.COL[v.turn]}">${ps.pi}</span> ${who} ${what} ${T}</h3>${v.ph === 'manage' ? emSpecialResult(v) : ''}${me < 0 ? '<p class="emsmall">Tu regardes la partie.</p>' : ''}`;
   }
   const hand = v.ps[me].hand || [];
   if (v.ph === 'roll') {
+    if (ps.hd) return `<h3>🔒 Au cachot ${T}</h3><p class="emsmall">Ton évasion a raté : encore ${ps.hd} tour${ps.hd > 1 ? 's' : ''} à attendre.</p><div class="embtns"><button class="go big" data-em="wait">Attendre</button></div>`;
     if (ps.j) {
       const pk = hand.indexOf('pass');
-      return `<h3>⛓️ Tu es aux Oubliettes du H ${T}</h3><p class="emsmall">Essai ${ps.j} sur 3 : fais un double pour sortir, paie la caution ou montre un laissez-passer.</p>
-      <div class="embtns"><button class="go big" data-em="roll">🎲 Tenter un double</button><button class="go alt" data-em="bail" ${ps.c < EM.K.BAIL ? 'disabled' : ''}>Payer ${EM.K.BAIL} écus</button>${pk >= 0 ? `<button class="go" data-em="usenow" data-k="${pk}">🎫 Laissez-passer</button>` : ''}</div>`;
+      return `<h3>⛓️ Tu es aux Oubliettes du H ${T}</h3><p class="emsmall">Essai ${ps.j} sur 3. Fais un double, paie la caution ou tente l’évasion (1 chance sur 3 : tu files où tu veux ; si on t’attrape, ${EM.K.FINE} écus d’amende et 3 tours de plus).</p>
+      <div class="embtns"><button class="go big" data-em="roll">🎲 Tenter un double</button><button class="go alt" data-em="bail" ${ps.c < EM.K.BAIL ? 'disabled' : ''}>Payer ${EM.K.BAIL} écus</button><button class="go" data-em="escape">🏃 S’évader</button>${pk >= 0 ? `<button class="go" data-em="usenow" data-k="${pk}">🎫 Laissez-passer</button>` : ''}</div>`;
     }
-    const lk = hand.indexOf('loaded');
-    return `<h3>${v.again ? 'Double ! Relance les dés' : 'À toi de jouer !'} ${T}</h3><div class="embtns"><button class="go big pulse" data-em="roll">🎲 Lancer les dés</button>${lk >= 0 && !ps.ld ? `<button class="go alt" data-em="cards">🎲 Dé pipé</button>` : ''}</div>
+    const lk = hand.some(k => k === 'loaded' || k === 'teleport');
+    return `<h3>${v.again ? 'Double ! Relance les dés' : 'À toi de jouer !'} ${T}</h3><div class="embtns"><button class="go big pulse" data-em="roll">🎲 Lancer les dés</button>${lk && !ps.ld ? `<button class="go alt" data-em="cards">🃏 Jouer une carte</button>` : ''}</div>
       ${ps.ld ? '<p class="emsmall">Ton dé pipé est prêt.</p>' : ps.ml ? '<p class="emsmall">🍜 Bien nourri : tu lances 3 dés et tu gardes les 2 meilleurs.</p>' : ''}`;
   }
   if (v.ph === 'buy') {
@@ -7372,9 +7596,14 @@ function emPanel(v) {
       <p class="emsmall">Tu as ${emMoney(ps.c)} écus. Touche la carte pour voir le titre.</p>`;
   }
   if (v.ph === 'travel') {
-    return `<h3>🚆 Ton réseau t’attend ${T}</h3><p class="emsmall">Tu es sur ta propre infrastructure : voyage gratuit vers une autre des tiennes.</p>
-      <div class="embtns">${(v.travel || []).map(i => `<button class="go" data-em="travel" data-i="${i}">${EM.ICON[EM.B[i].k]} ${esc(v.cells[i][2])}</button>`).join('')}<button class="go alt" data-em="stay">Rester ici</button></div>`;
+    return `<h3>🐎 Ton réseau t’attend ${T}</h3><p class="emsmall">Tu es sur ta propre infrastructure : pour ${EM.K.TRAVEL} écus, file vers une autre des tiennes (sans passer par la Porte).</p>
+      <div class="embtns">${(v.travel || []).map(i => `<button class="go" data-em="travel" data-i="${i}" ${ps.c < EM.K.TRAVEL ? 'disabled' : ''}>${EM.ICON[EM.B[i].k]} ${esc(v.cells[i][2])} · ${EM.K.TRAVEL}</button>`).join('')}<button class="go alt" data-em="stay">Rester ici</button></div>`;
   }
+  if (v.ph === 'escape') return `<h3>🏃 Évasion réussie ! ${T}</h3><p class="emsmall">Touche la case du plateau où tu veux aller (sauf le Tribunal).</p>`;
+  if (v.ph === 'manif') return `<h3>📢 Manifestation ! ${T}</h3><p class="emsmall">La route est bloquée. Il te reste ${v.block} case${v.block > 1 ? 's' : ''} à avancer.</p>
+    <div class="emchoice"><button class="emopt" data-em="manifpay" ${ps.c < EM.K.MANIF ? 'disabled' : ''}><span>💰</span><b>Payer ${EM.K.MANIF} écus</b><small>Tu passes tranquillement</small></button>
+    <button class="emopt" data-em="manifight"><span>👊</span><b>Bagarre</b><small>Un dé : 4, 5 ou 6 tu passes gratuitement. Sinon, direction les Oubliettes !</small></button></div>`;
+  if (v.ph === 'challenge') return `<h3>🏰 Le défi du roi Majin ${T}</h3><p>${esc(v.special.t)}</p><div class="embtns"><button class="go big" data-em="chyes">J’accepte</button><button class="go alt" data-em="chno">Non merci</button></div>`;
   if (v.ph === 'resto') {
     return `<h3>🍜 Le Resto ${T}</h3><div class="emchoice"><button class="emopt" data-em="resto" data-c="work"><span>🧑‍🍳</span><b>Travailler</b><small>Fais le service : 25 écus × un dé de pourboires</small></button>
       <button class="emopt" data-em="resto" data-c="eat" ${ps.c < 40 ? 'disabled' : ''}><span>🍝</span><b>Manger</b><small>40 écus : au prochain lancer, 3 dés et tu gardes les 2 meilleurs</small></button></div>`;
@@ -7390,7 +7619,8 @@ function emPanel(v) {
   }
   if (v.ph === 'manage') {
     const n = (v.canB || []).filter(Boolean).length;
-    return `${emSpecialResult(v)}<h3>${v.again ? 'Double ! Tu rejoues.' : 'Fin de ton tour ?'} ${T}</h3><div class="embtns"><button class="go big" data-em="end">${v.again ? '🎲 Rejouer' : 'Fin du tour ➜'}</button></div>
+    const dk = hand.indexOf('double');
+    return `${emSpecialResult(v)}<h3>${v.again ? 'Double ! Tu rejoues.' : 'Fin de ton tour ?'} ${T}</h3><div class="embtns"><button class="go big" data-em="end">${v.again ? '🎲 Rejouer' : 'Fin du tour ➜'}</button>${dk >= 0 && !v.again && !v.usedDouble && !ps.j ? `<button class="go alt" data-em="usenow" data-k="${dk}">🎲 Double lancer</button>` : ''}</div>
       ${n ? `<p class="emsmall">🏗️ Tu peux construire : touche une rue de ton quartier.</p>` : ''}`;
   }
   return '';
@@ -7400,13 +7630,13 @@ function emPanel(v) {
 const EM_DESC = {
   start: () => `Chaque passage rapporte ${V && V.sal || EM.K.SALARY} écus.`,
   destin: () => 'Pioche un Destin : bonus, pénalité, voyage… ou un événement économique qui touche toute la ville.',
-  jail: () => `Pour sortir : payer ${EM.K.BAIL} écus, montrer un laissez-passer ou faire un double (3 essais). Si tu tombes juste dessus : simple visite.`,
+  jail: () => `Pour sortir : payer ${EM.K.BAIL} écus, montrer un laissez-passer, faire un double (3 essais) ou t’évader (1 chance sur 3 : tu vas où tu veux ; raté = ${EM.K.FINE} écus d’amende et 3 tours de plus). Si tu tombes juste dessus : simple visite.`,
   court: () => 'Le Tribunal de Boomix te condamne : direction les Oubliettes du H, sans passer par la Porte de la Cité.',
   pot: () => `Taxes, amendes, mises perdues et achats de la Boutique s’y accumulent. Qui s’arrête ici rafle tout : ${V ? emMoney(V.pot) : 0} écus !`,
   resto: () => 'Travailler (25 écus × un dé de pourboires) ou manger (40 écus : au prochain lancer, 3 dés et tu gardes les 2 meilleurs).',
-  shop: () => 'Achète des cartes à garder en main (3 au maximum) : Expulsion, Grève, Contrôle fiscal, Dé pipé, Bouclier, Laissez-passer. Coups bas garantis !',
+  shop: () => `3 cartes en rayon à chaque passage, à garder en main (3 au maximum). Communes, rares et légendaires : ${Object.values(EM.CARDS).map(c => c.n).join(', ')}.`,
   casino: () => 'Mise 50, 100 ou 200 écus et fais tourner la roue : ✕ tu perds, ×2, ×3 ou ×5 tu gagnes. Facultatif.',
-  castle: () => 'Le roi Majin te reçoit : il peut te récompenser (écus, carte, construction gratuite, hommage des joueurs)… ou te punir (impôt, confiscation, Oubliettes).',
+  castle: () => 'Le roi Majin te reçoit : récompense (bourse, carte, héritage…), sanction (amende, exil, Oubliettes…), décision pour tout le royaume, ou défi à relever.',
   tax: c => ({ fixed: 'Payer 100 écus au Trésor collectif.', luxe: 'Payer 150 écus au Trésor collectif.', land: '20 écus par propriété + 30 par construction (entre 50 et 400), au Trésor collectif.', prestige: '10 % de ta fortune (entre 50 et 300), au Trésor collectif.' })[c.k],
 };
 function emDeed(v, i, small) {
@@ -7417,8 +7647,8 @@ function emDeed(v, i, small) {
   if (c.t === 'street') {
     const base = Math.round(c.p / 10), X = EM.K.LEVEL_X, lv = ['Terrain nu', 'Avec 1 villa', 'Avec 2 villas', 'Avec 3 villas', 'Avec le palais'];
     body = `<table class="emrent">${lv.map((t, k) => `<tr class="${o >= 0 && l === k ? 'on' : ''}"><td>${t}</td><td>${base * X[k]}</td></tr>`).join('')}</table>
-      ${small ? '' : `<p class="emdsmall">Quartier complet : loyer du terrain nu doublé.<br>Villa ou palais : ${v.bc ? v.bc[c.q] : EM.Q[c.q].b} écus chacun.<br>Revente à la Cité : moitié prix.</p>`}`;
-  } else body = `<table class="emrent">${EM.K.NET_RENT.slice(1).map((x, k) => `<tr><td>${k + 1} infrastructure${k ? 's' : ''}</td><td>${x}</td></tr>`).join('')}</table>${small ? '' : '<p class="emdsmall">Les deux gares : +50 %. Port + aéroport : +50 %. S’arrêter sur la sienne permet de voyager vers une autre.</p>'}`;
+      ${small ? '' : `<p class="emdsmall">Quartier complet : loyer du terrain nu doublé, et tu peux construire sur la rue de ton choix.<br>Villa ou palais : ${v.bc ? v.bc[c.q] : EM.Q[c.q].b} écus chacun.<br>Revente à la Cité : moitié prix.</p>`}`;
+  } else body = `<table class="emrent">${EM.K.NET_RENT.slice(1).map((x, k) => `<tr><td>${k + 1} infrastructure${k ? 's' : ''}</td><td>${x}</td></tr>`).join('')}</table>${small ? '' : `<p class="emdsmall">Les deux relais : +20 %. Port + volière : +20 %. S’arrêter sur la sienne permet de voyager vers une autre (${EM.K.TRAVEL} écus).</p>`}`;
   return `<div class="emdeed ${small ? 'small' : ''}" ${small ? 'data-em="deed" data-pp="emd" role="button" tabindex="0"' : ''} data-i="${i}" style="--qc:${emQC(i)}">
     <div class="emdh"><small>Titre de propriété</small><b>${c.t === 'infra' ? EM.ICON[c.k] + ' ' : ''}${esc(n)}</b>${n !== c.n ? `<i>ex-« ${esc(c.n)} »</i>` : ''}<em>${c.t === 'street' ? EM.Q[c.q].n : EM.KIND[c.k]}</em></div>
     <div class="emdb">${body}<p class="emdowner">${o >= 0 ? `<span class="empi" style="--pc:${EM.COL[o]}">${v.ps[o].pi}</span> ${emPName(v, o)} · loyer <b>${r}</b>${struck ? ' · ✊ en grève' : ''}` : `À vendre · <b>${c.p} écus</b>`}${c.t === 'street' && l ? ` · ${l === 4 ? '♛ palais' : l + ' villa' + (l > 1 ? 's' : '')}` : ''}</p></div></div>`;
@@ -7463,10 +7693,12 @@ function emQuitModal() {
 }
 // Mes cartes : les jouer (avec une cible si besoin)
 function emCardUsable(v, k) {
-  const p = v.ps[me];
+  const p = v.ps[me], roll = v.ph === 'roll' && !p.hd;
+  if (['shield', 'counter', 'exempt'].includes(k)) return 'Agit toute seule, au bon moment.';
   if (!v.canUse) return 'Pendant ton tour seulement.';
-  if (k === 'pass') return p.j && v.ph === 'roll' ? '' : 'Sert à sortir des Oubliettes, au début de ton tour.';
-  if (k === 'loaded') return v.ph === 'roll' && !p.j && !p.ld ? '' : 'Se joue juste avant de lancer les dés.';
+  if (k === 'pass') return p.j && roll ? '' : 'Sert à sortir des Oubliettes, au début de ton tour.';
+  if (k === 'loaded' || k === 'teleport') return roll && !p.j && !p.ld ? '' : 'Se joue à la place ou juste avant ton lancer de dés.';
+  if (k === 'double') return v.ph === 'manage' && !v.again && !v.usedDouble && !p.j ? '' : 'Se joue après ton déplacement.';
   return '';
 }
 function emCardsModal(v) {
@@ -7476,14 +7708,15 @@ function emCardsModal(v) {
     const c = EM.CARDS[u.c];
     let targets = '';
     if (c.target === 'player') targets = v.pl.map((q, i) => i).filter(i => i !== me && !v.ps[i].out).map(i => `<button class="go" data-em="usego" data-t="${i}"><span class="empi" style="--pc:${EM.COL[i]}">${v.ps[i].pi}</span> ${emPName(v, i)} · ${emMoney(v.ps[i].c)}</button>`).join('');
+    else if (u.c === 'teleport') targets = '<p>Ferme cette fenêtre et touche la case du plateau où tu veux aller.</p>';
     else if (c.target === 'cell') targets = v.cells.map((x, i) => x && x[0] >= 0 && x[0] !== me && !x[4] ? i : -1).filter(i => i >= 0).sort((a, b) => v.cells[b][3] - v.cells[a][3]).map(i => `<button class="emtag" data-em="usego" data-t="${i}" style="--qc:${emQC(i)}">${esc(emShort(v.cells[i][2], 22))} · ${v.cells[i][3]}</button>`).join('') || '<p>Aucune propriété adverse.</p>';
     else if (c.target === 'number') targets = `<div class="emnums">${[2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map(n => `<button class="go" data-em="usego" data-t="${n}">${n}</button>`).join('')}</div>`;
     body = `${emCardTile(u.c)}<h4>${c.target === 'player' ? 'Sur qui ?' : c.target === 'cell' ? 'Quelle propriété ?' : 'Quel total veux-tu faire ?'}</h4><div class="emtargets">${targets}</div><div class="embtns"><button class="go alt" data-em="useback">Retour</button></div>`;
   } else {
     EM.use = null;
     body = `<div class="emshop">${hand.map((k, idx) => { const why = emCardUsable(v, k); return emCardTile(k, why ? `<small class="emwhy">${why}</small>` : `<button class="go" data-em="usecard" data-k="${idx}">Jouer</button>`); }).join('')}
-      ${p.sh ? `<div class="emshopcard"><div class="emsci">🛡️</div><b>Bouclier${p.sh > 1 ? ' × ' + p.sh : ''}</b><p>${esc(EM.CARDS.shield.d)}</p><small class="emwhy">Actif automatiquement</small></div>` : ''}</div>
-      ${hand.length || p.sh ? '' : '<p>Tu n’as aucune carte. Passe à la Boutique du M pour en acheter !</p>'}`;
+</div>
+      ${hand.length ? '' : '<p>Tu n’as aucune carte. Passe à la Boutique du M pour en acheter !</p>'}`;
   }
   return `<div class="emmbox wide"><button class="emx" data-em="close" aria-label="Fermer">✕</button><h3>🃏 Mes cartes</h3>${body}</div>`;
 }
@@ -7562,6 +7795,8 @@ function emUpdate(v) {
     el.classList.toggle('offer', (v.ph === 'buy' && v.offer === i) || (v.ph === 'auction' && !!v.auc && v.auc.i === i));
     el.classList.toggle('canb', !!(v.canB && v.canB[i]));
     el.classList.toggle('struck', !!(cell && cell[4]));
+    el.classList.toggle('manif', v.manif === i);
+    el.classList.toggle('pickable', !!emPicking(v) && i !== EM.K.JAIL && i !== 33);
   });
   // Effets des événements (après le déplacement du pion)
   if (fresh.length && !first) setTimeout(() => {
@@ -7582,7 +7817,7 @@ function emUpdate(v) {
   }, wait);
   if (fresh.length) EM.evId = fresh[fresh.length - 1].id;
   // Joueurs, Trésor, événement économique
-  const chipSig = JSON.stringify([v.ps.map(p => [p.c, p.out, p.j, p.nh, p.sh, p.ml, p.ld, p.fr, p.pi]), v.turn, v.ph === 'over', v.pl.map(p => p.n)]);
+  const chipSig = JSON.stringify([v.ps.map(p => [p.c, p.out, p.j, p.nh, p.hd, p.nb, p.aw, p.ml, p.ld, p.fr, p.pi]), v.turn, v.ph === 'over', v.pl.map(p => p.n)]);
   if (chipSig !== EM.sideSig) { EM.sideSig = chipSig; $('#emchips').innerHTML = emChips(v); }
   EM.cash = v.ps.map(p => p.c);
   $('#empot').textContent = emMoney(v.pot);
@@ -7614,9 +7849,9 @@ function emUpdate(v) {
   // Main de cartes (colonne de droite sur ordinateur) et boutons
   const myP = me >= 0 ? v.ps[me] : null;
   const hand = myP && myP.hand || [];
-  const hn = $('#emhandn'); if (hn) hn.textContent = hand.length + (myP && myP.sh ? myP.sh : 0) || '';
+  const hn = $('#emhandn'); if (hn) hn.textContent = hand.length || '';
   const hb = $('#emhandbox');
-  if (hb) hb.innerHTML = EM.port || !myP || myP.out ? '' : (hand.length || myP.sh ? `<h4>Mes cartes</h4>${hand.map(k => `<button class="emmini" data-em="cards" title="${esc(EM.CARDS[k].d)}">${EM.CICON[k]} ${esc(EM.CARDS[k].n)}</button>`).join('')}${myP.sh ? `<button class="emmini" data-em="cards">🛡️ Bouclier${myP.sh > 1 ? ' × ' + myP.sh : ''}</button>` : ''}` : '');
+  if (hb) hb.innerHTML = EM.port || !myP || myP.out ? '' : (hand.length ? `<h4>Mes cartes</h4>${hand.map(k => `<button class="emmini r-${EM.CARDS[k].r}" data-em="cards" title="${esc(EM.CARDS[k].d)}">${EM.CICON[k]} ${esc(EM.CARDS[k].n)}</button>`).join('')}` : '');
   const tb = $('#emtradebtn'); if (tb) tb.disabled = !v.canTrade;
   const cb = $('#emcardsbtn'); if (cb) cb.disabled = !myP || !!myP.out;
   const mb = $('#emmusic'); if (mb) mb.classList.toggle('off', settings.emMusic === false);
@@ -7652,6 +7887,14 @@ function emPanelRender(v) {
     if (phaseChange && v.turn === me && ['shop', 'resto', 'casino'].includes(v.ph)) emSfx2(v.ph === 'shop' ? 'shop' : v.ph === 'resto' ? 'resto' : 'shop');
   }
 }
+function emToast(m) { const box = $('#emflash'); if (!box) return; box.className = 'emflash k-name'; box.textContent = m; box.hidden = false; clearTimeout(EM.flashT); EM.flashT = setTimeout(() => { box.hidden = true; }, 2900); }
+// Choisir une case sur le plateau (évasion, téléportation)
+function emPicking(v) {
+  if (!v || v.turn !== me || me < 0) return null;
+  if (v.ph === 'escape') return { a: 'goto' };
+  if (EM.pickCell && v.ph === 'roll' && v.ps[me].hand && v.ps[me].hand[EM.pickCell.k] === 'teleport') return { a: 'use', k: EM.pickCell.k };
+  EM.pickCell = null; return null;
+}
 function emConfetti() {
   const box = $('#emboard'); if (!box || reduce) return;
   for (let k = 0; k < 80; k++) {
@@ -7669,28 +7912,31 @@ PARTY_UI.emporio = {
   fillCfg: c => { $('#l-embots').value = c.bots || 'auto'; $('#l-emlim').value = c.limit || 'm60'; $('#l-emt').value = c.time || 30; },
   readCfg: () => ({ bots: $('#l-embots').value, limit: $('#l-emlim').value, time: +$('#l-emt').value }),
   cfgText: c => `Durée : ${{ m30: '30 min', m45: '45 min', m60: '1 h', m90: '1 h 30', r15: '15 tours', r25: '25 tours', r40: '40 tours', none: 'jusqu’à la ruine' }[c.limit] || '1 h'}, robots : ${c.bots === 'auto' ? 'automatique (3 si tu es seul)' : c.bots}.`,
-  rules: `<p><b>Devenez l’empereur de la ville !</b> Chacun choisit son pion et commence avec 1 500 écus. Un tirage aux dés désigne qui commence. À la fin du temps (ou quand tous les autres sont ruinés), la plus grande <b>fortune</b> gagne : écus + valeur des propriétés + constructions.</p>
-    <ul><li>Le plateau a 4 coins : la <b>Porte de la Cité</b> (+200 à chaque passage), les <b>Oubliettes du H</b> (la prison), le <b>Trésor collectif</b> (qui s’y arrête rafle la cagnotte) et le <b>Tribunal de Boomix</b> (direction les Oubliettes).</li>
-    <li>Chaque côté a la même structure : 2 quartiers de 3 rues, un <b>Destin</b>, une <b>infrastructure</b>, une <b>case spéciale</b> et une <b>taxe</b>.</li>
-    <li><b>Acheter</b> : sur une case libre, achète-la… ou laisse-la partir aux <b>enchères</b>, où tout le monde peut enchérir. Chaque rue achetée reçoit le nom que tu veux (renommage plus tard : 50 écus).</li>
-    <li><b>Construire</b> : il faut posséder <b>les 3 rues du quartier</b>. On construit de façon équilibrée : villa, villa, villa, puis le palais.</li>
-    <li><b>Le Resto</b> : travailler (pourboires) ou manger (3 dés au prochain lancer). <b>La Boutique du M</b> : cartes à garder (Expulsion, Grève, Contrôle fiscal, Dé pipé, Bouclier, Laissez-passer). <b>Le Casino</b> : roue de la fortune facultative. <b>Le Château de Majin</b> : le roi récompense… ou punit.</li>
-    <li><b>Événements économiques</b> (par les Destins ou au hasard) : hausse des coûts de construction, crise, boom immobilier, subvention, développement technologique. Ils durent 2 tours.</li>
-    <li><b>Infrastructures</b> (2 gares, port, aéroport) : plus tu en as, plus le loyer monte. S’arrêter sur la sienne permet de voyager vers une autre.</li>
-    <li><b>Échanger</b> : pendant ton tour, propose rues et écus aux autres joueurs pour compléter tes quartiers.</li>
-    <li>Si tu ne peux pas payer, tes constructions puis tes rues sont revendues. Sans rien à vendre, c’est la ruine. Tu peux aussi <b>abandonner</b>.</li></ul>`,
-
+  rules: `<p><b>Deviens le roi de la ville !</b> Chacun choisit son pion et commence avec 1 500 écus. Un tirage aux dés désigne qui commence. À la fin du temps (ou quand tous les autres sont ruinés), la plus grande <b>fortune</b> gagne : écus + valeur des propriétés + constructions.</p>
+    <ul><li>4 coins : la <b>Porte de la Cité</b> (+200 à chaque passage), les <b>Oubliettes du H</b> (la prison), le <b>Trésor collectif</b> (qui s’y arrête rafle la cagnotte) et le <b>Tribunal de Boomix</b> (direction les Oubliettes).</li>
+    <li>Chaque côté : 2 quartiers de 3 rues, un <b>Destin</b>, une <b>infrastructure</b>, une <b>case spéciale</b> et une <b>taxe</b>.</li>
+    <li><b>Acheter</b> une case libre, ou la laisser partir aux <b>enchères</b>. Chaque rue achetée reçoit le nom que tu veux (renommage plus tard : 50 écus). Une propriété achetée est entourée de la couleur de son propriétaire.</li>
+    <li><b>Construire</b> : il faut les 3 rues du quartier. Ensuite, construis où tu veux : jusqu’à 3 villas puis un palais par rue.</li>
+    <li><b>Oubliettes</b> : double aux dés, caution de 50, laissez-passer… ou <b>évasion</b> (1 chance sur 3 : tu files où tu veux ; si on t’attrape, 100 écus d’amende et 3 tours de plus).</li>
+    <li><b>Le Resto</b> : travailler ou manger. <b>La Boutique du M</b> : 12 cartes communes, rares ou légendaires. <b>Le Casino</b> : la roue de la fortune. <b>Le Château de Majin</b> : récompense, sanction, décision pour tout le royaume ou défi.</li>
+    <li><b>10 événements</b> (Destins ou hasard) : Boom immobilier, Âge d’or, Subvention royale, Baisse des impôts, Crise, Inflation, Pénurie de matériaux, Hausse des impôts, Manifestation (une case bloquée : payer 50 ou bagarre), Festival royal.</li>
+    <li><b>Infrastructures</b> (2 relais de diligences, port, volière des griffons) : loyer 25 / 40 / 65 / 100 selon le nombre possédé. Voyager entre les siennes coûte 40 écus.</li>
+    <li><b>Échanger</b> pendant ton tour. <b>Chat privé</b> : choisis un joueur dans le chat. Si tu quittes, un robot joue pour toi jusqu’à ton retour. Bouton <b>Abandonner</b> pour arrêter pour de bon.</li></ul>`,
   title: v => {
-    if (v.ph === 'over') return ['Fin de la partie', `${v.pl[v.winner].n} devient l’Empereur de la ville !`];
-    if (v.ph === 'pick' || v.ph === 'order') return ['Emporio', 'Préparation de la partie'];
-    return ['Emporio · ' + emLimit(v), me >= 0 && v.ps[me] && v.ps[me].out ? 'Tu regardes la fin de la partie' : v.turn === me ? 'À toi de jouer' : `Au tour de ${v.pl[v.turn].n}`];
+    if (v.ph === 'over') return ['Fin de la partie', `${v.pl[v.winner].n} devient le roi de la ville !`];
+    if (v.ph === 'pick' || v.ph === 'order') return ['Kingdom', 'Préparation de la partie'];
+    return ['Kingdom · ' + emLimit(v), me >= 0 && v.ps[me] && v.ps[me].out ? 'Tu regardes la fin de la partie' : v.turn === me ? 'À toi de jouer' : `Au tour de ${v.pl[v.turn].n}`];
   },
-  keepMain: v => !!$('#emroot') && emIsPort() === EM.port,
+  keepMain: v => !!$('#emroot') && emIsPort() === EM.port && emIsTab() === EM.tab && emGameSig(v) === EM.gameSig && !(v.ph === 'pick' && EM.lastPh && EM.lastPh !== 'pick'),
   main: v => emBuild(v),
-  after: v => emUpdate(v),
+  after: v => { emUpdate(v); EM.lastPh = v.ph; },
   tick: (v, l) => { const t = $('#emtime'); if (t) { t.textContent = l == null ? '' : Math.ceil(l / 1000) + ' s'; t.classList.toggle('hot', l != null && l < 8000); } },
   click: t => {
-    if (t.dataset.pp === 'em' && t.dataset.ci != null) { EM.modal = { t: 'deed', i: +t.dataset.ci }; return emRenderModal(V); }
+    if (t.dataset.pp === 'em' && t.dataset.ci != null) {
+      const ci = +t.dataset.ci, pk = emPicking(V);
+      if (pk && ci !== EM.K.JAIL && ci !== 33) { EM.pickCell = null; return send(pk.a === 'goto' ? { a: 'goto', i: ci } : { a: 'use', k: pk.k, t: ci }); }
+      EM.modal = { t: 'deed', i: ci }; return emRenderModal(V);
+    }
     const a = t.dataset.em;
     if (!a) return;
     const i = +t.dataset.i;
@@ -7703,13 +7949,18 @@ PARTY_UI.emporio = {
       case 'quit': EM.modal = { t: 'quit' }; return emRenderModal(V);
       case 'quitok': EM.modal = null; emRenderModal(V); return send({ a: 'quit' });
       case 'music': settings.emMusic = settings.emMusic === false; saveSettings(); t.classList.toggle('off', settings.emMusic === false); return;
-      case 'chat': $('#partyview').classList.toggle('emchat'); if ($('#partyview').classList.contains('emchat')) setTimeout(() => $('#pchatin').focus(), 50); return;
+      case 'chat': {
+        const pv = $('#partyview'), on = pv.classList.toggle('emchat');
+        const mr = pv.querySelector('.mright'); if (mr && !mr.querySelector('.emchatx')) mr.insertAdjacentHTML('afterbegin', '<button class="emchatx" data-em="chat" aria-label="Fermer le chat">✕ Fermer</button>');
+        if (on && !EM.port) setTimeout(() => $('#pchatin').focus(), 50); return;
+      }
       case 'trade': case 'tradefor': EM.tr = { to: a === 'tradefor' ? V.cells[i][0] : EM.tr && EM.tr.to, give: new Set(), get: new Set(a === 'tradefor' ? [i] : []), gc: 0, rc: 0 }; EM.modal = { t: 'trade' }; return emRenderModal(V);
       case 'trto': EM.tr.to = i; EM.tr.get = new Set(); EM.tr.rc = 0; return emRenderModal(V);
       case 'trsel': { const s = EM.tr[t.dataset.side]; s.has(i) ? s.delete(i) : s.add(i); return emRenderModal(V); }
       case 'trsend': { const tr = EM.tr; EM.modal = null; emRenderModal(V); return send({ a: 'trade', to: tr.to, give: [...tr.give], get: [...tr.get], gc: tr.gc || 0, rc: tr.rc || 0 }); }
       case 'cards': EM.use = null; EM.modal = { t: 'cards' }; return emRenderModal(V);
-      case 'usecard': { const k = +t.dataset.k, c = V.ps[me].hand[k], cd = EM.CARDS[c]; if (cd && cd.target) { EM.use = { k, c }; return emRenderModal(V); } EM.modal = null; emRenderModal(V); return send({ a: 'use', k }); }
+      case 'usecard': { const k = +t.dataset.k, c = V.ps[me].hand[k], cd = EM.CARDS[c]; if (c === 'teleport') { EM.pickCell = { k }; EM.modal = null; emRenderModal(V); emUpdate(V); return emToast('Touche la case où tu veux te téléporter.'); } if (cd && cd.target) { EM.use = { k, c }; return emRenderModal(V); } EM.modal = null; emRenderModal(V); return send({ a: 'use', k }); }
+      case 'zoom': EM.zoom = !EM.zoom; $('#emroot').classList.toggle('zoom', EM.zoom); return setTimeout(() => emPlacePawns(V), 50);
       case 'usego': { const u = EM.use; EM.use = null; EM.modal = null; emRenderModal(V); return u && send({ a: 'use', k: u.k, t: +t.dataset.t }); }
       case 'useback': EM.use = null; return emRenderModal(V);
       case 'usenow': t.disabled = true; return send({ a: 'use', k: +t.dataset.k });
@@ -7762,8 +8013,29 @@ const AVATARS = ['🦁', '🐯', '🦊', '🐼', '🐸', '🐙', '🦄', '🐲',
 function netName() { return (settings.av ? settings.av + ' ' : '') + settings.name; }
 function renderAvatars() {
   const box = $('#h-av'); if (!box) return;
-  box.innerHTML = AVATARS.map(a => `<button type="button" class="av ${settings.av === a ? 'on' : ''}" data-av="${a}" aria-label="Avatar ${a}" aria-pressed="${settings.av === a}">${a}</button>`).join('');
+  const list = settings.av && !AVATARS.includes(settings.av) ? [settings.av, ...AVATARS] : AVATARS;
+  box.innerHTML = list.map(a => `<button type="button" class="av ${settings.av === a ? 'on' : ''}" data-av="${esc(a)}" aria-label="Avatar ${esc(a)}" aria-pressed="${settings.av === a}">${esc(a)}</button>`).join('');
 }
+// Emoji personnel : un seul emoji (on garde le premier)
+function ownEmoji(raw) {
+  const t = String(raw || '').trim(); if (!t) return '';
+  let first = t;
+  try { first = [...new Intl.Segmenter('fr', { granularity: 'grapheme' }).segment(t)][0].segment; } catch (e) { first = [...t][0]; }
+  return /\p{Extended_Pictographic}|\p{Regional_Indicator}/u.test(first) ? first : '';
+}
+document.addEventListener('click', e => {
+  if (e.target.id === 'h-avok') {
+    const inp = $('#h-avin'), em = ownEmoji(inp.value);
+    if (!em) { toast('Mets un emoji (par exemple 😎 ou 🦖).'); return inp.focus(); }
+    settings.av = em; saveSettings(); inp.value = ''; renderAvatars(); toast('Avatar choisi : ' + em);
+  }
+  if (e.target.id === 'h-share') {
+    const url = location.origin + location.pathname, data = { title: 'Majin Game', text: 'Viens jouer avec moi sur Majin Game !', url };
+    if (navigator.share) navigator.share(data).catch(() => {});
+    else navigator.clipboard?.writeText(url).then(() => toast('Lien du site copié !'), () => toast(url));
+  }
+});
+document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'h-avin') { e.preventDefault(); $('#h-avok').click(); } });
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-av]'); if (!b) return;
   settings.av = settings.av === b.dataset.av ? '' : b.dataset.av; saveSettings(); renderAvatars();

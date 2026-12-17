@@ -49,7 +49,15 @@ function renderParty() {
 }
 function renderPartyChat() {
   const box = $('#pchatlist');
-  box.innerHTML = chatLog.map(m => `<li class="${m.mine ? 'mine' : ''} ${m.n === '★' ? 'sys' : ''}"><b>${esc(m.n)}</b> ${esc(m.t)}</li>`).join('') || '<li class="empty">Pas encore de message.</li>';
+  box.innerHTML = chatLog.map(m => `<li class="${m.mine ? 'mine' : ''} ${m.n === '★' ? 'sys' : ''} ${m.priv ? 'priv' : ''}"><b>${m.priv ? '🔒 ' + (m.mine ? 'À ' + esc(m.priv) : esc(m.n) + ' (privé)') : esc(m.n)}</b> ${esc(m.t)}</li>`).join('') || '<li class="empty">Pas encore de message.</li>';
+  // Destinataire : tout le monde ou un joueur en privé
+  const sel = $('#pchatto');
+  if (sel && V && V.pl) {
+    const opts = V.pl.map((p, i) => i).filter(i => i !== me && !V.pl[i].b).map(i => V.pl[i].n);
+    const key = opts.join('|');
+    if (sel.dataset.k !== key) { const cur = sel.value; sel.dataset.k = key; sel.innerHTML = `<option value="">Tout le monde</option>` + opts.map(n => `<option value="${esc(n)}">🔒 ${esc(n)}</option>`).join(''); sel.value = opts.includes(cur) ? cur : ''; }
+    sel.hidden = !opts.length;
+  }
   box.scrollTop = box.scrollHeight;
   const ui = V && PARTY_UI[V.game];
   $('#pchatin').placeholder = ui && ui.chatHint ? ui.chatHint(V) : 'Écris un message…';
@@ -76,7 +84,8 @@ $('#partyview').addEventListener('submit', e => {
     const t = clean($('#pchatin').value.trim(), 160);
     if (!t) return;
     $('#pchatin').value = '';
-    return wsSend({ t: 'chat', text: t });
+    const to = $('#pchatto') ? $('#pchatto').value : '';
+    return wsSend(to ? { t: 'chat', text: t, to } : { t: 'chat', text: t });
   }
   const ui = V && PARTY_UI[V.game];
   if (ui && ui.submit) ui.submit(e.target);

@@ -107,10 +107,17 @@ class PartyRoom {
   broadcast() { this.after(); }
   // Le chat : un jeu peut l'intercepter (par exemple pour deviner un mot)
   onChat(i, text) { return false; }
-  chat(pl, text) {
+  chat(pl, text, ch, to) {
     const t = clean(text, 160);
     if (!t || now() - (pl.lastChat || 0) < 350) return;
     pl.lastChat = now();
+    // Message privé : seulement pour le destinataire (et l'envoyeur)
+    if (to) {
+      const dest = this.players.find(p => p.pid === to || p.name === to);
+      if (!dest || dest === pl) return;
+      for (const p of [pl, dest]) if (p.online) send(p.ws, { t: 'chat', n: pl.name, text: t, mine: p === pl ? 1 : 0, ch: 'village', priv: dest.name });
+      return;
+    }
     const i = this.seatOf(pl.pid);
     if (this.st && this.st.phase !== 'over' && i >= 0 && this.onChat(i, t, pl)) return this.after();
     for (const p of this.players) if (p.online) send(p.ws, { t: 'chat', n: pl.name, text: t, mine: p === pl ? 1 : 0, ch: 'village' });

@@ -420,7 +420,7 @@ function onNet(m) {
     $('#lobby').hidden = true;
     render();
   } else if (m.t === 'chat') {
-    chatLog.push({ n: clean(m.n, 22), t: clean(m.text, 160), mine: !!m.mine, ch: m.ch || 'village' });
+    chatLog.push({ n: clean(m.n, 22), t: clean(m.text, 160), mine: !!m.mine, ch: m.ch || 'village', priv: m.priv ? clean(m.priv, 22) : '' });
     chatLog = chatLog.slice(-120);
     if (V && V.game === 'moon') return renderMoonChat();
     if (V && isP(V.game)) return renderPartyChat();
@@ -868,8 +868,29 @@ const AVATARS = ['🦁', '🐯', '🦊', '🐼', '🐸', '🐙', '🦄', '🐲',
 function netName() { return (settings.av ? settings.av + ' ' : '') + settings.name; }
 function renderAvatars() {
   const box = $('#h-av'); if (!box) return;
-  box.innerHTML = AVATARS.map(a => `<button type="button" class="av ${settings.av === a ? 'on' : ''}" data-av="${a}" aria-label="Avatar ${a}" aria-pressed="${settings.av === a}">${a}</button>`).join('');
+  const list = settings.av && !AVATARS.includes(settings.av) ? [settings.av, ...AVATARS] : AVATARS;
+  box.innerHTML = list.map(a => `<button type="button" class="av ${settings.av === a ? 'on' : ''}" data-av="${esc(a)}" aria-label="Avatar ${esc(a)}" aria-pressed="${settings.av === a}">${esc(a)}</button>`).join('');
 }
+// Emoji personnel : un seul emoji (on garde le premier)
+function ownEmoji(raw) {
+  const t = String(raw || '').trim(); if (!t) return '';
+  let first = t;
+  try { first = [...new Intl.Segmenter('fr', { granularity: 'grapheme' }).segment(t)][0].segment; } catch (e) { first = [...t][0]; }
+  return /\p{Extended_Pictographic}|\p{Regional_Indicator}/u.test(first) ? first : '';
+}
+document.addEventListener('click', e => {
+  if (e.target.id === 'h-avok') {
+    const inp = $('#h-avin'), em = ownEmoji(inp.value);
+    if (!em) { toast('Mets un emoji (par exemple 😎 ou 🦖).'); return inp.focus(); }
+    settings.av = em; saveSettings(); inp.value = ''; renderAvatars(); toast('Avatar choisi : ' + em);
+  }
+  if (e.target.id === 'h-share') {
+    const url = location.origin + location.pathname, data = { title: 'Majin Game', text: 'Viens jouer avec moi sur Majin Game !', url };
+    if (navigator.share) navigator.share(data).catch(() => {});
+    else navigator.clipboard?.writeText(url).then(() => toast('Lien du site copié !'), () => toast(url));
+  }
+});
+document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'h-avin') { e.preventDefault(); $('#h-avok').click(); } });
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-av]'); if (!b) return;
   settings.av = settings.av === b.dataset.av ? '' : b.dataset.av; saveSettings(); renderAvatars();
