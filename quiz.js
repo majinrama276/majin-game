@@ -108,12 +108,12 @@ class QuizRoom extends P.PartyRoom {
     const st = this.st;
     st.n++;
     if (st.n >= st.qs.length) return this.end();
-    st.phase = 'q'; st.ans = {}; st.gain = {}; st.tries = {}; st.t0 = now(); st.deadline = now() + this.dur();
+    st.phase = 'q'; st.ans = {}; st.gain = {}; st.tries = {}; st.draft = {}; st.t0 = now(); st.deadline = now() + this.dur();
   }
   reveal() {
     const st = this.st;
     for (const [i, g] of Object.entries(st.gain)) { st.pts[i] += g; if (g > 0) st.ok[i]++; }
-    st.phase = 'rev'; st.deadline = now() + 5000;
+    st.phase = 'rev'; st.deadline = now() + (this.seats.length > 1 ? 8000 : 5000);
   }
   end() {
     const st = this.st;
@@ -132,6 +132,7 @@ class QuizRoom extends P.PartyRoom {
       // Validation automatique pendant la frappe : on ne garde que les bonnes réponses, sans pénalité
       st.tries = st.tries || {}; st.tries[p] = (st.tries[p] || 0) + 1;
       const w = clean(a.w, 40);
+      if (w) { st.draft = st.draft || {}; st.draft[p] = w; }
       if (st.tries[p] > 120 || !w || !okText(w, q.acc)) return;
       a = { a: 'txt', w };
     }
@@ -148,7 +149,7 @@ class QuizRoom extends P.PartyRoom {
     const rev = st.phase === 'rev' || st.phase === 'over';
     Object.assign(v, { q: st.n + 1, total: st.qs.length, cat: P.QUIZ_CATS[q.c], qt: q.t, question: q.q, pic: q.pic || null, photo: q.src ? { src: q.src, credit: q.credit, page: q.page } : null, opts: q.o || null, pts: st.pts, ok: st.ok, cfg: this.cfg, dur: this.dur() });
     v.pl.forEach((x, i) => { x.ans = st.ans && st.ans[i] != null ? 1 : 0; });
-    if (rev) { v.k = q.k; v.good = q.acc ? q.acc[0] : null; v.picks = st.ans; v.gain = st.gain; }
+    if (rev) { v.k = q.k; v.good = q.acc ? q.acc[0] : null; v.picks = st.ans; v.gain = st.gain; v.drafts = st.draft || {}; }
     if (st.phase === 'over') v.rank = st.rank;
     v.my = seat >= 0 ? { ans: st.ans ? st.ans[seat] ?? null : null } : null;
     return v;

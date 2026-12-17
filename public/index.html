@@ -671,6 +671,8 @@ body:has(#partyview[data-g="bombe"]:not([hidden])) header{background:#2a1408!imp
 #partyview[data-g="bombe"] #bwin .go{background:#d9480f}
 .mobile .bfire{aspect-ratio:.95;border-radius:30px}
 .mobile .bcenter{width:40%}.mobile .bav{width:36px;height:36px;font-size:13px}.mobile .bseat b{font-size:11px}
+.qalltitle{margin:10px 0 4px;font-weight:900;text-align:center;opacity:.9}
+.qtxt li.ko em{color:#ff9a8a}.qtxt li.ko em small{opacity:.7;font-weight:400}
 </style>
 </head>
 <body>
@@ -2936,12 +2938,12 @@ class QuizRoom extends P.PartyRoom {
     const st = this.st;
     st.n++;
     if (st.n >= st.qs.length) return this.end();
-    st.phase = 'q'; st.ans = {}; st.gain = {}; st.tries = {}; st.t0 = now(); st.deadline = now() + this.dur();
+    st.phase = 'q'; st.ans = {}; st.gain = {}; st.tries = {}; st.draft = {}; st.t0 = now(); st.deadline = now() + this.dur();
   }
   reveal() {
     const st = this.st;
     for (const [i, g] of Object.entries(st.gain)) { st.pts[i] += g; if (g > 0) st.ok[i]++; }
-    st.phase = 'rev'; st.deadline = now() + 5000;
+    st.phase = 'rev'; st.deadline = now() + (this.seats.length > 1 ? 8000 : 5000);
   }
   end() {
     const st = this.st;
@@ -2960,6 +2962,7 @@ class QuizRoom extends P.PartyRoom {
       // Validation automatique pendant la frappe : on ne garde que les bonnes réponses, sans pénalité
       st.tries = st.tries || {}; st.tries[p] = (st.tries[p] || 0) + 1;
       const w = clean(a.w, 40);
+      if (w) { st.draft = st.draft || {}; st.draft[p] = w; }
       if (st.tries[p] > 120 || !w || !okText(w, q.acc)) return;
       a = { a: 'txt', w };
     }
@@ -2976,7 +2979,7 @@ class QuizRoom extends P.PartyRoom {
     const rev = st.phase === 'rev' || st.phase === 'over';
     Object.assign(v, { q: st.n + 1, total: st.qs.length, cat: P.QUIZ_CATS[q.c], qt: q.t, question: q.q, pic: q.pic || null, photo: q.src ? { src: q.src, credit: q.credit, page: q.page } : null, opts: q.o || null, pts: st.pts, ok: st.ok, cfg: this.cfg, dur: this.dur() });
     v.pl.forEach((x, i) => { x.ans = st.ans && st.ans[i] != null ? 1 : 0; });
-    if (rev) { v.k = q.k; v.good = q.acc ? q.acc[0] : null; v.picks = st.ans; v.gain = st.gain; }
+    if (rev) { v.k = q.k; v.good = q.acc ? q.acc[0] : null; v.picks = st.ans; v.gain = st.gain; v.drafts = st.draft || {}; }
     if (st.phase === 'over') v.rank = st.rank;
     v.my = seat >= 0 ? { ans: st.ans ? st.ans[seat] ?? null : null } : null;
     return v;
@@ -5379,8 +5382,7 @@ PARTY_UI.quiz = {
     let body = '';
     if (v.qt === 'txt' || v.qt === 'photo') {
       if (rev) {
-        const rows = v.pl.map((p, i) => v.picks[i] != null ? `<li class="${v.gain[i] > 0 ? 'ok' : 'ko'}"><span>${esc(p.n)}</span><em>${esc(v.picks[i])}</em><b>${gainTxt(v.gain[i])}</b></li>` : `<li class="none"><span>${esc(p.n)}</span><em>pas de réponse</em><b>0</b></li>`).join('');
-        body = `<div class="qanswer">Réponse : <b>${esc(v.good)}</b></div><ul class="qtxt">${rows}</ul>`;
+        body = `<div class="qanswer">Réponse : <b>${esc(v.good)}</b></div>`;
       } else if (mine != null || me < 0) body = `<p class="qres">${me < 0 ? '' : `Réponse envoyée : « ${esc(mine)} »`}</p>`;
       else body = `<form id="qtxtform" class="inrow"><input id="qtxtin" maxlength="40" autocomplete="off" placeholder="Écris ta réponse (validée toute seule si elle est bonne)" autocapitalize="words" spellcheck="false" enterkeyhint="send" aria-label="Ta réponse"><button class="go">Valider</button></form>`;
     } else {
@@ -5389,6 +5391,16 @@ PARTY_UI.quiz = {
         const cls = [COL[k], mine === k ? 'pick' : '', rev && k === v.k ? 'good' : '', rev && mine === k && k !== v.k ? 'bad' : ''].join(' ');
         return `<button class="qopt ${cls}" data-qk="${k}" ${mine != null || rev || me < 0 ? 'disabled' : ''}><span class="ql">${L[k]}</span><span>${esc(o)}</span>${who(k) ? `<small>${who(k)}</small>` : ''}</button>`;
       }).join('')}</div>`;
+    }
+    if (rev && v.pl.length > 1) {
+      // Les réponses de chacun, pour rigoler des mauvaises
+      const txt = v.qt === 'txt' || v.qt === 'photo';
+      const rows = v.pl.map((p, i) => {
+        const a = v.picks[i], g = v.gain[i];
+        if (a == null) { const d = txt && v.drafts && v.drafts[i]; return `<li class="${d ? 'ko' : 'none'}"><span>${esc(p.n)}</span><em>${d ? `« ${esc(d)} » <small>(pas validé)</small>` : 'pas de réponse'}</em><b>0</b></li>`; }
+        return `<li class="${g > 0 ? 'ok' : 'ko'}"><span>${esc(p.n)}</span><em>${esc(txt ? a : v.opts[a])}</em><b>${gainTxt(g)}</b></li>`;
+      }).sort((x, y) => (x.includes('class="ok"') ? 1 : 0) - (y.includes('class="ok"') ? 1 : 0)).join('');
+      body += `<p class="qalltitle">Les réponses de chacun</p><ul class="qtxt">${rows}</ul>`;
     }
     const answered = v.pl.filter(p => p.ans).length;
     const myGain = rev && v.gain ? v.gain[me] : null;

@@ -34,8 +34,7 @@ PARTY_UI.quiz = {
     let body = '';
     if (v.qt === 'txt' || v.qt === 'photo') {
       if (rev) {
-        const rows = v.pl.map((p, i) => v.picks[i] != null ? `<li class="${v.gain[i] > 0 ? 'ok' : 'ko'}"><span>${esc(p.n)}</span><em>${esc(v.picks[i])}</em><b>${gainTxt(v.gain[i])}</b></li>` : `<li class="none"><span>${esc(p.n)}</span><em>pas de réponse</em><b>0</b></li>`).join('');
-        body = `<div class="qanswer">Réponse : <b>${esc(v.good)}</b></div><ul class="qtxt">${rows}</ul>`;
+        body = `<div class="qanswer">Réponse : <b>${esc(v.good)}</b></div>`;
       } else if (mine != null || me < 0) body = `<p class="qres">${me < 0 ? '' : `Réponse envoyée : « ${esc(mine)} »`}</p>`;
       else body = `<form id="qtxtform" class="inrow"><input id="qtxtin" maxlength="40" autocomplete="off" placeholder="Écris ta réponse (validée toute seule si elle est bonne)" autocapitalize="words" spellcheck="false" enterkeyhint="send" aria-label="Ta réponse"><button class="go">Valider</button></form>`;
     } else {
@@ -44,6 +43,16 @@ PARTY_UI.quiz = {
         const cls = [COL[k], mine === k ? 'pick' : '', rev && k === v.k ? 'good' : '', rev && mine === k && k !== v.k ? 'bad' : ''].join(' ');
         return `<button class="qopt ${cls}" data-qk="${k}" ${mine != null || rev || me < 0 ? 'disabled' : ''}><span class="ql">${L[k]}</span><span>${esc(o)}</span>${who(k) ? `<small>${who(k)}</small>` : ''}</button>`;
       }).join('')}</div>`;
+    }
+    if (rev && v.pl.length > 1) {
+      // Les réponses de chacun, pour rigoler des mauvaises
+      const txt = v.qt === 'txt' || v.qt === 'photo';
+      const rows = v.pl.map((p, i) => {
+        const a = v.picks[i], g = v.gain[i];
+        if (a == null) { const d = txt && v.drafts && v.drafts[i]; return `<li class="${d ? 'ko' : 'none'}"><span>${esc(p.n)}</span><em>${d ? `« ${esc(d)} » <small>(pas validé)</small>` : 'pas de réponse'}</em><b>0</b></li>`; }
+        return `<li class="${g > 0 ? 'ok' : 'ko'}"><span>${esc(p.n)}</span><em>${esc(txt ? a : v.opts[a])}</em><b>${gainTxt(g)}</b></li>`;
+      }).sort((x, y) => (x.includes('class="ok"') ? 1 : 0) - (y.includes('class="ok"') ? 1 : 0)).join('');
+      body += `<p class="qalltitle">Les réponses de chacun</p><ul class="qtxt">${rows}</ul>`;
     }
     const answered = v.pl.filter(p => p.ans).length;
     const myGain = rev && v.gain ? v.gain[me] : null;
