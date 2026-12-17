@@ -12,4 +12,5 @@ require('./indics.js');
 require('./chevaux.js');
 require('./bac.js');
 require('./bombe.js');
+require('./emporio.js');
 module.exports = P;

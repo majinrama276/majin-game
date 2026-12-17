@@ -478,6 +478,71 @@ body:has(#partyview[data-g="chevaux"]:not([hidden])) footer{color:#eaf6dd}
 #partyview[data-g="chevaux"] .pchip{background:#5a3a1ecc;color:#fff7e6}
 #partyview[data-g="chevaux"] .moonic{background:radial-gradient(circle at 40% 40%,#fff3b0,#ffc93c 60%,#f08a24);box-shadow:0 0 28px #ffc93c88}
 #partyview[data-g="chevaux"] .qrank li{background:#5a3a1ee6;color:#fff7e6}
+/* ---------- Emporio : cité impériale, pourpre, marbre et or ---------- */
+.mode.em{background:radial-gradient(circle at 85% 20%,#f3d36b 0 9%,transparent 10%),radial-gradient(circle at 50% 120%,#6a2f86,transparent 60%),linear-gradient(160deg,#2b1238,#4a1f5e 60%,#7a3a8f);box-shadow:0 4px 0 #170820;color:#fff6dc;text-shadow:0 1px 3px #000a;border:2px solid #c9a227}
+.mode.em b{color:#f3d36b;letter-spacing:1px}
+body.moon:has(#partyview[data-g="emporio"]:not([hidden])){background:radial-gradient(ellipse 60% 40% at 50% 0%,#7a3a8f88,transparent 70%),repeating-linear-gradient(45deg,#ffffff06 0 2px,transparent 2px 22px),linear-gradient(#1d0a27,#2b1238 50%,#170820);background-attachment:fixed}
+body:has(#partyview[data-g="emporio"]:not([hidden])) header{background:#2b1238!important;box-shadow:0 3px 0 #c9a227!important}
+body:has(#partyview[data-g="emporio"]:not([hidden])) footer{color:#e8d9a8}
+#partyview[data-g="emporio"]{max-width:1480px}
+#partyview[data-g="emporio"] .mpanel,#partyview[data-g="emporio"] .mhead{background:#2b1238e6!important;border:1px solid #c9a22766!important;color:#fff6dc}
+#partyview[data-g="emporio"] .moonic{background:radial-gradient(circle at 40% 35%,#fff3c4,#e0b52e 55%,#8a6a12);box-shadow:0 0 26px #e0b52e88}
+#partyview[data-g="emporio"] #pphase{color:#f3d36b;letter-spacing:.5px}
+#partyview[data-g="emporio"] #pscore b{color:#f3d36b}
+.emwrap{display:grid;grid-template-columns:minmax(0,1fr) 330px;grid-template-areas:"board act" "board info";gap:14px;align-items:start}
+.emact-a{grid-area:act}.emboardbox{grid-area:board;position:relative}.eminfo{grid-area:info;display:grid;gap:12px}
+.emboard{width:100%;max-width:860px;height:auto;display:block;margin:auto;filter:drop-shadow(0 10px 22px #000a)}
+.emtile{fill:#f7f0de;stroke:#2b1238;stroke-width:3}
+.emtile.start,.emtile.pot{fill:#f3d36b}.emtile.destin{fill:#e3d4f2}.emtile.jail,.emtile.guet{fill:#c9c2b6}.emtile.tax{fill:#f2dccd}.emtile.infra{fill:#dfe6f0}
+.emcase{cursor:pointer}.emcase:hover .emtile{fill:#fff}
+.emcase.sel .emtile{stroke:#e0b52e;stroke-width:8}
+.emcase.offer .emtile{animation:emoffer .9s infinite alternate}@keyframes emoffer{to{fill:#fff2b8}}
+.emname{fill:#2b1238;font-weight:800;font-family:inherit}.emname.sp{fill:#4a1f5e}
+.emprice{fill:#6b5a73;font-weight:700}
+.embuild{fill:#fff;font-weight:900;paint-order:stroke;stroke:#0006;stroke-width:2}
+.emtitle{font-size:66px;font-weight:900;fill:#4a1f5e;letter-spacing:10px;font-family:Georgia,'Times New Roman',serif}
+.emtag{font-size:22px;fill:#8a6a12;font-style:italic;font-family:Georgia,serif}
+.empot{font-size:22px;font-weight:800;fill:#f3d36b}
+.empawn{transition:transform .12s;filter:drop-shadow(0 3px 3px #0008)}
+.empawn.on circle{animation:empawn 1s infinite alternate}@keyframes empawn{to{stroke:#f3d36b;stroke-width:7}}
+.emdestin{position:absolute;left:50%;top:60%;transform:translate(-50%,-10%);width:min(46%,340px);background:linear-gradient(160deg,#4a1f5e,#2b1238);color:#fff6dc;border:3px solid #e0b52e;border-radius:16px;padding:12px 16px;text-align:center;box-shadow:0 10px 24px #000a;animation:emcard .5s ease-out}
+.emdestin b{color:#f3d36b;letter-spacing:1px}.emdestin p{margin:6px 0 0;font-weight:700;font-size:15px;line-height:1.3}
+.emdestin.k-gain,.emdestin.k-gold{border-color:#4caf50}.emdestin.k-loss,.emdestin.k-jail{border-color:#e05252}
+@keyframes emcard{from{transform:translate(-50%,10%) rotateY(90deg);opacity:0}}
+.emflash{position:absolute;left:50%;top:22%;transform:translateX(-50%);background:#e0b52e;color:#2b1238;font-weight:900;padding:8px 16px;border-radius:999px;box-shadow:0 6px 16px #0008;white-space:nowrap;max-width:90%;overflow:hidden;text-overflow:ellipsis;animation:emflash 2.6s forwards;pointer-events:none}
+.emflash.k-bad{background:#e05252;color:#fff}.emflash.k-pay{background:#fff6dc}.emflash.k-name{background:#c9a6e8}
+@keyframes emflash{0%{opacity:0;transform:translate(-50%,10px)}10%,80%{opacity:1;transform:translate(-50%,0)}100%{opacity:0}}
+.emact,.empanel{background:#2b1238e6;border:1px solid #c9a22766;border-radius:16px;padding:14px 16px;color:#fff6dc}
+.emact h3,.empanel h3{margin:0 0 8px;color:#f3d36b;font-size:17px}.emact p{margin:4px 0 8px}
+.emact.naming{border:2px solid #e0b52e;box-shadow:0 0 24px #e0b52e55}
+.emact input,.emren input{width:100%;font-size:17px;padding:10px 12px;border-radius:10px;border:2px solid #c9a227;background:#fffaf0;color:#2b1238;box-sizing:border-box}
+.embtns{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.embtns .go{flex:1 1 auto;margin:0}
+#partyview[data-g="emporio"] .go.alt{background:#6a2f86;box-shadow:0 4px 0 #3b1d4a}
+.emact .go.big{font-size:19px;padding:14px 18px;background:linear-gradient(#f3d36b,#c9a227);color:#2b1238;box-shadow:0 4px 0 #8a6a12}
+.emwait{display:flex;align-items:center;gap:8px;font-size:16px}.emwait i,.emplayers i,.emrank i{display:inline-block;width:14px;height:14px;border-radius:50%;border:2px solid #fff;flex:none}
+.emerr{color:#ff9b9b;font-weight:700;min-height:1em;margin:4px 0}
+.emsmall{font-size:13px;opacity:.8;margin:6px 0 0}
+.emplayers{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.emplayers li{display:grid;grid-template-columns:auto 1fr auto;grid-template-rows:auto auto;column-gap:8px;align-items:center;padding:6px 10px;border-radius:10px;background:#ffffff0d}
+.emplayers li i{grid-row:1/3}.emplayers li small{grid-column:2/4;opacity:.7;font-size:12px}
+.emplayers li.on{background:#e0b52e33;outline:2px solid #e0b52e}.emplayers li.mine span{font-weight:900}.emplayers li.out{opacity:.45;text-decoration:line-through}
+.emplayers b{color:#f3d36b}
+.emfiche{border-left:6px solid var(--qc,#c9a227);padding-left:10px}.emfiche h4{margin:0 0 2px;font-size:17px;color:#fff}.emfiche p{margin:4px 0}
+.emq{font-size:13px;color:#e8d9a8}
+.emrent{width:100%;border-collapse:collapse;font-size:14px;margin-top:6px}.emrent td{padding:3px 6px;border-bottom:1px solid #ffffff1a}.emrent td:last-child{text-align:right;font-weight:800}
+.emrent tr.on{background:#e0b52e33}.emrent small{opacity:.65;font-weight:600}
+.emren{display:flex;gap:6px;margin-top:10px}.emren input{flex:1;font-size:15px;padding:8px 10px}.emren .go{margin:0;white-space:nowrap}
+.emmine{display:flex;flex-wrap:wrap;gap:6px}
+.emchip{border:0;border-left:5px solid var(--qc);background:#fff6dc;color:#2b1238;border-radius:8px;padding:6px 10px;font-weight:800;font-size:13px;cursor:pointer}
+.emchip.sel{outline:3px solid #e0b52e}
+.emact.over{text-align:center}.emcrown{font-size:54px;color:#f3d36b;margin:0!important;line-height:1}
+.emrank{list-style:none;padding:0;margin:10px 0 0;display:grid;gap:6px;text-align:left}
+.emrank li{display:grid;grid-template-columns:28px auto 1fr auto;gap:8px;align-items:center;background:#ffffff12;padding:8px 10px;border-radius:10px}
+.emrank li:first-child{background:#e0b52e44}.emrank em{font-style:normal;font-weight:800;color:#f3d36b}.emrank li.mine{outline:2px solid #fff}
+.mobile .emwrap,.emwrap.narrow{grid-template-columns:1fr;grid-template-areas:"act" "board" "info"}
+@media (max-width:900px){.emwrap{grid-template-columns:1fr;grid-template-areas:"act" "board" "info"}}
+.mobile .emdestin{width:62%;top:55%;padding:8px 10px}.mobile .emdestin p{font-size:13px}
+.mobile .emact-a{position:sticky;top:0;z-index:4}
 .cvchip i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px;border:2px solid #fff}
 .cvwrap{display:grid;grid-template-columns:minmax(0,1fr) 150px;gap:14px;align-items:center;margin-top:10px}
 .cvboard{width:100%;max-width:560px;height:auto;display:block;margin:auto;filter:drop-shadow(0 8px 14px #0005)}
@@ -828,6 +893,7 @@ body:has(#partyview[data-g="bombe"]:not([hidden])) header{background:#2a1408!imp
   </div></section>
   <section class="hsec"><h3 class="sect">Jeux de plateau</h3>
   <div class="modes">
+    <button class="mode em" data-game="emporio"><b>Emporio</b><span>Devenez l’empereur de la ville : rues à baptiser, palais, réseaux et Destins. 2 à 6 joueurs, robots possibles.</span></button>
     <button class="mode cv" data-game="chevaux"><b>Cavalcade</b><span>La course des écuries : dé, chevaux et coups bas. 2 à 4 joueurs, robots possibles.</span></button>
   </div></section>
   <p class="note hsoon">D’autres jeux arriveront bientôt.</p>
@@ -3824,6 +3890,508 @@ P.games.bombe = BombeRoom;
 P.BOMBE_LVL = LVL;
 })(typeof module !== 'undefined' && module.exports ? require('./party.js') : window.MajinParty);
 
+// Majin Game · Emporio : « Devenez l'empereur de la ville ! »
+// Jeu de plateau original : anneau de 36 cases autour du palais. 22 rues que l'acheteur baptise lui-même,
+// Destins, Oubliettes du H, Trésor collectif (alimenté par les taxes et amendes), réseaux de transport.
+// La partie a une durée limitée (tours ou minutes) : à la fin, la plus grosse fortune gagne.
+(function (P) {
+const { now, shuffle, pick, clean, norm } = P.util;
+const N = 36, JAIL = 9, START_CASH = 1500, SALARY = 200, BAIL = 50, RENAME = 50, NAME_MS = 90000;
+// Les 6 quartiers (couleur, coût d'une construction)
+const Q = [
+  { n: 'Les Docks', c: '#2a9d8f', b: 50 },
+  { n: 'Le Vieux Marché', c: '#d9a441', b: 50 },
+  { n: 'Les Jardins', c: '#6aa84f', b: 100 },
+  { n: 'Le Quartier des Arts', c: '#8e5cc2', b: 100 },
+  { n: 'La Haute Ville', c: '#b8325a', b: 150 },
+  { n: 'Le Mont Impérial', c: '#1f4e8c', b: 150 },
+];
+const S = (q, p, n) => ({ t: 'street', q, p, n });
+const D = { t: 'destin', n: 'Destin' };
+const BOARD = [
+  { t: 'start', n: 'Porte de la Cité' },
+  S(0, 60, 'Quai des Mouettes'), D, S(0, 60, 'Rue des Cordages'), S(0, 80, 'Impasse du Phare'),
+  { t: 'infra', k: 'rail', n: 'Gare du Levant', p: 200 },
+  S(1, 100, 'Rue des Épices'), { t: 'tax', k: 'fixed', n: 'Octroi de la Cité', a: 100 }, S(1, 100, 'Place aux Herbes'),
+  { t: 'jail', n: 'Les Oubliettes du H' },
+  S(1, 120, 'Rue du Pain Chaud'), S(1, 120, 'Passage des Tisserands'),
+  { t: 'infra', k: 'port', n: 'Port Impérial', p: 200 },
+  S(2, 160, 'Allée des Tilleuls'), D, S(2, 160, 'Rue des Glycines'), S(2, 180, 'Square des Fontaines'), S(2, 200, 'Avenue des Roses'),
+  { t: 'pot', n: 'Trésor collectif' },
+  S(3, 220, 'Rue des Peintres'), S(3, 220, 'Place du Théâtre'),
+  { t: 'infra', k: 'tele', n: 'Tour des Ondes', p: 200 },
+  S(3, 240, 'Rue des Violons'), S(3, 260, 'Passage des Sculpteurs'),
+  { t: 'infra', k: 'rail', n: 'Gare du Couchant', p: 200 },
+  S(4, 280, 'Boulevard des Consuls'), D, { t: 'guet', n: 'Le Guet' }, S(4, 280, 'Rue des Ambassades'), S(4, 300, 'Place de la Couronne'), S(4, 320, 'Avenue des Lauriers'),
+  { t: 'infra', k: 'air', n: 'Aéroport des Nuées', p: 200 },
+  S(5, 350, 'Terrasse du Mont'), { t: 'tax', k: 'prestige', n: 'Taxe de prestige' }, S(5, 380, 'Allée des Aigles'), S(5, 400, 'Avenue de l’Empereur'),
+];
+const LEVEL_X = [1, 3, 8, 18, 30];            // loyer : terrain nu, 1 à 3 villas, palais
+const NET_RENT = [0, 25, 50, 100, 160, 250];   // loyer d'une infrastructure selon le nombre possédé
+const LIMITS = { r15: ['r', 15], r25: ['r', 25], r40: ['r', 40], m30: ['m', 30], m45: ['m', 45], m60: ['m', 60], none: ['n', 0] };
+const BOTS = ['Robot Baron', 'Robot Duchesse', 'Robot Consul', 'Robot Marquise', 'Robot Doge'];
+const BOT_NAMES = ['Rue des Boulons', 'Avenue du Silicium', 'Impasse des Circuits', 'Boulevard des Octets', 'Place du Processeur',
+  'Allée des Engrenages', 'Rue de la Batterie', 'Quai des Câbles', 'Square du Wi-Fi', 'Passage des Pixels', 'Rue du Robot Rouillé',
+  'Avenue des Algorithmes', 'Place des Diodes', 'Rue des Antennes', 'Boulevard du Bug', 'Allée de la Clé à Molette'];
+const streetsOf = q => BOARD.map((c, i) => c.t === 'street' && c.q === q ? i : -1).filter(i => i >= 0);
+
+class EmporioRoom extends P.PartyRoom {
+  constructor(code) { super(code, 'emporio'); }
+  get min() { return 1; }
+  get max() { return 6; }
+  get minMsg() { return 'Il faut au moins 2 joueurs : invite un ami ou ajoute un robot.'; }
+  cleanCfg(c) {
+    return {
+      bots: ['auto', '0', '1', '2', '3', '4', '5'].includes(String(c.bots)) ? String(c.bots) : 'auto',
+      limit: LIMITS[c.limit] ? c.limit : 'm45',
+      time: [20, 30, 45, 60].includes(+c.time) ? +c.time : 30,
+    };
+  }
+  bots() {
+    const humans = Math.min(6, this.players.filter(p => p.online).length);
+    let n = this.cfg.bots === 'auto' ? (humans === 1 ? 3 : 0) : +this.cfg.bots;
+    return BOTS.slice(0, Math.max(0, Math.min(6 - humans, n)));
+  }
+  start() {
+    const humans = Math.min(6, this.players.filter(p => p.online).length);
+    if (humans + this.bots().length < 2) return false;
+    return super.start();
+  }
+  begin() {
+    const st = this.st;
+    st.ps = this.seats.map((s, i) => ({ cash: START_CASH, pos: 0, jail: 0, cards: 0, out: 0, free: 0 }));
+    st.cells = BOARD.map(c => c.t === 'street' || c.t === 'infra' ? { o: -1, l: 0, n: c.n } : null);
+    st.pot = 100; st.round = 1; st.first = Math.floor(Math.random() * this.seats.length); st.turn = st.first;
+    st.dice = [0, 0]; st.rollId = 0; st.dbl = 0; st.again = false; st.card = null; st.cardId = 0; st.moveId = 0; st.flash = null;
+    st.deck = shuffle(DESTINS.map((d, k) => k)); st.startedAt = now();
+    const [kind, n] = LIMITS[this.cfg.limit];
+    st.lim = { k: kind, n, endAt: kind === 'm' ? now() + n * 60000 : 0 };
+    this.say(`Emporio commence ! Chacun reçoit ${START_CASH} écus. ${this.limitText()}`);
+    this.say(`${this.name(st.turn)} lance les dés en premier.`);
+    this.toRoll();
+  }
+  limitText() { const l = this.st.lim; return l.k === 'r' ? `La partie dure ${l.n} tours.` : l.k === 'm' ? `La partie dure ${l.n} minutes.` : 'Partie jusqu’à la ruine (80 tours au maximum).'; }
+  T() { return this.cfg.time * 1000; }
+  toRoll() { const st = this.st; if (st.phase === 'over') return; st.phase = 'roll'; st.deadline = now() + this.T(); st.offer = null; st.travel = null; }
+  toManage() {
+    const st = this.st;
+    if (st.phase === 'over') return;
+    if (st.ps[st.turn].out) return this.endTurn();
+    st.phase = 'manage'; st.deadline = now() + Math.min(this.T(), 20000);
+  }
+  flash(t, kind) { this.st.flash = { id: (this.st.flash ? this.st.flash.id : 0) + 1, t, k: kind || '' }; }
+  alive() { return this.st.ps.map((p, i) => p.out ? -1 : i).filter(i => i >= 0); }
+
+  // ---------- Argent ----------
+  fortune(p) {
+    const st = this.st;
+    let f = st.ps[p].cash;
+    st.cells.forEach((c, i) => { if (c && c.o === p) f += BOARD[i].p + (BOARD[i].t === 'street' ? c.l * Q[BOARD[i].q].b : 0); });
+    return f;
+  }
+  // Paie amt à to (numéro de joueur, 'bank' ou 'pot'). Vend automatiquement si besoin ; faillite sinon.
+  pay(p, amt, to) {
+    const st = this.st, pl = st.ps[p];
+    amt = Math.round(amt);
+    if (amt <= 0 || pl.out) return true;
+    if (pl.cash < amt) this.raise(p, amt);
+    const paid = Math.min(amt, pl.cash);
+    pl.cash -= paid;
+    if (to === 'pot') st.pot += paid; else if (typeof to === 'number') st.ps[to].cash += paid;
+    if (paid < amt) { this.bankrupt(p, to); return false; }
+    return true;
+  }
+  // Vend des constructions puis des propriétés à moitié prix pour réunir la somme
+  raise(p, need) {
+    const st = this.st, pl = st.ps[p];
+    const mine = () => st.cells.map((c, i) => c && c.o === p ? i : -1).filter(i => i >= 0);
+    while (pl.cash < need) {
+      const b = mine().filter(i => st.cells[i].l > 0).sort((a, c) => Q[BOARD[a].q].b - Q[BOARD[c].q].b)[0];
+      if (b == null) break;
+      this.sellOne(p, b, true);
+    }
+    while (pl.cash < need) {
+      const i = mine().sort((a, c) => BOARD[a].p - BOARD[c].p)[0];
+      if (i == null) break;
+      this.sellOne(p, i, true);
+    }
+  }
+  sellOne(p, i, forced) {
+    const st = this.st, c = st.cells[i], b = BOARD[i];
+    if (!c || c.o !== p) return false;
+    if (b.t === 'street' && c.l > 0) {
+      const back = Q[b.q].b / 2; c.l--; st.ps[p].cash += back;
+      this.say(`${this.name(p)} ${forced ? 'doit vendre' : 'vend'} ${c.l === 3 ? 'le palais' : 'une villa'} de « ${c.n} » (+${back}).`);
+      return true;
+    }
+    // On ne vend pas un terrain tant qu'il reste des constructions dans le quartier
+    if (b.t === 'street' && streetsOf(b.q).some(j => st.cells[j].o === p && st.cells[j].l > 0)) return false;
+    const back = b.p / 2; c.o = -1; c.l = 0; st.ps[p].cash += back;
+    this.say(`${this.name(p)} ${forced ? 'doit revendre' : 'revend'} « ${c.n} » à la Cité (+${back}).`);
+    return true;
+  }
+  bankrupt(p, to) {
+    const st = this.st;
+    st.ps[p].out = 1; st.ps[p].cash = 0; st.ps[p].cards = 0;
+    st.cells.forEach(c => { if (c && c.o === p) { c.o = -1; c.l = 0; } });
+    this.say(`${this.name(p)} est ruiné et quitte la course à l’empire. Ses biens reviennent à la Cité.`);
+    this.flash(`${this.name(p)} fait faillite !`, 'bad');
+    if (st.turn === p) st.again = false;
+    if (this.alive().length <= 1) this.endGame('ruine');
+  }
+
+  // ---------- Loyers ----------
+  hasQuarter(p, q) { return streetsOf(q).every(i => this.st.cells[i].o === p); }
+  infraOf(p) { return BOARD.map((c, i) => c.t === 'infra' && this.st.cells[i].o === p ? i : -1).filter(i => i >= 0); }
+  // Bonus de réseau : les deux gares = ligne ferroviaire, port + aéroport = liaison internationale, Tour des Ondes = réseau connecté
+  netBonus(p, i) {
+    const own = this.infraOf(p).map(j => BOARD[j].k), k = BOARD[i].k;
+    let x = 1;
+    if (k === 'rail' && own.filter(z => z === 'rail').length === 2) x += 0.5;
+    if ((k === 'port' || k === 'air') && own.includes('port') && own.includes('air')) x += 0.5;
+    if (k !== 'tele' && own.includes('tele')) x += 0.25;
+    return x;
+  }
+  rent(i) {
+    const st = this.st, c = st.cells[i], b = BOARD[i];
+    if (!c || c.o < 0) return 0;
+    if (b.t === 'infra') return Math.round(NET_RENT[this.infraOf(c.o).length] * this.netBonus(c.o, i));
+    const base = Math.round(b.p / 10);
+    if (c.l === 0) return this.hasQuarter(c.o, b.q) ? base * 2 : base;
+    return Math.round(base * LEVEL_X[c.l] * (this.hasQuarter(c.o, b.q) ? 1.5 : 1));
+  }
+
+  // ---------- Déplacements ----------
+  roll(p) {
+    const st = this.st;
+    st.dice = [1 + Math.floor(Math.random() * 6), 1 + Math.floor(Math.random() * 6)];
+    st.rollId++; st.card = null;
+    return st.dice[0] === st.dice[1];
+  }
+  moveBy(p, n) {
+    const st = this.st, pl = st.ps[p], from = pl.pos;
+    pl.pos = ((from + n) % N + N) % N;
+    st.moveId++; st.moved = { p, from, to: pl.pos, n, id: st.moveId };
+    if (n > 0 && from + n >= N) { pl.cash += SALARY; this.say(`${this.name(p)} passe la Porte de la Cité : +${SALARY} écus.`); }
+  }
+  // Avance (toujours vers l'avant) jusqu'à la case i
+  moveTo(p, i) { const pos = this.st.ps[p].pos; this.moveBy(p, ((i - pos) % N + N) % N || N); }
+  goJail(p) {
+    const st = this.st, pl = st.ps[p], from = pl.pos;
+    pl.pos = JAIL; pl.jail = 1; st.again = false; st.dbl = 0;
+    st.moveId++; st.moved = { p, from, to: JAIL, n: 0, id: st.moveId, jump: 1 };
+    this.say(`${this.name(p)} est jeté aux Oubliettes du H !`);
+    this.flash(`${this.name(p)} part aux Oubliettes du H`, 'bad');
+    this.toManage();
+  }
+  doRoll(p) {
+    const st = this.st, pl = st.ps[p];
+    const dbl = this.roll(p), sum = st.dice[0] + st.dice[1];
+    if (pl.jail) {
+      if (dbl) { pl.jail = 0; this.say(`${this.name(p)} fait un double (${st.dice.join('-')}) et s’évade des Oubliettes !`); st.again = false; this.moveBy(p, sum); return this.land(p); }
+      if (pl.jail >= 3) {
+        this.say(`${this.name(p)} rate son 3e essai et paie la caution de ${BAIL} écus.`);
+        if (!this.pay(p, BAIL, 'pot')) return this.toManage();
+        pl.jail = 0; st.again = false; this.moveBy(p, sum); return this.land(p);
+      }
+      pl.jail++; this.say(`${this.name(p)} fait ${st.dice.join('-')} : pas de double, il reste aux Oubliettes.`);
+      st.again = false; return this.toManage();
+    }
+    if (dbl) {
+      st.dbl++;
+      if (st.dbl >= 3) { this.say(`${this.name(p)} fait trois doubles de suite : le Guet l’arrête pour excès de vitesse !`); return this.goJail(p); }
+      st.again = true;
+    } else { st.again = false; st.dbl = 0; }
+    this.say(`${this.name(p)} fait ${st.dice[0]} et ${st.dice[1]}${dbl ? ' (double, il rejouera)' : ''}.`);
+    this.moveBy(p, sum);
+    this.land(p);
+  }
+  // Ce qui se passe sur la case d'arrivée
+  land(p, depth = 0) {
+    const st = this.st, pl = st.ps[p], i = pl.pos, b = BOARD[i], c = st.cells[i], who = this.name(p);
+    if (b.t === 'street' || b.t === 'infra') {
+      if (c.o < 0) {
+        if (pl.cash >= b.p) { st.phase = 'buy'; st.offer = i; st.deadline = now() + this.T(); return; }
+        this.say(`${who} n’a pas assez d’écus pour acheter « ${c.n} ».`);
+      } else if (c.o === p) {
+        const others = this.infraOf(p).filter(j => j !== i);
+        if (b.t === 'infra' && depth === 0 && (others.length || this.infraOf(p).some(j => BOARD[j].k === 'air'))) {
+          st.travel = others.concat(this.infraOf(p).some(j => BOARD[j].k === 'air') ? [0] : []);
+          st.phase = 'travel'; st.deadline = now() + this.T(); return;
+        }
+      } else {
+        const r = this.rent(i);
+        this.say(`${who} paie ${r} écus de loyer à ${this.name(c.o)} pour « ${c.n} ».`);
+        this.flash(`${who} paie ${r} écus à ${this.name(c.o)}`, 'pay');
+        this.pay(p, r, c.o);
+      }
+    } else if (b.t === 'destin') return this.destin(p, depth);
+    else if (b.t === 'tax') {
+      const a = b.k === 'fixed' ? b.a : Math.max(50, Math.min(300, Math.round(this.fortune(p) * 0.1 / 10) * 10));
+      this.say(`${who} paie ${a} écus de ${b.n.toLowerCase()} : ils vont au Trésor collectif.`);
+      this.flash(`${b.n} : ${a} écus au Trésor`, 'pay');
+      this.pay(p, a, 'pot');
+    } else if (b.t === 'pot') {
+      const a = st.pot;
+      if (a > 0) { pl.cash += a; st.pot = 0; this.say(`${who} remporte le Trésor collectif : ${a} écus !`); this.flash(`${who} rafle le Trésor : +${a} écus !`, 'gold'); }
+      else this.say(`${who} arrive au Trésor collectif… mais il est vide.`);
+    } else if (b.t === 'guet') return this.goJail(p);
+    else if (b.t === 'jail') this.say(`${who} rend une simple visite aux Oubliettes du H.`);
+    this.toManage();
+  }
+  destin(p, depth) {
+    const st = this.st;
+    if (!st.deck.length) st.deck = shuffle(DESTINS.map((d, k) => k).filter(k => !(DESTINS[k].keep && st.ps.some(q => q.cards))));
+    const k = st.deck.shift(), d = DESTINS[k];
+    st.cardId++; st.card = { id: st.cardId, t: d.t, k: d.k || '' };
+    this.say(`Destin pour ${this.name(p)} : ${d.t}`);
+    const r = d.f.call(this, p, depth);
+    if (r === 'moved') return this.land(p, depth + 1);
+    if (r === 'done') return;
+    this.toManage();
+  }
+
+  // ---------- Tour suivant et fin ----------
+  endTurn() {
+    const st = this.st;
+    if (st.phase === 'over') return;
+    const pl = st.ps[st.turn];
+    if (st.again && !pl.out && !pl.jail) { st.again = false; this.say(`${this.name(st.turn)} relance les dés (double).`); return this.toRoll(); }
+    st.again = false; st.dbl = 0;
+    const n = this.seats.length, r0 = st.round;
+    let t = st.turn;
+    do { t = (t + 1) % n; if (t === st.first) st.round++; } while (st.ps[t].out && t !== st.turn);
+    // Le tour de table est fini : la partie s'arrête si la limite est atteinte
+    const l = st.lim;
+    if (st.round > r0) {
+      if ((l.k === 'r' && st.round > l.n) || (l.k === 'm' && now() >= l.endAt) || st.round > 80) return this.endGame('temps');
+      if (l.k === 'r' && st.round === l.n) this.say('Dernier tour de table !');
+    }
+    st.turn = t; st.card = null; st.built = 0;
+    this.toRoll();
+  }
+  endGame(why) {
+    const st = this.st;
+    if (st.phase === 'over') return;
+    st.fort = this.seats.map((s, i) => st.ps[i].out ? -1 : this.fortune(i));
+    st.rank = this.seats.map((s, i) => i).sort((a, b) => st.fort[b] - st.fort[a]);
+    st.winner = st.rank[0];
+    st.rank.slice(0, 3).forEach((i, k) => { if (st.fort[i] >= 0) this.addScore(i, 3 - k); });
+    this.say(why === 'ruine' ? `${this.name(st.winner)} est le dernier debout : il devient l’Empereur de la ville !` : `Fin du temps ! ${this.name(st.winner)} a la plus grande fortune (${st.fort[st.winner]} écus) : il devient l’Empereur de la ville !`);
+    st.naming = null; st.travel = null; st.offer = null;
+    this.finish();
+  }
+
+  // ---------- Noms de rues ----------
+  nameTaken(n, except) { const k = norm(n); return this.st.cells.some((c, i) => c && i !== except && norm(c.n) === k); }
+  startNaming(p, i) {
+    const st = this.st;
+    st.naming = { p, i, until: now() + NAME_MS };
+    st.phase = 'name'; st.deadline = now() + NAME_MS;
+  }
+  setName(p, i, raw, paid) {
+    const st = this.st, c = st.cells[i];
+    const n = clean(raw, 28).replace(/\s+/g, ' ');
+    if (n.length < 2) return 'Le nom doit faire au moins 2 caractères.';
+    if (!/[a-zà-ÿ0-9]/i.test(n)) return 'Mets au moins une lettre dans le nom.';
+    if (norm(n) === norm(c.n)) return paid ? 'C’est déjà son nom.' : null;
+    if (this.nameTaken(n, i)) return 'Ce nom est déjà pris dans la partie. Choisis-en un autre.';
+    const old = c.n; c.n = n;
+    this.say(paid ? `${this.name(p)} rebaptise « ${old} » : elle s’appelle maintenant « ${n} ».` : `${this.name(p)} baptise sa rue : « ${n} » !`);
+    this.flash(`Nouvelle rue : « ${n} »`, 'name');
+    return null;
+  }
+  defaultName(i) {
+    const c = this.st.cells[i];
+    if (!this.nameTaken(c.n, i)) return c.n;
+    let k = 2; while (this.nameTaken(BOARD[i].n + ' ' + k, i)) k++;
+    return BOARD[i].n + ' ' + k;
+  }
+  endNaming(keep) {
+    const st = this.st, nm = st.naming;
+    if (!nm) return;
+    if (keep) { const c = st.cells[nm.i]; c.n = this.defaultName(nm.i); this.say(`${this.name(nm.p)} garde le nom « ${c.n} ».`); }
+    st.naming = null;
+    this.toManage();
+  }
+
+  // ---------- Actions ----------
+  canBuild(p, i) {
+    const st = this.st, c = st.cells[i], b = BOARD[i];
+    // Villas sur n'importe quelle rue possédée ; le palais exige tout le quartier
+    return b && b.t === 'street' && c.o === p && c.l < (this.hasQuarter(p, b.q) ? 4 : 3) && (st.ps[p].free || st.ps[p].cash >= Q[b.q].b);
+  }
+  build(p, i) {
+    const st = this.st, c = st.cells[i], b = BOARD[i], pl = st.ps[p];
+    if (!this.canBuild(p, i)) return false;
+    if (pl.free) { pl.free = 0; this.say(`${this.name(p)} utilise sa subvention : construction gratuite.`); }
+    else pl.cash -= Q[b.q].b;
+    c.l++;
+    this.say(`${this.name(p)} construit ${c.l === 4 ? 'un PALAIS' : 'une villa'} sur « ${c.n} » (loyer : ${this.rent(i)}).`);
+    if (c.l === 4) this.flash(`Un palais s’élève sur « ${c.n} » !`, 'gold');
+    return true;
+  }
+  act(p, a) { if (this.doAct(p, a)) this.after(); }
+  // Applique une action ; renvoie true si quelque chose a changé
+  doAct(p, a) {
+    const st = this.st;
+    if (!st || st.phase === 'over' || !a || p < 0 || !st.ps[p] || st.ps[p].out) return false;
+    const mine = p === st.turn, i = Number(a.i);
+    switch (a.a) {
+      case 'roll': if (!mine || st.phase !== 'roll') return false; this.doRoll(p); break;
+      case 'bail':
+        if (!mine || st.phase !== 'roll' || !st.ps[p].jail || st.ps[p].cash < BAIL) return false;
+        this.pay(p, BAIL, 'pot'); st.ps[p].jail = 0; this.say(`${this.name(p)} paie la caution de ${BAIL} écus et sort des Oubliettes.`); break;
+      case 'card':
+        if (!mine || st.phase !== 'roll' || !st.ps[p].jail || !st.ps[p].cards) return false;
+        st.ps[p].cards--; st.ps[p].jail = 0; this.say(`${this.name(p)} montre son laissez-passer et sort des Oubliettes.`); break;
+      case 'buy': {
+        if (!mine || st.phase !== 'buy') return false;
+        const j = st.offer, b = BOARD[j];
+        if (st.ps[p].cash < b.p) return false;
+        st.ps[p].cash -= b.p; st.cells[j].o = p; st.offer = null;
+        this.say(`${this.name(p)} achète « ${st.cells[j].n} » pour ${b.p} écus.`);
+        if (b.t === 'street') { this.startNaming(p, j); if (this.isBot(p)) this.botName(p); }
+        else this.toManage();
+        break;
+      }
+      case 'pass': if (!mine || st.phase !== 'buy') return false; this.say(`${this.name(p)} n’achète pas « ${st.cells[st.offer].n} ».`); st.offer = null; this.toManage(); break;
+      case 'name': {
+        if (st.phase !== 'name' || !st.naming || st.naming.p !== p) return false;
+        const err = this.setName(p, st.naming.i, a.n, false);
+        if (err) return this.tell(p, { t: 'error', msg: err }), false;
+        this.endNaming(false); break;
+      }
+      case 'keep': if (st.phase !== 'name' || !st.naming || st.naming.p !== p) return false; this.endNaming(true); break;
+      case 'rename': {
+        const c = st.cells[i];
+        if (!c || c.o !== p || BOARD[i].t !== 'street' || (st.naming && st.naming.i === i)) return false;
+        if (st.ps[p].cash < RENAME) return this.tell(p, { t: 'error', msg: `Il faut ${RENAME} écus pour renommer une rue.` }), false;
+        const err = this.setName(p, i, a.n, true);
+        if (err) return this.tell(p, { t: 'error', msg: err }), false;
+        this.pay(p, RENAME, 'pot'); break;
+      }
+      case 'build': if (!mine || !['roll', 'manage'].includes(st.phase) || !this.build(p, i)) return false; break;
+      case 'sell': if (!mine || !['roll', 'manage'].includes(st.phase) || !this.sellOne(p, i, false)) return false; break;
+      case 'travel': {
+        if (!mine || st.phase !== 'travel' || !st.travel.includes(i)) return false;
+        st.travel = null;
+        this.say(`${this.name(p)} emprunte son réseau jusqu’à « ${i === 0 ? BOARD[0].n : st.cells[i].n} ».`);
+        this.moveTo(p, i); this.land(p, 1); break;
+      }
+      case 'stay': if (!mine || st.phase !== 'travel') return false; st.travel = null; this.toManage(); break;
+      case 'end': if (!mine || st.phase !== 'manage') return false; this.endTurn(); break;
+      default: return false;
+    }
+    return true;
+  }
+
+  // ---------- Robots ----------
+  botName(p) {
+    const st = this.st, nm = st.naming;
+    const free = shuffle(BOT_NAMES.slice()).find(n => !this.nameTaken(n, nm.i));
+    if (free && Math.random() < 0.8) this.setName(p, nm.i, free, false); else { st.cells[nm.i].n = this.defaultName(nm.i); }
+    st.naming = null; this.toManage();
+  }
+  botMove() {
+    const st = this.st, p = st.turn;
+    if (!st || st.phase === 'over' || !this.isBot(p)) return false;
+    const pl = st.ps[p];
+    if (st.phase === 'roll') {
+      if (pl.jail) {
+        if (pl.cards) return this.doAct(p, { a: 'card' });
+        if (pl.cash > 400 && st.round < 12) return this.doAct(p, { a: 'bail' });
+      }
+      if (!st.built && this.botBuild(p)) return (st.built = 1), true;
+      this.doRoll(p); return true;
+    }
+    if (st.phase === 'buy') {
+      const b = BOARD[st.offer], keep = st.round < 6 ? 60 : 150;
+      return this.doAct(p, { a: pl.cash - b.p >= keep ? 'buy' : 'pass' });
+    }
+    if (st.phase === 'travel') {
+      // Va vers la Porte de la Cité si possible (salaire), sinon reste
+      if (st.travel.includes(0) && Math.random() < 0.7) return this.doAct(p, { a: 'travel', i: 0 });
+      if (Math.random() < 0.4) return this.doAct(p, { a: 'travel', i: pick(st.travel) });
+      return this.doAct(p, { a: 'stay' });
+    }
+    if (st.phase === 'manage') {
+      if (!st.built && this.botBuild(p)) return (st.built = 1), true;
+      this.endTurn(); return true;
+    }
+    return false;
+  }
+  botBuild(p) {
+    const st = this.st, pl = st.ps[p];
+    const opts = st.cells.map((c, i) => this.canBuild(p, i) ? i : -1).filter(i => i >= 0)
+      .filter(i => pl.free || pl.cash - Q[BOARD[i].q].b >= 300)
+      .sort((a, b) => st.cells[a].l - st.cells[b].l || BOARD[b].p - BOARD[a].p);
+    if (!opts.length) return false;
+    return this.build(p, opts[0]);
+  }
+  schedule() {
+    clearTimeout(this.botTimer);
+    const st = this.st;
+    if (!st || st.phase === 'over' || !this.isBot(st.turn) || st.phase === 'name') return;
+    this.botTimer = setTimeout(() => { if (this.botMove()) this.after(); else this.schedule(); }, st.phase === 'roll' ? 900 : 1100);
+  }
+  timeout() {
+    const st = this.st, p = st.turn;
+    if (st.phase === 'roll') { this.say(`${this.name(p)} tarde : les dés sont lancés pour lui.`); return this.doRoll(p); }
+    if (st.phase === 'buy') { this.say(`${this.name(p)} n’a pas décidé à temps : pas d’achat.`); st.offer = null; return this.toManage(); }
+    if (st.phase === 'name') { this.say('Le temps est écoulé : la rue garde un nom par défaut.'); return this.endNaming(true); }
+    if (st.phase === 'travel') { st.travel = null; return this.toManage(); }
+    if (st.phase === 'manage') return this.endTurn();
+  }
+  view(seat) {
+    const st = this.st, v = this.baseView(seat);
+    Object.assign(v, {
+      turn: st.turn, ps: st.ps.map(p => ({ c: p.cash, pos: p.pos, j: p.jail, k: p.cards, out: p.out, fr: p.free })),
+      cells: st.cells.map((c, i) => c ? [c.o, c.l, c.n, this.rent(i)] : null), pot: st.pot, dice: st.dice, rollId: st.rollId, again: st.again,
+      offer: st.offer, naming: st.naming, travel: seat === st.turn ? st.travel : null, card: st.card, moved: st.moved, flash: st.flash,
+      round: st.round, lim: { k: st.lim.k, n: st.lim.n, ms: st.lim.k === 'm' ? Math.max(0, st.lim.endAt - now()) : 0 },
+      fort: st.ps.map((p, i) => p.out ? -1 : this.fortune(i)), rank: st.rank, winner: st.winner, cfg: this.cfg,
+      canB: seat === st.turn && ['roll', 'manage'].includes(st.phase) ? st.cells.map((c, i) => this.canBuild(seat, i) ? 1 : 0) : [],
+    });
+    return v;
+  }
+}
+
+// ---------- Les Destins ----------
+// f renvoie 'moved' si le joueur a bougé (la case d'arrivée s'applique), 'done' si le tour est réglé
+function nextOf(st, p, test) { for (let k = 1; k <= N; k++) { const i = (st.ps[p].pos + k) % N; if (test(BOARD[i], i)) return i; } return 0; }
+const DESTINS = [
+  { t: 'Une parade impériale t’emporte jusqu’à la Porte de la Cité.', k: 'move', f(p) { this.moveTo(p, 0); return 'moved'; } },
+  { t: 'Un oncle lointain te lègue sa cave à vin : +150 écus.', k: 'gain', f(p) { this.st.ps[p].cash += 150; } },
+  { t: 'Ta façade gagne le concours de la plus belle rue : +100 écus.', k: 'gain', f(p) { this.st.ps[p].cash += 100; } },
+  { t: 'La Cité te rembourse un trop-perçu d’impôts : +50 écus.', k: 'gain', f(p) { this.st.ps[p].cash += 50; } },
+  { t: 'Contrat signé ! Chaque joueur te verse 25 écus de commission.', k: 'gain', f(p) { this.st.ps.forEach((q, i) => { if (i !== p && !q.out) this.pay(i, 25, p); }); } },
+  { t: 'Tu organises la fête de quartier : tu offres 20 écus à chaque joueur.', k: 'loss', f(p) { this.st.ps.forEach((q, i) => { if (i !== p && !q.out) this.pay(p, 20, i); }); } },
+  { t: 'Amende : ton char était garé devant le palais. 50 écus au Trésor collectif.', k: 'loss', f(p) { this.pay(p, 50, 'pot'); } },
+  { t: 'Grands travaux : 25 écus par villa et 100 par palais, au Trésor collectif.', k: 'loss', f(p) { const st = this.st; let a = 0; st.cells.forEach(c => { if (c && c.o === p) a += c.l === 4 ? 100 : c.l * 25; }); if (a) this.pay(p, a, 'pot'); else this.say('Tu n’as aucune construction : rien à payer.'); } },
+  { t: 'Un garde te doit un service : laissez-passer pour sortir des Oubliettes du H (garde-le).', k: 'keep', keep: 1, f(p) { this.st.ps[p].cards++; } },
+  { t: 'Le Guet te soupçonne de contrebande : direction les Oubliettes du H !', k: 'jail', f(p) { this.goJail(p); return 'done'; } },
+  { t: 'Tu as oublié ton chapeau : recule de 3 cases.', k: 'move', f(p) { this.moveBy(p, -3); return 'moved'; } },
+  { t: 'Tu sautes dans le premier train : avance jusqu’à la prochaine gare.', k: 'move', f(p) { this.moveTo(p, nextOf(this.st, p, b => b.k === 'rail')); return 'moved'; } },
+  { t: 'Voyage d’affaires : rends-toi au Port Impérial.', k: 'move', f(p) { this.moveTo(p, 12); return 'moved'; } },
+  { t: 'Promenade au sommet : avance jusqu’à l’Avenue tout en haut du Mont Impérial.', k: 'move', f(p) { this.moveTo(p, 35); return 'moved'; } },
+  { t: 'Coup de cœur immobilier : avance jusqu’à la prochaine rue sans propriétaire.', k: 'move', f(p) { const st = this.st, i = nextOf(st, p, (b, j) => b.t === 'street' && st.cells[j].o < 0); if (!i) { this.say('Toutes les rues ont un propriétaire : tu restes là.'); return; } this.moveTo(p, i); return 'moved'; } },
+  { t: 'Tes loyers rapportent des intérêts : +20 écus par propriété.', k: 'gain', f(p) { const n = this.st.cells.filter(c => c && c.o === p).length; this.st.ps[p].cash += 20 * n; this.say(`${this.name(p)} gagne ${20 * n} écus.`); } },
+  { t: 'Subvention de la Cité : ta prochaine construction est gratuite.', k: 'gain', f(p) { this.st.ps[p].free = 1; } },
+  { t: 'Cambriolage dans ta villa : tu perds 100 écus, qui finissent au Trésor collectif.', k: 'loss', f(p) { this.pay(p, 100, 'pot'); } },
+  { t: 'Jour de chance : tu récupères la moitié du Trésor collectif.', k: 'gold', f(p) { const st = this.st, a = Math.floor(st.pot / 2); st.pot -= a; st.ps[p].cash += a; this.say(`${this.name(p)} empoche ${a} écus du Trésor.`); } },
+  { t: 'Mauvais placement : 10 % de tes écus partent au Trésor collectif.', k: 'loss', f(p) { this.pay(p, Math.round(this.st.ps[p].cash * 0.1), 'pot'); } },
+  { t: 'Anniversaire de l’Empereur : tout le monde reçoit 50 écus de la Cité.', k: 'gain', f(p) { this.st.ps.forEach(q => { if (!q.out) q.cash += 50; }); } },
+  { t: 'Un vol t’attend : envole-toi jusqu’à l’Aéroport des Nuées.', k: 'move', f(p) { this.moveTo(p, 31); return 'moved'; } },
+  { t: 'Rencontre avec un mécène : il paie ta prochaine construction.', k: 'gain', f(p) { this.st.ps[p].free = 1; } },
+  { t: 'Contrôle fiscal surprise : 75 écus au Trésor collectif.', k: 'loss', f(p) { this.pay(p, 75, 'pot'); } },
+];
+
+EmporioRoom.BOARD = BOARD; EmporioRoom.Q = Q;
+EmporioRoom.K = { N, JAIL, START_CASH, SALARY, BAIL, RENAME, NAME_MS, LEVEL_X, NET_RENT };
+P.games.emporio = EmporioRoom;
+})(typeof module !== 'undefined' && module.exports ? require('./party.js') : window.MajinParty);
+
 // Majin Game : salons et déroulement des parties en ligne (serveur ou navigateur hôte)
 (function (E, Moon, Party) {
 // ---------- Outils ----------
@@ -5927,6 +6495,270 @@ document.addEventListener('input', e => {
   if (e.target.id !== 'bwinput' || !V || V.game !== 'bombe') return;
   clearTimeout(bTypeT); const w = e.target.value;
   bTypeT = setTimeout(() => send({ a: 'type', w }), 120);
+});
+
+// ---------- Emporio (jeu de plateau : devenez l'empereur de la ville) ----------
+Object.assign(VNAME, { emporio: 'Emporio' });
+Object.assign(VDESC, { emporio: 'Devenez l’empereur de la ville ! Achetez des rues et donnez-leur le nom que vous voulez, bâtissez villas et palais, tissez votre réseau de gares, port et aéroport… Destins, Oubliettes du H et Trésor collectif. 2 à 6 joueurs, robots possibles, durée limitée.' });
+const EM = (() => {
+  const R = window.MajinParty && MajinParty.games.emporio;
+  const B = R ? R.BOARD : [], Q = R ? R.Q : [], K = R ? R.K : {};
+  const COL = ['#e04848', '#2f74d8', '#2f9a4c', '#e6a417', '#9b4fc4', '#13a3ad'];
+  const ICON = { start: '🏛️', destin: '🔮', tax: '📜', jail: '⛓️', guet: '🚨', pot: '💰', rail: '🚆', port: '⚓', tele: '📡', air: '✈️' };
+  const KIND = { rail: 'Gare', port: 'Port', tele: 'Télécommunications', air: 'Aéroport' };
+  return { B, Q, K, COL, ICON, KIND, sel: -1, draft: '', ren: '', ren_i: -1, anim: 0, flash: 0, card: 0, pos: null };
+})();
+const emNorm = s => String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]/g, '');
+const emA = d => d * Math.PI / 180;
+const emAng = i => 90 + i * 10;
+const emPt = (r, a) => [+(r * Math.cos(emA(a))).toFixed(1), +(r * Math.sin(emA(a))).toFixed(1)];
+const emMoney = n => `${Math.round(n).toLocaleString('fr-FR')} écus`;
+const emShort = (s, n) => s.length > n ? s.slice(0, n - 1) + '…' : s;
+function emSector(r1, r2, a1, a2) {
+  const [x1, y1] = emPt(r2, a1), [x2, y2] = emPt(r2, a2), [x3, y3] = emPt(r1, a2), [x4, y4] = emPt(r1, a1);
+  return `M${x1} ${y1} A${r2} ${r2} 0 0 1 ${x2} ${y2} L${x3} ${y3} A${r1} ${r1} 0 0 0 ${x4} ${y4}Z`;
+}
+// Position d'un pion : juste à l'intérieur de l'anneau, devant sa case
+function emPawnXY(i, k, n) {
+  const a = emAng(i), row = Math.floor(k / 2), side = n > 1 ? (k % 2 ? 1 : -1) : 0;
+  const [x, y] = emPt(268 - row * 34, a), t = emA(a + 90);
+  return [x + side * 15 * Math.cos(t), y + side * 15 * Math.sin(t)];
+}
+function emDie(n, x) {
+  const P = { 1: [[0, 0]], 2: [[-1, -1], [1, 1]], 3: [[-1, -1], [0, 0], [1, 1]], 4: [[-1, -1], [1, -1], [-1, 1], [1, 1]], 5: [[-1, -1], [1, -1], [0, 0], [-1, 1], [1, 1]], 6: [[-1, -1], [1, -1], [-1, 0], [1, 0], [-1, 1], [1, 1]] }[n] || [];
+  return `<g class="emdie" transform="translate(${x} 40)"><rect x="-34" y="-34" width="68" height="68" rx="14" fill="#fffaf0" stroke="#b8860b" stroke-width="4"/>${P.map(([a, b]) => `<circle cx="${a * 16}" cy="${b * 16}" r="6.5" fill="#3b1d4a"/>`).join('')}${n ? '' : '<text y="11" text-anchor="middle" font-size="32" font-weight="900" fill="#b8860b">?</text>'}</g>`;
+}
+function emBoard(v) {
+  const B = EM.B;
+  let g = '';
+  B.forEach((c, i) => {
+    const a = emAng(i), cell = v.cells[i], own = cell ? cell[0] : -1, sel = EM.sel === i, offer = v.offer === i && v.ph === 'buy';
+    const street = c.t === 'street', infra = c.t === 'infra';
+    g += `<g class="emcase ${sel ? 'sel' : ''} ${offer ? 'offer' : ''}" data-pp="em" data-ci="${i}" role="button" tabindex="0" aria-label="${esc(cell ? cell[2] : c.n)}">`;
+    g += `<path d="${emSector(300, 492, a - 4.8, a + 4.8)}" class="emtile ${c.t}" />`;
+    if (own >= 0) g += `<path d="${emSector(300, 450, a - 4.8, a + 4.8)}" fill="${EM.COL[own]}" opacity=".22"/>`;
+    if (street) g += `<path d="${emSector(452, 492, a - 4.8, a + 4.8)}" fill="${EM.Q[c.q].c}"/>`;
+    if (infra) g += `<path d="${emSector(452, 492, a - 4.8, a + 4.8)}" fill="#4a5a75"/>`;
+    // Texte dans le sens du rayon, jamais à l'envers
+    const flip = a % 360 > 90 && a % 360 < 270, rot = flip ? a + 180 : a, [tx, ty] = emPt(375, a);
+    if (street || infra) {
+      const name = cell[2];
+      g += `<g transform="translate(${tx} ${ty}) rotate(${rot})"><text class="emname" text-anchor="middle" y="-4" font-size="${name.length > 15 ? 14 : 16}">${esc(emShort(name, 19))}</text>
+        <text class="emprice" text-anchor="middle" y="16" font-size="13">${own >= 0 ? 'loyer ' + cell[3] : c.p + ' écus'}</text></g>`;
+      if (infra) { const [ix, iy] = emPt(472, a); g += `<text x="${ix}" y="${iy + 8}" text-anchor="middle" font-size="22">${EM.ICON[c.k]}</text>`; }
+      if (street && cell[1]) { const [bx, by] = emPt(472, a); g += `<text class="embuild" x="${bx}" y="${by + 7}" text-anchor="middle" font-size="${cell[1] === 4 ? 26 : 18}" transform="rotate(${a - 90} ${bx} ${by})">${cell[1] === 4 ? '♛' : '■'.repeat(cell[1])}</text>`; }
+      if (own >= 0) { const [ox, oy] = emPt(318, a); g += `<circle cx="${ox}" cy="${oy}" r="10" fill="${EM.COL[own]}" stroke="#fff" stroke-width="3"/>`; }
+    } else {
+      const [ix, iy] = emPt(440, a);
+      g += `<text x="${ix}" y="${iy + 13}" text-anchor="middle" font-size="36">${EM.ICON[c.t]}</text>`;
+      g += `<g transform="translate(${emPt(352, a).join(' ')}) rotate(${rot})"><text class="emname sp" text-anchor="middle" y="5" font-size="${c.n.length > 15 ? 12 : 16}">${esc(c.n)}</text></g>`;
+    }
+    g += '</g>';
+  });
+  // Pions
+  const by = {};
+  v.ps.forEach((p, i) => { if (!p.out) (by[p.pos] = by[p.pos] || []).push(i); });
+  let pawns = '';
+  v.ps.forEach((p, i) => {
+    if (p.out) return;
+    const list = by[p.pos], [x, y] = emPawnXY(p.pos, list.indexOf(i), list.length);
+    pawns += `<g class="empawn ${v.turn === i && v.ph !== 'over' ? 'on' : ''}" data-p="${i}" transform="translate(${x} ${y})"><circle r="19" fill="${EM.COL[i]}" stroke="#fff" stroke-width="4"/><text y="7" text-anchor="middle" font-size="19" font-weight="900" fill="#fff">${esc((v.pl[i].n || '?').replace(/^Robot /, '').slice(0, 1).toUpperCase())}</text>${p.j ? '<text y="-20" text-anchor="middle" font-size="18">⛓️</text>' : ''}</g>`;
+  });
+  const center = `<circle r="292" fill="url(#emmarble)" stroke="#c9a227" stroke-width="6"/><circle r="270" fill="none" stroke="#c9a22766" stroke-width="2" stroke-dasharray="3 9"/>
+    <path d="M-60 -205 l20 -40 l20 25 l20 -45 l20 45 l20 -25 l20 40 z" fill="#e0b52e" stroke="#8a6a12" stroke-width="4" stroke-linejoin="round"/>
+    <text y="-140" text-anchor="middle" class="emtitle">EMPORIO</text>
+    <text y="-108" text-anchor="middle" class="emtag">Devenez l’empereur de la ville</text>
+    <g transform="translate(0 -60)"><rect x="-120" y="-24" width="240" height="44" rx="22" fill="#3b1d4a"/><text y="6" text-anchor="middle" class="empot">💰 Trésor : ${v.pot} écus</text></g>
+    ${emDie(v.dice[0], -42)}${emDie(v.dice[1], 42)}`;
+  return `<svg class="emboard" viewBox="-500 -500 1000 1000" role="img" aria-label="Plateau d’Emporio">
+    <defs><radialGradient id="emmarble" cx="40%" cy="35%" r="75%"><stop offset="0" stop-color="#fffdf6"/><stop offset=".7" stop-color="#f1e6cf"/><stop offset="1" stop-color="#dccaa3"/></radialGradient></defs>
+    <circle r="498" fill="#2b1238"/>${g}${center}${pawns}</svg>`;
+}
+// Fiche d'une case : propriétaire, loyers, actions
+function emCard(v, i) {
+  const c = EM.B[i], cell = v.cells[i];
+  if (!c) return '';
+  const desc = {
+    start: `Chaque passage rapporte ${EM.K.SALARY} écus.`,
+    destin: 'Pioche un Destin : bonus, pénalité, voyage, rencontre ou contrat…',
+    tax: c.k === 'fixed' ? `Payer ${c.a} écus au Trésor collectif.` : 'Payer 10 % de sa fortune (entre 50 et 300 écus) au Trésor collectif.',
+    jail: `Pour sortir : payer ${EM.K.BAIL} écus, montrer un laissez-passer ou faire un double (3 essais, puis caution obligatoire). Sinon, simple visite.`,
+    guet: 'Le Guet t’envoie directement aux Oubliettes du H, sans passer par la Porte de la Cité.',
+    pot: `Toutes les taxes et amendes s’y accumulent. Qui s’arrête ici rafle tout : ${v.pot} écus en ce moment !`,
+  }[c.t];
+  if (!cell) return `<div class="emfiche"><h4>${EM.ICON[c.t]} ${esc(c.n)}</h4><p>${desc}</p></div>`;
+  const [o, l, n, r] = cell, mine = o === me && me >= 0, myTurn = v.turn === me && ['roll', 'manage'].includes(v.ph);
+  let h = `<div class="emfiche" style="--qc:${c.t === 'street' ? EM.Q[c.q].c : '#4a5a75'}"><h4>${c.t === 'infra' ? EM.ICON[c.k] + ' ' : ''}${esc(n)}</h4>`;
+  h += `<p class="emq">${c.t === 'street' ? EM.Q[c.q].n : 'Infrastructure · ' + EM.KIND[c.k]}${n !== c.n ? ` · <i>nom d’origine : ${esc(c.n)}</i>` : ''}</p>`;
+  h += `<p>${o >= 0 ? `Propriétaire : <b style="color:${EM.COL[o]}">${esc(v.pl[o].n)}</b> · loyer actuel <b>${r} écus</b>` : `À vendre : <b>${c.p} écus</b>`}</p>`;
+  if (c.t === 'street') {
+    const base = Math.round(c.p / 10), X = EM.K.LEVEL_X, lv = ['Terrain nu', '1 villa', '2 villas', '3 villas', 'Palais'];
+    h += `<table class="emrent">${lv.map((t, k) => `<tr class="${o >= 0 && l === k ? 'on' : ''}"><td>${t}</td><td>${base * X[k]}${k ? ` <small>(${Math.round(base * X[k] * 1.5)})</small>` : ` <small>(${base * 2})</small>`}</td></tr>`).join('')}</table>
+      <p class="emsmall">Entre parenthèses : avec tout le quartier. Construction : ${EM.Q[c.q].b} écus. Le palais exige tout le quartier.</p>`;
+  } else {
+    h += `<p class="emsmall">Loyer selon le nombre d’infrastructures possédées : ${EM.K.NET_RENT.slice(1).join(' / ')}. Les deux gares : +50 %. Port + aéroport : +50 %. La Tour des Ondes ajoute +25 % aux autres. S’arrêter sur sa propre infrastructure permet de voyager vers une autre (et l’aéroport vers la Porte de la Cité).</p>`;
+  }
+  if (mine) {
+    const btns = [];
+    if (v.canB && v.canB[i]) btns.push(`<button class="go" data-em="build" data-i="${i}">${v.ps[me].fr ? 'Construire (gratuit)' : `Construire ${l === 3 ? 'le palais' : 'une villa'} · ${EM.Q[c.q].b}`}</button>`);
+    if (myTurn) btns.push(`<button class="go alt" data-em="sell" data-i="${i}">${l ? `Vendre ${l === 4 ? 'le palais' : 'une villa'} (+${EM.Q[c.q].b / 2})` : `Revendre (+${c.p / 2})`}</button>`);
+    if (btns.length) h += `<div class="embtns">${btns.join('')}</div>`;
+    if (c.t === 'street' && !(v.naming && v.naming.i === i)) h += `<form class="emren" data-i="${i}"><input id="emren-in" maxlength="28" placeholder="Nouveau nom" aria-label="Nouveau nom de la rue" value="${EM.ren_i === i ? esc(EM.ren) : ''}"><button class="go alt">Renommer · ${EM.K.RENAME}</button></form>`;
+  }
+  return h + '</div>';
+}
+function emAction(v) {
+  const p = v.pl[v.turn], who = esc(p ? p.n : ''), mine = v.turn === me && me >= 0, ps = v.ps[v.turn];
+  if (v.ph === 'over') {
+    return `<div class="emact over"><p class="emcrown">♛</p><h3>${esc(v.pl[v.winner].n)} devient l’Empereur de la ville !</h3>
+      <ol class="emrank">${v.rank.map((i, k) => `<li class="${i === me ? 'mine' : ''}"><b>${k + 1}</b><i style="background:${EM.COL[i]}"></i><span>${esc(v.pl[i].n)}</span><em>${v.fort[i] < 0 ? 'ruiné' : emMoney(v.fort[i])}</em></li>`).join('')}</ol></div>`;
+  }
+  if (v.ph === 'name') {
+    const nm = v.naming, c = v.cells[nm.i];
+    if (nm.p !== me) return `<div class="emact"><p class="emwait">✍️ <b>${esc(v.pl[nm.p].n)}</b> choisit le nom de sa nouvelle rue…</p></div>`;
+    return `<div class="emact naming"><h3>✍️ Baptise ta rue !</h3><p>Tu viens d’acheter « ${esc(c[2])} ». Donne-lui le nom que tu veux : tout le monde le verra. Tu as 1 min 30 au maximum, tu peux valider tout de suite.</p>
+      <form id="emnameform"><input id="emname" maxlength="28" placeholder="Ex. : Rue des Copains" autocomplete="off" aria-label="Nom de ta rue" value="${esc(EM.draft)}"><p class="emerr" id="emerr"></p>
+      <div class="embtns"><button class="go">Valider ce nom</button><button type="button" class="go alt" data-em="keep">Garder « ${esc(emShort(c[2], 22))} »</button></div></form></div>`;
+  }
+  if (!mine) {
+    const what = { roll: ps.j ? 'est aux Oubliettes du H et tente sa chance…' : 'va lancer les dés…', buy: `réfléchit à l’achat de « ${esc(v.offer != null ? v.cells[v.offer][2] : '')} »…`, travel: 'choisit s’il emprunte son réseau…', manage: 'termine son tour…' }[v.ph] || 'joue…';
+    return `<div class="emact"><p class="emwait"><i style="background:${EM.COL[v.turn]}"></i><b>${who}</b> ${what}</p>${me < 0 ? '<p class="emsmall">Tu regardes la partie.</p>' : ''}</div>`;
+  }
+  if (v.ph === 'roll') {
+    if (ps.j) return `<div class="emact"><h3>⛓️ Tu es aux Oubliettes du H</h3><p>Essai ${ps.j} sur 3. Fais un double pour sortir gratuitement, ou paie la caution.</p>
+      <div class="embtns"><button class="go big" data-em="roll">Tenter un double</button><button class="go alt" data-em="bail" ${ps.c < EM.K.BAIL ? 'disabled' : ''}>Payer ${EM.K.BAIL} écus</button>${ps.k ? `<button class="go alt" data-em="card">Laissez-passer (${ps.k})</button>` : ''}</div></div>`;
+    return `<div class="emact"><h3>🎲 À toi de jouer</h3><div class="embtns"><button class="go big" data-em="roll">Lancer les dés</button></div><p class="emsmall">Tu peux aussi construire avant de lancer : touche une de tes rues.</p></div>`;
+  }
+  if (v.ph === 'buy') {
+    const c = EM.B[v.offer], cell = v.cells[v.offer];
+    return `<div class="emact"><h3>${c.t === 'street' ? '🏠' : EM.ICON[c.k]} « ${esc(cell[2])} » est à vendre</h3><p>Prix : <b>${c.p} écus</b> · tu as ${emMoney(ps.c)}.${c.t === 'street' ? ' Si tu l’achètes, tu pourras la rebaptiser !' : ''}</p>
+      <div class="embtns"><button class="go big" data-em="buy">Acheter</button><button class="go alt" data-em="pass">Ne pas acheter</button></div></div>`;
+  }
+  if (v.ph === 'travel') {
+    return `<div class="emact"><h3>🚆 Ton réseau t’attend</h3><p>Tu es sur ta propre infrastructure : tu peux voyager gratuitement (en passant la Porte de la Cité, tu touches ${EM.K.SALARY} écus).</p>
+      <div class="embtns">${(v.travel || []).map(i => `<button class="go" data-em="travel" data-i="${i}">${i === 0 ? '🏛️ ' + esc(EM.B[0].n) : EM.ICON[EM.B[i].k] + ' ' + esc(v.cells[i][2])}</button>`).join('')}<button class="go alt" data-em="stay">Rester ici</button></div></div>`;
+  }
+  if (v.ph === 'manage') {
+    return `<div class="emact"><div class="embtns"><button class="go big" data-em="end">${v.again ? '🎲 Relancer (double)' : 'Terminer mon tour'}</button></div><p class="emsmall">Touche une de tes rues pour construire, vendre ou la renommer.</p></div>`;
+  }
+  return '<div class="emact"></div>';
+}
+function emPlayers(v) {
+  return `<ul class="emplayers">${v.pl.map((q, i) => {
+    const p = v.ps[i];
+    return `<li class="${v.turn === i && v.ph !== 'over' ? 'on' : ''} ${i === me ? 'mine' : ''} ${p.out ? 'out' : ''}"><i style="background:${EM.COL[i]}"></i><span>${esc(q.n)}${p.j ? ' ⛓️' : ''}${p.k ? ' 🎫' : ''}${p.fr ? ' 🏗️' : ''}</span><b>${p.out ? 'ruiné' : emMoney(p.c)}</b><small>${p.out ? '' : 'fortune ' + v.fort[i]}</small></li>`;
+  }).join('')}</ul>`;
+}
+function emMine(v) {
+  if (me < 0) return '';
+  const list = v.cells.map((c, i) => c && c[0] === me ? i : -1).filter(i => i >= 0);
+  if (!list.length) return '<p class="emsmall">Tu n’as encore aucune propriété.</p>';
+  return `<div class="emmine">${list.map(i => { const c = EM.B[i]; return `<button class="emchip ${EM.sel === i ? 'sel' : ''}" data-em="sel" data-i="${i}" style="--qc:${c.t === 'street' ? EM.Q[c.q].c : '#4a5a75'}">${c.t === 'infra' ? EM.ICON[c.k] + ' ' : ''}${esc(emShort(v.cells[i][2], 22))}${v.cells[i][1] ? ' ' + (v.cells[i][1] === 4 ? '♛' : '■'.repeat(v.cells[i][1])) : ''}</button>`; }).join('')}</div>`;
+}
+function emLimit(v) {
+  if (v.lim.k === 'r') return `Tour ${Math.min(v.round, v.lim.n)} / ${v.lim.n}`;
+  if (v.lim.k === 'm') { const m = Math.ceil(v.lim.ms / 60000); return v.lim.ms > 0 ? `Encore ${m} min` : 'Dernier tour de table'; }
+  return `Tour ${v.round}`;
+}
+PARTY_UI.emporio = {
+  solo: true, soloLabel: 'Jouer contre des robots',
+  cfgHTML: () => `<div class="grid2"><div class="row"><label for="l-embots">Robots</label><select id="l-embots"><option value="auto">Automatique</option><option value="0">Aucun</option><option value="1">1 robot</option><option value="2">2 robots</option><option value="3">3 robots</option><option value="4">4 robots</option><option value="5">5 robots</option></select></div>
+    <div class="row"><label for="l-emlim">Durée de la partie</label><select id="l-emlim"><option value="m30">30 minutes</option><option value="m45">45 minutes</option><option value="m60">1 heure</option><option value="r15">15 tours</option><option value="r25">25 tours</option><option value="r40">40 tours</option><option value="none">Jusqu’à la ruine (80 tours max)</option></select></div>
+    <div class="row"><label for="l-emt">Temps pour jouer</label><select id="l-emt"><option value="20">20 s</option><option value="30">30 s</option><option value="45">45 s</option><option value="60">1 min</option></select></div></div>`,
+  fillCfg: c => { $('#l-embots').value = c.bots || 'auto'; $('#l-emlim').value = c.limit || 'm45'; $('#l-emt').value = c.time || 30; },
+  readCfg: () => ({ bots: $('#l-embots').value, limit: $('#l-emlim').value, time: +$('#l-emt').value }),
+  cfgText: c => `Durée : ${{ m30: '30 min', m45: '45 min', m60: '1 h', r15: '15 tours', r25: '25 tours', r40: '40 tours', none: 'sans limite' }[c.limit] || '45 min'}, robots : ${c.bots === 'auto' ? 'automatique (3 si tu es seul)' : c.bots}.`,
+  rules: `<p><b>Devenez l’empereur de la ville !</b> Chacun commence avec 1 500 écus. À la fin du temps (ou quand tous les autres sont ruinés), la plus grande <b>fortune</b> gagne : écus + valeur des propriétés + constructions.</p>
+    <ul><li>Lance les deux dés et avance autour de la ville. Passer la <b>Porte de la Cité</b> rapporte 200 écus. Un double fait rejouer ; trois doubles de suite mènent aux Oubliettes.</li>
+    <li><b>22 rues</b> en 6 quartiers. Quand tu achètes une rue, tu la <b>baptises</b> : tu as 1 min 30 au maximum (tu peux valider tout de suite). Le nom doit être unique dans la partie ; sinon un nom par défaut est gardé. Plus tard, tu peux la renommer pour 50 écus.</li>
+    <li>Les autres paient un <b>loyer</b> en s’arrêtant chez toi. Construis jusqu’à 3 <b>villas</b> sur tes rues ; le <b>palais</b> demande tout le quartier. Tout le quartier double le loyer d’une rue nue (+50 % avec constructions).</li>
+    <li><b>Infrastructures</b> (2 gares, port, aéroport, Tour des Ondes) : plus tu en as, plus le loyer monte. Bonus de réseau : les deux gares, ou le port avec l’aéroport, rapportent +50 % ; la Tour des Ondes ajoute +25 % aux autres. S’arrêter sur la sienne permet de voyager vers une autre.</li>
+    <li><b>Destins</b> : bonus, pénalités, voyages, rencontres et contrats.</li>
+    <li><b>Les Oubliettes du H</b> : pour sortir, paie 50 écus, montre un laissez-passer ou fais un double (3 essais).</li>
+    <li><b>Trésor collectif</b> : taxes, amendes et frais de renommage s’y accumulent. Qui s’arrête sur sa case rafle tout !</li>
+    <li>Si tu ne peux pas payer, tes constructions puis tes rues sont revendues à moitié prix. Sans rien à vendre, c’est la ruine.</li></ul>`,
+  title: v => {
+    if (v.ph === 'over') return ['Fin de la partie', `${v.pl[v.winner].n} devient l’Empereur de la ville !`];
+    const who = v.turn === me ? 'À toi' : `Au tour de ${v.pl[v.turn].n}`;
+    return ['Emporio · ' + emLimit(v), v.ph === 'name' ? `${v.naming.p === me ? 'Tu baptises' : v.pl[v.naming.p].n + ' baptise'} une rue…` : who];
+  },
+  main: v => {
+    if (EM.sel < 0 || !EM.B[EM.sel]) EM.sel = v.ps[me >= 0 ? me : v.turn].pos;
+    if (v.ph === 'buy' && EM.lastOffer !== v.offer) { EM.lastOffer = v.offer; EM.sel = v.offer; }
+    if (v.ph !== 'buy') EM.lastOffer = null;
+    const card = v.card && v.ph !== 'over' ? `<div class="emdestin k-${v.card.k}" data-id="${v.card.id}"><b>🔮 Destin</b><p>${esc(v.card.t)}</p></div>` : '';
+    const fl = v.flash && v.flash.id !== EM.flashSeen ? `<div class="emflash k-${v.flash.k}">${esc(v.flash.t)}</div>` : '';
+    return `<div class="emwrap"><div class="emact-a">${emAction(v)}</div>
+      <div class="emboardbox">${emBoard(v)}${card}${fl}</div>
+      <div class="eminfo"><div class="empanel"><h3>Joueurs</h3>${emPlayers(v)}</div>
+      <div class="empanel"><h3>Case choisie</h3>${emCard(v, EM.sel)}</div>
+      <div class="empanel"><h3>Mes propriétés</h3>${emMine(v)}</div></div></div>`;
+  },
+  after: v => {
+    // Animation du pion qui avance case par case
+    const m = v.moved;
+    if (m && m.id !== EM.anim) {
+      const first = EM.anim === 0; EM.anim = m.id;
+      const el = document.querySelector(`.empawn[data-p="${m.p}"]`);
+      if (el && !first && !reduce && !m.jump && m.n !== 0) {
+        const steps = [], dir = m.n > 0 ? 1 : -1;
+        for (let k = 1; k <= Math.abs(m.n); k++) steps.push(((m.from + dir * k) % 36 + 36) % 36);
+        const end = el.getAttribute('transform');
+        let k = 0;
+        const go = () => {
+          const live = document.querySelector(`.empawn[data-p="${m.p}"]`);
+          if (!live || EM.anim !== m.id) return;
+          if (k >= steps.length - 1) { live.setAttribute('transform', live === el ? end : live.getAttribute('transform')); return; }
+          const [x, y] = emPawnXY(steps[k], 0, 1); live.setAttribute('transform', `translate(${x} ${y})`); k++;
+          sfx('tick'); setTimeout(go, 130);
+        };
+        const [x0, y0] = emPawnXY(m.from, 0, 1); el.setAttribute('transform', `translate(${x0} ${y0})`);
+        setTimeout(go, 60);
+      }
+    }
+    if (v.flash && v.flash.id !== EM.flashSeen) {
+      const f = v.flash; EM.flashSeen = f.id;
+      if (f.k === 'gold' || f.k === 'name') sfx('ok'); else if (f.k === 'bad') sfx('bad');
+      clearTimeout(EM.flashT); EM.flashT = setTimeout(() => { const e = document.querySelector('.emflash'); if (e) e.remove(); }, 2600);
+    }
+    if (v.card && v.card.id !== EM.cardSeen) { EM.cardSeen = v.card.id; sfx('turn'); }
+    if (v.ph === 'name' && v.naming && v.naming.p === me && EM.namingFor !== v.naming.i) {
+      EM.namingFor = v.naming.i; EM.draft = '';
+      setTimeout(() => { const i = document.getElementById('emname'); if (i) i.focus(); }, 50);
+    }
+    if (v.ph !== 'name') EM.namingFor = -1;
+  },
+  click: t => {
+    if (t.dataset.pp === 'em' && t.dataset.ci != null) { EM.sel = +t.dataset.ci; return renderParty(); }
+    const a = t.dataset.em;
+    if (!a) return;
+    if (a === 'sel') { EM.sel = +t.dataset.i; return renderParty(); }
+    if (['build', 'sell', 'travel'].includes(a)) return send({ a, i: +t.dataset.i });
+    if (a === 'keep') { EM.draft = ''; return send({ a: 'keep' }); }
+    t.disabled = true;
+    send({ a });
+  },
+  submit: f => {
+    const taken = (n, except) => V.cells.some((c, i) => c && i !== except && emNorm(c[2]) === emNorm(n));
+    if (f.id === 'emnameform') {
+      const n = $('#emname').value.trim().replace(/\s+/g, ' ');
+      const err = n.length < 2 ? 'Au moins 2 caractères.' : taken(n, V.naming && V.naming.i) ? 'Ce nom est déjà pris dans la partie.' : '';
+      if (err) { $('#emerr').textContent = err; return; }
+      EM.draft = ''; return send({ a: 'name', n });
+    }
+    if (f.classList.contains('emren')) {
+      const i = +f.dataset.i, n = $('#emren-in').value.trim().replace(/\s+/g, ' ');
+      if (n.length < 2) return;
+      if (taken(n, i)) { $('#psub').textContent = 'Ce nom est déjà pris dans la partie.'; return; }
+      EM.ren = ''; EM.ren_i = -1;
+      return send({ a: 'rename', i, n });
+    }
+  },
+};
+// Garde ce qui est tapé même si l'écran se redessine
+document.addEventListener('input', e => {
+  if (e.target.id === 'emname') { EM.draft = e.target.value; const er = $('#emerr'); if (er) er.textContent = ''; }
+  if (e.target.id === 'emren-in') { EM.ren = e.target.value; EM.ren_i = +e.target.closest('form').dataset.i; }
 });
 
 

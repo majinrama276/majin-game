@@ -478,6 +478,71 @@ body:has(#partyview[data-g="chevaux"]:not([hidden])) footer{color:#eaf6dd}
 #partyview[data-g="chevaux"] .pchip{background:#5a3a1ecc;color:#fff7e6}
 #partyview[data-g="chevaux"] .moonic{background:radial-gradient(circle at 40% 40%,#fff3b0,#ffc93c 60%,#f08a24);box-shadow:0 0 28px #ffc93c88}
 #partyview[data-g="chevaux"] .qrank li{background:#5a3a1ee6;color:#fff7e6}
+/* ---------- Emporio : cité impériale, pourpre, marbre et or ---------- */
+.mode.em{background:radial-gradient(circle at 85% 20%,#f3d36b 0 9%,transparent 10%),radial-gradient(circle at 50% 120%,#6a2f86,transparent 60%),linear-gradient(160deg,#2b1238,#4a1f5e 60%,#7a3a8f);box-shadow:0 4px 0 #170820;color:#fff6dc;text-shadow:0 1px 3px #000a;border:2px solid #c9a227}
+.mode.em b{color:#f3d36b;letter-spacing:1px}
+body.moon:has(#partyview[data-g="emporio"]:not([hidden])){background:radial-gradient(ellipse 60% 40% at 50% 0%,#7a3a8f88,transparent 70%),repeating-linear-gradient(45deg,#ffffff06 0 2px,transparent 2px 22px),linear-gradient(#1d0a27,#2b1238 50%,#170820);background-attachment:fixed}
+body:has(#partyview[data-g="emporio"]:not([hidden])) header{background:#2b1238!important;box-shadow:0 3px 0 #c9a227!important}
+body:has(#partyview[data-g="emporio"]:not([hidden])) footer{color:#e8d9a8}
+#partyview[data-g="emporio"]{max-width:1480px}
+#partyview[data-g="emporio"] .mpanel,#partyview[data-g="emporio"] .mhead{background:#2b1238e6!important;border:1px solid #c9a22766!important;color:#fff6dc}
+#partyview[data-g="emporio"] .moonic{background:radial-gradient(circle at 40% 35%,#fff3c4,#e0b52e 55%,#8a6a12);box-shadow:0 0 26px #e0b52e88}
+#partyview[data-g="emporio"] #pphase{color:#f3d36b;letter-spacing:.5px}
+#partyview[data-g="emporio"] #pscore b{color:#f3d36b}
+.emwrap{display:grid;grid-template-columns:minmax(0,1fr) 330px;grid-template-areas:"board act" "board info";gap:14px;align-items:start}
+.emact-a{grid-area:act}.emboardbox{grid-area:board;position:relative}.eminfo{grid-area:info;display:grid;gap:12px}
+.emboard{width:100%;max-width:860px;height:auto;display:block;margin:auto;filter:drop-shadow(0 10px 22px #000a)}
+.emtile{fill:#f7f0de;stroke:#2b1238;stroke-width:3}
+.emtile.start,.emtile.pot{fill:#f3d36b}.emtile.destin{fill:#e3d4f2}.emtile.jail,.emtile.guet{fill:#c9c2b6}.emtile.tax{fill:#f2dccd}.emtile.infra{fill:#dfe6f0}
+.emcase{cursor:pointer}.emcase:hover .emtile{fill:#fff}
+.emcase.sel .emtile{stroke:#e0b52e;stroke-width:8}
+.emcase.offer .emtile{animation:emoffer .9s infinite alternate}@keyframes emoffer{to{fill:#fff2b8}}
+.emname{fill:#2b1238;font-weight:800;font-family:inherit}.emname.sp{fill:#4a1f5e}
+.emprice{fill:#6b5a73;font-weight:700}
+.embuild{fill:#fff;font-weight:900;paint-order:stroke;stroke:#0006;stroke-width:2}
+.emtitle{font-size:66px;font-weight:900;fill:#4a1f5e;letter-spacing:10px;font-family:Georgia,'Times New Roman',serif}
+.emtag{font-size:22px;fill:#8a6a12;font-style:italic;font-family:Georgia,serif}
+.empot{font-size:22px;font-weight:800;fill:#f3d36b}
+.empawn{transition:transform .12s;filter:drop-shadow(0 3px 3px #0008)}
+.empawn.on circle{animation:empawn 1s infinite alternate}@keyframes empawn{to{stroke:#f3d36b;stroke-width:7}}
+.emdestin{position:absolute;left:50%;top:60%;transform:translate(-50%,-10%);width:min(46%,340px);background:linear-gradient(160deg,#4a1f5e,#2b1238);color:#fff6dc;border:3px solid #e0b52e;border-radius:16px;padding:12px 16px;text-align:center;box-shadow:0 10px 24px #000a;animation:emcard .5s ease-out}
+.emdestin b{color:#f3d36b;letter-spacing:1px}.emdestin p{margin:6px 0 0;font-weight:700;font-size:15px;line-height:1.3}
+.emdestin.k-gain,.emdestin.k-gold{border-color:#4caf50}.emdestin.k-loss,.emdestin.k-jail{border-color:#e05252}
+@keyframes emcard{from{transform:translate(-50%,10%) rotateY(90deg);opacity:0}}
+.emflash{position:absolute;left:50%;top:22%;transform:translateX(-50%);background:#e0b52e;color:#2b1238;font-weight:900;padding:8px 16px;border-radius:999px;box-shadow:0 6px 16px #0008;white-space:nowrap;max-width:90%;overflow:hidden;text-overflow:ellipsis;animation:emflash 2.6s forwards;pointer-events:none}
+.emflash.k-bad{background:#e05252;color:#fff}.emflash.k-pay{background:#fff6dc}.emflash.k-name{background:#c9a6e8}
+@keyframes emflash{0%{opacity:0;transform:translate(-50%,10px)}10%,80%{opacity:1;transform:translate(-50%,0)}100%{opacity:0}}
+.emact,.empanel{background:#2b1238e6;border:1px solid #c9a22766;border-radius:16px;padding:14px 16px;color:#fff6dc}
+.emact h3,.empanel h3{margin:0 0 8px;color:#f3d36b;font-size:17px}.emact p{margin:4px 0 8px}
+.emact.naming{border:2px solid #e0b52e;box-shadow:0 0 24px #e0b52e55}
+.emact input,.emren input{width:100%;font-size:17px;padding:10px 12px;border-radius:10px;border:2px solid #c9a227;background:#fffaf0;color:#2b1238;box-sizing:border-box}
+.embtns{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.embtns .go{flex:1 1 auto;margin:0}
+#partyview[data-g="emporio"] .go.alt{background:#6a2f86;box-shadow:0 4px 0 #3b1d4a}
+.emact .go.big{font-size:19px;padding:14px 18px;background:linear-gradient(#f3d36b,#c9a227);color:#2b1238;box-shadow:0 4px 0 #8a6a12}
+.emwait{display:flex;align-items:center;gap:8px;font-size:16px}.emwait i,.emplayers i,.emrank i{display:inline-block;width:14px;height:14px;border-radius:50%;border:2px solid #fff;flex:none}
+.emerr{color:#ff9b9b;font-weight:700;min-height:1em;margin:4px 0}
+.emsmall{font-size:13px;opacity:.8;margin:6px 0 0}
+.emplayers{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.emplayers li{display:grid;grid-template-columns:auto 1fr auto;grid-template-rows:auto auto;column-gap:8px;align-items:center;padding:6px 10px;border-radius:10px;background:#ffffff0d}
+.emplayers li i{grid-row:1/3}.emplayers li small{grid-column:2/4;opacity:.7;font-size:12px}
+.emplayers li.on{background:#e0b52e33;outline:2px solid #e0b52e}.emplayers li.mine span{font-weight:900}.emplayers li.out{opacity:.45;text-decoration:line-through}
+.emplayers b{color:#f3d36b}
+.emfiche{border-left:6px solid var(--qc,#c9a227);padding-left:10px}.emfiche h4{margin:0 0 2px;font-size:17px;color:#fff}.emfiche p{margin:4px 0}
+.emq{font-size:13px;color:#e8d9a8}
+.emrent{width:100%;border-collapse:collapse;font-size:14px;margin-top:6px}.emrent td{padding:3px 6px;border-bottom:1px solid #ffffff1a}.emrent td:last-child{text-align:right;font-weight:800}
+.emrent tr.on{background:#e0b52e33}.emrent small{opacity:.65;font-weight:600}
+.emren{display:flex;gap:6px;margin-top:10px}.emren input{flex:1;font-size:15px;padding:8px 10px}.emren .go{margin:0;white-space:nowrap}
+.emmine{display:flex;flex-wrap:wrap;gap:6px}
+.emchip{border:0;border-left:5px solid var(--qc);background:#fff6dc;color:#2b1238;border-radius:8px;padding:6px 10px;font-weight:800;font-size:13px;cursor:pointer}
+.emchip.sel{outline:3px solid #e0b52e}
+.emact.over{text-align:center}.emcrown{font-size:54px;color:#f3d36b;margin:0!important;line-height:1}
+.emrank{list-style:none;padding:0;margin:10px 0 0;display:grid;gap:6px;text-align:left}
+.emrank li{display:grid;grid-template-columns:28px auto 1fr auto;gap:8px;align-items:center;background:#ffffff12;padding:8px 10px;border-radius:10px}
+.emrank li:first-child{background:#e0b52e44}.emrank em{font-style:normal;font-weight:800;color:#f3d36b}.emrank li.mine{outline:2px solid #fff}
+.mobile .emwrap,.emwrap.narrow{grid-template-columns:1fr;grid-template-areas:"act" "board" "info"}
+@media (max-width:900px){.emwrap{grid-template-columns:1fr;grid-template-areas:"act" "board" "info"}}
+.mobile .emdestin{width:62%;top:55%;padding:8px 10px}.mobile .emdestin p{font-size:13px}
+.mobile .emact-a{position:sticky;top:0;z-index:4}
 .cvchip i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px;border:2px solid #fff}
 .cvwrap{display:grid;grid-template-columns:minmax(0,1fr) 150px;gap:14px;align-items:center;margin-top:10px}
 .cvboard{width:100%;max-width:560px;height:auto;display:block;margin:auto;filter:drop-shadow(0 8px 14px #0005)}
@@ -776,6 +841,7 @@ body:has(#partyview[data-g="bombe"]:not([hidden])) header{background:#2a1408!imp
   </div></section>
   <section class="hsec"><h3 class="sect">Jeux de plateau</h3>
   <div class="modes">
+    <button class="mode em" data-game="emporio"><b>Emporio</b><span>Devenez l’empereur de la ville : rues à baptiser, palais, réseaux et Destins. 2 à 6 joueurs, robots possibles.</span></button>
     <button class="mode cv" data-game="chevaux"><b>Cavalcade</b><span>La course des écuries : dé, chevaux et coups bas. 2 à 4 joueurs, robots possibles.</span></button>
   </div></section>
   <p class="note hsoon">D’autres jeux arriveront bientôt.</p>
