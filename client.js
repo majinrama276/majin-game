@@ -825,6 +825,7 @@ document.addEventListener('click', e => {
     return openHome();
   }
   if (t.id === 'overhome') { if (mode === 'net') leaveRoom(); st = null; V = null; return openHome(); }
+  if ((t.dataset.v || t.dataset.game) && t.closest('#partyview, #moonview, #emmodal')) return; // boutons des écrans de jeu
   if (t.dataset.v) { if (readName()) openMode(t.dataset.v); return; }
   if (t.id === 'modeback') { $('#modedlg').hidden = true; $('#home').hidden = false; return; }
   if (t.dataset.game) { if (readName()) openMode(t.dataset.game); return; }
