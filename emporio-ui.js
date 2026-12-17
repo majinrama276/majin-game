@@ -242,8 +242,17 @@ function emChips(v) {
   return v.pl.map((q, i) => {
     const p = v.ps[i];
     return `<div class="emchip ${v.turn === i && v.ph !== 'over' ? 'on' : ''} ${i === me ? 'mine' : ''} ${p.out ? 'out' : ''}" data-chip="${i}" style="--pc:${EM.COL[i]}">
-      <span class="empi">${p.pi || '?'}</span><span class="emcn2">${esc(q.n)}${i === me ? ' <small>(toi)</small>' : ''}</span><b>${p.out ? 'éliminé' : emMoney(p.c)}</b><span class="embadges">${p.out ? '' : emBadges(p)}</span></div>`;
+      <span class="empi">${p.pi || '?'}</span><span class="emcn2">${esc(q.n)}${i === me ? ' <small>(toi)</small>' : ''}${privUnread[q.n] && i !== me ? `<i class="empm" title="Message privé">✉️${privUnread[q.n] > 1 ? privUnread[q.n] : ''}</i>` : ''}</span><b>${p.out ? 'éliminé' : emMoney(p.c)}</b><span class="embadges">${p.out ? '' : emBadges(p)}</span></div>`;
   }).join('');
+}
+// Pastille « message privé » sur la liste des joueurs (effacée quand le chat est ouvert)
+function emPrivUpdate() {
+  const pv = $('#partyview'); if (!pv || !V || V.game !== 'emporio') return;
+  if (pv.classList.contains('emchat')) for (const k in privUnread) delete privUnread[k];
+  const n = Object.values(privUnread).reduce((a, b) => a + b, 0);
+  pv.querySelectorAll('[data-em="chat"]:not(.emchatx)').forEach(b => b.classList.toggle('haspm', n > 0));
+  if (n && typeof emSfx === 'function') emSfx('card');
+  EM.sideSig = ''; const ch = $('#emchips'); if (ch) ch.innerHTML = emChips(V);
 }
 function emLimit(v) {
   if (!v.lim) return '';
@@ -297,11 +306,12 @@ function emPanel(v) {
       <ol class="emrank">${v.rank.map((i, k) => `<li class="${i === me ? 'mine' : ''}" style="--pc:${EM.COL[i]}"><b>${k + 1}</b><span class="empi">${v.ps[i].pi}</span><span>${emPName(v, i)}</span><em>${v.fort[i] < 0 ? 'éliminé' : emMoney(v.fort[i]) + ' écus'}</em></li>`).join('')}</ol></div>`;
   }
   if (v.ph === 'auction') {
-    const a = v.auc, cell = v.cells[a.i], my = me >= 0 ? v.ps[me] : null, can = my && !my.out;
+    const a = v.auc, cell = v.cells[a.i], my = me >= 0 ? v.ps[me] : null, passed = (a.pass || []).includes(me), can = my && !my.out && !passed;
     const btn = d => { const x = Math.max(10, a.bid + d); return `<button class="go" data-em="bid" data-amt="${x}" ${can && my.c >= x && a.by !== me ? '' : 'disabled'}>+${d}<small>${x} écus</small></button>`; };
     return `<h3>🔨 Enchères ${T}</h3><div class="emauction" style="--qc:${emQC(a.i)}"><span class="emaname">${esc(cell[2])}</span><span class="emacat">Prix catalogue : ${EM.B[a.i].p}</span>
       <div class="emabid">${a.by >= 0 ? `<span class="empi" style="--pc:${EM.COL[a.by]}">${v.ps[a.by].pi}</span><b>${a.bid} écus</b><small>${a.by === me ? 'Tu mènes !' : emPName(v, a.by)}</small>` : '<small>Pas encore d’offre</small>'}</div></div>
-      ${can ? `<div class="embtns bids">${btn(10)}${btn(50)}${btn(100)}</div>` : ''}<p class="emsmall">Tout le monde peut enchérir. Chaque offre relance le chrono.</p>`;
+      ${can ? `<div class="embtns bids">${btn(10)}${btn(50)}${btn(100)}</div>${a.by !== me ? '<div class="embtns"><button class="go alt" data-em="apass">✋ Je passe</button></div>' : ''}` : ''}
+      ${passed ? '<p class="emsmall">Tu as passé : tu regardes la fin de l’enchère.</p>' : ''}${(a.pass || []).length ? `<p class="emsmall">Ont passé : ${a.pass.map(i => emPName(v, i)).join(', ')}</p>` : ''}<p class="emsmall">Tout le monde peut enchérir. Chaque offre relance le chrono. Quand tous les autres ont passé, c’est adjugé.</p>`;
   }
   if (v.ph === 'trade') {
     const t = v.trade, list = (a, cash) => [...a.map(i => `<span class="emtag" style="--qc:${emQC(i)}">${esc(v.cells[i][2])}</span>`), cash ? `<span class="emtag cash">${cash} écus</span>` : ''].join('') || '<i>rien</i>';
@@ -659,8 +669,8 @@ PARTY_UI.emporio = {
   cfgText: c => `Durée : ${{ m30: '30 min', m45: '45 min', m60: '1 h', m90: '1 h 30', r15: '15 tours', r25: '25 tours', r40: '40 tours', none: 'jusqu’à la ruine' }[c.limit] || '1 h'}, robots : ${c.bots === 'auto' ? 'automatique (3 si tu es seul)' : c.bots}.`,
   rules: `<p><b>Deviens le roi de la ville !</b> Chacun choisit son pion et commence avec 1 500 écus. Un tirage aux dés désigne qui commence. À la fin du temps (ou quand tous les autres sont ruinés), la plus grande <b>fortune</b> gagne : écus + valeur des propriétés + constructions.</p>
     <ul><li>4 coins : la <b>Porte de la Cité</b> (+200 à chaque passage), les <b>Oubliettes du H</b> (la prison), le <b>Trésor collectif</b> (qui s’y arrête rafle la cagnotte) et le <b>Tribunal de Boomix</b> (direction les Oubliettes).</li>
-    <li>Chaque côté : 2 quartiers de 3 rues, un <b>Destin</b>, une <b>infrastructure</b>, une <b>case spéciale</b> et une <b>taxe</b>.</li>
-    <li><b>Acheter</b> une case libre, ou la laisser partir aux <b>enchères</b>. Chaque rue achetée reçoit le nom que tu veux (renommage plus tard : 50 écus). Une propriété achetée est entourée de la couleur de son propriétaire.</li>
+    <li>Chaque côté : 2 quartiers de 3 rues, avec un <b>Destin</b>, une <b>infrastructure</b>, une <b>case spéciale</b> et une <b>taxe</b> glissés entre les rues.</li>
+    <li><b>Acheter</b> une case libre, ou la laisser partir aux <b>enchères</b>. Chaque rue achetée reçoit le nom que tu veux (renommage plus tard : 50 écus). Une propriété achetée porte une bande de la couleur de son propriétaire sur le bord extérieur. Aux enchères, « Je passe » te retire ; quand tous les autres ont passé, c’est adjugé.</li>
     <li><b>Construire</b> : il faut les 3 rues du quartier. Ensuite, construis où tu veux : jusqu’à 3 villas puis un palais par rue.</li>
     <li><b>Oubliettes</b> : double aux dés, caution de 50, laissez-passer… ou <b>évasion</b> (1 chance sur 3 : tu files où tu veux ; si on t’attrape, 100 écus d’amende et 3 tours de plus).</li>
     <li><b>Le Resto</b> : travailler ou manger. <b>La Boutique du M</b> : 12 cartes communes, rares ou légendaires. <b>Le Casino</b> : la roue de la fortune. <b>Le Château de Majin</b> : récompense, sanction, décision pour tout le royaume ou défi.</li>
@@ -697,6 +707,7 @@ PARTY_UI.emporio = {
       case 'chat': {
         const pv = $('#partyview'), on = pv.classList.toggle('emchat');
         const mr = pv.querySelector('.mright'); if (mr && !mr.querySelector('.emchatx')) mr.insertAdjacentHTML('afterbegin', '<button class="emchatx" data-em="chat" aria-label="Fermer le chat">✕ Fermer</button>');
+        if (on) emPrivUpdate();
         if (on && !EM.port) setTimeout(() => $('#pchatin').focus(), 50); return;
       }
       case 'trade': case 'tradefor': EM.tr = { to: a === 'tradefor' ? V.cells[i][0] : EM.tr && EM.tr.to, give: new Set(), get: new Set(a === 'tradefor' ? [i] : []), gc: 0, rc: 0 }; EM.modal = { t: 'trade' }; return emRenderModal(V);
@@ -715,6 +726,7 @@ PARTY_UI.emporio = {
       case 'menu': EM.modal = null; emRenderModal(V); leaveRoom(); leavePartyView(); document.body.classList.remove('moon'); V = null; return openHome();
       case 'pion': return send({ a: 'pion', k: +t.dataset.k });
       case 'bid': return send({ a: 'bid', v: +t.dataset.amt });
+      case 'apass': return send({ a: 'apass' });
       case 'keep': EM.draft = ''; return send({ a: 'keep' });
       case 'build': case 'sell': case 'travel': return send({ a, i });
       default: t.disabled = true; return send({ a });

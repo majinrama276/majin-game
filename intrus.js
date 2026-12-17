@@ -24,7 +24,7 @@ const PAIRS = [
   ['Rêve', 'Cauchemar'], ['Fantôme', 'Esprit'], ['Ange', 'Démon'], ['Dragon', 'Dinosaure'], ['Licorne', 'Pégase'], ['Trésor', 'Coffre-fort'],
   ['Miel', 'Confiture'], ['Sel', 'Poivre'], ['Ketchup', 'Mayonnaise'], ['Beurre', 'Margarine'], ['Riz', 'Pâtes'], ['Soupe', 'Salade'],
 ];
-const ROLE = { civil: 'Civil', imp: 'Imposteur', fant: 'Fantôme' };
+const ROLE = { civil: 'Civil', imp: 'Imposteur', fant: 'Mister White' };
 
 class IntrusRoom extends P.PartyRoom {
   get chain() { return true; }
@@ -32,13 +32,13 @@ class IntrusRoom extends P.PartyRoom {
   get min() { return 3; }
   get max() { return 12; }
   get minMsg() { return 'Il faut au moins 3 joueurs pour L’Intrus.'; }
-  cleanCfg(c) { return { clue: [20, 30, 45, 60].includes(+c.clue) ? +c.clue : 30, fant: c.fant !== false }; }
+  cleanCfg(c) { return { clue: [20, 30, 45, 60].includes(+c.clue) ? +c.clue : 30, fant: c.fant !== false, know: !!c.know, choice: c.choice !== false }; }
   begin() {
     const st = this.st, n = this.seats.length;
     const imp = n <= 6 ? 1 : n <= 9 ? 2 : 3, fant = this.cfg.fant && n >= 5 ? 1 : 0;
     const roles = shuffle([...Array(imp).fill('imp'), ...Array(fant).fill('fant'), ...Array(n - imp - fant).fill('civil')]);
     const pair = shuffle(pick(PAIRS).slice());
-    Object.assign(st, { roles, words: { civil: pair[0], imp: pair[1] }, alive: roles.map(() => true), round: 0, clues: [], votes: {}, cands: null, revote: false, winner: null, out: -1, start: Math.floor(Math.random() * n) });
+    Object.assign(st, { roles, words: { civil: pair[0], imp: pair[1] }, alive: roles.map(() => true), round: 0, clues: [], votes: {}, cands: null, revote: false, winner: null, out: -1, start: Math.floor(Math.random() * n), extra: 0, wish: {}, tried: false });
     this.say('Chacun a reçu son mot secret. Attention, certains ont un mot différent…');
     this.newRound();
   }
@@ -48,7 +48,7 @@ class IntrusRoom extends P.PartyRoom {
     st.round++;
     let order = [];
     for (let k = 0; k < n; k++) { const i = (st.start + st.round - 1 + k) % n; if (st.alive[i]) order.push(i); }
-    // Le Fantôme ne commence jamais
+    // Mister White ne commence jamais
     while (st.roles[order[0]] === 'fant' && order.length > 1) order.push(order.shift());
     st.order = order; st.ti = 0; st.clues.push(order.map(p => ({ p, w: null })));
     st.phase = 'clue'; st.deadline = now() + this.cfg.clue * 1000;
@@ -59,8 +59,38 @@ class IntrusRoom extends P.PartyRoom {
     const st = this.st, row = st.clues[st.clues.length - 1];
     row[st.ti].w = w;
     st.ti++;
-    if (st.ti >= st.order.length) this.startVote(this.alive(), false);
+    if (st.ti >= st.order.length) this.afterClues();
     else st.deadline = now() + this.cfg.clue * 1000;
+  }
+  // Fin du tour d'indices : on vote tout de suite, ou on choisit ensemble (voter ou refaire un tour)
+  afterClues() {
+    const st = this.st;
+    if (!this.cfg.choice || st.extra >= 2) { st.extra = 0; return this.startVote(this.alive(), false); }
+    st.phase = 'choice'; st.wish = {}; st.deadline = now() + 20000;
+    this.say('Tour terminé : on vote maintenant, ou on refait un tour d’indices ?');
+  }
+  // Retire un joueur éliminé en plein tour (Mister White qui a raté son mot)
+  dropOut(p) {
+    const st = this.st;
+    if (st.phase === 'clue') {
+      const row = st.clues[st.clues.length - 1], k = st.order.indexOf(p);
+      if (k === st.ti) return this.giveClue(p, '✖');
+      if (k > st.ti) { st.order.splice(k, 1); row.splice(k, 1); }
+      if (st.ti >= st.order.length) this.afterClues();
+    } else if (st.phase === 'vote') {
+      for (const k in st.votes) if (st.votes[k] === p) delete st.votes[k];
+      delete st.votes[p]; st.cands = st.cands.filter(i => i !== p);
+      if (st.cands.length < 2) return this.newRound();
+      if (this.alive().every(i => st.votes[i] != null || !st.cands.some(c => c !== i))) this.endVote();
+    } else if (st.phase === 'choice') {
+      delete st.wish[p];
+      if (this.alive().every(i => st.wish[i])) this.endChoice();
+    }
+  }
+  endChoice() {
+    const st = this.st, w = Object.values(st.wish), more = w.filter(x => x === 'more').length;
+    if (more > w.length - more && more > 0) { st.extra++; this.say('La majorité veut un tour de plus pour réfléchir.'); return this.newRound(true); }
+    st.extra = 0; this.startVote(this.alive(), false);
   }
   startVote(cands, revote) {
     const st = this.st;
@@ -81,8 +111,8 @@ class IntrusRoom extends P.PartyRoom {
   eliminate(i) {
     const st = this.st;
     st.alive[i] = false; st.out = i;
-    this.say(`${this.name(i)} est éliminé : c’était ${st.roles[i] === 'imp' ? 'un Imposteur' : st.roles[i] === 'fant' ? 'le Fantôme' : 'un Civil'}.`);
-    if (st.roles[i] === 'fant') { st.phase = 'guess'; st.deadline = now() + 40000; this.say(`${this.name(i)} a une dernière chance : deviner le mot des Civils.`); return; }
+    this.say(`${this.name(i)} est éliminé : c’était ${st.roles[i] === 'imp' ? 'un Imposteur' : st.roles[i] === 'fant' ? 'Mister White' : 'un Civil'}.`);
+    if (st.roles[i] === 'fant' && !st.tried) { st.phase = 'guess'; st.deadline = now() + 40000; this.say(`${this.name(i)} a une dernière chance : deviner le mot des Civils.`); return; }
     this.checkWin() || this.newRound();
   }
   checkWin() {
@@ -101,7 +131,7 @@ class IntrusRoom extends P.PartyRoom {
       if (w === 'intrus' && r === 'fant' && st.alive[i]) this.addScore(i, 6);
       if (w === 'fant' && r === 'fant') this.addScore(i, 12);
     });
-    this.say({ civil: 'Tous les intrus sont démasqués : les Civils gagnent !', intrus: 'Les intrus ont tenu jusqu’au bout : ils gagnent !', fant: 'Le Fantôme a trouvé le mot : il gagne seul !' }[w]);
+    this.say({ civil: 'Tous les intrus sont démasqués : les Civils gagnent !', intrus: 'Les intrus ont tenu jusqu’au bout : ils gagnent !', fant: 'Mister White a trouvé le mot : il gagne seul !' }[w]);
     this.say(`Le mot des Civils était « ${st.words.civil} », celui des Imposteurs « ${st.words.imp} ».`);
     this.finish();
     return true;
@@ -120,6 +150,19 @@ class IntrusRoom extends P.PartyRoom {
       if (!st.cands.includes(t) || t === p) return;
       st.votes[p] = t;
       if (this.alive().every(i => st.votes[i] != null || !st.cands.some(c => c !== i))) this.endVote();
+    } else if (st.phase === 'choice' && a.a === 'wish' && st.alive[p] && ['vote', 'more'].includes(a.w)) {
+      st.wish[p] = a.w;
+      if (this.alive().every(i => st.wish[i])) this.endChoice();
+    } else if (a.a === 'bluff' && st.roles[p] === 'fant' && st.alive[p] && !st.tried && ['clue', 'choice', 'vote'].includes(st.phase)) {
+      // Mister White tente le mot à tout moment (une seule fois) : s'il se trompe, il est éliminé
+      const w = clean(a.w, 40);
+      if (!w) return;
+      st.tried = true;
+      this.say(`${this.name(p)} se dévoile : c’est Mister White ! Il propose « ${w} ».`);
+      if (norm(w) === norm(st.words.civil)) return void (this.end('fant'), this.after());
+      this.say('Raté ! Mister White est éliminé.');
+      st.alive[p] = false; st.out = p;
+      if (!this.checkWin()) this.dropOut(p);
     } else if (st.phase === 'guess' && a.a === 'guess' && st.out === p) {
       const w = clean(a.w, 40);
       if (!w) return;
@@ -134,17 +177,19 @@ class IntrusRoom extends P.PartyRoom {
     const st = this.st;
     if (st.phase === 'clue') { this.say(`${this.name(this.turn())} n’a rien dit à temps.`); this.giveClue(this.turn(), '…'); }
     else if (st.phase === 'vote') this.endVote();
-    else if (st.phase === 'guess') { this.say('Le Fantôme n’a rien proposé.'); this.checkWin() || this.newRound(); }
+    else if (st.phase === 'choice') this.endChoice();
+    else if (st.phase === 'guess') { this.say('Mister White n’a rien proposé.'); this.checkWin() || this.newRound(); }
   }
   view(seat) {
     const st = this.st, v = this.baseView(seat), over = st.phase === 'over';
     v.round = st.round; v.turn = this.turn(); v.clues = st.clues; v.cands = st.phase === 'vote' ? st.cands : null; v.revote = st.revote;
-    v.out = st.out; v.winner = st.winner; v.cfg = this.cfg;
-    v.pl.forEach((q, i) => { q.a = st.alive[i] ? 1 : 0; q.vt = st.votes[i] != null && st.phase === 'vote' ? 1 : 0; if (over || !st.alive[i]) q.r = st.roles[i]; });
+    v.out = st.out; v.winner = st.winner; v.cfg = this.cfg; v.extra = st.extra; v.tried = st.tried;
+    v.pl.forEach((q, i) => { q.a = st.alive[i] ? 1 : 0; q.vt = (st.phase === 'vote' && st.votes[i] != null) || (st.phase === 'choice' && st.wish[i]) ? 1 : 0; if (over || !st.alive[i]) q.r = st.roles[i]; });
     if (over) v.words = st.words;
     if (seat >= 0) {
       const r = st.roles[seat];
-      v.my = { word: r === 'fant' ? null : r === 'imp' ? st.words.imp : st.words.civil, fant: r === 'fant' ? 1 : 0, vote: st.votes[seat] ?? null };
+      v.my = { word: r === 'fant' ? null : r === 'imp' ? st.words.imp : st.words.civil, fant: r === 'fant' ? 1 : 0, imp: r === 'imp' && this.cfg.know ? 1 : 0, vote: st.votes[seat] ?? null, wish: st.wish[seat] || null };
+      if (st.phase === 'choice') v.wishes = { vote: Object.values(st.wish).filter(x => x === 'vote').length, more: Object.values(st.wish).filter(x => x === 'more').length };
     }
     return v;
   }

@@ -1,6 +1,6 @@
 // Majin Game · Kingdom (ex-Emporio) : « Devenez le roi de la ville ! »
 // Plateau carré de 44 cases : 4 coins (Porte de la Cité, Oubliettes du H, Trésor collectif, Tribunal de Boomix)
-// et 10 cases par côté, toujours rangées pareil : 3 rues, Destin, infrastructure, case spéciale, taxe, 3 rues.
+// et 10 cases par côté, toujours rangées pareil : rue, rue, Destin, rue, infrastructure, case spéciale, rue, taxe, rue, rue.
 // Cases spéciales : Le Resto, la Boutique du M, le Casino, le Château de Majin. Événements économiques globaux.
 // Enchères, échanges, abandon. Durée limitée : à la fin, la plus grosse fortune gagne.
 (function (P) {
@@ -23,16 +23,16 @@ const X = (k, n) => ({ t: 'tax', k, n });
 const BOARD = [
   { t: 'start', n: 'Porte de la Cité' },
   // En bas
-  S(0, 60, 'Quai des Mouettes'), S(0, 60, 'Rue des Cordages'), S(0, 80, 'Impasse du Phare'), D, I('rail', 'Relais du Levant'), { t: 'resto', n: 'Le Resto' }, X('fixed', 'Octroi de la Cité'), S(1, 100, 'Rue des Épices'), S(1, 100, 'Place aux Herbes'), S(1, 120, 'Rue du Pain Chaud'),
+  S(0, 60, 'Quai des Mouettes'), S(0, 60, 'Rue des Cordages'), D, S(0, 80, 'Impasse du Phare'), I('rail', 'Relais du Levant'), { t: 'resto', n: 'Le Resto' }, S(1, 100, 'Rue des Épices'), X('fixed', 'Octroi de la Cité'), S(1, 100, 'Place aux Herbes'), S(1, 120, 'Rue du Pain Chaud'),
   { t: 'jail', n: 'Les Oubliettes du H' },
   // À gauche
-  S(2, 140, 'Allée des Tilleuls'), S(2, 140, 'Rue des Glycines'), S(2, 160, 'Square des Fontaines'), D, I('port', 'Port Impérial'), { t: 'shop', n: 'La Boutique du M' }, X('land', 'Taxe foncière'), S(3, 180, 'Rue des Forgerons'), S(3, 180, 'Passage des Tisserands'), S(3, 200, 'Cour des Potiers'),
+  S(2, 140, 'Allée des Tilleuls'), S(2, 140, 'Rue des Glycines'), D, S(2, 160, 'Square des Fontaines'), I('port', 'Port Impérial'), { t: 'shop', n: 'La Boutique du M' }, S(3, 180, 'Rue des Forgerons'), X('land', 'Taxe foncière'), S(3, 180, 'Passage des Tisserands'), S(3, 200, 'Cour des Potiers'),
   { t: 'pot', n: 'Trésor collectif' },
   // En haut
-  S(4, 220, 'Rue des Peintres'), S(4, 220, 'Place du Théâtre'), S(4, 240, 'Passage des Sculpteurs'), D, I('rail', 'Relais du Couchant'), { t: 'casino', n: 'Le Casino' }, X('luxe', 'Taxe de luxe'), S(5, 260, 'Allée des Bains'), S(5, 260, 'Rue des Sources'), S(5, 280, 'Place des Vapeurs'),
+  S(4, 220, 'Rue des Peintres'), S(4, 220, 'Place du Théâtre'), D, S(4, 240, 'Passage des Sculpteurs'), I('rail', 'Relais du Couchant'), { t: 'casino', n: 'Le Casino' }, S(5, 260, 'Allée des Bains'), X('luxe', 'Taxe de luxe'), S(5, 260, 'Rue des Sources'), S(5, 280, 'Place des Vapeurs'),
   { t: 'court', n: 'Tribunal de Boomix' },
   // À droite
-  S(6, 300, 'Boulevard des Consuls'), S(6, 300, 'Rue des Ambassades'), S(6, 320, 'Place de la Couronne'), D, I('air', 'Volière des Griffons'), { t: 'castle', n: 'Château de Majin' }, X('prestige', 'Taxe de prestige'), S(7, 350, 'Terrasse du Mont'), S(7, 370, 'Allée des Aigles'), S(7, 400, 'Avenue de l’Empereur'),
+  S(6, 300, 'Boulevard des Consuls'), S(6, 300, 'Rue des Ambassades'), D, S(6, 320, 'Place de la Couronne'), I('air', 'Volière des Griffons'), { t: 'castle', n: 'Château de Majin' }, S(7, 350, 'Terrasse du Mont'), X('prestige', 'Taxe de prestige'), S(7, 370, 'Allée des Aigles'), S(7, 400, 'Avenue de l’Empereur'),
 ];
 const LEVEL_X = [1, 5, 15, 40, 60];      // loyer : terrain nu, 1 à 3 villas, palais (× loyer de base)
 const NET_RENT = [0, 25, 40, 65, 100];   // loyer d'une infrastructure selon le nombre possédé
@@ -507,7 +507,7 @@ class EmporioRoom extends P.PartyRoom {
   startAuction(i) {
     const st = this.st;
     st.offer = null;
-    st.auc = { i, bid: 0, by: -1, n: 0 };
+    st.auc = { i, bid: 0, by: -1, n: 0, pass: [] };
     st.phase = 'auction'; st.deadline = now() + 12000;
     this.say(`« ${st.cells[i].n} » part aux enchères !`);
     this.ev({ k: 'auction', i });
@@ -515,11 +515,28 @@ class EmporioRoom extends P.PartyRoom {
   bid(p, amt) {
     const st = this.st, a = st.auc;
     amt = Math.round(+amt);
-    if (!a || st.ps[p].out || !(amt > a.bid) || amt < 10 || amt > st.ps[p].cash) return false;
+    if (!a || st.ps[p].out || a.pass.includes(p) || !(amt > a.bid) || amt < 10 || amt > st.ps[p].cash) return false;
     a.bid = amt; a.by = p; a.n++;
     st.deadline = Math.max(st.deadline, now() + 6000);
     this.ev({ k: 'bid', p, a: amt });
+    this.aucCheck();
     return true;
+  }
+  // « Je passe » : le joueur se retire de l'enchère (pour de bon)
+  aucPass(p) {
+    const st = this.st, a = st.auc;
+    if (!a || st.ps[p].out || a.by === p || a.pass.includes(p)) return false;
+    a.pass.push(p);
+    this.say(`${this.name(p)} passe.`);
+    this.aucCheck();
+    return true;
+  }
+  // Si plus personne ne peut ou ne veut surenchérir, on adjuge tout de suite
+  aucCheck() {
+    const st = this.st, a = st.auc; if (!a) return;
+    const left = st.ps.map((q, i) => i).filter(i => !st.ps[i].out && i !== a.by && !a.pass.includes(i)
+      && st.ps[i].cash >= a.bid + 10 && !(this.isBot(i) && this.botMaxBid(i, a.i) < a.bid + 10));
+    if (!left.length) st.deadline = Math.min(st.deadline, now() + 1500);
   }
   endAuction() {
     const st = this.st, a = st.auc;
@@ -714,6 +731,7 @@ class EmporioRoom extends P.PartyRoom {
       }
       case 'pass': if (!mine || st.phase !== 'buy') return false; this.say(`${this.name(p)} n’achète pas « ${st.cells[st.offer].n} ».`); this.startAuction(st.offer); return true;
       case 'bid': return st.phase === 'auction' && this.bid(p, a.v);
+      case 'apass': return st.phase === 'auction' && this.aucPass(p);
       case 'name': {
         if (st.phase !== 'name' || !st.naming || st.naming.p !== p) return false;
         const err = this.setName(p, st.naming.i, a.n, false);
@@ -897,7 +915,7 @@ class EmporioRoom extends P.PartyRoom {
     }
     if (st.phase === 'auction') {
       const a = st.auc;
-      const want = this.seats.map((s, i) => i).filter(i => this.isBot(i) && !st.ps[i].out && a.by !== i && this.botMaxBid(i, a.i) >= a.bid + 10);
+      const want = this.seats.map((s, i) => i).filter(i => this.isBot(i) && !st.ps[i].out && a.by !== i && !a.pass.includes(i) && this.botMaxBid(i, a.i) >= a.bid + 10);
       if (!want.length) return null;
       return () => { const i = pick(want), step = a.bid < 100 ? 10 : a.bid < 300 ? 20 : 50; return this.bid(i, Math.min(this.botMaxBid(i, a.i), Math.max(10, a.bid + step))); };
     }
@@ -938,7 +956,7 @@ class EmporioRoom extends P.PartyRoom {
       turn: st.turn, ps: st.ps.map((p, i) => ({ c: p.cash, pos: p.pos, j: p.jail, out: p.out, fr: p.free, pi: p.pion, nh: p.hand.length, ld: p.loaded ? 1 : 0, ml: p.meal, hd: p.held, nb: (p.noBuild || 0) >= st.round ? 1 : 0, aw: this.away(i) ? 1 : 0, hand: i === seat ? p.hand : undefined })),
       cells: st.cells.map((c, i) => c ? [c.o, c.l, c.n, this.rent(i), this.struck(i) ? 1 : 0] : null), pot: st.pot, dice: st.dice, rollId: st.rollId, again: st.again,
       offer: st.offer, price: st.offer != null ? this.price(st.offer) : 0, naming: st.naming, travel: seat === st.turn ? st.travel : null, card: st.card, moved: st.moved, flash: st.flash, ev: st.ev,
-      auc: st.auc ? { i: st.auc.i, bid: st.auc.bid, by: st.auc.by } : null, trade: st.trade, order: st.order, first: st.first, round: st.round,
+      auc: st.auc ? { i: st.auc.i, bid: st.auc.bid, by: st.auc.by, pass: st.auc.pass } : null, trade: st.trade, order: st.order, first: st.first, round: st.round,
       event: st.event ? { k: st.event.k, left: st.event.until - st.round + 1 } : null, special: st.special, manif: st.manif, block: st.block ? st.block.left : 0, usedDouble: st.usedDouble,
       bc: Q.map((q, k) => this.buildCost(k)), sal: this.salary(),
       lim: st.lim ? { k: st.lim.k, n: st.lim.n, ms: st.lim.k === 'm' ? Math.max(0, st.lim.endAt - now()) : 0 } : null,

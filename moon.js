@@ -16,13 +16,38 @@ const ROLES = {
   valentin: { n: 'Valentin', camp: 'village', d: 'La première nuit, désigne deux amoureux. Si l’un meurt, l’autre meurt de chagrin.' },
   garcon: { n: 'Petit garçon', camp: 'village', d: 'La nuit, tu espionnes les Tueurs : tu lis leur chat et vois leurs choix, sans savoir qui ils sont.' },
   echangeur: { n: 'Échangeur', camp: 'village', d: 'La première nuit, tu peux échanger ta carte avec celle d’un joueur. Il devient Habitant.' },
+  elu: { n: 'L’Élu', camp: 'solo', d: 'Si le village t’élimine au tout premier vote, tu gagnes seul ! Sinon, tu deviens un simple Habitant.' },
+  traitre: { n: 'Traître', camp: 'solo', d: 'Tu chasses avec les Tueurs, mais tu veux gagner seul : une nuit sur deux, tu peux éliminer un Tueur en secret. Tu gagnes si tu es le dernier Tueur et qu’il ne reste qu’un joueur avec toi.' },
+  orphelin: { n: 'Orphelin', camp: 'village', d: 'La première nuit, choisis un protecteur. S’il meurt, ta colère te fait rejoindre les Tueurs.' },
+  hypno: { n: 'Hypnotiseur', camp: 'solo', d: 'Chaque nuit, hypnotise deux joueurs. Tu gagnes seul quand tous les vivants sont sous ton charme.' },
+  chien: { n: 'Chien de garde', camp: 'village', d: 'Chaque matin, tu aboies si l’un de tes deux voisins (vivants) est un Tueur. Tout le village l’entend.' },
+  flaireur: { n: 'Flaireur', camp: 'village', d: 'Chaque nuit, flaire un joueur et ses deux voisins : tu sais s’il y a un Tueur parmi eux. Si tu ne sens rien, tu perds ton flair.' },
+  jumeau: { n: 'Jumeau', camp: 'village', d: 'Vous êtes deux Jumeaux : vous vous connaissez dès le début et pouvez vous parler en secret.' },
+  perroquet: { n: 'Perroquet', camp: 'village', d: 'Chaque nuit, découvre le rôle exact d’un joueur… mais au matin, tu le cries à tout le village, sans dire de qui il s’agit.' },
 };
+const WOLF = r => r === 'tueur' || r === 'traitre';
+// Rôles qu'on peut cocher au salon (ordre d'ajout quand on manque de place)
+const OPTIONAL = ['oeil', 'mage', 'policier', 'valentin', 'garcon', 'echangeur', 'chien', 'flaireur', 'perroquet', 'orphelin', 'jumeau', 'elu', 'hypno', 'traitre'];
 const BOTS = ['Robot Alba', 'Robot Brume', 'Robot Cendre', 'Robot Daim', 'Robot Écorce', 'Robot Fougère', 'Robot Givre', 'Robot Houx', 'Robot Iris', 'Robot Jonc', 'Robot Lierre', 'Robot Mousse', 'Robot Noisette', 'Robot Orme', 'Robot Pin', 'Robot Ronce', 'Robot Saule'];
 const T = { setup: 30000, night: 45000, mage: 25000, elect: 45000, vote: 45000, trap: 25000, succ: 20000 };
 const art = n => /^[AEIOUHÉÈL]/.test(n) && !/^L’/.test(n) ? 'l’' : /^L’/.test(n) ? '' : 'le ';
 
-// Composition : 1 Tueur jusqu'à 6 joueurs, 2 de 7 à 11, 3 au-delà
-function compose(n) {
+// Composition : 1 Tueur jusqu'à 6 joueurs, 2 de 7 à 11, 3 au-delà.
+// Avec une composition choisie au salon : les rôles cochés, tant qu'il reste de la place.
+function compose(n, cfg) {
+  if (cfg && Array.isArray(cfg.roles)) {
+    const w = cfg.tueurs >= 1 ? Math.min(cfg.tueurs, Math.max(1, Math.floor((n - 1) / 2))) : n <= 6 ? 1 : n <= 11 ? 2 : 3;
+    const r = Array(w).fill('tueur');
+    for (const k of OPTIONAL) {
+      if (!cfg.roles.includes(k)) continue;
+      const need = k === 'jumeau' ? 2 : 1;
+      if (k === 'traitre' && w < 2) continue; // un Traître seul n'aurait pas de meute à trahir
+      if (r.length + need > n - 1) continue;  // on garde au moins un Habitant
+      for (let j = 0; j < need; j++) r.push(k);
+    }
+    while (r.length < n) r.push('habitant');
+    return r;
+  }
   const w = n <= 6 ? 1 : n <= 11 ? 2 : 3, r = [];
   for (let i = 0; i < w; i++) r.push('tueur');
   r.push('oeil');
@@ -52,6 +77,7 @@ class MoonRoom {
   setCfg(c) {
     const b = Math.max(0, Math.min(17, parseInt(c.bots, 10) || 0));
     this.cfg = { bots: b, debate: [60, 120, 180, 300].includes(+c.debate) ? +c.debate : 120, reveal: c.reveal !== false, sets: Math.round(+c.sets) >= 1 && Math.round(+c.sets) <= 20 ? Math.round(+c.sets) : 1 };
+    if (Array.isArray(c.roles)) { this.cfg.roles = c.roles.filter(k => OPTIONAL.includes(k)); this.cfg.tueurs = [1, 2, 3, 4].includes(+c.tueurs) ? +c.tueurs : 0; }
     this.lobby();
   }
   start(keep) {
@@ -65,12 +91,13 @@ class MoonRoom {
     return true;
   }
   newGame() {
-    const roles = shuffle(compose(this.seats.length));
+    const roles = shuffle(compose(this.seats.length, this.cfg));
     this.st = {
       game: 'moon', players: this.seats.map((s, i) => ({ name: s.name, role: roles[i], alive: true, note: '' })),
       phase: '', day: 0, night: 0, log: [], doyen: -1, life: true, death: true, seen: {}, lovers: null,
       acts: null, votes: {}, cands: null, revote: false, ready: {}, victim: -1, deadline: 0,
       queue: [], next: '', winner: null, comp: roles.slice().sort(), spy: [],
+      mentor: -1, hyp: [], sniff: {}, flairOff: false, parrot: null, bark: null, forceWin: null,
     };
     clearInterval(this.tick);
     this.tick = setInterval(() => this.onTick(), 500);
@@ -79,7 +106,14 @@ class MoonRoom {
   }
   say(t) { this.st.log.push(t); if (this.st.log.length > 40) this.st.log.shift(); }
   alive() { return this.st.players.map((p, i) => i).filter(i => this.st.players[i].alive); }
-  wolves() { return this.alive().filter(i => this.st.players[i].role === 'tueur'); }
+  wolves() { return this.alive().filter(i => WOLF(this.st.players[i].role)); }
+  isW(i) { return WOLF(this.st.players[i].role); }
+  // Voisins vivants (à gauche et à droite autour de la table)
+  neighbours(i) {
+    const al = this.alive(); if (al.length < 3) return al.filter(j => j !== i);
+    const k = al.indexOf(i); if (k < 0) { const after = al.find(j => j > i); const a = after == null ? 0 : al.indexOf(after); return [al[(a - 1 + al.length) % al.length], al[a]]; }
+    return [al[(k - 1 + al.length) % al.length], al[(k + 1) % al.length]];
+  }
   aliveRole(r) { return this.alive().find(i => this.st.players[i].role === r); }
   name(i) { return this.st.players[i].name; }
   roleName(i) { return ROLES[this.st.players[i].role].n; }
@@ -88,10 +122,13 @@ class MoonRoom {
   startNight() {
     const st = this.st;
     st.night++; st.victim = -1;
-    st.acts = { wolves: {}, oracle: -1, saved: false, kill: -1, swap: null, love: null };
+    st.players.forEach(p => { p.note3 = ''; });
+    st.acts = { wolves: {}, oracle: -1, saved: false, kill: -1, swap: null, love: null, mentor: null, hyp: null, sniff: -1, parrot: -1, betray: null };
+    // L'Élu n'a qu'une chance : après le premier vote, il devient Habitant
+    if (st.night === 2) st.players.forEach(p => { if (p.role === 'elu') { p.role = 'habitant'; p.note = 'Le village ne t’a pas éliminé au premier vote : tu es maintenant un simple Habitant.'; } });
     this.say(`La nuit ${st.night} tombe sur le village…`);
     // Première nuit : l'Échangeur et Valentin agissent d'abord
-    if (st.night === 1 && (this.aliveRole('echangeur') != null || this.aliveRole('valentin') != null)) {
+    if (st.night === 1 && (this.aliveRole('echangeur') != null || this.aliveRole('valentin') != null || this.aliveRole('orphelin') != null)) {
       st.phase = 'setup'; st.deadline = now() + T.setup;
       return this.after();
     }
@@ -104,7 +141,7 @@ class MoonRoom {
   }
   setupReady() {
     const a = this.st.acts;
-    return (this.aliveRole('echangeur') == null || a.swap !== null) && (this.aliveRole('valentin') == null || a.love !== null);
+    return (this.aliveRole('echangeur') == null || a.swap !== null) && (this.aliveRole('valentin') == null || a.love !== null) && (this.aliveRole('orphelin') == null || a.mentor !== null);
   }
   endSetup() {
     const st = this.st, a = st.acts, ex = this.aliveRole('echangeur');
@@ -123,14 +160,27 @@ class MoonRoom {
       st.players[l[1]].note2 = `Valentin t’a lié à ${this.name(l[0])}. Si l’un meurt, l’autre meurt de chagrin.`;
       this.say('Valentin a désigné deux amoureux…');
     }
+    const orph = this.aliveRole('orphelin');
+    if (orph != null) {
+      let m = a.mentor;
+      if (m == null || m < 0 || m === orph) m = pick(this.alive().filter(j => j !== orph));
+      st.mentor = m;
+      st.players[orph].note = `Ton protecteur est ${this.name(m)}. S’il meurt, tu rejoins les Tueurs.`;
+    }
     this.nightPhase();
   }
   nightReady() {
     const st = this.st, a = st.acts;
     if (this.wolves().some(w => a.wolves[w] == null)) return false;
     if (this.aliveRole('oeil') != null && a.oracle < 0) return false;
+    if (this.aliveRole('hypno') != null && !a.hyp && this.alive().some(j => st.players[j].role !== 'hypno' && !st.hyp.includes(j))) return false;
+    if (this.aliveRole('flaireur') != null && !st.flairOff && a.sniff < 0) return false;
+    if (this.aliveRole('perroquet') != null && a.parrot < 0) return false;
+    const tr = this.aliveRole('traitre');
+    if (tr != null && this.betrayNight() && a.betray === null) return false;
     return true;
   }
+  betrayNight() { const st = this.st; return st.night % 2 === 0 && this.wolves().some(w => st.players[w].role === 'tueur'); }
   endNight() {
     const st = this.st, a = st.acts;
     // Les Tueurs : la cible la plus choisie ; égalité ou aucun choix : au hasard
@@ -138,9 +188,25 @@ class MoonRoom {
     for (const w of this.wolves()) { const t = a.wolves[w]; if (t != null && t >= 0) tally[t] = (tally[t] || 0) + 1; }
     const max = Math.max(0, ...Object.values(tally));
     let targets = Object.keys(tally).filter(k => tally[k] === max).map(Number);
-    if (!targets.length) targets = this.alive().filter(i => st.players[i].role !== 'tueur');
+    if (!targets.length) targets = this.alive().filter(i => !this.isW(i));
     st.victim = targets.length ? pick(targets) : -1;
-    if (a.oracle >= 0) st.seen[a.oracle] = st.players[a.oracle].role === 'tueur' ? 1 : 0;
+    if (a.oracle >= 0) st.seen[a.oracle] = this.isW(a.oracle) ? 1 : 0;
+    // Hypnotiseur, Flaireur, Perroquet
+    if (a.hyp) a.hyp.forEach(j => { if (!st.hyp.includes(j)) { st.hyp.push(j); st.players[j].note3 = 'Tu as été hypnotisé cette nuit : tu es sous le charme de l’Hypnotiseur.'; } });
+    const fl = this.aliveRole('flaireur');
+    if (fl != null && a.sniff >= 0) {
+      const grp = [a.sniff, ...this.neighbours(a.sniff)].filter((x, k, arr) => arr.indexOf(x) === k);
+      const yes = grp.some(j => this.isW(j));
+      st.sniff = { t: a.sniff, g: grp, yes: yes ? 1 : 0 };
+      st.players[fl].note3 = yes ? `Ton flair ne trompe pas : il y a au moins un Tueur parmi ${grp.map(j => this.name(j)).join(', ')}.` : `Rien de suspect autour de ${this.name(a.sniff)}… mais tu as perdu ton flair.`;
+      if (!yes) st.flairOff = true;
+    }
+    const par = this.aliveRole('perroquet');
+    if (par != null && a.parrot >= 0) {
+      const r = st.players[a.parrot].role;
+      st.parrot = ROLES[r].n;
+      st.players[par].note3 = `${this.name(a.parrot)} est ${art(ROLES[r].n)}${ROLES[r].n}. Au matin, tu vas le crier au village…`;
+    }
     const mage = this.aliveRole('mage');
     if (mage != null && (st.life || st.death)) { st.phase = 'mage'; st.deadline = now() + T.mage; return this.after(); }
     this.dawn();
@@ -150,10 +216,14 @@ class MoonRoom {
     st.day++;
     const dead = [];
     if (st.victim >= 0 && !a.saved) dead.push([st.victim, 'a été tué par les Tueurs']);
+    if (a.betray != null && a.betray >= 0 && st.players[a.betray].alive && a.betray !== st.victim) dead.push([a.betray, 'a été retrouvé mort, trahi par l’un des siens']);
     if (a.kill >= 0 && st.players[a.kill].alive && a.kill !== st.victim) dead.push([a.kill, 'a été empoisonné par la potion de mort']);
     else if (a.kill >= 0 && a.kill === st.victim && a.saved) dead.push([a.kill, 'a été empoisonné par la potion de mort']);
     if (!dead.length) this.say('Au lever du jour, personne n’est mort cette nuit.');
     for (const [i, why] of dead) { if (st.players[i].alive) { this.say(`Au lever du jour, ${this.name(i)} ${why}.`); this.kill(i); } }
+    if (st.parrot) { this.say(`Le Perroquet crie : « ${st.parrot} ! »`); st.parrot = null; }
+    const dog = this.aliveRole('chien');
+    if (dog != null) this.say(this.neighbours(dog).some(j => this.isW(j)) ? 'Le Chien de garde aboie ! Un de ses voisins est un Tueur…' : 'Le Chien de garde reste calme ce matin.');
     st.next = 'day';
     this.resolve();
   }
@@ -164,6 +234,9 @@ class MoonRoom {
     if (this.cfg.reveal) this.say(`${p.name} était ${art(ROLES[p.role].n)}${ROLES[p.role].n}.`);
     if (p.role === 'policier') st.queue.push({ t: 'trap', p: i });
     if (st.doyen === i) st.queue.push({ t: 'succ', p: i });
+    // L'Orphelin perd son protecteur : il rejoint les Tueurs
+    if (i === st.mentor) { const o = st.players.findIndex(q => q.alive && q.role === 'orphelin'); if (o >= 0) { st.players[o].role = 'tueur'; st.players[o].note = `${p.name}, ton protecteur, est mort : tu rejoins les Tueurs !`; } }
+    st.hyp = st.hyp.filter(j => j !== i);
     if (st.lovers && st.lovers.includes(i)) {
       const o = st.lovers[0] === i ? st.lovers[1] : st.lovers[0];
       if (st.players[o].alive) { this.say(`${this.name(o)} meurt de chagrin.`); this.kill(o); }
@@ -185,14 +258,19 @@ class MoonRoom {
   checkWin() {
     const st = this.st, alive = this.alive(), w = this.wolves().length, o = alive.length - w;
     const L = st.lovers;
-    const mixed = L && (st.players[L[0]].role === 'tueur') !== (st.players[L[1]].role === 'tueur');
-    if (mixed && alive.length === 2 && L.every(i => st.players[i].alive)) st.winner = 'amoureux';
+    const mixed = L && this.isW(L[0]) !== this.isW(L[1]);
+    const tr = alive.find(i => st.players[i].role === 'traitre'), hy = alive.find(i => st.players[i].role === 'hypno');
+    if (st.forceWin) st.winner = st.forceWin;
+    else if (hy != null && alive.length > 1 && alive.every(i => i === hy || st.hyp.includes(i))) st.winner = 'hypno';
+    else if (tr != null && w === 1 && alive.length <= 2) st.winner = 'traitre';
+    else if (mixed && alive.length === 2 && L.every(i => st.players[i].alive)) st.winner = 'amoureux';
     else if (alive.length === 0) st.winner = 'personne';
     else if (w === 0) st.winner = 'village';
     else if (w >= o && !(mixed && L.every(i => st.players[i].alive) && alive.length > 2)) st.winner = 'tueurs';
     else return false;
     st.phase = 'over'; st.deadline = 0;
-    this.say({ village: 'Tous les Tueurs sont morts : le village gagne !', tueurs: 'Les Tueurs sont aussi nombreux que les habitants : les Tueurs gagnent !', amoureux: 'Les deux amoureux sont les derniers en vie : l’amour gagne !', personne: 'Il ne reste personne…' }[st.winner]);
+    this.say({ village: 'Tous les Tueurs sont morts : le village gagne !', tueurs: 'Les Tueurs sont aussi nombreux que les habitants : les Tueurs gagnent !', amoureux: 'Les deux amoureux sont les derniers en vie : l’amour gagne !', personne: 'Il ne reste personne…',
+      elu: 'Le village a éliminé l’Élu au premier vote : l’Élu gagne seul !', traitre: 'Le Traître a éliminé tout le monde : il gagne seul !', hypno: 'Tout le village est sous le charme : l’Hypnotiseur gagne seul !' }[st.winner]);
     clearInterval(this.tick); this.tick = null;
     if ((this.setNo || 1) < (this.cfg.sets || 1)) {
       this.nextAt = now() + 15000;
@@ -243,6 +321,7 @@ class MoonRoom {
       st.next = 'night'; return this.resolve();
     }
     this.say(`Le village a éliminé ${this.name(top[0])}.`);
+    if (st.players[top[0]].role === 'elu' && st.day === 1) st.forceWin = 'elu';
     this.kill(top[0]);
     st.next = 'night';
     this.resolve();
@@ -261,14 +340,26 @@ class MoonRoom {
           const ids = (Array.isArray(a.ids) ? a.ids : []).map(Number);
           if (ids.length !== 2 || ids[0] === ids[1] || !ids.every(i => st.players[i] && st.players[i].alive)) return;
           st.acts.love = ids;
-        } else return;
+        } else if (me.role === 'orphelin' && a.a === 'mentor' && st.acts.mentor === null && valid && tg !== p) st.acts.mentor = tg;
+        else return;
         if (this.setupReady()) return this.endSetup();
         break;
       case 'night':
-        if (!me.alive || a.a !== 'target' || !valid) return;
-        if (me.role === 'tueur' && st.players[tg].role !== 'tueur') st.acts.wolves[p] = tg;
-        else if (me.role === 'oeil' && tg !== p && st.acts.oracle < 0) st.acts.oracle = tg;
-        else return;
+        if (!me.alive) return;
+        if (a.a === 'hyp' && me.role === 'hypno' && !st.acts.hyp) {
+          const ids = (Array.isArray(a.ids) ? a.ids : []).map(Number).filter((x, k, arr) => arr.indexOf(x) === k && st.players[x] && st.players[x].alive && x !== p);
+          const free = this.alive().filter(j => j !== p && !st.hyp.includes(j)).length;
+          if (!ids.length || ids.length > 2 || (ids.length < 2 && free >= 2)) return;
+          st.acts.hyp = ids;
+        } else if (a.a === 'betray' && me.role === 'traitre' && this.betrayNight() && st.acts.betray === null) {
+          st.acts.betray = valid && st.players[tg].role === 'tueur' ? tg : -1;
+        } else if (a.a === 'target' && valid) {
+          if (WOLF(me.role) && !this.isW(tg)) st.acts.wolves[p] = tg;
+          else if (me.role === 'oeil' && tg !== p && st.acts.oracle < 0) st.acts.oracle = tg;
+          else if (me.role === 'flaireur' && !st.flairOff && st.acts.sniff < 0) st.acts.sniff = tg;
+          else if (me.role === 'perroquet' && tg !== p && st.acts.parrot < 0) st.acts.parrot = tg;
+          else return;
+        } else return;
         if (this.nightReady()) return this.endNight();
         break;
       case 'mage':
@@ -336,7 +427,7 @@ class MoonRoom {
     const suspects = i => {
       const me = st.players[i];
       if (me.role === 'oeil') { const w = alive.filter(j => st.seen[j] === 1); if (w.length) return w; }
-      if (me.role === 'tueur') return alive.filter(j => st.players[j].role !== 'tueur');
+      if (WOLF(me.role)) return alive.filter(j => !this.isW(j));
       const L = st.lovers; const safe = L && L.includes(i) ? L : [];
       const c = others(i).filter(j => !safe.includes(j) && st.seen[j] !== 0);
       return c.length ? c : others(i);
@@ -347,14 +438,19 @@ class MoonRoom {
       if (st.phase === 'setup') {
         if (me.role === 'echangeur' && st.acts.swap === null) { this.act(i, { a: 'swap', id: Math.random() < 0.5 ? pick(others(i)) : -1 }); return true; }
         if (me.role === 'valentin' && st.acts.love === null) { const o = shuffle(alive.slice()); this.act(i, { a: 'love', ids: [o[0], o[1]] }); return true; }
+        if (me.role === 'orphelin' && st.acts.mentor === null) { this.act(i, { a: 'mentor', id: pick(others(i)) }); return true; }
       }
       if (st.phase === 'night') {
-        if (me.role === 'tueur' && st.acts.wolves[i] == null) {
+        if (WOLF(me.role) && st.acts.wolves[i] == null) {
           const L = st.lovers && st.lovers.includes(i) ? st.lovers : [];
-          const prey = alive.filter(j => st.players[j].role !== 'tueur' && !L.includes(j));
+          const prey = alive.filter(j => !this.isW(j) && !L.includes(j));
           const mates = this.wolves().map(w => st.acts.wolves[w]).filter(t => t != null);
-          this.act(i, { a: 'target', id: mates.length ? mates[0] : pick(prey.length ? prey : alive.filter(j => st.players[j].role !== 'tueur')) }); return true;
+          this.act(i, { a: 'target', id: mates.length ? mates[0] : pick(prey.length ? prey : alive.filter(j => !this.isW(j))) }); return true;
         }
+        if (me.role === 'traitre' && this.betrayNight() && st.acts.betray === null) { const m = this.wolves().filter(j => st.players[j].role === 'tueur'); this.act(i, { a: 'betray', id: m.length && Math.random() < 0.5 ? pick(m) : -1 }); return true; }
+        if (me.role === 'hypno' && !st.acts.hyp) { const f = shuffle(others(i).filter(j => !st.hyp.includes(j))); if (f.length) { this.act(i, { a: 'hyp', ids: f.slice(0, 2) }); return true; } }
+        if (me.role === 'flaireur' && !st.flairOff && st.acts.sniff < 0) { this.act(i, { a: 'target', id: pick(others(i)) }); return true; }
+        if (me.role === 'perroquet' && st.acts.parrot < 0) { this.act(i, { a: 'target', id: pick(others(i)) }); return true; }
         if (me.role === 'oeil' && st.acts.oracle < 0) { const u = others(i).filter(j => st.seen[j] == null); this.act(i, { a: 'target', id: pick(u.length ? u : others(i)) }); return true; }
       }
       if (st.phase === 'mage' && me.role === 'mage') {
@@ -386,28 +482,36 @@ class MoonRoom {
   view(seat) {
     const st = this.st, t = now(), me = st.players[seat];
     const over = st.phase === 'over', mine = me ? me.role : null;
-    const showRole = i => over || i === seat || (!st.players[i].alive && this.cfg.reveal) || (mine === 'tueur' && st.players[i].role === 'tueur') || (me && !me.alive && this.cfg.reveal);
+    const showRole = i => over || i === seat || (!st.players[i].alive && this.cfg.reveal) || (WOLF(mine) && this.isW(i) && !(mine === 'tueur' && st.players[i].role === 'traitre')) || (mine === 'jumeau' && st.players[i].role === 'jumeau') || (me && !me.alive && this.cfg.reveal);
     const v = {
       game: 'moon', me: seat, ph: st.phase, set: { n: this.setNo || 1, of: this.cfg.sets || 1, next: this.nextAt ? Math.max(0, this.nextAt - t) : 0 }, day: st.day, night: st.night, log: st.log.slice(-6), winner: st.winner,
       tl: st.deadline ? Math.max(0, st.deadline - t) : null, doyen: st.doyen, comp: st.comp,
-      pl: st.players.map((p, i) => ({ n: p.name, a: p.alive ? 1 : 0, r: showRole(i) ? p.role : null, b: this.isBot(i) ? 1 : 0, rd: st.ready[i] ? 1 : 0, vt: st.votes[i] != null ? 1 : 0 })),
+      pl: st.players.map((p, i) => ({ n: p.name, a: p.alive ? 1 : 0, r: showRole(i) ? p.role : WOLF(mine) && p.role === 'traitre' && p.alive ? 'tueur' : null, b: this.isBot(i) ? 1 : 0, rd: st.ready[i] ? 1 : 0, vt: st.votes[i] != null ? 1 : 0 })),
       actor: st.actor, cands: st.phase === 'vote' ? st.cands : null, revote: st.revote,
     };
     if (st.phase === 'vote' || st.phase === 'elect') v.tally = this.tally(st.phase === 'vote');
     if (me) {
       v.my = { role: mine, vote: st.votes[seat] ?? null };
       if (st.phase === 'night' && me.alive) {
-        if (mine === 'tueur') v.my.pack = Object.fromEntries(this.wolves().map(w => [w, st.acts.wolves[w] ?? null]));
+        if (WOLF(mine)) v.my.pack = Object.fromEntries(this.wolves().map(w => [w, st.acts.wolves[w] ?? null]));
+        if (mine === 'traitre' && this.betrayNight()) v.my.betray = st.acts.betray;
+        if (mine === 'hypno') { v.my.hypDone = st.acts.hyp ? 1 : 0; }
+        if (mine === 'flaireur') v.my.pick = st.flairOff ? -2 : st.acts.sniff;
+        if (mine === 'perroquet') v.my.pick = st.acts.parrot;
         if (mine === 'oeil') v.my.pick = st.acts.oracle;
         if (mine === 'garcon') v.my.spy = Object.values(st.acts.wolves).filter(t => t != null);
       }
       if (st.phase === 'setup' && me.alive) {
         if (mine === 'echangeur') v.my.done = st.acts.swap !== null ? 1 : 0;
         if (mine === 'valentin') v.my.done = st.acts.love !== null ? 1 : 0;
+        if (mine === 'orphelin') v.my.done = st.acts.mentor !== null ? 1 : 0;
       }
       if (mine === 'oeil') v.my.seen = st.seen;
       if (mine === 'mage') { v.my.life = st.life ? 1 : 0; v.my.death = st.death ? 1 : 0; if (st.phase === 'mage') v.my.victim = st.victim; }
-      v.my.note = [me.note, me.note2].filter(Boolean).join(' ');
+      v.my.note = [me.note, me.note2, me.note3].filter(Boolean).join(' ');
+      if (mine === 'hypno') v.my.hyp = st.hyp;
+      if (mine === 'orphelin' && st.mentor >= 0) v.my.mentor = st.mentor;
+      if (st.hyp.includes(seat)) v.my.hypd = 1;
       if (st.lovers && st.lovers.includes(seat)) v.my.lover = st.lovers[0] === seat ? st.lovers[1] : st.lovers[0];
     }
     return v;
@@ -425,13 +529,15 @@ class MoonRoom {
     const st = this.st, i = this.seatOf(pl.pid), me = st && i >= 0 ? st.players[i] : null;
     const playing = st && st.phase !== 'over';
     let chan = 'village';
-    if (ch === 'meute' && me && me.role === 'tueur' && me.alive && playing) chan = 'meute';
+    if (ch === 'meute' && me && WOLF(me.role) && me.alive && playing) chan = 'meute';
+    else if (ch === 'jumeaux' && me && me.role === 'jumeau' && me.alive && playing) chan = 'jumeaux';
     else if (playing && me && !me.alive) chan = 'morts';
     else if (playing && !me) chan = 'morts';
     const to = p => {
       if (!playing || chan === 'village') return true;
       const j = this.seatOf(p.pid), q = j >= 0 ? st.players[j] : null;
-      if (chan === 'meute') return q && q.role === 'tueur';
+      if (chan === 'meute') return q && WOLF(q.role);
+      if (chan === 'jumeaux') return q && q.role === 'jumeau';
       return !q || !q.alive;
     };
     for (const p of this.players) if (p.online && to(p)) send(p.ws, { t: 'chat', n: pl.name, text: t, mine: p === pl ? 1 : 0, ch: chan });
@@ -453,6 +559,6 @@ class MoonRoom {
   close() { clearInterval(this.tick); clearTimeout(this.botTimer); clearTimeout(this.nextTimer); }
 }
 
-const api = { MoonRoom, ROLES, compose };
+const api = { MoonRoom, ROLES, compose, OPTIONAL };
 if (typeof module !== 'undefined' && module.exports) module.exports = api; else window.MajinMoon = api;
 })();

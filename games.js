@@ -13,4 +13,5 @@ require('./chevaux.js');
 require('./bac.js');
 require('./bombe.js');
 require('./emporio.js');
+require('./memory.js');
 module.exports = P;

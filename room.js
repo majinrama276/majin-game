@@ -218,6 +218,53 @@ function notice(room, text, but) {
   for (const p of room.players) if (p.online && p !== but) send(p.ws, { t: 'notice', text });
   for (const p of room.players) if (p.online && p !== but) send(p.ws, { t: 'chat', n: '★', text, mine: 0, ch: 'village' });
 }
+// ---------- Mode admin : ordres signés par Majin ou Haz, vérifiés ici ----------
+const adminApi = () => typeof module !== 'undefined' && module.exports ? require('./admin.js') : window.MajinAdmin;
+function stopGame(room) {
+  clearInterval(room.tick); room.tick = null; clearTimeout(room.botTimer); clearTimeout(room.winTimer); clearTimeout(room.nextTimer); room.nextTimer = null; room.nextAt = 0;
+  room.st = null;
+  for (const p of room.players) if (p.online) send(p.ws, { t: 'stopped' });
+  room.lobby();
+}
+async function adminCmd(room, me, ws, m) {
+  const A = adminApi(); if (!A) return;
+  const c = await A.verify(m, room.code);
+  if (!c) return send(ws, { t: 'adminres', ok: 0, msg: 'Ordre admin refusé (code ou signature invalide).' });
+  const ok = msg => send(ws, { t: 'adminres', ok: 1, msg });
+  const st = room.st, who = clean(c.who, 12);
+  if (c.cmd === 'kick') {
+    const pl = room.players.find(p => p.online && p.name === clean(c.name, 22));
+    if (!pl || pl === me) return send(ws, { t: 'adminres', ok: 0, msg: 'Joueur introuvable.' });
+    room.banned = room.banned || new Set(); room.banned.add(pl.pid); room.banned.add('n:' + pl.name.toLowerCase());
+    send(pl.ws, { t: 'kicked', msg: 'Un admin t’a exclu de ce salon.' });
+    room.leave(pl, true);
+    notice(room, `${pl.name} a été exclu par ${who} (admin).`);
+    if (room.st && room.after) room.after();
+    return ok(`${pl.name} est exclu.`);
+  }
+  if (c.cmd === 'stop') { if (!st) return ok('Aucune partie en cours.'); stopGame(room); notice(room, `${who} (admin) a arrêté la partie.`); return ok('Partie arrêtée.'); }
+  if (c.cmd === 'restart') {
+    if (st) stopGame(room);
+    if (!room.start()) return send(ws, { t: 'adminres', ok: 0, msg: 'Pas assez de joueurs pour relancer.' });
+    room.lobby(); notice(room, `${who} (admin) relance la partie.`); return ok('Partie relancée.');
+  }
+  if (c.cmd === 'announce') { const t = clean(c.text, 140); if (t) notice(room, `📢 ${who} (admin) : ${t}`); return ok('Annonce envoyée.'); }
+  if (c.cmd === 'give' && st && room.game === 'emporio' && st.ps) {
+    const i = room.seats.findIndex(x => x.name === clean(c.name, 22)), amt = Math.round(+c.amt);
+    if (i < 0 || !st.ps[i] || st.ps[i].out || !(Math.abs(amt) >= 1 && Math.abs(amt) <= 5000)) return send(ws, { t: 'adminres', ok: 0, msg: 'Joueur ou montant invalide.' });
+    if (amt > 0) room.give(i, amt, 'admin'); else room.pay(i, -amt, 'bank');
+    room.say(`${who} (admin) ${amt > 0 ? 'offre' : 'retire'} ${Math.abs(amt)} écus ${amt > 0 ? 'à' : 'à'} ${room.name(i)}.`);
+    room.after(); return ok('C’est fait.');
+  }
+  if (c.cmd === 'peek' && st) {
+    let list = [];
+    if (room.game === 'moon') list = st.players.map(p => ({ n: p.name, r: (Moon.ROLES[p.role] || {}).n || p.role, a: p.alive ? 1 : 0 }));
+    else if (room.game === 'intrus') list = room.seats.map((x, i) => ({ n: x.name, r: { civil: 'Civil', imp: 'Imposteur', fant: 'Mister White' }[st.roles[i]] + (st.roles[i] === 'fant' ? '' : ` (${st.roles[i] === 'imp' ? st.words.imp : st.words.civil})`), a: st.alive[i] ? 1 : 0 }));
+    else return send(ws, { t: 'adminres', ok: 0, msg: 'Rien de secret à voir dans ce jeu.' });
+    return send(ws, { t: 'adminpeek', list });
+  }
+  send(ws, { t: 'adminres', ok: 0, msg: 'Ordre inconnu ou impossible maintenant.' });
+}
 // conn : { readyState, send(texte), close() }
 function connect(ws, opts = {}) {
   let room = null, me = null;
@@ -240,6 +287,7 @@ function connect(ws, opts = {}) {
         room = rooms.get(clean(m.code, 8).toUpperCase());
         if (!room) { room = null; return send(ws, { t: 'nogame', msg: 'Aucune partie avec ce code.' }); }
       }
+      if (room.banned && (room.banned.has(m.pid) || room.banned.has('n:' + name.toLowerCase()))) { room = null; return send(ws, { t: 'error', msg: 'Tu as été exclu de ce salon par un admin.' }); }
       // Retour d'un joueur (rechargement de la page, téléphone en veille)
       me = m.pid && room.players.find(p => p.pid === m.pid);
       if (me) { if (me.ws && me.ws !== ws) { try { me.ws.close(); } catch (e) {} } me.ws = ws; me.online = true; me.goneAt = 0; me.name = name; if (me.lostSaid) { me.lostSaid = false; notice(room, `${name} est de retour.`, me); } }
@@ -261,6 +309,7 @@ function connect(ws, opts = {}) {
     if (m.t === 'config' && me.owner && (!room.st || room.st.phase === 'over')) return room.setCfg(m.cfg || {});
     if (m.t === 'start' && me.owner && (!room.st || room.st.phase === 'over')) { if (!room.start()) send(ws, { t: 'error', msg: room.minMsg ? room.minMsg : room.game === 'moon' ? 'Il faut au moins 5 joueurs (ajoute des robots).' : 'Il faut au moins 2 joueurs (ajoute des robots).' }); room.lobby(); return; }
     if (m.t === 'act') return room.act(room.seatOf(me.pid), m.a);
+    if (m.t === 'admin') { adminCmd(room, me, ws, m).catch(() => {}); return; }
     if (m.t === 'chat') return room.chat(me, m.text, m.ch, typeof m.to === 'string' ? clean(m.to, 40) : '');
     if (m.t === 'leave') { const r = room, n = me.name; room.leave(me, true); notice(r, `${n} a quitté la partie.`); room = null; me = null; return; }
     if (m.t === 'away') return close(true);

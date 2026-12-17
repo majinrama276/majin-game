@@ -27,7 +27,7 @@ let sel = [], giveSel = [], giveTo = null, sortMode = 'suit';
 let botTimer = null, winTimer = null, turnKey = '', bubs = [];
 let code = '';
 let lastK = {}, myActs = [], kc = now();
-let chatOut = [], chatLog = [], chatSeen = new Set(), chatOpen = false, unread = 0, ci = 0;
+let chatOut = [], chatLog = [], chatSeen = new Set(), chatOpen = false, unread = 0, ci = 0, privUnread = {};
 let hostWait = null, lastFull = '', unsubPeers = null;
 
 // ---------- Cartes ----------
@@ -422,10 +422,18 @@ function onNet(m) {
   } else if (m.t === 'chat') {
     chatLog.push({ n: clean(m.n, 22), t: clean(m.text, 160), mine: !!m.mine, ch: m.ch || 'village', priv: m.priv ? clean(m.priv, 22) : '' });
     chatLog = chatLog.slice(-120);
+    if (m.priv && !m.mine) { const k = clean(m.n, 22); privUnread[k] = (privUnread[k] || 0) + 1; }
     if (V && V.game === 'moon') return renderMoonChat();
-    if (V && isP(V.game)) return renderPartyChat();
+    if (V && isP(V.game)) { renderPartyChat(); if (typeof emPrivUpdate === 'function') emPrivUpdate(); return; }
     if (!chatOpen && !m.mine) unread++;
     renderChat();
+  } else if (m.t === 'adminres' || m.t === 'adminpeek') {
+    admOnMessage(m);
+  } else if (m.t === 'kicked') {
+    const msg = clean(m.msg, 120); leaveRoom(); leavePartyView(); leaveMoonView(); V = null; openHome(); homeMsg(msg); flash(msg);
+  } else if (m.t === 'stopped') {
+    if (V && V.game === 'moon') leaveMoonView(); else if (V && isP(V.game)) leavePartyView();
+    document.body.classList.remove('moon'); V = null; showLobby(); toast('La partie a été arrêtée par un admin.');
   } else if (m.t === 'notice') {
     toast(clean(m.text, 120)); sfx('join');
   } else if (m.t === 'pdraw') {
@@ -465,6 +473,11 @@ function showLobby() {
   const mb = $('#l-mbots');
   if (!mb.options.length) mb.innerHTML = Array.from({ length: 18 }, (_, i) => `<option value="${i}">${i || 'Aucun'}</option>`).join('');
   mb.value = settings.mbots == null ? 7 : settings.mbots; $('#l-debate').value = settings.debate || 120; $('#l-reveal').checked = settings.reveal !== false; fillRounds('l-msets', settings.msets || 1, [1, 3, 5, 10]);
+  const solo = { elu: 1, traitre: 1, hypno: 1 }, rl = $('#l-mrolelist');
+  if (!rl.children.length) rl.innerHTML = MOPT.map(k => `<label><input type="checkbox" class="mrolechk" value="${k}"> ${MROLES[k].n}${solo[k] ? ' <small>solo</small>' : k === 'jumeau' ? ' <small>×2</small>' : ''}</label>`).join('');
+  const mr = settings.mroles || ['oeil', 'mage', 'policier', 'valentin', 'garcon', 'echangeur'];
+  rl.querySelectorAll('.mrolechk').forEach(x => { x.checked = mr.includes(x.value); });
+  $('#l-mcomp').checked = !!settings.mcomp; $('#l-mroles').hidden = !settings.mcomp; $('#l-mtueurs').value = settings.mtueurs || 0;
   $('#lobby .code').hidden = localOnly;
   if (localOnly) { $('#qr').hidden = true; $('#lobby h2').textContent = 'Partie contre les robots'; } else $('#lobby h2').textContent = 'Salon';
   $('#l-bots').value = settings.bots; $('#l-decks').value = settings.decks; $('#l-chrono').value = settings.chrono; $('#l-strict').checked = settings.strict; $('#l-level').value = settings.level; fillRounds('l-sets8', settings.sets8 || 1, [1, 3, 5, 10]);
@@ -491,7 +504,7 @@ function renderLobby() {
   }
   if (!isOwner) {
     const c = m.cfg;
-    $('#lobmsg').textContent += moon ? ` Robots : ${c.bots}, débat : ${Math.round(c.debate / 60)} min.` : ` Robots : ${c.bots}, chrono : ${c.chrono ? c.chrono + ' s' : 'sans'}.`;
+    $('#lobmsg').textContent += moon ? ` Robots : ${c.bots}, débat : ${Math.round(c.debate / 60)} min.${c.roles ? ` Rôles : ${c.roles.map(k => MROLES[k] ? MROLES[k].n : k).join(', ') || 'Tueurs et Habitants'}.` : ''}` : ` Robots : ${c.bots}, chrono : ${c.chrono ? c.chrono + ' s' : 'sans'}.`;
   } else if (moon) {
     const humans = m.players.length, bots = Math.min(+$('#l-mbots').value, 18 - humans);
     $('#lobgo').disabled = humans + bots < 5;
@@ -508,14 +521,20 @@ function readLobbyCfg() {
   if (lastLobby && lastLobby.game === 'moon' || curGame === 'moon') {
     settings.mbots = +$('#l-mbots').value; settings.debate = +$('#l-debate').value; settings.reveal = $('#l-reveal').checked; saveSettings();
     settings.msets = readRounds('l-msets', 20, 1);
-    return { bots: settings.mbots, debate: settings.debate, reveal: settings.reveal, sets: settings.msets };
+    settings.mcomp = $('#l-mcomp').checked; settings.mtueurs = +$('#l-mtueurs').value;
+    settings.mroles = [...document.querySelectorAll('#l-mrolelist .mrolechk:checked')].map(x => x.value); saveSettings();
+    $('#l-mroles').hidden = !settings.mcomp;
+    const o = { bots: settings.mbots, debate: settings.debate, reveal: settings.reveal, sets: settings.msets };
+    if (settings.mcomp) { o.roles = settings.mroles; o.tueurs = settings.mtueurs; }
+    return o;
   }
   settings.bots = +$('#l-bots').value; settings.decks = +$('#l-decks').value; settings.chrono = +$('#l-chrono').value;
   settings.strict = $('#l-strict').checked; settings.level = $('#l-level').value; settings.sets8 = readRounds('l-sets8', 20, 1); saveSettings();
   return { bots: settings.bots, decks: settings.decks, chrono: settings.chrono, strict: settings.strict, level: settings.level, sets: settings.sets8 };
 }
 function hostLaunch() { wsSend({ t: 'config', cfg: readLobbyCfg() }); wsSend({ t: 'start' }); }
-['#l-bots', '#l-decks', '#l-chrono', '#l-strict', '#l-level', '#l-mbots', '#l-debate', '#l-reveal', '#l-sets8', '#l-sets8-c', '#l-msets', '#l-msets-c'].forEach(s => $(s).addEventListener('change', () => { if (isOwner) wsSend({ t: 'config', cfg: readLobbyCfg() }); renderLobby(); }));
+['#l-bots', '#l-decks', '#l-chrono', '#l-strict', '#l-level', '#l-mbots', '#l-debate', '#l-reveal', '#l-sets8', '#l-sets8-c', '#l-msets', '#l-msets-c', '#l-mcomp', '#l-mtueurs'].forEach(s => $(s).addEventListener('change', () => { if (isOwner) wsSend({ t: 'config', cfg: readLobbyCfg() }); renderLobby(); }));
+$('#l-mrolelist').addEventListener('change', () => { if (isOwner) wsSend({ t: 'config', cfg: readLobbyCfg() }); renderLobby(); });
 $('#lobparty').addEventListener('change', () => { if (isOwner) wsSend({ t: 'config', cfg: readLobbyCfg() }); });
 
 // QR code : le lien du site avec le code de la partie
@@ -1136,4 +1155,112 @@ const boot = d => {
   else openHome();
 };
 window.claude?.hot?.ready ? window.claude.hot.ready(boot) : boot(window.claude?.hot?.data ?? {});
+
+// =====================================================================
+// Mode admin (Majin & Haz) et boîte à idées
+// =====================================================================
+let ADM = null; // { who, jwk } une fois le code vérifié
+try { const s = sessionStorage.getItem('majin-admin'); if (s) ADM = JSON.parse(s); } catch (e) {}
+const IDEA_TOPIC = 'majin-game/v2/_ideas';
+let admIdeas = new Map(), admPeek = null, admSub = false;
+function admShowBtn() { $('#admbtn').hidden = !ADM; if (ADM) $('#admbtn').textContent = `🛡️ ${ADM.who}`; }
+function ideaClient(cb) {
+  if (TRANSPORT !== 'relay' || !window.mqtt) return cb(null);
+  liveStart();
+  if (!liveC) return cb(null);
+  if (liveC.connected) return cb(liveC);
+  let done = false; liveC.once('connect', () => { if (!done) { done = true; cb(liveC); } });
+  setTimeout(() => { if (!done) { done = true; cb(liveC.connected ? liveC : null); } }, 8000);
+}
+// Les idées arrivent chiffrées : seul un admin peut les ouvrir
+function admListenIdeas() {
+  if (!ADM || admSub) return;
+  ideaClient(c => {
+    if (!c) return;
+    admSub = true;
+    c.on('message', async (tp, buf) => {
+      if (!tp.startsWith(IDEA_TOPIC + '/')) return;
+      const id = tp.slice(IDEA_TOPIC.length + 1).slice(0, 24);
+      if (!buf || !buf.length) { admIdeas.delete(id); return admRender(); }
+      let s; try { s = JSON.parse(buf.toString()); } catch (e) { return; }
+      const o = await MajinAdmin.open(ADM, s);
+      if (o && typeof o.t === 'string') { admIdeas.set(id, { t: clean(o.t, 600), n: clean(o.n, 22), at: +o.at || 0 }); admRender(); }
+    });
+    c.subscribe(IDEA_TOPIC + '/+', { qos: 1 });
+  });
+}
+async function admSend(cmd) {
+  if (!ADM) return;
+  if (!code || !mode) { $('#admmsg').textContent = 'Rejoins ou crée une partie pour utiliser ces outils.'; return; }
+  try { const m = await MajinAdmin.sign(ADM, { ...cmd, room: code }); wsSend({ t: 'admin', body: m.body, sig: m.sig }); $('#admmsg').textContent = 'Ordre envoyé…'; }
+  catch (e) { $('#admmsg').textContent = 'Impossible de signer l’ordre sur ce navigateur.'; }
+}
+function admRender() {
+  const box = $('#admbody'); if (!box || $('#admdlg').hidden) return;
+  if (!ADM) {
+    $('#admtitle').textContent = '🔑 Mode admin';
+    box.innerHTML = `<p class="note">Réservé à Majin et Haz. Entre ton code admin.</p><form id="admform" class="admrow"><input id="admcode" type="password" autocomplete="off" placeholder="Code admin" aria-label="Code admin"><button class="go">Entrer</button></form>`;
+    setTimeout(() => $('#admcode') && $('#admcode').focus(), 50); return;
+  }
+  $('#admtitle').textContent = `🛡️ Mode admin · ${ADM.who}`;
+  const pl = (lastLobby && lastLobby.players || []).map(p => p.n).filter(n => n !== myName());
+  const inRoom = !!(code && mode), g = V && V.game;
+  const ideas = [...admIdeas.entries()].sort((a, b) => b[1].at - a[1].at);
+  box.innerHTML = `
+    <div class="admsec"><h3>💡 Boîte à idées (${ideas.length})</h3>${ideas.map(([id, x]) => `<div class="admidea"><small>${esc(x.n || 'Anonyme')} · ${x.at ? new Date(x.at).toLocaleString('fr-FR') : ''}</small>${esc(x.t)}<div class="admrow"><button class="go alt" data-admdel="${esc(id)}">Supprimer</button></div></div>`).join('') || '<p class="note">Aucune idée pour le moment (ou le relais n’est pas joignable).</p>'}</div>
+    <div class="admsec"><h3>🎮 Partie en cours ${inRoom ? `(code ${esc(code)})` : ''}</h3>${!inRoom ? '<p class="note">Rejoins ou crée une partie pour exclure un joueur, arrêter ou relancer.</p>' : `
+      ${pl.map(n => `<div class="admrow"><span>${esc(n)}</span><button class="go alt" data-admkick="${esc(n)}">Exclure</button></div>`).join('') || '<p class="note">Personne d’autre dans le salon.</p>'}
+      <div class="admrow"><button class="go alt" data-adm="stop">⏹ Arrêter la partie</button><button class="go alt" data-adm="restart">🔁 Relancer</button></div>
+      <div class="admrow"><input id="admann" maxlength="140" placeholder="Annonce à tout le salon"><button class="go alt" data-adm="announce">📢 Envoyer</button></div>
+      ${g === 'emporio' && V.pl ? `<div class="admrow"><select id="admgw">${V.pl.map(p => `<option>${esc(p.n)}</option>`).join('')}</select><input id="admga" type="number" value="500" step="50" style="max-width:110px" aria-label="Écus"><button class="go alt" data-adm="give">💰 Donner des écus</button></div><p class="note">Un nombre négatif retire des écus.</p>` : ''}
+      ${g === 'moon' || g === 'intrus' ? `<div class="admrow"><button class="go alt" data-adm="peek">👁 Voir les rôles</button></div>${admPeek ? admPeek.map(x => `<div class="admrow"><span>${x.a ? '' : '☠ '}${esc(x.n)}</span><b>${esc(x.r)}</b></div>`).join('') : ''}` : ''}`}</div>
+    <div class="admsec"><p class="note">Attention : sans vrai serveur, le site entier tourne dans les navigateurs. Les ordres admin sont signés et vérifiés, et les idées sont chiffrées, mais ce n’est pas une protection parfaite.</p><button class="go alt" data-adm="logout">Quitter le mode admin</button></div>`;
+}
+function myName() { try { return netName(); } catch (e) { return ''; } }
+function admOpen() { $('#admdlg').hidden = false; $('#admmsg').textContent = ''; admListenIdeas(); admRender(); }
+document.addEventListener('click', async e => {
+  const t = e.target.closest('button'); if (!t) return;
+  if (t.id === 'admopen' || t.id === 'admopen2' || t.id === 'admbtn') return admOpen();
+  if (t.id === 'admx') { $('#admdlg').hidden = true; return; }
+  if (t.id === 'h-idea') { $('#ideadlg').hidden = false; $('#ideamsg').textContent = ''; setTimeout(() => $('#ideatxt').focus(), 50); return; }
+  if (t.id === 'ideax') { $('#ideadlg').hidden = true; return; }
+  if (t.id === 'ideasend') {
+    const txt = clean($('#ideatxt').value.trim(), 600);
+    if (txt.length < 3) { $('#ideamsg').textContent = 'Écris ton idée d’abord.'; return; }
+    $('#ideamsg').textContent = 'Envoi…';
+    ideaClient(async c => {
+      if (!c) { $('#ideamsg').textContent = 'La boîte à idées n’est pas joignable pour le moment. Réessaie plus tard.'; return; }
+      try {
+        const s = await MajinAdmin.seal({ t: txt, n: clean(myName(), 22), at: Date.now() });
+        c.publish(`${IDEA_TOPIC}/${randId()}`, JSON.stringify(s), { qos: 1, retain: true }, err => {
+          $('#ideamsg').textContent = err ? 'L’envoi a échoué, réessaie.' : 'Merci ! Ton idée est bien partie chez Majin et Haz.';
+          if (!err) $('#ideatxt').value = '';
+        });
+      } catch (er) { $('#ideamsg').textContent = 'Ton navigateur ne permet pas l’envoi (chiffrement indisponible).'; }
+    });
+    return;
+  }
+  if (t.dataset.admdel) { const id = t.dataset.admdel; ideaClient(c => { if (c) c.publish(`${IDEA_TOPIC}/${id}`, '', { qos: 1, retain: true }); }); admIdeas.delete(id); return admRender(); }
+  if (t.dataset.admkick) return admSend({ cmd: 'kick', name: t.dataset.admkick });
+  const a = t.dataset.adm; if (!a || !$('#admdlg').contains(t)) return;
+  if (a === 'logout') { ADM = null; admIdeas.clear(); admPeek = null; try { sessionStorage.removeItem('majin-admin'); } catch (er) {} admShowBtn(); return admRender(); }
+  if (a === 'stop' || a === 'restart' || a === 'peek') return admSend({ cmd: a });
+  if (a === 'announce') { const x = clean($('#admann').value.trim(), 140); if (x) { $('#admann').value = ''; admSend({ cmd: 'announce', text: x }); } return; }
+  if (a === 'give') return admSend({ cmd: 'give', name: $('#admgw').value, amt: +$('#admga').value });
+});
+document.addEventListener('submit', async e => {
+  if (e.target.id !== 'admform') return;
+  e.preventDefault();
+  const c = $('#admcode').value; $('#admmsg').textContent = 'Vérification…';
+  let s = null; try { s = await MajinAdmin.unlock(c); } catch (er) {}
+  if (!s) { $('#admmsg').textContent = 'Code incorrect.'; return; }
+  ADM = s; try { sessionStorage.setItem('majin-admin', JSON.stringify(s)); } catch (er) {}
+  $('#admmsg').textContent = `Bienvenue ${s.who} !`; admShowBtn(); admListenIdeas(); admRender();
+});
+// Réponses de l'hôte aux ordres admin
+function admOnMessage(m) {
+  if (m.t === 'adminres') { $('#admmsg').textContent = clean(m.msg, 120); if (!$('#admdlg').hidden) return; toast(clean(m.msg, 120)); }
+  if (m.t === 'adminpeek') { admPeek = (m.list || []).slice(0, 20).map(x => ({ n: clean(x.n, 22), r: clean(x.r, 60), a: x.a })); admRender(); }
+}
+admShowBtn(); if (ADM) setTimeout(admListenIdeas, 1500);
 }
