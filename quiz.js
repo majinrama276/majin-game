@@ -112,10 +112,17 @@ class QuizRoom extends P.PartyRoom {
     const st = this.st;
     st.n++;
     if (st.n >= st.qs.length) return this.end();
-    st.phase = 'q'; st.ans = {}; st.gain = {}; st.tries = {}; st.draft = {}; st.t0 = now(); st.deadline = now() + this.dur();
+    st.phase = 'q'; st.ans = {}; st.gain = {}; st.tries = {}; st.draft = {}; st.at = {}; st.order = []; st.t0 = now(); st.deadline = now() + this.dur();
   }
   reveal() {
     const st = this.st;
+    if (this.seats.length > 1) {
+      // À plusieurs : classement des bonnes réponses par ordre d'arrivée (1er +10 … dernier +7)
+      const good = Object.keys(st.gain).filter(i => st.gain[i] > 0).sort((a, b) => (st.at[a] || 0) - (st.at[b] || 0));
+      const m = good.length;
+      good.forEach((i, k) => { st.gain[i] = m === 1 ? 10 : Math.round(10 - 3 * k / (m - 1)); });
+      st.order = good.map(Number);
+    }
     for (const [i, g] of Object.entries(st.gain)) { st.pts[i] += g; if (g > 0) st.ok[i]++; }
     st.phase = 'rev'; st.deadline = now() + (this.seats.length > 1 ? 8000 : 5000);
   }
@@ -142,7 +149,7 @@ class QuizRoom extends P.PartyRoom {
     }
     if (q.t === 'txt' || q.t === 'photo') { if (a.a !== 'txt') return; const w = clean(a.w, 40); if (!w) return; st.ans[p] = w; good = okText(w, q.acc); }
     else { if (a.a !== 'ans') return; const k = Number(a.k); if (!(k >= 0 && k < 4)) return; st.ans[p] = k; good = k === q.k; }
-    st.time[p] += spent;
+    st.time[p] += spent; st.at = st.at || {}; st.at[p] = spent;
     st.gain[p] = good ? (left >= 0.6 ? 10 : 5 + Math.round(5 * left / 0.6)) : -5;
     if (this.seats.every((s, i) => st.ans[i] != null)) this.reveal();
     this.after();
@@ -151,9 +158,9 @@ class QuizRoom extends P.PartyRoom {
   view(seat) {
     const st = this.st, v = this.baseView(seat), q = st.qs[Math.max(0, Math.min(st.n, st.qs.length - 1))];
     const rev = st.phase === 'rev' || st.phase === 'over';
-    Object.assign(v, { q: st.n + 1, total: st.qs.length, cat: P.QUIZ_CATS[q.c], qt: q.t, question: q.q, pic: q.pic || null, photo: q.src ? { src: q.src, credit: q.credit, page: q.page } : null, opts: q.o || null, pts: st.pts, ok: st.ok, cfg: this.cfg, dur: this.dur() });
+    Object.assign(v, { multi: this.seats.length > 1, q: st.n + 1, total: st.qs.length, cat: P.QUIZ_CATS[q.c], qt: q.t, question: q.q, pic: q.pic || null, photo: q.src ? { src: q.src, credit: q.credit, page: q.page } : null, opts: q.o || null, pts: st.pts, ok: st.ok, cfg: this.cfg, dur: this.dur() });
     v.pl.forEach((x, i) => { x.ans = st.ans && st.ans[i] != null ? 1 : 0; });
-    if (rev) { v.note = q.note || ''; v.k = q.k; v.good = q.acc ? q.acc[0] : null; v.picks = st.ans; v.gain = st.gain; v.drafts = st.draft || {}; }
+    if (rev) { v.note = q.note || ''; v.k = q.k; v.good = q.acc ? q.acc[0] : null; v.picks = st.ans; v.gain = st.gain; v.drafts = st.draft || {}; v.order = st.order || []; }
     if (st.phase === 'over') v.rank = st.rank;
     v.my = seat >= 0 ? { ans: st.ans ? st.ans[seat] ?? null : null } : null;
     return v;

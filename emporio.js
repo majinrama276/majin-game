@@ -367,6 +367,13 @@ class EmporioRoom extends P.PartyRoom {
         const r = this.rent(i);
         if (this.struck(i)) this.say(`« ${c.n} » est en grève : ${who} ne paie rien !`);
         else if (pl.hand.includes('shield') && r > 0) { pl.hand.splice(pl.hand.indexOf('shield'), 1); this.say(`${who} brandit son Bouclier : pas de loyer à payer !`); this.flash(`🛡️ Bouclier ! ${who} ne paie pas`, 'gold'); }
+        else if (r > 0 && st.ps[c.o].jail) {
+          // Propriétaire aux Oubliettes : 10 % pour lui, 25 % au Trésor collectif, 65 % à la Banque de la Cité
+          const own = Math.round(r * 0.10), pot = Math.round(r * 0.25);
+          this.say(`${this.name(c.o)} est aux Oubliettes : ${who} paie ${r} écus, partagés entre lui (${own}), le Trésor collectif (${pot}) et la Banque de la Cité (${r - own - pot}).`);
+          this.flash(`⛓️ Loyer partagé : ${own} pour ${this.name(c.o)}, ${pot} au Trésor, ${r - own - pot} à la Banque`, 'pay');
+          if (this.pay(p, r, 'bank') !== false) { if (own) this.give(c.o, own, 'jailrent'); if (pot) { st.pot += pot; this.ev({ k: 'pot', a: pot }); } }
+        }
         else if (r > 0) {
           this.say(`${who} paie ${r} écus de loyer à ${this.name(c.o)} pour « ${c.n} ».`);
           this.flash(`${who} paie ${r} écus à ${this.name(c.o)}`, 'pay');
@@ -906,6 +913,19 @@ class EmporioRoom extends P.PartyRoom {
         return true;
       }
       case 'accept': if (st.phase !== 'trade' || st.trade.to !== p) return false; this.closeTrade(true); return true;
+      case 'counter': {
+        // Contre-offre : celui qui reçoit la proposition en fait une autre (3 allers-retours au maximum)
+        const t = st.trade;
+        if (st.phase !== 'trade' || !t || t.to !== p || (t.counter || 0) >= 3) return false;
+        const give = [...new Set((a.give || []).map(Number))].slice(0, 12), get = [...new Set((a.get || []).map(Number))].slice(0, 12);
+        const gc = Math.max(0, Math.round(+a.gc || 0)), rc = Math.max(0, Math.round(+a.rc || 0));
+        if (!give.every(i => this.tradable(p, i)) || !get.every(i => this.tradable(t.from, i)) || (!give.length && !get.length) || gc > st.ps[p].cash || rc > st.ps[t.from].cash) { this.tell(p, { t: 'error', msg: 'Contre-offre impossible (propriétés ou écus invalides).' }); return false; }
+        st.tradeId++;
+        st.trade = { id: st.tradeId, from: p, to: t.from, give, get, gc, rc, prev: t.prev, counter: (t.counter || 0) + 1 };
+        st.deadline = now() + 40000;
+        this.say(`${this.name(p)} fait une contre-offre à ${this.name(t.from)}.`);
+        return true;
+      }
       case 'refuse': if (st.phase !== 'trade' || (st.trade.to !== p && st.trade.from !== p)) return false; this.closeTrade(false); return true;
       case 'quit': {
         if (['pick', 'order'].includes(st.phase)) return false;

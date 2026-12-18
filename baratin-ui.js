@@ -1,8 +1,8 @@
-// ---------- Baratin Bar (bluff au comptoir) ----------
-Object.assign(VNAME, { baratin: 'Baratin Bar' });
+// ---------- Bar-Ratin (bluff au comptoir) ----------
+Object.assign(VNAME, { baratin: 'Bar-Ratin' });
 Object.assign(VDESC, { baratin: 'Au comptoir, pose tes cartes face cachée en annonçant le cocktail du jour… même si c’est faux. Crie « Baratin ! » pour démasquer un menteur. Le perdant boit un verre mystère. De 2 à 6, robots possibles.' });
 const BR = {
-  K: { L: { e: '🍋', n: 'Citron', c: '#f7d63c' }, C: { e: '🍒', n: 'Cerise', c: '#e03a4e' }, O: { e: '🫒', n: 'Olive', c: '#7da83a' }, G: { e: '🧊', n: 'Glaçon', c: '#7fd3ff' } },
+  K: { L: { e: '🍋', n: 'Citron', c: '#f7d63c' }, C: { e: '🍒', n: 'Cerise', c: '#e03a4e' }, O: { e: '🫒', n: 'Zitouns', c: '#7da83a' }, G: { e: '🧊', n: 'Glaçon', c: '#7fd3ff' } },
   HATS: ['🎩', '👒', '🧢', '🎓', '👑', '⛑️', '🪖', '🎀'],
   COLS: ['#e63946', '#f4a261', '#2a9d8f', '#457b9d', '#9b5de5', '#f15bb5', '#00bbf9', '#8ac926'],
   seen: { deal: -1, play: -1, call: -1, shot: -1, over: '' },
@@ -59,8 +59,8 @@ PARTY_UI.baratin = {
   fillCfg: c => { fillRounds('l-brsets', c.sets || 1, [1, 3, 5]); $('#l-brmode').value = c.mode || 'verre'; $('#l-brlives').value = c.lives || 3; $('#l-brtime').value = c.time || 30; $('#l-brbots').value = c.bots || 'auto'; },
   readCfg: () => ({ sets: readRounds('l-brsets', 20, 1), mode: $('#l-brmode').value, lives: +$('#l-brlives').value, time: +$('#l-brtime').value, bots: $('#l-brbots').value }),
   cfgText: c => `${c.mode === 'jetons' ? `Mode jetons (${c.lives} jetons)` : 'Mode verre mystère'}, ${c.time} s par tour.`,
-  rules: `<p>Bienvenue au <b>Baratin Bar</b>, le bar où personne ne dit jamais toute la vérité.</p>
-    <ul><li>À chaque tournée, chacun reçoit <b>5 cartes</b> : 🍋 Citron, 🍒 Cerise, 🫒 Olive et quelques 🧊 <b>Glaçons</b> (ils comptent pour n’importe quel cocktail).</li>
+  rules: `<p>Bienvenue au <b>Bar-Ratin</b> 🐀, le bar du rat le plus menteur de la ville : ici, personne ne dit jamais toute la vérité.</p>
+    <ul><li>À chaque tournée, chacun reçoit <b>5 cartes</b> : 🍋 Citron, 🍒 Cerise, 🫒 Zitouns et quelques 🧊 <b>Glaçons</b> (ils comptent pour n’importe quel cocktail).</li>
     <li>Le barman annonce le <b>cocktail du jour</b>. À ton tour, pose <b>1 à 3 cartes face cachée</b> : tu annonces forcément qu’elles sont toutes du cocktail du jour… vrai ou faux !</li>
     <li>Le joueur suivant peut te croire et jouer à son tour, ou crier <b>« Baratin ! »</b>. Les cartes sont alors retournées.</li>
     <li>Si une seule carte n’est ni le cocktail ni un Glaçon, le menteur a perdu. Sinon, c’est l’accusateur qui perd.</li>
@@ -82,7 +82,7 @@ PARTY_UI.baratin = {
   main: v => {
     if (v.ph === 'over' && v.rank) {
       const r = v.rank.map((i, k) => `<li class="${i === me ? 'mine' : ''}"><b>${k + 1}</b>${brAvatar(v, i)}<span>${esc(v.pl[i].n)}</span><em>${k === 0 ? '🏆 dernier au comptoir' : v.cfg.mode === 'verre' ? '🥴 sous la table' : '🪙 plus de jetons'}</em></li>`).join('');
-      return `<div class="brbar over"><div class="brneon">BARATIN <i>BAR</i></div><ol class="qrank brrank">${r}</ol></div>`;
+      return `<div class="brbar over"><div class="brneon">BAR<i>-</i>RATIN <span class="brrat">🐀</span></div><ol class="qrank brrank">${r}</ol></div>`;
     }
     const C = BR.K[v.cocktail] || BR.K.L, rev = v.reveal;
     const seats = v.pl.map((q, i) => {
@@ -105,14 +105,19 @@ PARTY_UI.baratin = {
       const myTurn = v.ph === 'play' && v.turn === me;
       hand = `<div class="brhand ${myTurn ? 'myturn' : ''}">${v.hand.map((k, j) => `<button class="brpick ${sel.includes(j) ? 'on' : ''}" data-brk="${j}" ${myTurn && !v.mustCall ? '' : 'disabled'}>${brCard(k, 'dealt d' + j)}</button>`).join('') || '<p class="mhint">Plus de cartes en main.</p>'}</div>`;
       if (myTurn) {
-        acts = `<div class="bracts">${!v.mustCall && v.hand.length ? `<button class="go" id="brplay" ${sel.length ? '' : 'disabled'}>${sel.length ? `Poser ${sel.length} carte${sel.length > 1 ? 's' : ''} : « ${sel.length} ${C.e} ${C.n}${sel.length > 1 ? 's' : ''} ! »` : 'Choisis 1 à 3 cartes'}</button>` : ''}${v.pile ? `<button class="go brcall" id="brcall">🚨 Baratin !</button>` : ''}</div>`;
+        acts = `<div class="bracts">${!v.mustCall && v.hand.length ? `<button class="go" id="brplay" ${sel.length ? '' : 'disabled'}>${sel.length ? `Poser ${sel.length} carte${sel.length > 1 ? 's' : ''} : « ${sel.length} ${C.e} ${C.n}${sel.length > 1 && !/s$/.test(C.n) ? 's' : ''} ! »` : 'Choisis 1 à 3 cartes'}</button>` : ''}${v.pile ? `<button class="go brcall" id="brcall">🚨 Baratin !</button>` : ''}</div>`;
       }
     }
+    let banner = '';
+    if (v.ph === 'play' && v.turn != null && v.pl[v.turn]) banner = v.turn === me
+      ? `<div class="brturnbar mine"><b>👉 C’est à toi de jouer !</b><span>${v.mustCall ? 'Tu dois crier « Baratin ! »' : v.pile ? 'Joue tes cartes ou crie « Baratin ! »' : 'Choisis 1 à 3 cartes'}</span><em class="ptimer"></em></div>`
+      : `<div class="brturnbar">${brAvatar(v, v.turn)}<span>Au tour de <b>${esc(v.pl[v.turn].n)}</b>…</span></div>`;
     if (v.ph === 'shot' && v.shot.p === me) acts = `<div class="bracts"><button class="go brdrink" id="brdrink">🥃 Boire le verre</button></div>`;
     const look = me >= 0 ? `<button class="go alt brlookbtn" id="brlook">🎩 Mon look</button>` : '';
     const lookBox = pState.brlook ? `<div class="brlookbox"><p>Chapeau</p><div>${BR.HATS.map((h, k) => `<button class="brlk ${v.look[me].h === k ? 'on' : ''}" data-brh="${k}">${h}</button>`).join('')}</div><p>Couleur</p><div>${BR.COLS.map((c, k) => `<button class="brlk col ${v.look[me].c === k ? 'on' : ''}" data-brc="${k}" style="background:${c}" aria-label="Couleur ${k + 1}"></button>`).join('')}</div></div>` : '';
-    return `<div class="brbar"><div class="brneon">BARATIN <i>BAR</i></div><div class="brshelf"><span>🍾</span><span>🍸</span><span>🥂</span><span>🍹</span><span>🧉</span><span>🍶</span><span>🥃</span></div><div class="brroom">${table}</div></div>${hand}${acts}<div class="brtools">${look}</div>${lookBox}`;
+    return `<div class="brbar"><div class="brneon">BAR<i>-</i>RATIN <span class="brrat">🐀</span></div><div class="brshelf"><span>🍾</span><span>🍸</span><span>🥂</span><span>🍹</span><span>🧉</span><span>🍶</span><span>🥃</span></div><div class="brroom">${table}</div></div>${banner}${hand}${acts}<div class="brtools">${look}</div>${lookBox}`;
   },
+  tick: (v, l) => { const t = document.querySelector('.brturnbar .ptimer'); if (t) t.textContent = l == null ? '' : '⏱ ' + Math.ceil(l / 1000) + ' s'; },
   after: v => {
     // Distribution des cartes
     if (v.dealId !== BR.seen.deal) {
@@ -152,6 +157,16 @@ PARTY_UI.baratin = {
         else { brSfx(v.shot.jet ? 'call' : 'ouf'); brBig(v.shot.jet ? `🪙 −1 jeton pour ${esc(v.pl[v.shot.p].n)}` : `😮‍💨 Ouf ! ${esc(v.pl[v.shot.p].n)} survit`, 'ouf', 1700); }
       }
     }
+    // C'est mon tour : gros message, son, vibration et la main remise à l'écran
+    const tk = v.ph === 'play' && v.turn === me && me >= 0 ? v.dealId + ':' + v.playId + ':' + v.callId : '';
+    if (tk && tk !== BR.seen.turn) {
+      const first = BR.seen.turn === undefined; BR.seen.turn = tk;
+      setTimeout(() => {
+        if (!V || V.game !== 'baratin') return;
+        brBig('👉 À toi de jouer !', 'myturn', 1300);
+        const h = document.querySelector('.bracts') || document.querySelector('.brhand'); if (h && h.scrollIntoView) { const r = h.getBoundingClientRect(); if (r.bottom > innerHeight || r.top < 0) h.scrollIntoView({ block: 'end', behavior: reduce ? 'auto' : 'smooth' }); }
+      }, first ? 200 : 650);
+    } else if (!tk) BR.seen.turn = '';
     if (v.ph === 'shot' && BR.seen.glass !== v.callId) { BR.seen.glass = v.callId; brSfx('glass'); }
     // Victoire ou défaite
     const ok = v.ph === 'over' && v.winner != null ? v.dealId + ':' + v.winner : '';

@@ -1120,7 +1120,15 @@ body.bquake #partyview{animation:bquake .7s}@keyframes bquake{10%,50%,90%{transf
 .mp.ptile-turn::after{content:"🎤";position:absolute;top:-10px;right:-6px;font-size:20px}
 .iyourturn{position:fixed;left:50%;top:40%;z-index:70;pointer-events:none;transform:translate(-50%,-50%);font:900 clamp(28px,6vw,56px)/1.1 Georgia,serif;color:#ffe27a;text-align:center;padding:16px 30px;border-radius:20px;background:#1a0f2ee6;border:3px solid #ffd25a;box-shadow:0 0 50px #ffd25a88;animation:iyour 1.8s cubic-bezier(.2,1.5,.4,1) forwards}
 @keyframes iyour{0%{opacity:0;transform:translate(-50%,-50%) scale(.4)}15%{opacity:1;transform:translate(-50%,-50%) scale(1.05)}25%{transform:translate(-50%,-50%) scale(1)}80%{opacity:1}100%{opacity:0;transform:translate(-50%,-60%)}}
-/* ---------- Baratin Bar : bar art déco néon ---------- */
+/* ---------- Bar-Ratin : bar art déco néon ---------- */
+.brrat{display:inline-block;font-size:.8em;margin-left:6px;text-shadow:none;animation:brrat 3s ease-in-out infinite}@keyframes brrat{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(8deg) translateY(-3px)}}
+.brturnbar{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;margin:10px auto 0;padding:8px 14px;border-radius:14px;background:#0006;color:#ffe6f4;font:600 15px system-ui;max-width:640px}
+.brturnbar .brav{transform:scale(.7);margin:-8px -4px}
+.brturnbar.mine{background:linear-gradient(90deg,#ffb020,#ff3fa4);color:#fff;font-size:17px;box-shadow:0 0 0 3px #fff3,0 0 30px #ff3fa488;animation:brmine 1.1s ease-in-out infinite alternate}
+.brturnbar.mine b{font:900 clamp(18px,3.5vw,24px) Georgia,serif;text-shadow:0 2px 0 #6b0f40}.brturnbar.mine span{opacity:.95}
+.brturnbar .ptimer{font-style:normal;font-weight:900;background:#0004;padding:2px 8px;border-radius:9px}.brturnbar .ptimer:empty{display:none}
+@keyframes brmine{to{box-shadow:0 0 0 5px #fff6,0 0 44px #ff3fa4}}
+.brbig.myturn{color:#fff;font-size:clamp(28px,6vw,58px);text-shadow:0 0 26px #ffb020,0 5px 0 #6b0f40}
 body.moon:has(#partyview[data-g="baratin"]:not([hidden])){background:radial-gradient(ellipse 60% 40% at 50% 0,#ff3fa433,transparent 70%),repeating-linear-gradient(90deg,#2a160d 0 46px,#2f1a10 46px 48px),#1a0d08;background-attachment:fixed}
 body:has(#partyview[data-g="baratin"]:not([hidden])) header{background:linear-gradient(90deg,#1a0d08,#3a1530)!important;box-shadow:0 3px 0 #ff3fa455!important}
 #partyview[data-g="baratin"] .mpanel,#partyview[data-g="baratin"] .mhead{background:#1d0f14e6!important;border:1px solid #ff6fc855!important}
@@ -1151,8 +1159,9 @@ body:has(#partyview[data-g="baratin"]:not([hidden])) header{background:linear-gr
 .brav{position:relative;width:46px;height:46px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff6,transparent 40%),var(--ac);display:grid;place-items:center;font:900 18px system-ui;color:#fff;border:3px solid #0006;box-shadow:0 4px 8px #0008}
 .brhat{position:absolute;top:-17px;left:50%;transform:translateX(-50%) rotate(-8deg);font-size:24px;font-style:normal;filter:drop-shadow(0 2px 1px #0008)}
 .breyes{position:absolute;bottom:7px;left:50%;width:18px;height:4px;transform:translateX(-50%);background:radial-gradient(circle,#000 0 2px,transparent 2.5px) 0 0/9px 4px}
-.brseat.turn .brav{box-shadow:0 0 0 4px #ffd56b,0 0 22px #ffd56b;animation:brturn 1s ease-in-out infinite alternate}@keyframes brturn{to{transform:translateY(-4px)}}
-.brseat.mine>b{color:#ffd56b}
+.brseat.turn{z-index:3}.brseat.turn>b{background:#ffd56b;color:#2a0a1a;padding:1px 8px;border-radius:9px}.brseat.turn .brav{box-shadow:0 0 0 4px #ffd56b,0 0 22px #ffd56b;animation:brturn 1s ease-in-out infinite alternate}@keyframes brturn{to{transform:translateY(-4px)}}
+.brseat.mine>b{color:#ffd56b}.brseat.turn.mine>b{color:#2a0a1a}.brseat.turn>b{max-width:none;overflow:visible}
+@media (max-height:900px){.pc .brroom{max-height:max(280px,calc(100vh - 450px))}.pc .brneon{font-size:30px}.pc .brshelf{font-size:20px;padding:0 0 4px}.pc .brhand{margin:8px 0 4px;padding:6px}}
 .brseat.accuser .brav{animation:braccuse .5s 3}@keyframes braccuse{50%{transform:scale(1.25) rotate(-8deg)}}
 .brseat.accuser::after{content:"BARATIN !";position:absolute;top:-34px;left:50%;transform:translateX(-50%);white-space:nowrap;font:900 13px system-ui;background:#fff;color:#c2185b;padding:3px 8px;border-radius:10px;box-shadow:0 3px 8px #0008;animation:brclaim .4s}
 .brseat.accused .brav{animation:brsweat .3s 6}@keyframes brsweat{50%{transform:translateX(3px)}}
@@ -1206,6 +1215,11 @@ body:has(#partyview[data-g="baratin"]:not([hidden])) header{background:linear-gr
 .iturn{width:auto;max-width:100%;white-space:normal;flex-wrap:wrap;text-align:center}
 @media (max-width:520px){.iturn{font-size:12px;padding:6px 10px}.iscore .ibar{width:46px}}
 @media (max-width:430px){header h1{font-size:20px!important;min-width:0;overflow:hidden}header .tb{padding:6px 10px!important;font-size:13px!important}}
+#grulesdlg,#mrulesdlg,#rulesdlg{z-index:46}
+.admchk{display:flex!important;align-items:center;gap:10px;justify-content:flex-start;text-align:left;margin:6px 0;font-weight:600}.admchk input{width:20px;height:20px;flex:none;margin:0}.lobrules{margin:4px auto 8px;display:block;width:auto;padding:8px 18px;font-size:15px}
+#partyview[data-g="indics"] .icard.key.vert{background:linear-gradient(160deg,#dff3e7,#bfe3cd)}#partyview[data-g="indics"] .icard.key.rouge{background:linear-gradient(160deg,#fbe0e3,#f1bcc3)}
+#partyview[data-g="indics"] .icard.key.taupe{background:linear-gradient(160deg,#3a3a44,#0d0d12);color:#fff;border-color:#000}
+#partyview[data-g="indics"] .icard.key.taupe .itag{font-size:10px;color:#fff;background:#d7263d;padding:1px 5px;border-radius:6px;top:3px;right:3px}
 </style>
 </head>
 <body>
@@ -1369,7 +1383,7 @@ body:has(#partyview[data-g="baratin"]:not([hidden])) header{background:linear-gr
     <button class="mode pa" data-game="bac"><b>Petit Bac</b><span>Une lettre, des catégories, puis « Stop ! ». Seul ou à 12.</span></button>
     <button class="mode pa" data-game="memory"><b>Memory</b><span>Retourne les cartes et retrouve les paires. Seul, avec des robots ou à 8.</span></button>
     <button class="mode pa" data-game="bombe"><b>Patate chaude</b><span>Un mot avec la syllabe, vite, avant que la patate n’explose ! 1, 3 ou 5 vies.</span></button>
-    <button class="mode pa" data-game="baratin"><b>Baratin Bar</b><span>Nouveau ! Bluff au comptoir : pose tes cartes, mens avec aplomb et crie « Baratin ! ». 2 à 6 joueurs.</span></button>
+    <button class="mode pa" data-game="baratin"><b>Bar-Ratin 🐀</b><span>Nouveau ! Bluff au comptoir : pose tes cartes, mens avec aplomb et crie « Baratin ! ». 2 à 6 joueurs.</span></button>
   </div></section>
   <section class="hsec"><h3 class="sect">Jeux d’équipe</h3>
   <div class="modes">
@@ -1407,6 +1421,7 @@ body:has(#partyview[data-g="baratin"]:not([hidden])) header{background:linear-gr
 <div class="dlg" id="lobby" hidden><div class="box">
   <h2>Salon</h2>
   <p class="lobmode" id="lobmode"></p>
+  <button class="go alt lobrules" id="lobrules">📖 Lire les règles avant de jouer</button>
   <div class="code"><span>Code</span><b id="lobcode"></b><button class="link" id="copycode">Copier le lien</button></div>
   <div id="qr" hidden></div>
   <p id="lobmsg"></p>
@@ -1508,7 +1523,7 @@ body:has(#partyview[data-g="baratin"]:not([hidden])) header{background:linear-gr
     <li>2, 3 ♠♦♣, 6, 9, Roi, Dame ♥♠♦ : rien de spécial.</li>
   </ul>
   <h3>Mode Classique</h3>
-  <p>Mêmes règles que l’Extrême, mais avec 32 cartes seulement : 7, 8, 9, 10, Valet, Dame, Roi et As. Il n’y a donc pas de Joker, de 5, de 4 ni de 3 ♥. Les doubles sont interdits : on pose une seule carte à la fois. Une Dame ou un Roi ne se pose que sur sa couleur (pas de Dame sur une autre Dame, ni de Roi sur un autre Roi, ni de mélange Dame/Roi). À 5 joueurs on reçoit 5 cartes, à 6 joueurs 4 cartes (avec un seul paquet).</p>
+  <p>Mêmes règles que l’Extrême, mais avec 32 cartes seulement : 7, 8, 9, 10, Valet, Dame, Roi et As. Il n’y a donc pas de Joker, de 5, de 4 ni de 3 ♥. Les doubles sont interdits : on pose une seule carte à la fois. Dame sur Dame et Roi sur Roi sont permis, mais pas de mélange Dame/Roi : un Roi ne se pose sur une Dame (ou l’inverse) que s’ils sont de la même couleur. À 5 joueurs on reçoit 5 cartes, à 6 joueurs 4 cartes (avec un seul paquet).</p>
   <button class="go" id="rulesx">Compris</button>
 </div></div>
 
@@ -1669,9 +1684,8 @@ const E = (() => {
     if (c.r === '8' || c.r === 'JK') return true;
     const t = top(st);
     if (c.s === st.suit) return true;
-    // Classique : une Dame ou un Roi se pose seulement sur sa couleur (pas Dame sur Dame ni Roi sur Roi d'une autre couleur)
-    const classicQK = st.variant === 'classic' && (c.r === 'Q' || c.r === 'K');
-    if (t && c.r === t.r && !classicQK) return true;
+    if (t && c.r === t.r) return true; // même valeur : toujours permis (Dame sur Dame, Roi sur Roi)
+    // Mélange Dame/Roi (Roi sur Dame ou Dame sur Roi d'une autre couleur) : seulement en Extrême
     if (t && st.variant !== 'classic' && 'QK'.includes(t.r) && 'QK'.includes(c.r) && c.r.length === 1) return true;
     return false;
   }
@@ -3159,7 +3173,7 @@ class IntrusRoom extends P.PartyRoom {
   get minMsg() { return 'Il faut au moins 3 joueurs pour L’Intrus.'; }
   cleanCfg(c) {
     const TH = P.INTRUS_THEMES || {}, th = Array.isArray(c.themes) ? c.themes.filter(k => TH[k]).slice(0, 20) : [];
-    return { clue: [20, 30, 45, 60].includes(+c.clue) ? +c.clue : 30, fant: c.fant !== false, know: !!c.know, choice: c.choice !== false, themes: th.length ? [...new Set(th)] : Object.keys(TH) };
+    return { clue: [20, 30, 45, 60].includes(+c.clue) ? +c.clue : 30, fant: c.fant !== false, know: !!c.know, choice: c.choice !== false, imp: [0, 1, 2, 3, 4].includes(+c.imp) ? +c.imp : 0, themes: th.length ? [...new Set(th)] : Object.keys(TH) };
   }
   // Une paire de mots prise dans les thèmes choisis, sans répéter les dernières
   pickPair() {
@@ -3173,11 +3187,14 @@ class IntrusRoom extends P.PartyRoom {
   }
   begin() {
     const st = this.st, n = this.seats.length;
-    const imp = n <= 6 ? 1 : n <= 9 ? 2 : 3, fant = this.cfg.fant && n >= 5 ? 1 : 0;
+    const fant = this.cfg.fant && n >= 5 ? 1 : 0, auto = n <= 6 ? 1 : n <= 9 ? 2 : 3;
+    // Nombre d'Imposteurs choisi au salon (il reste toujours plus de Civils que d'intrus)
+    const imp = Math.max(1, Math.min(this.cfg.imp || auto, Math.floor((n - 1) / 2) - fant));
     const roles = shuffle([...Array(imp).fill('imp'), ...Array(fant).fill('fant'), ...Array(n - imp - fant).fill('civil')]);
     const pp = this.pickPair(), pair = shuffle(pp.pair.slice());
     st.theme = pp.theme;
     Object.assign(st, { roles, words: { civil: pair[0], imp: pair[1] }, alive: roles.map(() => true), round: 0, clues: [], votes: {}, cands: null, revote: false, winner: null, out: -1, start: Math.floor(Math.random() * n), extra: 0, wish: {}, tried: false });
+    if (this.cfg.imp > imp) this.say(`À ${n} joueurs, ${imp} Imposteur${imp > 1 ? 's' : ''} au maximum (il faut plus de Civils que d’intrus) : la partie se joue avec ${imp}.`);
     this.say('Chacun a reçu son mot secret. Attention, certains ont un mot différent…');
     this.newRound();
   }
@@ -4416,10 +4433,17 @@ class QuizRoom extends P.PartyRoom {
     const st = this.st;
     st.n++;
     if (st.n >= st.qs.length) return this.end();
-    st.phase = 'q'; st.ans = {}; st.gain = {}; st.tries = {}; st.draft = {}; st.t0 = now(); st.deadline = now() + this.dur();
+    st.phase = 'q'; st.ans = {}; st.gain = {}; st.tries = {}; st.draft = {}; st.at = {}; st.order = []; st.t0 = now(); st.deadline = now() + this.dur();
   }
   reveal() {
     const st = this.st;
+    if (this.seats.length > 1) {
+      // À plusieurs : classement des bonnes réponses par ordre d'arrivée (1er +10 … dernier +7)
+      const good = Object.keys(st.gain).filter(i => st.gain[i] > 0).sort((a, b) => (st.at[a] || 0) - (st.at[b] || 0));
+      const m = good.length;
+      good.forEach((i, k) => { st.gain[i] = m === 1 ? 10 : Math.round(10 - 3 * k / (m - 1)); });
+      st.order = good.map(Number);
+    }
     for (const [i, g] of Object.entries(st.gain)) { st.pts[i] += g; if (g > 0) st.ok[i]++; }
     st.phase = 'rev'; st.deadline = now() + (this.seats.length > 1 ? 8000 : 5000);
   }
@@ -4446,7 +4470,7 @@ class QuizRoom extends P.PartyRoom {
     }
     if (q.t === 'txt' || q.t === 'photo') { if (a.a !== 'txt') return; const w = clean(a.w, 40); if (!w) return; st.ans[p] = w; good = okText(w, q.acc); }
     else { if (a.a !== 'ans') return; const k = Number(a.k); if (!(k >= 0 && k < 4)) return; st.ans[p] = k; good = k === q.k; }
-    st.time[p] += spent;
+    st.time[p] += spent; st.at = st.at || {}; st.at[p] = spent;
     st.gain[p] = good ? (left >= 0.6 ? 10 : 5 + Math.round(5 * left / 0.6)) : -5;
     if (this.seats.every((s, i) => st.ans[i] != null)) this.reveal();
     this.after();
@@ -4455,9 +4479,9 @@ class QuizRoom extends P.PartyRoom {
   view(seat) {
     const st = this.st, v = this.baseView(seat), q = st.qs[Math.max(0, Math.min(st.n, st.qs.length - 1))];
     const rev = st.phase === 'rev' || st.phase === 'over';
-    Object.assign(v, { q: st.n + 1, total: st.qs.length, cat: P.QUIZ_CATS[q.c], qt: q.t, question: q.q, pic: q.pic || null, photo: q.src ? { src: q.src, credit: q.credit, page: q.page } : null, opts: q.o || null, pts: st.pts, ok: st.ok, cfg: this.cfg, dur: this.dur() });
+    Object.assign(v, { multi: this.seats.length > 1, q: st.n + 1, total: st.qs.length, cat: P.QUIZ_CATS[q.c], qt: q.t, question: q.q, pic: q.pic || null, photo: q.src ? { src: q.src, credit: q.credit, page: q.page } : null, opts: q.o || null, pts: st.pts, ok: st.ok, cfg: this.cfg, dur: this.dur() });
     v.pl.forEach((x, i) => { x.ans = st.ans && st.ans[i] != null ? 1 : 0; });
-    if (rev) { v.note = q.note || ''; v.k = q.k; v.good = q.acc ? q.acc[0] : null; v.picks = st.ans; v.gain = st.gain; v.drafts = st.draft || {}; }
+    if (rev) { v.note = q.note || ''; v.k = q.k; v.good = q.acc ? q.acc[0] : null; v.picks = st.ans; v.gain = st.gain; v.drafts = st.draft || {}; v.order = st.order || []; }
     if (st.phase === 'over') v.rank = st.rank;
     v.my = seat >= 0 ? { ans: st.ans ? st.ans[seat] ?? null : null } : null;
     return v;
@@ -5715,6 +5739,13 @@ class EmporioRoom extends P.PartyRoom {
         const r = this.rent(i);
         if (this.struck(i)) this.say(`« ${c.n} » est en grève : ${who} ne paie rien !`);
         else if (pl.hand.includes('shield') && r > 0) { pl.hand.splice(pl.hand.indexOf('shield'), 1); this.say(`${who} brandit son Bouclier : pas de loyer à payer !`); this.flash(`🛡️ Bouclier ! ${who} ne paie pas`, 'gold'); }
+        else if (r > 0 && st.ps[c.o].jail) {
+          // Propriétaire aux Oubliettes : 10 % pour lui, 25 % au Trésor collectif, 65 % à la Banque de la Cité
+          const own = Math.round(r * 0.10), pot = Math.round(r * 0.25);
+          this.say(`${this.name(c.o)} est aux Oubliettes : ${who} paie ${r} écus, partagés entre lui (${own}), le Trésor collectif (${pot}) et la Banque de la Cité (${r - own - pot}).`);
+          this.flash(`⛓️ Loyer partagé : ${own} pour ${this.name(c.o)}, ${pot} au Trésor, ${r - own - pot} à la Banque`, 'pay');
+          if (this.pay(p, r, 'bank') !== false) { if (own) this.give(c.o, own, 'jailrent'); if (pot) { st.pot += pot; this.ev({ k: 'pot', a: pot }); } }
+        }
         else if (r > 0) {
           this.say(`${who} paie ${r} écus de loyer à ${this.name(c.o)} pour « ${c.n} ».`);
           this.flash(`${who} paie ${r} écus à ${this.name(c.o)}`, 'pay');
@@ -6254,6 +6285,19 @@ class EmporioRoom extends P.PartyRoom {
         return true;
       }
       case 'accept': if (st.phase !== 'trade' || st.trade.to !== p) return false; this.closeTrade(true); return true;
+      case 'counter': {
+        // Contre-offre : celui qui reçoit la proposition en fait une autre (3 allers-retours au maximum)
+        const t = st.trade;
+        if (st.phase !== 'trade' || !t || t.to !== p || (t.counter || 0) >= 3) return false;
+        const give = [...new Set((a.give || []).map(Number))].slice(0, 12), get = [...new Set((a.get || []).map(Number))].slice(0, 12);
+        const gc = Math.max(0, Math.round(+a.gc || 0)), rc = Math.max(0, Math.round(+a.rc || 0));
+        if (!give.every(i => this.tradable(p, i)) || !get.every(i => this.tradable(t.from, i)) || (!give.length && !get.length) || gc > st.ps[p].cash || rc > st.ps[t.from].cash) { this.tell(p, { t: 'error', msg: 'Contre-offre impossible (propriétés ou écus invalides).' }); return false; }
+        st.tradeId++;
+        st.trade = { id: st.tradeId, from: p, to: t.from, give, get, gc, rc, prev: t.prev, counter: (t.counter || 0) + 1 };
+        st.deadline = now() + 40000;
+        this.say(`${this.name(p)} fait une contre-offre à ${this.name(t.from)}.`);
+        return true;
+      }
       case 'refuse': if (st.phase !== 'trade' || (st.trade.to !== p && st.trade.from !== p)) return false; this.closeTrade(false); return true;
       case 'quit': {
         if (['pick', 'order'].includes(st.phase)) return false;
@@ -6653,14 +6697,14 @@ class MemoryRoom extends P.PartyRoom {
 P.games.memory = MemoryRoom;
 })(typeof module !== 'undefined' && module.exports ? require('./party.js') : window.MajinParty);
 
-// Majin Game · Baratin Bar : jeu de bluff au comptoir. Pose tes cartes face cachée en annonçant le cocktail du jour…
+// Majin Game · Bar-Ratin : jeu de bluff au comptoir. Pose tes cartes face cachée en annonçant le cocktail du jour…
 // ou crie « Baratin ! » si tu penses que le joueur d'avant ment. Le perdant boit un verre mystère (ou perd un jeton).
 (function (P) {
 const { now, shuffle, pick } = P.util;
-const BOTS = ['Robot Shaker', 'Robot Zeste', 'Robot Glaçon', 'Robot Paille', 'Robot Olive'];
-// Cartes : Citron, Cerise, Olive, et le Glaçon qui compte pour n'importe quel cocktail
+const BOTS = ['Robot Shaker', 'Robot Zeste', 'Robot Glaçon', 'Robot Paille', 'Robot Zitouns'];
+// Cartes : Citron, Cerise, Zitouns, et le Glaçon qui compte pour n'importe quel cocktail
 const KINDS = ['L', 'C', 'O'];
-const NAMES = { L: 'Citron', C: 'Cerise', O: 'Olive', G: 'Glaçon' };
+const NAMES = { L: 'Citron', C: 'Cerise', O: 'Zitouns', G: 'Glaçon' };
 const HAND = 5, GLASSES = 6;
 const HATS = 8, COLS = 8;
 class BaratinRoom extends P.PartyRoom {
@@ -6695,7 +6739,7 @@ class BaratinRoom extends P.PartyRoom {
     st.look = this.seats.map((s, i) => (this.looks && s.pid && this.looks[s.pid]) || { h: (i * 3) % HATS, c: i % COLS });
     st.out = []; st.hist = []; st.dealId = 0; st.playId = 0; st.callId = 0; st.shotId = 0;
     st.turn = Math.floor(Math.random() * n);
-    this.say(this.cfg.mode === 'verre' ? 'Bienvenue au Baratin Bar ! Le perdant de chaque accusation boit un verre mystère : 6 verres, un seul Tord-Boyaux…' : `Bienvenue au Baratin Bar ! Chacun a ${this.cfg.lives} jetons de confiance. Le dernier joueur encore à table gagne.`);
+    this.say(this.cfg.mode === 'verre' ? 'Bienvenue au Bar-Ratin ! Le perdant de chaque accusation boit un verre mystère : 6 verres, un seul Tord-Boyaux…' : `Bienvenue au Bar-Ratin ! Chacun a ${this.cfg.lives} jetons de confiance. Le dernier joueur encore à table gagne.`);
     this.deal();
   }
   alive() { return this.seats.map((s, i) => i).filter(i => this.st.alive[i]); }
@@ -7094,6 +7138,15 @@ function stopGame(room) {
   for (const p of room.players) if (p.online) send(p.ws, { t: 'stopped' });
   room.lobby();
 }
+const AVS = ['🦁', '🐯', '🦊', '🐼', '🐸', '🐙', '🦄', '🐲', '🦅', '🐺', '🐬', '🐢', '🌵', '🌙', '⭐', '🔥', '⚡', '🎩', '👑', '🍀', '🐝', '🦋', '🍉', '🎲', '🚀', '🎸', '🐧', '🦉', '🍩', '🌈'];
+function avOf(n) { const i = String(n).indexOf(' '); if (i <= 0) return ''; const a = n.slice(0, i); return /[a-zà-ÿ0-9]/i.test(a) ? '' : a; }
+function uniqueAvatar(room, name, pid) {
+  const av = avOf(name); if (!av) return name;
+  const used = new Set(room.players.filter(p => p.online && p.pid !== pid).map(p => avOf(p.name)).filter(Boolean));
+  if (!used.has(av)) return name;
+  const free = AVS.find(a => !used.has(a)); if (!free) return name;
+  return free + name.slice(av.length);
+}
 async function adminCmd(room, me, ws, m) {
   const A = adminApi(); if (!A) return;
   const c = await A.verify(m, room.code);
@@ -7159,7 +7212,7 @@ function connect(ws, opts = {}) {
     if (!m || typeof m !== 'object') return;
     if (m.t === 'create' || m.t === 'join') {
       if (room && me) { const r = room, n = me.name; room.leave(me, true); notice(r, `${n} a quitté la partie.`); }
-      const name = clean(m.name, 22) || 'Joueur';
+      let name = clean(m.name, 22) || 'Joueur';
       if (m.t === 'create') {
         if (rooms.size >= 500) return send(ws, { t: 'error', msg: 'Trop de parties en cours, réessaie plus tard.' });
         { const c = opts.code && !rooms.has(opts.code) ? opts.code : newCode(); room = m.game === 'moon' ? new Moon.MoonRoom(c) : Party && Party.games[m.game] ? new Party.games[m.game](c) : new Room(c, m.va); }
@@ -7169,6 +7222,8 @@ function connect(ws, opts = {}) {
         if (!room) { room = null; return send(ws, { t: 'nogame', msg: 'Aucune partie avec ce code.' }); }
       }
       if (room.banned && (room.banned.has(m.pid) || room.banned.has('n:' + name.toLowerCase()))) { room = null; return send(ws, { t: 'error', msg: 'Tu as été exclu de ce salon par un admin.' }); }
+      // Deux joueurs ne peuvent pas avoir le même emoji d'avatar : on en donne un libre au second
+      { const fixed = uniqueAvatar(room, name, m.pid); if (fixed !== name) { name = fixed; send(ws, { t: 'avatar', av: fixed.split(' ')[0] }); } }
       // Retour d'un joueur (rechargement de la page, téléphone en veille)
       me = m.pid && room.players.find(p => p.pid === m.pid);
       if (me) { if (me.ws && me.ws !== ws) { try { me.ws.close(); } catch (e) {} } me.ws = ws; me.online = true; me.goneAt = 0; me.name = name; if (me.lostSaid) { me.lostSaid = false; notice(room, `${name} est de retour.`, me); } }
@@ -7645,6 +7700,8 @@ function onNet(m) {
     if (V && isP(V.game)) { renderPartyChat(); if (typeof emPrivUpdate === 'function') emPrivUpdate(); return; }
     if (!chatOpen && !m.mine) unread++;
     renderChat();
+  } else if (m.t === 'avatar') {
+    toast(`Ton emoji était déjà pris dans ce salon : tu joues avec ${clean(m.av, 8)} pour cette partie.`);
   } else if (m.t === 'adminres' || m.t === 'adminpeek') {
     admOnMessage(m);
   } else if (m.t === 'kicked') {
@@ -8079,8 +8136,8 @@ document.addEventListener('click', e => {
   if (t.id === 'lobgo') return hostLaunch();
   if (t.id === 'lobquit') { leaveRoom(); return openHome(); }
   if (t.id === 'copycode') { navigator.clipboard?.writeText(joinUrl()).then(() => { t.textContent = 'Copié'; }, () => {}); return; }
-  if (t.id === 'rules') {
-    const g = V ? V.game : curGame;
+  if (t.id === 'rules' || t.id === 'lobrules') {
+    const g = t.id === 'lobrules' ? (lastLobby && lastLobby.game) || curGame : V ? V.game : curGame;
     if (isP(g)) { $('#grulestitle').textContent = 'Règles : ' + VNAME[g]; $('#grulesbody').innerHTML = PARTY_UI[g].rules; return ($('#grulesdlg').hidden = false); }
     if (g === 'moon') { $('#mrulecards').innerHTML = Object.keys(MROLES).map(r => moonCard(r)).join(''); return ($('#mrulesdlg').hidden = false); }
     return ($('#rulesdlg').hidden = false);
@@ -8460,15 +8517,15 @@ Object.assign(VDESC, { intrus: 'Chacun reçoit un mot secret… mais les Imposte
 let iBluffOpen = false, iLastTurn = '';
 const ITH = () => (window.MajinParty && window.MajinParty.INTRUS_THEMES) || {};
 PARTY_UI.intrus = {
-  cfgHTML: () => `${roundsField('l-sets', 'Nombre de manches', [1, 3, 5, 10], 20)}<div class="grid2"><div class="row"><label for="l-clue">Temps par indice</label><select id="l-clue"><option value="20">20 s</option><option value="30">30 s</option><option value="45">45 s</option><option value="60">1 min</option></select></div></div>
+  cfgHTML: () => `${roundsField('l-sets', 'Nombre de manches', [1, 3, 5, 10], 20)}<div class="grid2"><div class="row"><label for="l-iimp">Nombre d’Imposteurs</label><select id="l-iimp"><option value="0">Automatique</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option></select></div><div class="row"><label for="l-clue">Temps par indice</label><select id="l-clue"><option value="20">20 s</option><option value="30">30 s</option><option value="45">45 s</option><option value="60">1 min</option></select></div></div>
     <label class="chk"><input type="checkbox" id="l-fant"> Avec Mister White (dès 5 joueurs)</label>
     <label class="chk"><input type="checkbox" id="l-know"> L’Imposteur sait qu’il est l’Imposteur</label>
     <label class="chk"><input type="checkbox" id="l-choice"> Après chaque tour : choisir entre voter ou refaire un tour d’indices</label>
     <div class="row"><label>Thèmes des mots (un ou plusieurs)</label><div class="ithemes" id="l-ithemes">${Object.entries(ITH()).map(([k, t]) => `<label class="ichip"><input type="checkbox" value="${k}" checked> ${t.n} <small>${t.p.length}</small></label>`).join('')}</div>
     <div class="inrow"><button type="button" class="go alt" id="l-ithall">Tout cocher</button><button type="button" class="go alt" id="l-ithnone">Tout décocher</button></div></div>`,
-  fillCfg: c => { fillRounds('l-sets', c.sets || 1, [1, 3, 5, 10]); $('#l-clue').value = c.clue || 30; $('#l-fant').checked = c.fant !== false; $('#l-know').checked = !!c.know; $('#l-choice').checked = c.choice !== false; const th = c.themes && c.themes.length ? c.themes : Object.keys(ITH()); document.querySelectorAll('#l-ithemes input').forEach(i => { i.checked = th.includes(i.value); }); },
-  readCfg: () => ({ sets: readRounds('l-sets', 20, 1), clue: +$('#l-clue').value, fant: $('#l-fant').checked, know: $('#l-know').checked, choice: $('#l-choice').checked, themes: [...document.querySelectorAll('#l-ithemes input:checked')].map(i => i.value) }),
-  cfgText: c => `Indice : ${c.clue} s${c.fant ? ', avec Mister White' : ''}${c.know ? ', l’Imposteur se sait Imposteur' : ''}${c.choice !== false ? ', vote ou tour de plus au choix' : ''}. Thèmes : ${c.themes && c.themes.length < Object.keys(ITH()).length ? c.themes.map(k => (ITH()[k] || {}).n).filter(Boolean).join(', ') : 'tous'}.`,
+  fillCfg: c => { fillRounds('l-sets', c.sets || 1, [1, 3, 5, 10]); $('#l-clue').value = c.clue || 30; $('#l-fant').checked = c.fant !== false; $('#l-know').checked = !!c.know; $('#l-choice').checked = c.choice !== false; $('#l-iimp').value = c.imp || 0; const th = c.themes && c.themes.length ? c.themes : Object.keys(ITH()); document.querySelectorAll('#l-ithemes input').forEach(i => { i.checked = th.includes(i.value); }); },
+  readCfg: () => ({ sets: readRounds('l-sets', 20, 1), clue: +$('#l-clue').value, fant: $('#l-fant').checked, know: $('#l-know').checked, choice: $('#l-choice').checked, imp: +$('#l-iimp').value, themes: [...document.querySelectorAll('#l-ithemes input:checked')].map(i => i.value) }),
+  cfgText: c => `${c.imp ? c.imp + ' Imposteur' + (c.imp > 1 ? 's' : '') + ', i' : 'I'}ndice : ${c.clue} s${c.fant ? ', avec Mister White' : ''}${c.know ? ', l’Imposteur se sait Imposteur' : ''}${c.choice !== false ? ', vote ou tour de plus au choix' : ''}. Thèmes : ${c.themes && c.themes.length < Object.keys(ITH()).length ? c.themes.map(k => (ITH()[k] || {}).n).filter(Boolean).join(', ') : 'tous'}.`,
   rules: `<p>Chaque joueur reçoit un mot secret. La plupart sont des <b>Civils</b> et ont le même mot. Les <b>Imposteurs</b> ont un mot proche (par exemple Chat / Chien). Selon l’option choisie, ils savent ou non qu’ils sont Imposteurs. <b>Mister White</b> n’a pas de mot du tout et doit bluffer.</p>
     <ul><li>À tour de rôle, chacun donne <b>un indice</b> sur son mot, sans le dire.</li>
     <li>Après le tour, si l’option est active, chacun choisit : <b>voter maintenant</b> ou <b>refaire un tour d’indices</b> (2 tours de plus maximum d’affilée).</li>
@@ -8476,7 +8533,7 @@ PARTY_UI.intrus = {
     <li><b>Mister White</b> gagne seul s’il devine le mot des Civils : quand il est éliminé, ou à tout moment avec le bouton « Je tente le mot » (une seule fois, et s’il se trompe, il est éliminé).</li>
     <li>Les Civils gagnent quand tous les intrus sont éliminés. Les intrus gagnent s’il ne reste plus qu’un Civil.</li></ul>
     <p><b>Points</b> : victoire des Civils +2 par Civil ; victoire des intrus +10 par Imposteur, +6 à Mister White s’il est en vie ; Mister White qui trouve le mot +12.</p>
-    <p>Imposteurs : 1 jusqu’à 6 joueurs, 2 de 7 à 9, 3 au-delà.</p>`,
+    <p>Imposteurs : au choix de l’hôte, ou automatique (1 jusqu’à 6 joueurs, 2 de 7 à 9, 3 au-delà). Il reste toujours plus de Civils que d’intrus.</p>`,
   title: v => {
     const R = { civil: 'Civil', imp: 'Imposteur', fant: 'Mister White' };
     if (v.ph === 'over') return [{ civil: 'Les Civils gagnent !', intrus: 'Les intrus gagnent !', fant: 'Mister White gagne !' }[v.winner], `Mot des Civils : ${v.words.civil} · Mot des Imposteurs : ${v.words.imp}`];
@@ -8573,7 +8630,7 @@ PARTY_UI.quiz = {
   readCfg: () => ({ time: +$('#l-qtime').value, cat: $('#l-qcat').value, fmt: $('#l-qfmt').value, lvl: $('#l-qlvl').value, nq: readRounds('l-qnq', 30, 10) }),
   cfgText: c => `${c.nq || 10} questions, ${QFMT[c.fmt] || 'Mélange'}, niveau ${({ 1: 'débutant', 2: 'intermédiaire', 3: 'expert' })[c.lvl] || 'mélangé'}, ${c.time} s par question, thème : ${QCATS[c.cat] || 'Tout'}.`,
   rules: `<p>10 questions de culture générale. Trois types de questions : <b>choix multiple</b>, <b>photos</b> (qui est-ce ? quel monument ? quel animal ? quel drapeau ?) et <b>réponse écrite</b> (les petites fautes d’orthographe sont acceptées). Les photos se jouent avec 4 choix en Débutant, en réponse écrite en Expert, et un peu des deux sinon.</p>
-    <ul><li>Bonne réponse : <b>de 5 à 10 points</b>. Plus tu réponds vite, plus tu gagnes. Le maximum est donc 10 fois le nombre de questions (100 pour 10 questions).</li>
+    <ul><li>Seul : bonne réponse = <b>de 5 à 10 points</b>, plus tu réponds vite, plus tu gagnes.</li><li>À plusieurs : c'est la <b>course</b> ! Parmi les bonnes réponses, le premier gagne <b>+10</b>, le dernier <b>+7</b>, et les autres entre les deux, même à une seconde d'écart.</li><li>Le maximum est 10 fois le nombre de questions (100 pour 10 questions).</li>
     <li>Mauvaise réponse : <b>−5 points</b>. Ton score peut passer dans le négatif ! Si tu n’es pas sûr, tu peux ne rien répondre (0 point).</li>
     <li>Une seule réponse par question. Les réponses écrites ont 10 secondes de plus.</li>
     <li>Les photos viennent de Wikipédia et Wikimedia Commons (images libres). L’auteur et la licence sont affichés sous chaque photo.</li>
@@ -8617,8 +8674,9 @@ PARTY_UI.quiz = {
     }
     const answered = v.pl.filter(p => p.ans).length;
     const myGain = rev && v.gain ? v.gain[me] : null;
-    const res = rev && v.qt !== 'txt' ? (mine == null ? '<p class="qres">Pas de réponse : 0 point</p>' : myGain > 0 ? `<p class="qres ok">Bonne réponse ! +${myGain}</p>` : '<p class="qres ko">Raté… −5</p>') :
-      rev ? (mine == null ? '' : myGain > 0 ? `<p class="qres ok">Bonne réponse ! +${myGain}</p>` : '<p class="qres ko">Raté… −5</p>') :
+    const rki = v.multi && v.order ? v.order.indexOf(me) : -1, rk = rki >= 0 ? ` · ${rki === 0 ? '1er' : (rki + 1) + 'e'} à trouver${v.order.length > 1 ? ' sur ' + v.order.length : ''}` : '';
+    const res = rev && v.qt !== 'txt' ? (mine == null ? '<p class="qres">Pas de réponse : 0 point</p>' : myGain > 0 ? `<p class="qres ok">Bonne réponse ! +${myGain}${rk}</p>` : '<p class="qres ko">Raté… −5</p>') :
+      rev ? (mine == null ? '' : myGain > 0 ? `<p class="qres ok">Bonne réponse ! +${myGain}${rk}</p>` : '<p class="qres ko">Raté… −5</p>') :
       v.pl.length > 1 ? `<p class="mhint">${answered} / ${v.pl.length} ont répondu</p>` : '';
     const sc = me >= 0 ? `<div class="qscore ${v.pts[me] < 0 ? 'neg' : ''}"><span>Ton score</span><b>${v.pts[me]} / ${v.total * 10}</b><i style="width:${Math.max(0, Math.min(100, v.pts[me] / v.total * 10))}%"></i></div>` : '';
     const tag = { qcm: 'Choix multiple', pq: 'Photo · choix multiple', txt: 'Réponse écrite', photo: 'Photo · réponse écrite' }[v.qt];
@@ -8627,7 +8685,7 @@ PARTY_UI.quiz = {
   tick: (v, l) => {
     const b = document.getElementById('qbar'), r = v.ph === 'q' && l != null ? Math.min(1, l / v.dur) : 0;
     if (b) { b.style.width = r * 100 + '%'; b.classList.toggle('bonus', r >= 0.6); }
-    const t = document.getElementById('qbonus'); if (t) t.textContent = r >= 0.6 ? '⚡ +10 si tu réponds maintenant' : r > 0 ? `+${5 + Math.round(5 * r / 0.6)}` : '';
+    const t = document.getElementById('qbonus'); if (t) t.textContent = v.multi ? (r > 0 ? '⚡ Le 1er à trouver gagne +10' : '') : r >= 0.6 ? '⚡ +10 si tu réponds maintenant' : r > 0 ? `+${5 + Math.round(5 * r / 0.6)}` : '';
   },
   after: v => {
     const i = document.getElementById('qtxtin'), ae = document.activeElement;
@@ -9571,7 +9629,7 @@ function emPanel(v) {
   if (v.ph === 'trade') {
     const t = v.trade, list = (a, cash) => [...a.map(i => `<span class="emtag" style="--qc:${emQC(i)}">${esc(v.cells[i][2])}</span>`), cash ? `<span class="emtag cash">${cash} écus</span>` : ''].join('') || '<i>rien</i>';
     const box = `<div class="emtradebox"><div><small>${emPName(v, t.from)} donne</small>${list(t.give, t.gc)}</div><div class="emarrow">⇄</div><div><small>${emPName(v, t.to)} donne</small>${list(t.get, t.rc)}</div></div>`;
-    if (t.to === me) return `<h3>🤝 ${emPName(v, t.from)} te propose un échange ${T}</h3>${box}<div class="embtns"><button class="go big" data-em="accept">Accepter</button><button class="go alt" data-em="refuse">Refuser</button></div>`;
+    if (t.to === me) return `<h3>🤝 ${emPName(v, t.from)} te ${t.counter ? 'répond par une contre-offre' : 'propose un échange'} ${T}</h3>${box}<div class="embtns"><button class="go big" data-em="accept">Accepter</button>${(t.counter || 0) < 3 ? '<button class="go alt" data-em="counter">↩️ Contre-offre</button>' : ''}<button class="go alt" data-em="refuse">Refuser</button></div>`;
     if (t.from === me) return `<h3>🤝 Ta proposition à ${emPName(v, t.to)} ${T}</h3>${box}<p class="emsmall">En attente de sa réponse…</p><div class="embtns"><button class="go alt" data-em="refuse">Annuler</button></div>`;
     return `<h3>🤝 ${emPName(v, t.from)} propose un échange à ${emPName(v, t.to)} ${T}</h3>${box}`;
   }
@@ -9690,13 +9748,13 @@ function emTradeModal(v) {
   if (tr.to == null || !v.ps[tr.to] || v.ps[tr.to].out) tr.to = others[0];
   const props = p => v.cells.map((c, i) => c && c[0] === p ? i : -1).filter(i => i >= 0);
   const chip = (i, set, side) => { const ok = v.canT[i]; return `<button class="emtag ${set.has(i) ? 'on' : ''}" data-em="trsel" data-side="${side}" data-i="${i}" ${ok ? '' : 'disabled title="Il faut d’abord vendre les constructions du quartier"'} style="--qc:${emQC(i)}">${esc(emShort(v.cells[i][2], 24))}</button>`; };
-  return `<div class="emmbox wide"><button class="emx" data-em="close" aria-label="Fermer">✕</button><h3>🤝 Proposer un échange</h3>
-    <div class="emseg">${others.map(i => `<button class="${tr.to === i ? 'on' : ''}" data-em="trto" data-i="${i}"><span class="empi" style="--pc:${EM.COL[i]}">${v.ps[i].pi}</span> ${emPName(v, i)}</button>`).join('')}</div>
+  return `<div class="emmbox wide"><button class="emx" data-em="close" aria-label="Fermer">✕</button><h3>${tr.counter ? `↩️ Ta contre-offre à ${emPName(v, tr.to)}` : '🤝 Proposer un échange'}</h3>
+    <div class="emseg" ${tr.counter ? 'hidden' : ''}>${others.map(i => `<button class="${tr.to === i ? 'on' : ''}" data-em="trto" data-i="${i}"><span class="empi" style="--pc:${EM.COL[i]}">${v.ps[i].pi}</span> ${emPName(v, i)}</button>`).join('')}</div>
     <div class="emtradecols"><div><h4>Tu donnes</h4><div class="emtags">${props(me).map(i => chip(i, tr.give, 'give')).join('') || '<i>Aucune propriété</i>'}</div>
       <label>Écus : <input type="number" min="0" max="${v.ps[me].c}" step="10" id="emtr-gc" value="${tr.gc || ''}" placeholder="0" inputmode="numeric"></label></div>
       <div><h4>Tu demandes à ${emPName(v, tr.to)}</h4><div class="emtags">${props(tr.to).map(i => chip(i, tr.get, 'get')).join('') || '<i>Aucune propriété</i>'}</div>
       <label>Écus : <input type="number" min="0" max="${v.ps[tr.to].c}" step="10" id="emtr-rc" value="${tr.rc || ''}" placeholder="0" inputmode="numeric"></label></div></div>
-    <div class="embtns"><button class="go big" data-em="trsend" ${tr.give.size + tr.get.size ? '' : 'disabled'}>Envoyer la proposition</button></div></div>`;
+    <div class="embtns"><button class="go big" data-em="trsend" ${tr.give.size + tr.get.size ? '' : 'disabled'}>${tr.counter ? 'Envoyer la contre-offre' : 'Envoyer la proposition'}</button></div></div>`;
 }
 // Confirmation avant de vendre
 function emSellModal(v, i, debt) {
@@ -9785,7 +9843,7 @@ function emRenderModal(v) {
   const m = emModalEl(); if (!m || !v) return;
   if (v.game !== 'emporio') { m.hidden = true; return; }
   const k = EM.modal;
-  if (k && k.t === 'trade' && !v.canTrade) EM.modal = null;
+  if (k && k.t === 'trade' && !v.canTrade && !(EM.tr && EM.tr.counter && v.ph === 'trade' && v.trade && v.trade.to === me)) EM.modal = null;
   if (k && (k.t === 'cards' || k.t === 'trade' || k.t === 'quit') && (me < 0 || !v.ps[me] || v.ps[me].out || v.ph === 'over')) EM.modal = null;
   if (!EM.modal) { m.hidden = true; m.innerHTML = ''; EM.modalSig = ''; return; }
   const ae = document.activeElement, keep = ae && m.contains(ae) && ae.id ? { id: ae.id, val: ae.value } : null;
@@ -10057,7 +10115,8 @@ PARTY_UI.emporio = {
       case 'trade': case 'tradefor': EM.tr = { to: a === 'tradefor' ? V.cells[i][0] : EM.tr && EM.tr.to, give: new Set(), get: new Set(a === 'tradefor' ? [i] : []), gc: 0, rc: 0 }; EM.modal = { t: 'trade' }; return emRenderModal(V);
       case 'trto': EM.tr.to = i; EM.tr.get = new Set(); EM.tr.rc = 0; return emRenderModal(V);
       case 'trsel': { const s = EM.tr[t.dataset.side]; s.has(i) ? s.delete(i) : s.add(i); return emRenderModal(V); }
-      case 'trsend': { const tr = EM.tr; EM.modal = null; emRenderModal(V); return send({ a: 'trade', to: tr.to, give: [...tr.give], get: [...tr.get], gc: tr.gc || 0, rc: tr.rc || 0 }); }
+      case 'counter': { const tt = V.trade; if (!tt) return; EM.tr = { to: tt.from, give: new Set(tt.get), get: new Set(tt.give), gc: tt.rc || 0, rc: tt.gc || 0, counter: true }; EM.modal = { t: 'trade' }; return emRenderModal(V); }
+      case 'trsend': { const tr = EM.tr; EM.modal = null; emRenderModal(V); return send({ a: tr.counter ? 'counter' : 'trade', to: tr.to, give: [...tr.give], get: [...tr.get], gc: tr.gc || 0, rc: tr.rc || 0 }); }
       case 'cards': EM.use = null; EM.modal = { t: 'cards' }; return emRenderModal(V);
       case 'usecard': { const k = +t.dataset.k, c = V.ps[me].hand[k], cd = EM.CARDS[c]; if (c === 'teleport') { EM.pickCell = { k }; EM.modal = null; emRenderModal(V); emUpdate(V); return emToast('Touche la case où tu veux te téléporter.'); } if (cd && cd.target) { EM.use = { k, c }; return emRenderModal(V); } EM.modal = null; emRenderModal(V); return send({ a: 'use', k }); }
       case 'zoom': EM.zoom = !EM.zoom; $('#emroot').classList.toggle('zoom', EM.zoom); return setTimeout(() => emPlacePawns(V), 50);
@@ -10212,11 +10271,11 @@ PARTY_UI.memory = {
   },
 };
 
-// ---------- Baratin Bar (bluff au comptoir) ----------
-Object.assign(VNAME, { baratin: 'Baratin Bar' });
+// ---------- Bar-Ratin (bluff au comptoir) ----------
+Object.assign(VNAME, { baratin: 'Bar-Ratin' });
 Object.assign(VDESC, { baratin: 'Au comptoir, pose tes cartes face cachée en annonçant le cocktail du jour… même si c’est faux. Crie « Baratin ! » pour démasquer un menteur. Le perdant boit un verre mystère. De 2 à 6, robots possibles.' });
 const BR = {
-  K: { L: { e: '🍋', n: 'Citron', c: '#f7d63c' }, C: { e: '🍒', n: 'Cerise', c: '#e03a4e' }, O: { e: '🫒', n: 'Olive', c: '#7da83a' }, G: { e: '🧊', n: 'Glaçon', c: '#7fd3ff' } },
+  K: { L: { e: '🍋', n: 'Citron', c: '#f7d63c' }, C: { e: '🍒', n: 'Cerise', c: '#e03a4e' }, O: { e: '🫒', n: 'Zitouns', c: '#7da83a' }, G: { e: '🧊', n: 'Glaçon', c: '#7fd3ff' } },
   HATS: ['🎩', '👒', '🧢', '🎓', '👑', '⛑️', '🪖', '🎀'],
   COLS: ['#e63946', '#f4a261', '#2a9d8f', '#457b9d', '#9b5de5', '#f15bb5', '#00bbf9', '#8ac926'],
   seen: { deal: -1, play: -1, call: -1, shot: -1, over: '' },
@@ -10273,8 +10332,8 @@ PARTY_UI.baratin = {
   fillCfg: c => { fillRounds('l-brsets', c.sets || 1, [1, 3, 5]); $('#l-brmode').value = c.mode || 'verre'; $('#l-brlives').value = c.lives || 3; $('#l-brtime').value = c.time || 30; $('#l-brbots').value = c.bots || 'auto'; },
   readCfg: () => ({ sets: readRounds('l-brsets', 20, 1), mode: $('#l-brmode').value, lives: +$('#l-brlives').value, time: +$('#l-brtime').value, bots: $('#l-brbots').value }),
   cfgText: c => `${c.mode === 'jetons' ? `Mode jetons (${c.lives} jetons)` : 'Mode verre mystère'}, ${c.time} s par tour.`,
-  rules: `<p>Bienvenue au <b>Baratin Bar</b>, le bar où personne ne dit jamais toute la vérité.</p>
-    <ul><li>À chaque tournée, chacun reçoit <b>5 cartes</b> : 🍋 Citron, 🍒 Cerise, 🫒 Olive et quelques 🧊 <b>Glaçons</b> (ils comptent pour n’importe quel cocktail).</li>
+  rules: `<p>Bienvenue au <b>Bar-Ratin</b> 🐀, le bar du rat le plus menteur de la ville : ici, personne ne dit jamais toute la vérité.</p>
+    <ul><li>À chaque tournée, chacun reçoit <b>5 cartes</b> : 🍋 Citron, 🍒 Cerise, 🫒 Zitouns et quelques 🧊 <b>Glaçons</b> (ils comptent pour n’importe quel cocktail).</li>
     <li>Le barman annonce le <b>cocktail du jour</b>. À ton tour, pose <b>1 à 3 cartes face cachée</b> : tu annonces forcément qu’elles sont toutes du cocktail du jour… vrai ou faux !</li>
     <li>Le joueur suivant peut te croire et jouer à son tour, ou crier <b>« Baratin ! »</b>. Les cartes sont alors retournées.</li>
     <li>Si une seule carte n’est ni le cocktail ni un Glaçon, le menteur a perdu. Sinon, c’est l’accusateur qui perd.</li>
@@ -10296,7 +10355,7 @@ PARTY_UI.baratin = {
   main: v => {
     if (v.ph === 'over' && v.rank) {
       const r = v.rank.map((i, k) => `<li class="${i === me ? 'mine' : ''}"><b>${k + 1}</b>${brAvatar(v, i)}<span>${esc(v.pl[i].n)}</span><em>${k === 0 ? '🏆 dernier au comptoir' : v.cfg.mode === 'verre' ? '🥴 sous la table' : '🪙 plus de jetons'}</em></li>`).join('');
-      return `<div class="brbar over"><div class="brneon">BARATIN <i>BAR</i></div><ol class="qrank brrank">${r}</ol></div>`;
+      return `<div class="brbar over"><div class="brneon">BAR<i>-</i>RATIN <span class="brrat">🐀</span></div><ol class="qrank brrank">${r}</ol></div>`;
     }
     const C = BR.K[v.cocktail] || BR.K.L, rev = v.reveal;
     const seats = v.pl.map((q, i) => {
@@ -10319,14 +10378,19 @@ PARTY_UI.baratin = {
       const myTurn = v.ph === 'play' && v.turn === me;
       hand = `<div class="brhand ${myTurn ? 'myturn' : ''}">${v.hand.map((k, j) => `<button class="brpick ${sel.includes(j) ? 'on' : ''}" data-brk="${j}" ${myTurn && !v.mustCall ? '' : 'disabled'}>${brCard(k, 'dealt d' + j)}</button>`).join('') || '<p class="mhint">Plus de cartes en main.</p>'}</div>`;
       if (myTurn) {
-        acts = `<div class="bracts">${!v.mustCall && v.hand.length ? `<button class="go" id="brplay" ${sel.length ? '' : 'disabled'}>${sel.length ? `Poser ${sel.length} carte${sel.length > 1 ? 's' : ''} : « ${sel.length} ${C.e} ${C.n}${sel.length > 1 ? 's' : ''} ! »` : 'Choisis 1 à 3 cartes'}</button>` : ''}${v.pile ? `<button class="go brcall" id="brcall">🚨 Baratin !</button>` : ''}</div>`;
+        acts = `<div class="bracts">${!v.mustCall && v.hand.length ? `<button class="go" id="brplay" ${sel.length ? '' : 'disabled'}>${sel.length ? `Poser ${sel.length} carte${sel.length > 1 ? 's' : ''} : « ${sel.length} ${C.e} ${C.n}${sel.length > 1 && !/s$/.test(C.n) ? 's' : ''} ! »` : 'Choisis 1 à 3 cartes'}</button>` : ''}${v.pile ? `<button class="go brcall" id="brcall">🚨 Baratin !</button>` : ''}</div>`;
       }
     }
+    let banner = '';
+    if (v.ph === 'play' && v.turn != null && v.pl[v.turn]) banner = v.turn === me
+      ? `<div class="brturnbar mine"><b>👉 C’est à toi de jouer !</b><span>${v.mustCall ? 'Tu dois crier « Baratin ! »' : v.pile ? 'Joue tes cartes ou crie « Baratin ! »' : 'Choisis 1 à 3 cartes'}</span><em class="ptimer"></em></div>`
+      : `<div class="brturnbar">${brAvatar(v, v.turn)}<span>Au tour de <b>${esc(v.pl[v.turn].n)}</b>…</span></div>`;
     if (v.ph === 'shot' && v.shot.p === me) acts = `<div class="bracts"><button class="go brdrink" id="brdrink">🥃 Boire le verre</button></div>`;
     const look = me >= 0 ? `<button class="go alt brlookbtn" id="brlook">🎩 Mon look</button>` : '';
     const lookBox = pState.brlook ? `<div class="brlookbox"><p>Chapeau</p><div>${BR.HATS.map((h, k) => `<button class="brlk ${v.look[me].h === k ? 'on' : ''}" data-brh="${k}">${h}</button>`).join('')}</div><p>Couleur</p><div>${BR.COLS.map((c, k) => `<button class="brlk col ${v.look[me].c === k ? 'on' : ''}" data-brc="${k}" style="background:${c}" aria-label="Couleur ${k + 1}"></button>`).join('')}</div></div>` : '';
-    return `<div class="brbar"><div class="brneon">BARATIN <i>BAR</i></div><div class="brshelf"><span>🍾</span><span>🍸</span><span>🥂</span><span>🍹</span><span>🧉</span><span>🍶</span><span>🥃</span></div><div class="brroom">${table}</div></div>${hand}${acts}<div class="brtools">${look}</div>${lookBox}`;
+    return `<div class="brbar"><div class="brneon">BAR<i>-</i>RATIN <span class="brrat">🐀</span></div><div class="brshelf"><span>🍾</span><span>🍸</span><span>🥂</span><span>🍹</span><span>🧉</span><span>🍶</span><span>🥃</span></div><div class="brroom">${table}</div></div>${banner}${hand}${acts}<div class="brtools">${look}</div>${lookBox}`;
   },
+  tick: (v, l) => { const t = document.querySelector('.brturnbar .ptimer'); if (t) t.textContent = l == null ? '' : '⏱ ' + Math.ceil(l / 1000) + ' s'; },
   after: v => {
     // Distribution des cartes
     if (v.dealId !== BR.seen.deal) {
@@ -10366,6 +10430,16 @@ PARTY_UI.baratin = {
         else { brSfx(v.shot.jet ? 'call' : 'ouf'); brBig(v.shot.jet ? `🪙 −1 jeton pour ${esc(v.pl[v.shot.p].n)}` : `😮‍💨 Ouf ! ${esc(v.pl[v.shot.p].n)} survit`, 'ouf', 1700); }
       }
     }
+    // C'est mon tour : gros message, son, vibration et la main remise à l'écran
+    const tk = v.ph === 'play' && v.turn === me && me >= 0 ? v.dealId + ':' + v.playId + ':' + v.callId : '';
+    if (tk && tk !== BR.seen.turn) {
+      const first = BR.seen.turn === undefined; BR.seen.turn = tk;
+      setTimeout(() => {
+        if (!V || V.game !== 'baratin') return;
+        brBig('👉 À toi de jouer !', 'myturn', 1300);
+        const h = document.querySelector('.bracts') || document.querySelector('.brhand'); if (h && h.scrollIntoView) { const r = h.getBoundingClientRect(); if (r.bottom > innerHeight || r.top < 0) h.scrollIntoView({ block: 'end', behavior: reduce ? 'auto' : 'smooth' }); }
+      }, first ? 200 : 650);
+    } else if (!tk) BR.seen.turn = '';
     if (v.ph === 'shot' && BR.seen.glass !== v.callId) { BR.seen.glass = v.callId; brSfx('glass'); }
     // Victoire ou défaite
     const ok = v.ph === 'over' && v.winner != null ? v.dealId + ':' + v.winner : '';
@@ -10711,7 +10785,12 @@ function admRender() {
   const ideas = [...admIdeas.entries()].sort((a, b) => b[1].at - a[1].at);
   box.innerHTML = `
     <div class="admsec"><h3>💡 Boîte à idées (${ideas.length})</h3>${ideas.map(([id, x]) => `<div class="admidea"><small>${esc(x.n || 'Anonyme')} · ${x.at ? new Date(x.at).toLocaleString('fr-FR') : ''}</small>${esc(x.t)}<div class="admrow"><button class="go alt" data-admdel="${esc(id)}">Supprimer</button></div></div>`).join('') || '<p class="note">Aucune idée pour le moment (ou le relais n’est pas joignable).</p>'}</div>
-    <div class="admsec"><h3>🎮 Partie en cours ${inRoom ? `(code ${esc(code)})` : ''}</h3>${!inRoom ? '<p class="note">Rejoins ou crée une partie pour exclure un joueur, arrêter ou relancer.</p>' : `
+    <div class="admsec"><h3>🎮 Partie en cours ${inRoom ? `(code ${esc(code)})` : mode === 'solo' && st ? '(8 Américain contre les robots)' : ''}</h3>${!inRoom ? (mode === 'solo' && st ? `
+      <div class="grid2"><div class="row"><label for="adms-chr">Chrono par tour</label><select id="adms-chr">${[0, 15, 30, 45, 60].map(x => `<option value="${x}" ${+settings.chrono === x ? 'selected' : ''}>${x ? x + ' s' : 'Sans'}</option>`).join('')}</select></div>
+      <div class="row"><label for="adms-lvl">Niveau des robots</label><select id="adms-lvl">${[['easy', 'Débutant'], ['mid', 'Intermédiaire'], ['pro', 'Pro']].map(([k, n]) => `<option value="${k}" ${settings.level === k ? 'selected' : ''}>${n}</option>`).join('')}</select></div></div>
+      <label class="chk admchk"><input type="checkbox" id="adms-str" ${st.strict ? 'checked' : ''}> Pénalité de 2 cartes pour un coup interdit</label>
+      <label class="chk admchk"><input type="checkbox" id="adms-help" ${settings.help ? 'checked' : ''}> Aide (cartes jouables en surbrillance)</label>
+      <div class="admrow"><button class="go" data-adm="soloapply">✅ Appliquer maintenant</button><button class="go alt" data-adm="solorestart">🔁 Relancer la partie</button></div>` : '<p class="note">Rejoins ou crée une partie pour exclure un joueur, arrêter ou relancer.</p>') : `
       ${pl.map(n => `<div class="admrow"><span>${esc(n)}</span><button class="go alt" data-admkick="${esc(n)}">Exclure</button></div>`).join('') || '<p class="note">Personne d’autre dans le salon.</p>'}
       <div class="admrow"><button class="go alt" data-adm="stop">⏹ Arrêter la partie</button><button class="go alt" data-adm="restart">🔁 Relancer</button></div>
       <div class="admrow"><input id="admann" maxlength="140" placeholder="Annonce à tout le salon"><button class="go alt" data-adm="announce">📢 Envoyer</button></div>
@@ -10781,6 +10860,12 @@ document.addEventListener('click', async e => {
   if (a === 'stop' || a === 'restart' || a === 'peek') return admSend({ cmd: a });
   if (a === 'announce') { const x = clean($('#admann').value.trim(), 140); if (x) { $('#admann').value = ''; admSend({ cmd: 'announce', text: x }); } return; }
   if (a === 'give') return admSend({ cmd: 'give', name: $('#admgw').value, amt: +$('#admga').value });
+  if (a === 'soloapply' && mode === 'solo' && st) {
+    settings.chrono = +$('#adms-chr').value; settings.level = $('#adms-lvl').value; settings.help = $('#adms-help').checked; saveSettings();
+    st.strict = $('#adms-str').checked; st.players.forEach(p => { if (!p.human) p.lvl = settings.level; });
+    hostAfter(); $('#admmsg').textContent = 'Réglages appliqués à la partie en cours.'; return;
+  }
+  if (a === 'solorestart' && mode === 'solo') { $('#admdlg').hidden = true; hostNew(); return; }
   if (a === 'cfgopen') { admCfgOpen = true; return admCfgRender(); }
   if (a === 'cfgclose') { admCfgOpen = false; return admCfgRender(); }
   if (a === 'cfgapply') return admSend({ cmd: 'cfg', cfg: admCfgRead() });

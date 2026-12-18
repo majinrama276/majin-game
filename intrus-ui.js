@@ -4,15 +4,15 @@ Object.assign(VDESC, { intrus: 'Chacun reçoit un mot secret… mais les Imposte
 let iBluffOpen = false, iLastTurn = '';
 const ITH = () => (window.MajinParty && window.MajinParty.INTRUS_THEMES) || {};
 PARTY_UI.intrus = {
-  cfgHTML: () => `${roundsField('l-sets', 'Nombre de manches', [1, 3, 5, 10], 20)}<div class="grid2"><div class="row"><label for="l-clue">Temps par indice</label><select id="l-clue"><option value="20">20 s</option><option value="30">30 s</option><option value="45">45 s</option><option value="60">1 min</option></select></div></div>
+  cfgHTML: () => `${roundsField('l-sets', 'Nombre de manches', [1, 3, 5, 10], 20)}<div class="grid2"><div class="row"><label for="l-iimp">Nombre d’Imposteurs</label><select id="l-iimp"><option value="0">Automatique</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option></select></div><div class="row"><label for="l-clue">Temps par indice</label><select id="l-clue"><option value="20">20 s</option><option value="30">30 s</option><option value="45">45 s</option><option value="60">1 min</option></select></div></div>
     <label class="chk"><input type="checkbox" id="l-fant"> Avec Mister White (dès 5 joueurs)</label>
     <label class="chk"><input type="checkbox" id="l-know"> L’Imposteur sait qu’il est l’Imposteur</label>
     <label class="chk"><input type="checkbox" id="l-choice"> Après chaque tour : choisir entre voter ou refaire un tour d’indices</label>
     <div class="row"><label>Thèmes des mots (un ou plusieurs)</label><div class="ithemes" id="l-ithemes">${Object.entries(ITH()).map(([k, t]) => `<label class="ichip"><input type="checkbox" value="${k}" checked> ${t.n} <small>${t.p.length}</small></label>`).join('')}</div>
     <div class="inrow"><button type="button" class="go alt" id="l-ithall">Tout cocher</button><button type="button" class="go alt" id="l-ithnone">Tout décocher</button></div></div>`,
-  fillCfg: c => { fillRounds('l-sets', c.sets || 1, [1, 3, 5, 10]); $('#l-clue').value = c.clue || 30; $('#l-fant').checked = c.fant !== false; $('#l-know').checked = !!c.know; $('#l-choice').checked = c.choice !== false; const th = c.themes && c.themes.length ? c.themes : Object.keys(ITH()); document.querySelectorAll('#l-ithemes input').forEach(i => { i.checked = th.includes(i.value); }); },
-  readCfg: () => ({ sets: readRounds('l-sets', 20, 1), clue: +$('#l-clue').value, fant: $('#l-fant').checked, know: $('#l-know').checked, choice: $('#l-choice').checked, themes: [...document.querySelectorAll('#l-ithemes input:checked')].map(i => i.value) }),
-  cfgText: c => `Indice : ${c.clue} s${c.fant ? ', avec Mister White' : ''}${c.know ? ', l’Imposteur se sait Imposteur' : ''}${c.choice !== false ? ', vote ou tour de plus au choix' : ''}. Thèmes : ${c.themes && c.themes.length < Object.keys(ITH()).length ? c.themes.map(k => (ITH()[k] || {}).n).filter(Boolean).join(', ') : 'tous'}.`,
+  fillCfg: c => { fillRounds('l-sets', c.sets || 1, [1, 3, 5, 10]); $('#l-clue').value = c.clue || 30; $('#l-fant').checked = c.fant !== false; $('#l-know').checked = !!c.know; $('#l-choice').checked = c.choice !== false; $('#l-iimp').value = c.imp || 0; const th = c.themes && c.themes.length ? c.themes : Object.keys(ITH()); document.querySelectorAll('#l-ithemes input').forEach(i => { i.checked = th.includes(i.value); }); },
+  readCfg: () => ({ sets: readRounds('l-sets', 20, 1), clue: +$('#l-clue').value, fant: $('#l-fant').checked, know: $('#l-know').checked, choice: $('#l-choice').checked, imp: +$('#l-iimp').value, themes: [...document.querySelectorAll('#l-ithemes input:checked')].map(i => i.value) }),
+  cfgText: c => `${c.imp ? c.imp + ' Imposteur' + (c.imp > 1 ? 's' : '') + ', i' : 'I'}ndice : ${c.clue} s${c.fant ? ', avec Mister White' : ''}${c.know ? ', l’Imposteur se sait Imposteur' : ''}${c.choice !== false ? ', vote ou tour de plus au choix' : ''}. Thèmes : ${c.themes && c.themes.length < Object.keys(ITH()).length ? c.themes.map(k => (ITH()[k] || {}).n).filter(Boolean).join(', ') : 'tous'}.`,
   rules: `<p>Chaque joueur reçoit un mot secret. La plupart sont des <b>Civils</b> et ont le même mot. Les <b>Imposteurs</b> ont un mot proche (par exemple Chat / Chien). Selon l’option choisie, ils savent ou non qu’ils sont Imposteurs. <b>Mister White</b> n’a pas de mot du tout et doit bluffer.</p>
     <ul><li>À tour de rôle, chacun donne <b>un indice</b> sur son mot, sans le dire.</li>
     <li>Après le tour, si l’option est active, chacun choisit : <b>voter maintenant</b> ou <b>refaire un tour d’indices</b> (2 tours de plus maximum d’affilée).</li>
@@ -20,7 +20,7 @@ PARTY_UI.intrus = {
     <li><b>Mister White</b> gagne seul s’il devine le mot des Civils : quand il est éliminé, ou à tout moment avec le bouton « Je tente le mot » (une seule fois, et s’il se trompe, il est éliminé).</li>
     <li>Les Civils gagnent quand tous les intrus sont éliminés. Les intrus gagnent s’il ne reste plus qu’un Civil.</li></ul>
     <p><b>Points</b> : victoire des Civils +2 par Civil ; victoire des intrus +10 par Imposteur, +6 à Mister White s’il est en vie ; Mister White qui trouve le mot +12.</p>
-    <p>Imposteurs : 1 jusqu’à 6 joueurs, 2 de 7 à 9, 3 au-delà.</p>`,
+    <p>Imposteurs : au choix de l’hôte, ou automatique (1 jusqu’à 6 joueurs, 2 de 7 à 9, 3 au-delà). Il reste toujours plus de Civils que d’intrus.</p>`,
   title: v => {
     const R = { civil: 'Civil', imp: 'Imposteur', fant: 'Mister White' };
     if (v.ph === 'over') return [{ civil: 'Les Civils gagnent !', intrus: 'Les intrus gagnent !', fant: 'Mister White gagne !' }[v.winner], `Mot des Civils : ${v.words.civil} · Mot des Imposteurs : ${v.words.imp}`];

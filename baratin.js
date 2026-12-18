@@ -1,11 +1,11 @@
-// Majin Game · Baratin Bar : jeu de bluff au comptoir. Pose tes cartes face cachée en annonçant le cocktail du jour…
+// Majin Game · Bar-Ratin : jeu de bluff au comptoir. Pose tes cartes face cachée en annonçant le cocktail du jour…
 // ou crie « Baratin ! » si tu penses que le joueur d'avant ment. Le perdant boit un verre mystère (ou perd un jeton).
 (function (P) {
 const { now, shuffle, pick } = P.util;
-const BOTS = ['Robot Shaker', 'Robot Zeste', 'Robot Glaçon', 'Robot Paille', 'Robot Olive'];
-// Cartes : Citron, Cerise, Olive, et le Glaçon qui compte pour n'importe quel cocktail
+const BOTS = ['Robot Shaker', 'Robot Zeste', 'Robot Glaçon', 'Robot Paille', 'Robot Zitouns'];
+// Cartes : Citron, Cerise, Zitouns, et le Glaçon qui compte pour n'importe quel cocktail
 const KINDS = ['L', 'C', 'O'];
-const NAMES = { L: 'Citron', C: 'Cerise', O: 'Olive', G: 'Glaçon' };
+const NAMES = { L: 'Citron', C: 'Cerise', O: 'Zitouns', G: 'Glaçon' };
 const HAND = 5, GLASSES = 6;
 const HATS = 8, COLS = 8;
 class BaratinRoom extends P.PartyRoom {
@@ -40,7 +40,7 @@ class BaratinRoom extends P.PartyRoom {
     st.look = this.seats.map((s, i) => (this.looks && s.pid && this.looks[s.pid]) || { h: (i * 3) % HATS, c: i % COLS });
     st.out = []; st.hist = []; st.dealId = 0; st.playId = 0; st.callId = 0; st.shotId = 0;
     st.turn = Math.floor(Math.random() * n);
-    this.say(this.cfg.mode === 'verre' ? 'Bienvenue au Baratin Bar ! Le perdant de chaque accusation boit un verre mystère : 6 verres, un seul Tord-Boyaux…' : `Bienvenue au Baratin Bar ! Chacun a ${this.cfg.lives} jetons de confiance. Le dernier joueur encore à table gagne.`);
+    this.say(this.cfg.mode === 'verre' ? 'Bienvenue au Bar-Ratin ! Le perdant de chaque accusation boit un verre mystère : 6 verres, un seul Tord-Boyaux…' : `Bienvenue au Bar-Ratin ! Chacun a ${this.cfg.lives} jetons de confiance. Le dernier joueur encore à table gagne.`);
     this.deal();
   }
   alive() { return this.seats.map((s, i) => i).filter(i => this.st.alive[i]); }

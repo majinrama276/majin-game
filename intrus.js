@@ -34,7 +34,7 @@ class IntrusRoom extends P.PartyRoom {
   get minMsg() { return 'Il faut au moins 3 joueurs pour L’Intrus.'; }
   cleanCfg(c) {
     const TH = P.INTRUS_THEMES || {}, th = Array.isArray(c.themes) ? c.themes.filter(k => TH[k]).slice(0, 20) : [];
-    return { clue: [20, 30, 45, 60].includes(+c.clue) ? +c.clue : 30, fant: c.fant !== false, know: !!c.know, choice: c.choice !== false, themes: th.length ? [...new Set(th)] : Object.keys(TH) };
+    return { clue: [20, 30, 45, 60].includes(+c.clue) ? +c.clue : 30, fant: c.fant !== false, know: !!c.know, choice: c.choice !== false, imp: [0, 1, 2, 3, 4].includes(+c.imp) ? +c.imp : 0, themes: th.length ? [...new Set(th)] : Object.keys(TH) };
   }
   // Une paire de mots prise dans les thèmes choisis, sans répéter les dernières
   pickPair() {
@@ -48,11 +48,14 @@ class IntrusRoom extends P.PartyRoom {
   }
   begin() {
     const st = this.st, n = this.seats.length;
-    const imp = n <= 6 ? 1 : n <= 9 ? 2 : 3, fant = this.cfg.fant && n >= 5 ? 1 : 0;
+    const fant = this.cfg.fant && n >= 5 ? 1 : 0, auto = n <= 6 ? 1 : n <= 9 ? 2 : 3;
+    // Nombre d'Imposteurs choisi au salon (il reste toujours plus de Civils que d'intrus)
+    const imp = Math.max(1, Math.min(this.cfg.imp || auto, Math.floor((n - 1) / 2) - fant));
     const roles = shuffle([...Array(imp).fill('imp'), ...Array(fant).fill('fant'), ...Array(n - imp - fant).fill('civil')]);
     const pp = this.pickPair(), pair = shuffle(pp.pair.slice());
     st.theme = pp.theme;
     Object.assign(st, { roles, words: { civil: pair[0], imp: pair[1] }, alive: roles.map(() => true), round: 0, clues: [], votes: {}, cands: null, revote: false, winner: null, out: -1, start: Math.floor(Math.random() * n), extra: 0, wish: {}, tried: false });
+    if (this.cfg.imp > imp) this.say(`À ${n} joueurs, ${imp} Imposteur${imp > 1 ? 's' : ''} au maximum (il faut plus de Civils que d’intrus) : la partie se joue avec ${imp}.`);
     this.say('Chacun a reçu son mot secret. Attention, certains ont un mot différent…');
     this.newRound();
   }

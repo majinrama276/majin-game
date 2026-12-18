@@ -226,6 +226,15 @@ function stopGame(room) {
   for (const p of room.players) if (p.online) send(p.ws, { t: 'stopped' });
   room.lobby();
 }
+const AVS = ['🦁', '🐯', '🦊', '🐼', '🐸', '🐙', '🦄', '🐲', '🦅', '🐺', '🐬', '🐢', '🌵', '🌙', '⭐', '🔥', '⚡', '🎩', '👑', '🍀', '🐝', '🦋', '🍉', '🎲', '🚀', '🎸', '🐧', '🦉', '🍩', '🌈'];
+function avOf(n) { const i = String(n).indexOf(' '); if (i <= 0) return ''; const a = n.slice(0, i); return /[a-zà-ÿ0-9]/i.test(a) ? '' : a; }
+function uniqueAvatar(room, name, pid) {
+  const av = avOf(name); if (!av) return name;
+  const used = new Set(room.players.filter(p => p.online && p.pid !== pid).map(p => avOf(p.name)).filter(Boolean));
+  if (!used.has(av)) return name;
+  const free = AVS.find(a => !used.has(a)); if (!free) return name;
+  return free + name.slice(av.length);
+}
 async function adminCmd(room, me, ws, m) {
   const A = adminApi(); if (!A) return;
   const c = await A.verify(m, room.code);
@@ -291,7 +300,7 @@ function connect(ws, opts = {}) {
     if (!m || typeof m !== 'object') return;
     if (m.t === 'create' || m.t === 'join') {
       if (room && me) { const r = room, n = me.name; room.leave(me, true); notice(r, `${n} a quitté la partie.`); }
-      const name = clean(m.name, 22) || 'Joueur';
+      let name = clean(m.name, 22) || 'Joueur';
       if (m.t === 'create') {
         if (rooms.size >= 500) return send(ws, { t: 'error', msg: 'Trop de parties en cours, réessaie plus tard.' });
         { const c = opts.code && !rooms.has(opts.code) ? opts.code : newCode(); room = m.game === 'moon' ? new Moon.MoonRoom(c) : Party && Party.games[m.game] ? new Party.games[m.game](c) : new Room(c, m.va); }
@@ -301,6 +310,8 @@ function connect(ws, opts = {}) {
         if (!room) { room = null; return send(ws, { t: 'nogame', msg: 'Aucune partie avec ce code.' }); }
       }
       if (room.banned && (room.banned.has(m.pid) || room.banned.has('n:' + name.toLowerCase()))) { room = null; return send(ws, { t: 'error', msg: 'Tu as été exclu de ce salon par un admin.' }); }
+      // Deux joueurs ne peuvent pas avoir le même emoji d'avatar : on en donne un libre au second
+      { const fixed = uniqueAvatar(room, name, m.pid); if (fixed !== name) { name = fixed; send(ws, { t: 'avatar', av: fixed.split(' ')[0] }); } }
       // Retour d'un joueur (rechargement de la page, téléphone en veille)
       me = m.pid && room.players.find(p => p.pid === m.pid);
       if (me) { if (me.ws && me.ws !== ws) { try { me.ws.close(); } catch (e) {} } me.ws = ws; me.online = true; me.goneAt = 0; me.name = name; if (me.lostSaid) { me.lostSaid = false; notice(room, `${name} est de retour.`, me); } }

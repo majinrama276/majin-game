@@ -13,7 +13,7 @@ PARTY_UI.quiz = {
   readCfg: () => ({ time: +$('#l-qtime').value, cat: $('#l-qcat').value, fmt: $('#l-qfmt').value, lvl: $('#l-qlvl').value, nq: readRounds('l-qnq', 30, 10) }),
   cfgText: c => `${c.nq || 10} questions, ${QFMT[c.fmt] || 'Mélange'}, niveau ${({ 1: 'débutant', 2: 'intermédiaire', 3: 'expert' })[c.lvl] || 'mélangé'}, ${c.time} s par question, thème : ${QCATS[c.cat] || 'Tout'}.`,
   rules: `<p>10 questions de culture générale. Trois types de questions : <b>choix multiple</b>, <b>photos</b> (qui est-ce ? quel monument ? quel animal ? quel drapeau ?) et <b>réponse écrite</b> (les petites fautes d’orthographe sont acceptées). Les photos se jouent avec 4 choix en Débutant, en réponse écrite en Expert, et un peu des deux sinon.</p>
-    <ul><li>Bonne réponse : <b>de 5 à 10 points</b>. Plus tu réponds vite, plus tu gagnes. Le maximum est donc 10 fois le nombre de questions (100 pour 10 questions).</li>
+    <ul><li>Seul : bonne réponse = <b>de 5 à 10 points</b>, plus tu réponds vite, plus tu gagnes.</li><li>À plusieurs : c'est la <b>course</b> ! Parmi les bonnes réponses, le premier gagne <b>+10</b>, le dernier <b>+7</b>, et les autres entre les deux, même à une seconde d'écart.</li><li>Le maximum est 10 fois le nombre de questions (100 pour 10 questions).</li>
     <li>Mauvaise réponse : <b>−5 points</b>. Ton score peut passer dans le négatif ! Si tu n’es pas sûr, tu peux ne rien répondre (0 point).</li>
     <li>Une seule réponse par question. Les réponses écrites ont 10 secondes de plus.</li>
     <li>Les photos viennent de Wikipédia et Wikimedia Commons (images libres). L’auteur et la licence sont affichés sous chaque photo.</li>
@@ -57,8 +57,9 @@ PARTY_UI.quiz = {
     }
     const answered = v.pl.filter(p => p.ans).length;
     const myGain = rev && v.gain ? v.gain[me] : null;
-    const res = rev && v.qt !== 'txt' ? (mine == null ? '<p class="qres">Pas de réponse : 0 point</p>' : myGain > 0 ? `<p class="qres ok">Bonne réponse ! +${myGain}</p>` : '<p class="qres ko">Raté… −5</p>') :
-      rev ? (mine == null ? '' : myGain > 0 ? `<p class="qres ok">Bonne réponse ! +${myGain}</p>` : '<p class="qres ko">Raté… −5</p>') :
+    const rki = v.multi && v.order ? v.order.indexOf(me) : -1, rk = rki >= 0 ? ` · ${rki === 0 ? '1er' : (rki + 1) + 'e'} à trouver${v.order.length > 1 ? ' sur ' + v.order.length : ''}` : '';
+    const res = rev && v.qt !== 'txt' ? (mine == null ? '<p class="qres">Pas de réponse : 0 point</p>' : myGain > 0 ? `<p class="qres ok">Bonne réponse ! +${myGain}${rk}</p>` : '<p class="qres ko">Raté… −5</p>') :
+      rev ? (mine == null ? '' : myGain > 0 ? `<p class="qres ok">Bonne réponse ! +${myGain}${rk}</p>` : '<p class="qres ko">Raté… −5</p>') :
       v.pl.length > 1 ? `<p class="mhint">${answered} / ${v.pl.length} ont répondu</p>` : '';
     const sc = me >= 0 ? `<div class="qscore ${v.pts[me] < 0 ? 'neg' : ''}"><span>Ton score</span><b>${v.pts[me]} / ${v.total * 10}</b><i style="width:${Math.max(0, Math.min(100, v.pts[me] / v.total * 10))}%"></i></div>` : '';
     const tag = { qcm: 'Choix multiple', pq: 'Photo · choix multiple', txt: 'Réponse écrite', photo: 'Photo · réponse écrite' }[v.qt];
@@ -67,7 +68,7 @@ PARTY_UI.quiz = {
   tick: (v, l) => {
     const b = document.getElementById('qbar'), r = v.ph === 'q' && l != null ? Math.min(1, l / v.dur) : 0;
     if (b) { b.style.width = r * 100 + '%'; b.classList.toggle('bonus', r >= 0.6); }
-    const t = document.getElementById('qbonus'); if (t) t.textContent = r >= 0.6 ? '⚡ +10 si tu réponds maintenant' : r > 0 ? `+${5 + Math.round(5 * r / 0.6)}` : '';
+    const t = document.getElementById('qbonus'); if (t) t.textContent = v.multi ? (r > 0 ? '⚡ Le 1er à trouver gagne +10' : '') : r >= 0.6 ? '⚡ +10 si tu réponds maintenant' : r > 0 ? `+${5 + Math.round(5 * r / 0.6)}` : '';
   },
   after: v => {
     const i = document.getElementById('qtxtin'), ae = document.activeElement;

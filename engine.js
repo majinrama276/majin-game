@@ -110,9 +110,8 @@ const E = (() => {
     if (c.r === '8' || c.r === 'JK') return true;
     const t = top(st);
     if (c.s === st.suit) return true;
-    // Classique : une Dame ou un Roi se pose seulement sur sa couleur (pas Dame sur Dame ni Roi sur Roi d'une autre couleur)
-    const classicQK = st.variant === 'classic' && (c.r === 'Q' || c.r === 'K');
-    if (t && c.r === t.r && !classicQK) return true;
+    if (t && c.r === t.r) return true; // même valeur : toujours permis (Dame sur Dame, Roi sur Roi)
+    // Mélange Dame/Roi (Roi sur Dame ou Dame sur Roi d'une autre couleur) : seulement en Extrême
     if (t && st.variant !== 'classic' && 'QK'.includes(t.r) && 'QK'.includes(c.r) && c.r.length === 1) return true;
     return false;
   }

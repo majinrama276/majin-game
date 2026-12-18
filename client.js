@@ -427,6 +427,8 @@ function onNet(m) {
     if (V && isP(V.game)) { renderPartyChat(); if (typeof emPrivUpdate === 'function') emPrivUpdate(); return; }
     if (!chatOpen && !m.mine) unread++;
     renderChat();
+  } else if (m.t === 'avatar') {
+    toast(`Ton emoji était déjà pris dans ce salon : tu joues avec ${clean(m.av, 8)} pour cette partie.`);
   } else if (m.t === 'adminres' || m.t === 'adminpeek') {
     admOnMessage(m);
   } else if (m.t === 'kicked') {
@@ -861,8 +863,8 @@ document.addEventListener('click', e => {
   if (t.id === 'lobgo') return hostLaunch();
   if (t.id === 'lobquit') { leaveRoom(); return openHome(); }
   if (t.id === 'copycode') { navigator.clipboard?.writeText(joinUrl()).then(() => { t.textContent = 'Copié'; }, () => {}); return; }
-  if (t.id === 'rules') {
-    const g = V ? V.game : curGame;
+  if (t.id === 'rules' || t.id === 'lobrules') {
+    const g = t.id === 'lobrules' ? (lastLobby && lastLobby.game) || curGame : V ? V.game : curGame;
     if (isP(g)) { $('#grulestitle').textContent = 'Règles : ' + VNAME[g]; $('#grulesbody').innerHTML = PARTY_UI[g].rules; return ($('#grulesdlg').hidden = false); }
     if (g === 'moon') { $('#mrulecards').innerHTML = Object.keys(MROLES).map(r => moonCard(r)).join(''); return ($('#mrulesdlg').hidden = false); }
     return ($('#rulesdlg').hidden = false);
@@ -1208,7 +1210,12 @@ function admRender() {
   const ideas = [...admIdeas.entries()].sort((a, b) => b[1].at - a[1].at);
   box.innerHTML = `
     <div class="admsec"><h3>💡 Boîte à idées (${ideas.length})</h3>${ideas.map(([id, x]) => `<div class="admidea"><small>${esc(x.n || 'Anonyme')} · ${x.at ? new Date(x.at).toLocaleString('fr-FR') : ''}</small>${esc(x.t)}<div class="admrow"><button class="go alt" data-admdel="${esc(id)}">Supprimer</button></div></div>`).join('') || '<p class="note">Aucune idée pour le moment (ou le relais n’est pas joignable).</p>'}</div>
-    <div class="admsec"><h3>🎮 Partie en cours ${inRoom ? `(code ${esc(code)})` : ''}</h3>${!inRoom ? '<p class="note">Rejoins ou crée une partie pour exclure un joueur, arrêter ou relancer.</p>' : `
+    <div class="admsec"><h3>🎮 Partie en cours ${inRoom ? `(code ${esc(code)})` : mode === 'solo' && st ? '(8 Américain contre les robots)' : ''}</h3>${!inRoom ? (mode === 'solo' && st ? `
+      <div class="grid2"><div class="row"><label for="adms-chr">Chrono par tour</label><select id="adms-chr">${[0, 15, 30, 45, 60].map(x => `<option value="${x}" ${+settings.chrono === x ? 'selected' : ''}>${x ? x + ' s' : 'Sans'}</option>`).join('')}</select></div>
+      <div class="row"><label for="adms-lvl">Niveau des robots</label><select id="adms-lvl">${[['easy', 'Débutant'], ['mid', 'Intermédiaire'], ['pro', 'Pro']].map(([k, n]) => `<option value="${k}" ${settings.level === k ? 'selected' : ''}>${n}</option>`).join('')}</select></div></div>
+      <label class="chk admchk"><input type="checkbox" id="adms-str" ${st.strict ? 'checked' : ''}> Pénalité de 2 cartes pour un coup interdit</label>
+      <label class="chk admchk"><input type="checkbox" id="adms-help" ${settings.help ? 'checked' : ''}> Aide (cartes jouables en surbrillance)</label>
+      <div class="admrow"><button class="go" data-adm="soloapply">✅ Appliquer maintenant</button><button class="go alt" data-adm="solorestart">🔁 Relancer la partie</button></div>` : '<p class="note">Rejoins ou crée une partie pour exclure un joueur, arrêter ou relancer.</p>') : `
       ${pl.map(n => `<div class="admrow"><span>${esc(n)}</span><button class="go alt" data-admkick="${esc(n)}">Exclure</button></div>`).join('') || '<p class="note">Personne d’autre dans le salon.</p>'}
       <div class="admrow"><button class="go alt" data-adm="stop">⏹ Arrêter la partie</button><button class="go alt" data-adm="restart">🔁 Relancer</button></div>
       <div class="admrow"><input id="admann" maxlength="140" placeholder="Annonce à tout le salon"><button class="go alt" data-adm="announce">📢 Envoyer</button></div>
@@ -1278,6 +1285,12 @@ document.addEventListener('click', async e => {
   if (a === 'stop' || a === 'restart' || a === 'peek') return admSend({ cmd: a });
   if (a === 'announce') { const x = clean($('#admann').value.trim(), 140); if (x) { $('#admann').value = ''; admSend({ cmd: 'announce', text: x }); } return; }
   if (a === 'give') return admSend({ cmd: 'give', name: $('#admgw').value, amt: +$('#admga').value });
+  if (a === 'soloapply' && mode === 'solo' && st) {
+    settings.chrono = +$('#adms-chr').value; settings.level = $('#adms-lvl').value; settings.help = $('#adms-help').checked; saveSettings();
+    st.strict = $('#adms-str').checked; st.players.forEach(p => { if (!p.human) p.lvl = settings.level; });
+    hostAfter(); $('#admmsg').textContent = 'Réglages appliqués à la partie en cours.'; return;
+  }
+  if (a === 'solorestart' && mode === 'solo') { $('#admdlg').hidden = true; hostNew(); return; }
   if (a === 'cfgopen') { admCfgOpen = true; return admCfgRender(); }
   if (a === 'cfgclose') { admCfgOpen = false; return admCfgRender(); }
   if (a === 'cfgapply') return admSend({ cmd: 'cfg', cfg: admCfgRead() });

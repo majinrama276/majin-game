@@ -335,7 +335,7 @@ function emPanel(v) {
   if (v.ph === 'trade') {
     const t = v.trade, list = (a, cash) => [...a.map(i => `<span class="emtag" style="--qc:${emQC(i)}">${esc(v.cells[i][2])}</span>`), cash ? `<span class="emtag cash">${cash} écus</span>` : ''].join('') || '<i>rien</i>';
     const box = `<div class="emtradebox"><div><small>${emPName(v, t.from)} donne</small>${list(t.give, t.gc)}</div><div class="emarrow">⇄</div><div><small>${emPName(v, t.to)} donne</small>${list(t.get, t.rc)}</div></div>`;
-    if (t.to === me) return `<h3>🤝 ${emPName(v, t.from)} te propose un échange ${T}</h3>${box}<div class="embtns"><button class="go big" data-em="accept">Accepter</button><button class="go alt" data-em="refuse">Refuser</button></div>`;
+    if (t.to === me) return `<h3>🤝 ${emPName(v, t.from)} te ${t.counter ? 'répond par une contre-offre' : 'propose un échange'} ${T}</h3>${box}<div class="embtns"><button class="go big" data-em="accept">Accepter</button>${(t.counter || 0) < 3 ? '<button class="go alt" data-em="counter">↩️ Contre-offre</button>' : ''}<button class="go alt" data-em="refuse">Refuser</button></div>`;
     if (t.from === me) return `<h3>🤝 Ta proposition à ${emPName(v, t.to)} ${T}</h3>${box}<p class="emsmall">En attente de sa réponse…</p><div class="embtns"><button class="go alt" data-em="refuse">Annuler</button></div>`;
     return `<h3>🤝 ${emPName(v, t.from)} propose un échange à ${emPName(v, t.to)} ${T}</h3>${box}`;
   }
@@ -454,13 +454,13 @@ function emTradeModal(v) {
   if (tr.to == null || !v.ps[tr.to] || v.ps[tr.to].out) tr.to = others[0];
   const props = p => v.cells.map((c, i) => c && c[0] === p ? i : -1).filter(i => i >= 0);
   const chip = (i, set, side) => { const ok = v.canT[i]; return `<button class="emtag ${set.has(i) ? 'on' : ''}" data-em="trsel" data-side="${side}" data-i="${i}" ${ok ? '' : 'disabled title="Il faut d’abord vendre les constructions du quartier"'} style="--qc:${emQC(i)}">${esc(emShort(v.cells[i][2], 24))}</button>`; };
-  return `<div class="emmbox wide"><button class="emx" data-em="close" aria-label="Fermer">✕</button><h3>🤝 Proposer un échange</h3>
-    <div class="emseg">${others.map(i => `<button class="${tr.to === i ? 'on' : ''}" data-em="trto" data-i="${i}"><span class="empi" style="--pc:${EM.COL[i]}">${v.ps[i].pi}</span> ${emPName(v, i)}</button>`).join('')}</div>
+  return `<div class="emmbox wide"><button class="emx" data-em="close" aria-label="Fermer">✕</button><h3>${tr.counter ? `↩️ Ta contre-offre à ${emPName(v, tr.to)}` : '🤝 Proposer un échange'}</h3>
+    <div class="emseg" ${tr.counter ? 'hidden' : ''}>${others.map(i => `<button class="${tr.to === i ? 'on' : ''}" data-em="trto" data-i="${i}"><span class="empi" style="--pc:${EM.COL[i]}">${v.ps[i].pi}</span> ${emPName(v, i)}</button>`).join('')}</div>
     <div class="emtradecols"><div><h4>Tu donnes</h4><div class="emtags">${props(me).map(i => chip(i, tr.give, 'give')).join('') || '<i>Aucune propriété</i>'}</div>
       <label>Écus : <input type="number" min="0" max="${v.ps[me].c}" step="10" id="emtr-gc" value="${tr.gc || ''}" placeholder="0" inputmode="numeric"></label></div>
       <div><h4>Tu demandes à ${emPName(v, tr.to)}</h4><div class="emtags">${props(tr.to).map(i => chip(i, tr.get, 'get')).join('') || '<i>Aucune propriété</i>'}</div>
       <label>Écus : <input type="number" min="0" max="${v.ps[tr.to].c}" step="10" id="emtr-rc" value="${tr.rc || ''}" placeholder="0" inputmode="numeric"></label></div></div>
-    <div class="embtns"><button class="go big" data-em="trsend" ${tr.give.size + tr.get.size ? '' : 'disabled'}>Envoyer la proposition</button></div></div>`;
+    <div class="embtns"><button class="go big" data-em="trsend" ${tr.give.size + tr.get.size ? '' : 'disabled'}>${tr.counter ? 'Envoyer la contre-offre' : 'Envoyer la proposition'}</button></div></div>`;
 }
 // Confirmation avant de vendre
 function emSellModal(v, i, debt) {
@@ -549,7 +549,7 @@ function emRenderModal(v) {
   const m = emModalEl(); if (!m || !v) return;
   if (v.game !== 'emporio') { m.hidden = true; return; }
   const k = EM.modal;
-  if (k && k.t === 'trade' && !v.canTrade) EM.modal = null;
+  if (k && k.t === 'trade' && !v.canTrade && !(EM.tr && EM.tr.counter && v.ph === 'trade' && v.trade && v.trade.to === me)) EM.modal = null;
   if (k && (k.t === 'cards' || k.t === 'trade' || k.t === 'quit') && (me < 0 || !v.ps[me] || v.ps[me].out || v.ph === 'over')) EM.modal = null;
   if (!EM.modal) { m.hidden = true; m.innerHTML = ''; EM.modalSig = ''; return; }
   const ae = document.activeElement, keep = ae && m.contains(ae) && ae.id ? { id: ae.id, val: ae.value } : null;
@@ -821,7 +821,8 @@ PARTY_UI.emporio = {
       case 'trade': case 'tradefor': EM.tr = { to: a === 'tradefor' ? V.cells[i][0] : EM.tr && EM.tr.to, give: new Set(), get: new Set(a === 'tradefor' ? [i] : []), gc: 0, rc: 0 }; EM.modal = { t: 'trade' }; return emRenderModal(V);
       case 'trto': EM.tr.to = i; EM.tr.get = new Set(); EM.tr.rc = 0; return emRenderModal(V);
       case 'trsel': { const s = EM.tr[t.dataset.side]; s.has(i) ? s.delete(i) : s.add(i); return emRenderModal(V); }
-      case 'trsend': { const tr = EM.tr; EM.modal = null; emRenderModal(V); return send({ a: 'trade', to: tr.to, give: [...tr.give], get: [...tr.get], gc: tr.gc || 0, rc: tr.rc || 0 }); }
+      case 'counter': { const tt = V.trade; if (!tt) return; EM.tr = { to: tt.from, give: new Set(tt.get), get: new Set(tt.give), gc: tt.rc || 0, rc: tt.gc || 0, counter: true }; EM.modal = { t: 'trade' }; return emRenderModal(V); }
+      case 'trsend': { const tr = EM.tr; EM.modal = null; emRenderModal(V); return send({ a: tr.counter ? 'counter' : 'trade', to: tr.to, give: [...tr.give], get: [...tr.get], gc: tr.gc || 0, rc: tr.rc || 0 }); }
       case 'cards': EM.use = null; EM.modal = { t: 'cards' }; return emRenderModal(V);
       case 'usecard': { const k = +t.dataset.k, c = V.ps[me].hand[k], cd = EM.CARDS[c]; if (c === 'teleport') { EM.pickCell = { k }; EM.modal = null; emRenderModal(V); emUpdate(V); return emToast('Touche la case où tu veux te téléporter.'); } if (cd && cd.target) { EM.use = { k, c }; return emRenderModal(V); } EM.modal = null; emRenderModal(V); return send({ a: 'use', k }); }
       case 'zoom': EM.zoom = !EM.zoom; $('#emroot').classList.toggle('zoom', EM.zoom); return setTimeout(() => emPlacePawns(V), 50);
