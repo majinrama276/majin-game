@@ -70,7 +70,13 @@ class ChevauxRoom extends P.PartyRoom {
     if (!st.moves.length) {
       this.say(`${this.name(p)} fait ${st.die} : aucun cheval ne peut bouger.`);
       st.phase = 'show'; st.deadline = now() + 1500;
-    } else { st.phase = 'move'; st.deadline = now() + this.cfg.time * 1000; }
+    } else {
+      st.phase = 'move'; st.deadline = now() + this.cfg.time * 1000;
+      // Un seul choix possible (ou des choix identiques, comme sortir un cheval de l'écurie) : il se joue tout seul
+      const uniq = new Set(st.moves.map(m => st.h[p][m.k] + '>' + m.to));
+      st.auto = uniq.size === 1 ? 1 : 0;
+      if (st.auto) st.deadline = now() + 1100;
+    }
   }
   move(p, k) {
     const st = this.st, m = st.moves.find(x => x.k === k);
@@ -143,11 +149,11 @@ class ChevauxRoom extends P.PartyRoom {
     const st = this.st;
     if (st.phase === 'show') return this.nextTurn();
     if (st.phase === 'roll') { this.say(`${this.name(st.turn)} tarde : le dé est lancé pour lui.`); return this.roll(st.turn); }
-    if (st.phase === 'move') { const m = this.best(st.turn); if (m) this.move(st.turn, m.k); }
+    if (st.phase === 'move') { const m = st.auto ? st.moves[0] : this.best(st.turn); if (m) this.move(st.turn, m.k); }
   }
   view(seat) {
     const st = this.st, v = this.baseView(seat);
-    Object.assign(v, { col: st.col, h: st.h, turn: st.turn, die: st.die, rollId: st.rollId || 0, last: st.last, winner: st.winner, rank: st.rank, cfg: this.cfg, moves: seat === st.turn ? st.moves : [] });
+    Object.assign(v, { col: st.col, h: st.h, turn: st.turn, die: st.die, rollId: st.rollId || 0, last: st.last, auto: st.phase === 'move' ? st.auto || 0 : 0, six: st.six || 0, winner: st.winner, rank: st.rank, cfg: this.cfg, moves: seat === st.turn ? st.moves : [] });
     return v;
   }
 }

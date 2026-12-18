@@ -1,15 +1,18 @@
 // ---------- L'Intrus ----------
 Object.assign(VNAME, { intrus: 'L’Intrus' });
 Object.assign(VDESC, { intrus: 'Chacun reçoit un mot secret… mais les Imposteurs ont un mot voisin, et Mister White n’en a pas. Donnez un indice chacun votre tour, puis votez pour éliminer l’intrus. De 3 à 12 joueurs, en ligne.' });
-let iBluffOpen = false;
+let iBluffOpen = false, iLastTurn = '';
+const ITH = () => (window.MajinParty && window.MajinParty.INTRUS_THEMES) || {};
 PARTY_UI.intrus = {
   cfgHTML: () => `${roundsField('l-sets', 'Nombre de manches', [1, 3, 5, 10], 20)}<div class="grid2"><div class="row"><label for="l-clue">Temps par indice</label><select id="l-clue"><option value="20">20 s</option><option value="30">30 s</option><option value="45">45 s</option><option value="60">1 min</option></select></div></div>
     <label class="chk"><input type="checkbox" id="l-fant"> Avec Mister White (dès 5 joueurs)</label>
     <label class="chk"><input type="checkbox" id="l-know"> L’Imposteur sait qu’il est l’Imposteur</label>
-    <label class="chk"><input type="checkbox" id="l-choice"> Après chaque tour : choisir entre voter ou refaire un tour d’indices</label>`,
-  fillCfg: c => { fillRounds('l-sets', c.sets || 1, [1, 3, 5, 10]); $('#l-clue').value = c.clue || 30; $('#l-fant').checked = c.fant !== false; $('#l-know').checked = !!c.know; $('#l-choice').checked = c.choice !== false; },
-  readCfg: () => ({ sets: readRounds('l-sets', 20, 1), clue: +$('#l-clue').value, fant: $('#l-fant').checked, know: $('#l-know').checked, choice: $('#l-choice').checked }),
-  cfgText: c => `Indice : ${c.clue} s${c.fant ? ', avec Mister White' : ''}${c.know ? ', l’Imposteur se sait Imposteur' : ''}${c.choice !== false ? ', vote ou tour de plus au choix' : ''}.`,
+    <label class="chk"><input type="checkbox" id="l-choice"> Après chaque tour : choisir entre voter ou refaire un tour d’indices</label>
+    <div class="row"><label>Thèmes des mots (un ou plusieurs)</label><div class="ithemes" id="l-ithemes">${Object.entries(ITH()).map(([k, t]) => `<label class="ichip"><input type="checkbox" value="${k}" checked> ${t.n} <small>${t.p.length}</small></label>`).join('')}</div>
+    <div class="inrow"><button type="button" class="go alt" id="l-ithall">Tout cocher</button><button type="button" class="go alt" id="l-ithnone">Tout décocher</button></div></div>`,
+  fillCfg: c => { fillRounds('l-sets', c.sets || 1, [1, 3, 5, 10]); $('#l-clue').value = c.clue || 30; $('#l-fant').checked = c.fant !== false; $('#l-know').checked = !!c.know; $('#l-choice').checked = c.choice !== false; const th = c.themes && c.themes.length ? c.themes : Object.keys(ITH()); document.querySelectorAll('#l-ithemes input').forEach(i => { i.checked = th.includes(i.value); }); },
+  readCfg: () => ({ sets: readRounds('l-sets', 20, 1), clue: +$('#l-clue').value, fant: $('#l-fant').checked, know: $('#l-know').checked, choice: $('#l-choice').checked, themes: [...document.querySelectorAll('#l-ithemes input:checked')].map(i => i.value) }),
+  cfgText: c => `Indice : ${c.clue} s${c.fant ? ', avec Mister White' : ''}${c.know ? ', l’Imposteur se sait Imposteur' : ''}${c.choice !== false ? ', vote ou tour de plus au choix' : ''}. Thèmes : ${c.themes && c.themes.length < Object.keys(ITH()).length ? c.themes.map(k => (ITH()[k] || {}).n).filter(Boolean).join(', ') : 'tous'}.`,
   rules: `<p>Chaque joueur reçoit un mot secret. La plupart sont des <b>Civils</b> et ont le même mot. Les <b>Imposteurs</b> ont un mot proche (par exemple Chat / Chien). Selon l’option choisie, ils savent ou non qu’ils sont Imposteurs. <b>Mister White</b> n’a pas de mot du tout et doit bluffer.</p>
     <ul><li>À tour de rôle, chacun donne <b>un indice</b> sur son mot, sans le dire.</li>
     <li>Après le tour, si l’option est active, chacun choisit : <b>voter maintenant</b> ou <b>refaire un tour d’indices</b> (2 tours de plus maximum d’affilée).</li>
@@ -21,7 +24,7 @@ PARTY_UI.intrus = {
   title: v => {
     const R = { civil: 'Civil', imp: 'Imposteur', fant: 'Mister White' };
     if (v.ph === 'over') return [{ civil: 'Les Civils gagnent !', intrus: 'Les intrus gagnent !', fant: 'Mister White gagne !' }[v.winner], `Mot des Civils : ${v.words.civil} · Mot des Imposteurs : ${v.words.imp}`];
-    if (v.ph === 'clue') return [`Manche ${v.round} · Indices`, v.turn === me ? 'À toi : donne un indice sur ton mot.' : `${v.pl[v.turn].n} réfléchit à son indice…`];
+    if (v.ph === 'clue') return [`Manche ${v.round} · Indices${v.theme ? ' · ' + v.theme : ''}`, v.turn === me ? '🎤 C’est à ton tour ! Donne un indice sur ton mot.' : `🎤 C’est au tour de ${v.pl[v.turn].n}…`];
     if (v.ph === 'vote') return [`Manche ${v.round} · Vote`, v.revote ? 'Égalité : on revote entre les ex aequo.' : 'Qui est l’intrus ? Touche un joueur pour voter.'];
     if (v.ph === 'choice') return [`Manche ${v.round} · On vote ?`, 'Voter maintenant, ou refaire un tour d’indices pour réfléchir ?'];
     if (v.ph === 'guess') return ['Dernière chance', v.out === me ? 'Tu es démasqué ! Devine le mot des Civils pour gagner.' : `${v.pl[v.out].n} (Mister White) tente de deviner le mot…`];
@@ -48,9 +51,24 @@ PARTY_UI.intrus = {
     else if (v.ph === 'choice' && my && v.pl[me].a) act = my.wish ? `<p class="mhint">Tu as choisi : ${my.wish === 'vote' ? 'voter' : 'un tour de plus'}. (${v.wishes.vote} pour voter, ${v.wishes.more} pour un tour de plus)</p>` : `<div class="inrow"><button class="go" id="iwvote">🗳️ Voter maintenant</button><button class="go alt" id="iwmore">🔁 Encore un tour d’indices</button></div><p class="mhint">${v.wishes.vote} pour voter, ${v.wishes.more} pour un tour de plus. Égalité = on vote.</p>`;
     else if (v.ph === 'guess' && v.out === me) act = `<form id="iguessform" class="inrow"><input id="iguess" maxlength="40" autocomplete="off" placeholder="Le mot des Civils" aria-label="Le mot des Civils"><button class="go">Deviner</button></form>`;
     if (my && my.fant && v.pl[me].a && !v.tried && ['clue', 'choice', 'vote'].includes(v.ph)) act += iBluffOpen ? `<div class="ibluff"><form id="ibluffform" class="inrow"><input id="ibluff" maxlength="40" autocomplete="off" placeholder="Le mot des Civils" aria-label="Le mot des Civils"><button class="go">Tenter</button><button type="button" class="go alt" id="ibluffx">Annuler</button></form><p class="mhint">Une seule chance : si tu te trompes, tu es éliminé.</p></div>` : `<div class="ibluff"><button class="go alt" id="ibluffbtn">🎯 Je tente le mot des Civils</button></div>`;
-    return `${card}<div class="cltable">${rows}</div><div id="mplayers" class="pgrid">${players}</div><div class="pact">${act}</div>`;
+    const banner = v.ph === 'clue' ? `<div class="iturnban ${v.turn === me ? 'me' : ''}"><span class="imic">🎤</span>${v.turn === me ? '<b>C’est à votre tour !</b> Donnez votre indice.' : `C’est au tour de <b>${esc(v.pl[v.turn].n)}</b>`}</div>` : '';
+    return `${card}${banner}<div class="cltable">${rows}</div><div id="mplayers" class="pgrid">${players}</div><div class="pact">${act}</div>`;
   },
   keepMain: v => false,
+  after: v => {
+    document.querySelectorAll('#mplayers .ptile-turn').forEach(e => e.classList.remove('ptile-turn'));
+    if (v.ph === 'clue' && v.turn >= 0) { const el = document.querySelector(`#mplayers [data-pp="${v.turn}"]`); if (el) el.classList.add('ptile-turn'); }
+    const k = v.ph === 'clue' ? v.round + ':' + v.turn + ':' + (v.clues.length) : '';
+    if (k && k !== iLastTurn) {
+      iLastTurn = k;
+      if (v.turn === me) {
+        if (typeof sfx === 'function') sfx('turn');
+        if (navigator.vibrate) try { navigator.vibrate([80, 40, 80]); } catch (e) {}
+        if (!reduce) { const b = document.createElement('div'); b.className = 'iyourturn'; b.textContent = 'C’est à votre tour !'; document.body.appendChild(b); setTimeout(() => b.remove(), 1800); }
+        const i = document.getElementById('iclue'); if (i) i.focus({ preventScroll: true });
+      }
+    }
+  },
   click: (t) => {
     if (t.dataset.pp != null) {
       const i = +t.dataset.pp;
@@ -75,3 +93,11 @@ PARTY_UI.intrus = {
     if (f.id === 'iguessform') { const w = clean($('#iguess').value.trim(), 40); if (w) send({ a: 'guess', w }); }
   },
 };
+
+document.addEventListener('click', e => {
+  const t = e.target.closest('#l-ithall,#l-ithnone'); if (!t) return;
+  const all = [...document.querySelectorAll('#l-ithemes input')];
+  all.forEach(i => { i.checked = t.id === 'l-ithall'; });
+  if (t.id === 'l-ithnone' && all[0]) all[0].checked = true; // au moins un thème
+  if (all[0]) all[0].dispatchEvent(new Event('change', { bubbles: true }));
+});

@@ -166,7 +166,7 @@ function emBuild(v) {
     cells += `<div class="emc t-${c.t} s-${sd} ${sd === 'k' ? 'corner' : ''} ${c.t === 'street' || c.t === 'infra' || sd === 'k' ? '' : 'misc'}" data-pp="em" data-ci="${i}" role="button" tabindex="0" aria-label="${esc(c.n)}" style="grid-column:${x + 1};grid-row:${y + 1};${c.t === 'street' ? `--qc:${EM.Q[c.q].c}` : ''}"></div>`;
   });
   const tools = `<div class="emtools" id="emtools"><button data-em="deeds" title="Titres de propriété">📜<span>Titres</span></button><button data-em="cards" id="emcardsbtn" title="Mes cartes">🃏<span>Mes cartes</span><em id="emhandn"></em></button>
-    <button data-em="trade" id="emtradebtn" title="Proposer un échange">🤝<span>Échanger</span></button><button data-em="music" id="emmusic" title="Musique">♪<span>Musique</span></button>${EM.port ? '<button data-em="zoom" id="emzoom" title="Agrandir le plateau">🔍<span>Zoom</span></button>' : ''}
+    <button data-em="trade" id="emtradebtn" title="Proposer un échange">🤝<span>Échanger</span></button><button data-em="loans" id="emloanbtn" title="Prêts et registre">🏦<span>Prêts</span><em id="emloann"></em></button><button data-em="music" id="emmusic" title="Musique">♪<span>Musique</span></button>${EM.port ? '<button data-em="zoom" id="emzoom" title="Agrandir le plateau">🔍<span>Zoom</span></button>' : ''}
     <button data-em="chat" title="Chat">💬<span>Chat</span></button><button data-em="quit" class="danger" title="Abandonner">🏳️<span>Abandonner</span></button></div>`;
   const panel = `<div id="empanel" class="empanel"></div>`;
   return `<div id="emroot" class="${EM.port ? 'port' : EM.tab ? 'land tab' : 'land'} ${EM.zoom && EM.port ? 'zoom' : ''}">
@@ -230,6 +230,8 @@ function emAnimate(v, m, delay) {
     Object.assign(el.style, emPawnPos(i, 0, 1));
     el.classList.remove('hop'); void el.offsetWidth; el.classList.add('hop');
     if (m.jump) emSfx('jail'); else { emSfx('step'); if (i === 0 && m.n > 0) emSfx('coin'); }
+    const ce = emCellEl(i);
+    if (ce) emFx(ce, k === steps.length - 1 ? 'land' : 'trail', k === steps.length - 1 ? 900 : 500);
   }, delay + k * per));
   const total = delay + steps.length * per + 80;
   setTimeout(() => { if (EM.anim[m.p] === m.id) EM.anim[m.p] = 0; if (V && V.game === 'emporio') emPlacePawns(V); }, total);
@@ -300,6 +302,23 @@ function emPanel(v) {
   if (v.ph === 'order') {
     return `<h3>Qui commence ? Tout le monde lance les dés !</h3><div class="emorder">${v.pl.map((q, i) => `<div class="emord ${i === v.first ? 'best' : ''}" style="--d:${i * 0.35}s;--pc:${EM.COL[i]}"><span class="empi">${v.ps[i].pi}</span><span>${esc(q.n)}</span><b>${v.order[i][0]} + ${v.order[i][1]} = ${v.order[i][0] + v.order[i][1]}</b></div>`).join('')}</div>
       <p class="embig emreveal" style="--d:${v.pl.length * 0.35 + 0.3}s">${emPName(v, v.first)} commence !</p>`;
+  }
+  if (v.ph === 'debt') {
+    const d = v.debt, mineD = d.p === me;
+    if (!mineD) return `<h3>💸 ${emPName(v, d.p)} est à découvert ${T}</h3><p class="emsmall">Il doit ${-d.owe > 0 ? -d.owe : 0} écus : il choisit quoi vendre ou emprunte…</p>`;
+    const props = v.cells.map((c, i) => c && c[0] === me ? i : -1).filter(i => i >= 0);
+    return `<h3>💸 Il te manque ${Math.max(0, -v.ps[me].c)} écus ${T}</h3><p class="emsmall">Choisis ce que tu vends (une confirmation te sera demandée), ou emprunte à la banque.</p>
+      <div class="emdebtlist">${props.map(i => `<button class="emtag" data-em="dsellask" data-i="${i}" ${v.canDS[i] ? '' : 'disabled title="Vends d’abord les constructions du quartier"'} style="--qc:${emQC(i)}">${esc(emShort(v.cells[i][2], 22))}${v.cells[i][1] ? ` · ${v.cells[i][1] === 4 ? '♛' : '🏠×' + v.cells[i][1]}` : ''} <b>+${v.sv[i]}</b></button>`).join('') || '<i>Aucune propriété</i>'}</div>
+      <div class="embtns"><button class="go" data-em="settle" ${v.ps[me].c >= 0 ? '' : 'disabled'}>✅ C’est réglé</button><button class="go alt" data-em="loans">🏦 Emprunter</button><button class="go alt danger" data-em="giveup">Faillite</button></div>`;
+  }
+  if (v.ph === 'loanreq') {
+    const r = v.loanReq;
+    if (!r || r.from === -2) return `<h3>🤫 Des négociations ont lieu en coulisses… ${T}</h3>`;
+    const txt = `${r.amt} écus, ${r.rate} % d’intérêts (rendre ${r.due}) en ${r.rounds} tours${r.hidden ? ', en secret' : ''}`;
+    if (r.from === me) return `<h3>🏦 ${emPName(v, r.to)} te demande un prêt ${T}</h3><p class="embig">${txt}</p>${r.hidden || r.rate > 20 ? '<p class="emsmall emwarn">⚠️ Prêt interdit : si le roi Majin le découvre, c’est toi, le prêteur, qui pars aux Oubliettes !</p>' : ''}
+      <div class="embtns"><button class="go big" data-em="loanok">Prêter</button><button class="go alt" data-em="loanno">Refuser</button></div>`;
+    if (r.to === me) return `<h3>🏦 Ta demande à ${emPName(v, r.from)} ${T}</h3><p class="emsmall">${txt}. En attente de sa réponse…</p><div class="embtns"><button class="go alt" data-em="loanno">Annuler</button></div>`;
+    return `<h3>🏦 ${emPName(v, r.to)} demande un prêt à ${emPName(v, r.from)} ${T}</h3><p class="emsmall">${txt}</p>`;
   }
   if (v.ph === 'over') {
     return `<div class="emwin"><div class="emcrownbig">♛</div><h3>${emPName(v, v.winner)} devient le roi de la ville !</h3>
@@ -402,7 +421,7 @@ function emDeed(v, i, small) {
   if (c.t === 'street') {
     const base = Math.round(c.p / 10), X = EM.K.LEVEL_X, lv = ['Terrain nu', 'Avec 1 villa', 'Avec 2 villas', 'Avec 3 villas', 'Avec le palais'];
     body = `<table class="emrent">${lv.map((t, k) => `<tr class="${o >= 0 && l === k ? 'on' : ''}"><td>${t}</td><td>${base * X[k]}</td></tr>`).join('')}</table>
-      ${small ? '' : `<p class="emdsmall">Quartier complet : loyer du terrain nu doublé, et tu peux construire sur la rue de ton choix.<br>Villa ou palais : ${v.bc ? v.bc[c.q] : EM.Q[c.q].b} écus chacun.<br>Revente à la Cité : moitié prix.</p>`}`;
+      ${small ? '' : `<p class="emdsmall">Quartier complet : loyer du terrain nu doublé, et tu peux construire sur la rue de ton choix.<br>Constructions (de plus en plus chères) : ${EM.K.BUILD_X.map((x, k) => `${k < 3 ? (k + 1) + 'e villa' : 'palais'} ${Math.round(EM.Q[c.q].b * x / 5) * 5}`).join(' · ').replace('1e villa', '1re villa')} écus.<br>Revente à la Cité : moitié prix.</p>`}`;
   } else body = `<table class="emrent">${EM.K.NET_RENT.slice(1).map((x, k) => `<tr><td>${k + 1} infrastructure${k ? 's' : ''}</td><td>${x}</td></tr>`).join('')}</table>${small ? '' : `<p class="emdsmall">Les deux relais : +20 %. Port + volière : +20 %. S’arrêter sur la sienne permet de voyager vers une autre (${EM.K.TRAVEL} écus).</p>`}`;
   return `<div class="emdeed ${small ? 'small' : ''}" ${small ? 'data-em="deed" data-pp="emd" role="button" tabindex="0"' : ''} data-i="${i}" style="--qc:${emQC(i)}">
     <div class="emdh"><small>Titre de propriété</small><b>${c.t === 'infra' ? EM.ICON[c.k] + ' ' : ''}${esc(n)}</b>${n !== c.n ? `<i>ex-« ${esc(c.n)} »</i>` : ''}<em>${c.t === 'street' ? EM.Q[c.q].n : EM.KIND[c.k]}</em></div>
@@ -412,8 +431,9 @@ function emDeedModal(v, i) {
   const c = EM.B[i], cell = v.cells[i];
   if (!cell) return `<div class="emmbox"><button class="emx" data-em="close" aria-label="Fermer">✕</button><div class="emspecial"><div class="emic big">${EM.ICON[c.t]}</div><h3>${esc(c.n)}</h3><p>${EM_DESC[c.t](c)}</p></div></div>`;
   const o = cell[0], mineP = o === me && me >= 0, act = [];
-  if (mineP && v.canB && v.canB[i]) act.push(`<button class="go" data-em="build" data-i="${i}">🏗️ ${v.ps[me].fr ? 'Construire (gratuit)' : `Construire ${cell[1] === 3 ? 'le palais' : 'une villa'} · ${v.bc[c.q]}`}</button>`);
-  if (mineP && v.canS && v.canS[i]) act.push(`<button class="go alt" data-em="sell" data-i="${i}">${cell[1] ? `Vendre ${cell[1] === 4 ? 'le palais' : 'une villa'} (+${EM.Q[c.q].b / 2})` : `Revendre à la Cité (+${c.p / 2})`}</button>`);
+  if (mineP && v.canB && v.canB[i]) act.push(`<button class="go" data-em="build" data-i="${i}">🏗️ ${v.ps[me].fr ? 'Construire (gratuit)' : `Construire ${cell[1] === 3 ? 'le palais' : 'la ' + (cell[1] + 1) + (cell[1] ? 'e' : 're') + ' villa'} · ${v.bcs[i]} écus`}</button>`);
+  if (mineP && v.ps[me].j && c.t === 'street' && cell[1] < 4) act.push(`<p class="emsmall">⛓️ Pas de chantier depuis les Oubliettes.</p>`);
+  if (mineP && v.canS && v.canS[i]) act.push(`<button class="go alt" data-em="sellask" data-i="${i}">${cell[1] ? `Vendre ${cell[1] === 4 ? 'le palais' : 'une villa'} (+${v.sv[i]})` : `Revendre à la Cité (+${v.sv[i]})`}</button>`);
   if (o >= 0 && o !== me && me >= 0 && v.canTrade && v.canT[i]) act.push(`<button class="go" data-em="tradefor" data-i="${i}">🤝 Proposer un échange</button>`);
   if (mineP && c.t === 'street' && !(v.naming && v.naming.i === i)) act.push(`<form class="emren" data-i="${i}"><input id="emren-in" maxlength="28" placeholder="Nouveau nom" aria-label="Nouveau nom de la rue" value="${EM.ren_i === i ? esc(EM.ren) : ''}"><button class="go ghost">Renommer · ${EM.K.RENAME}</button></form>`);
   if (mineP && c.t === 'street') {
@@ -441,6 +461,41 @@ function emTradeModal(v) {
       <div><h4>Tu demandes à ${emPName(v, tr.to)}</h4><div class="emtags">${props(tr.to).map(i => chip(i, tr.get, 'get')).join('') || '<i>Aucune propriété</i>'}</div>
       <label>Écus : <input type="number" min="0" max="${v.ps[tr.to].c}" step="10" id="emtr-rc" value="${tr.rc || ''}" placeholder="0" inputmode="numeric"></label></div></div>
     <div class="embtns"><button class="go big" data-em="trsend" ${tr.give.size + tr.get.size ? '' : 'disabled'}>Envoyer la proposition</button></div></div>`;
+}
+// Confirmation avant de vendre
+function emSellModal(v, i, debt) {
+  const c = EM.B[i], cell = v.cells[i]; if (!cell) return '';
+  const what = cell[1] ? (cell[1] === 4 ? 'le palais' : 'une villa') + ' de « ' + esc(cell[2]) + ' »' : '« ' + esc(cell[2]) + ' »';
+  return `<div class="emmbox"><button class="emx" data-em="close" aria-label="Fermer">✕</button><h3>Vendre ${what} ?</h3>
+    <p class="embig">Tu récupères <b>+${v.sv[i]} écus</b>.</p>${cell[1] ? '' : '<p class="emsmall">La propriété retourne à la Cité : tu ne toucheras plus son loyer.</p>'}
+    <div class="embtns"><button class="go big" data-em="${debt ? 'dsellok' : 'sellok'}" data-i="${i}">Oui, vendre</button><button class="go alt" data-em="close">Annuler</button></div></div>`;
+}
+// Prêts : banque, joueurs, registre
+function emLoansModal(v) {
+  const others = v.pl.map((q, i) => i).filter(i => i !== me && !v.ps[i].out);
+  const L = EM.ln = EM.ln || { to: others[0], amt: 200, rate: 10, rounds: 5, hidden: false, bank: 200 };
+  if (L.to == null || !v.ps[L.to] || v.ps[L.to].out) L.to = others[0];
+  const myTurn = v.turn === me && ['roll', 'manage'].includes(v.ph), inDebt = v.ph === 'debt' && v.debt && v.debt.p === me;
+  const bad = L.hidden || L.rate > 20, due = Math.round(L.amt * (1 + L.rate / 100));
+  const mine = v.loans.filter(x => x.to === me), lent = v.loans.filter(x => x.from === me);
+  const who = i => i === -1 ? 'la Banque' : emPName(v, i);
+  const opt = (arr, cur, key, fmt) => arr.map(x => `<button class="${cur === x ? 'on' : ''}" data-em="lnset" data-k="${key}" data-x="${x}">${fmt(x)}</button>`).join('');
+  return `<div class="emmbox wide"><button class="emx" data-em="close" aria-label="Fermer">✕</button><h3>🏦 Prêts</h3>
+    <div class="emloansec"><h4>Banque de la Cité</h4><p class="emsmall">Taux 15 %, à rendre dans 6 tours. Tu peux encore emprunter <b>${v.bankRoom}</b> écus.</p>
+      <div class="emseg">${[100, 200, 300, 500, 800].map(x => `<button class="${EM.ln.bank === x ? 'on' : ''}" data-em="lnbank" data-amt="${x}" ${x > v.bankRoom ? 'disabled' : ''}>${x}</button>`).join('')}</div>
+      <div class="embtns"><button class="go" data-em="bankgo" ${(myTurn || inDebt) && EM.ln.bank <= v.bankRoom ? '' : 'disabled'}>Emprunter ${EM.ln.bank} (rendre ${Math.round(EM.ln.bank * 1.15)})</button></div>
+      ${myTurn || inDebt ? '' : '<p class="emsmall">Tu peux emprunter pendant ton tour.</p>'}</div>
+    ${others.length ? `<div class="emloansec"><h4>Demander à un joueur</h4>
+      <div class="emseg">${others.map(i => `<button class="${L.to === i ? 'on' : ''}" data-em="lnset" data-k="to" data-x="${i}"><span class="empi" style="--pc:${EM.COL[i]}">${v.ps[i].pi}</span> ${emPName(v, i)}</button>`).join('')}</div>
+      <div class="emlnrow"><span>Montant</span><div class="emseg">${opt([100, 200, 300, 500, 800], L.amt, 'amt', x => x)}</div></div>
+      <div class="emlnrow"><span>Intérêts</span><div class="emseg">${opt([0, 10, 20, 40], L.rate, 'rate', x => x + ' %' + (x > 20 ? ' ⚠️' : ''))}</div></div>
+      <div class="emlnrow"><span>Durée</span><div class="emseg">${opt([3, 5, 8], L.rounds, 'rounds', x => x + ' tours')}</div></div>
+      <label class="emlnchk"><input type="checkbox" id="emlnhid" ${L.hidden ? 'checked' : ''}> Prêt discret (hors registre, personne d’autre ne le voit)</label>
+      <p class="emsmall">À rendre : <b>${due}</b> écus. ${bad ? '<b class="emwarn">⚠️ Prêt interdit (taux au-dessus de 20 % ou prêt discret) : si le roi Majin le découvre, le prêteur part aux Oubliettes et toi tu paies 50 écus d’amende.</b>' : 'Prêt honnête, inscrit au registre.'}</p>
+      <div class="embtns"><button class="go" data-em="lnask" ${myTurn && !v.loanReq ? '' : 'disabled'}>Demander le prêt</button></div></div>` : ''}
+    <div class="emloansec"><h4>Mes dettes</h4>${mine.map(x => `<div class="emlnline ${x.bad ? 'bad' : ''}"><span>${who(x.from)} · ${x.amt} → <b>${x.due}</b> · avant le tour ${x.until}${x.hidden ? ' · discret' : ''}</span><button class="go alt" data-em="repay" data-i="${x.id}" ${v.ps[me].c >= x.due ? '' : 'disabled'}>Rembourser</button></div>`).join('') || '<p class="emsmall">Aucune dette.</p>'}
+      ${lent.length ? `<h4>Ce qu’on me doit</h4>${lent.map(x => `<div class="emlnline ${x.bad ? 'bad' : ''}"><span>${who(x.to)} te rendra <b>${x.due}</b> avant le tour ${x.until}${x.hidden ? ' · discret' : ''}</span></div>`).join('')}` : ''}</div>
+    <div class="emloansec"><h4>📒 Registre des transactions</h4><ul class="emledger">${v.ledger.slice().reverse().map(e => `<li>${esc(e.t)}</li>`).join('') || '<li>Rien pour le moment.</li>'}</ul></div></div>`;
 }
 function emQuitModal() {
   return `<div class="emmbox"><h3>🏳️ Abandonner la partie ?</h3><p>Tes propriétés reviennent à la Cité et tu ne joues plus. Tu pourras regarder la fin de la partie ou revenir au menu.</p>
@@ -486,6 +541,7 @@ function emModalEl() {
       if (t && !t.disabled && V) PARTY_UI.emporio.click(t, e);
     });
     m.addEventListener('submit', e => { e.preventDefault(); PARTY_UI.emporio.submit(e.target); });
+    m.addEventListener('change', e => { if (e.target.id === 'emlnhid' && EM.ln) { EM.ln.hidden = e.target.checked; emRenderModal(V); } });
   }
   return m;
 }
@@ -497,11 +553,11 @@ function emRenderModal(v) {
   if (k && (k.t === 'cards' || k.t === 'trade' || k.t === 'quit') && (me < 0 || !v.ps[me] || v.ps[me].out || v.ph === 'over')) EM.modal = null;
   if (!EM.modal) { m.hidden = true; m.innerHTML = ''; EM.modalSig = ''; return; }
   const ae = document.activeElement, keep = ae && m.contains(ae) && ae.id ? { id: ae.id, val: ae.value } : null;
-  const sig = JSON.stringify([EM.modal, v.cells, v.canB, v.canS, v.canTrade, v.canUse, v.ph, me >= 0 && v.ps[me], EM.deedsMine, EM.use, EM.tr && [EM.tr.to, [...EM.tr.give], [...EM.tr.get]]]);
+  const sig = JSON.stringify([EM.modal, v.cells, v.canB, v.canS, v.canTrade, v.canUse, v.ph, me >= 0 && v.ps[me], EM.deedsMine, EM.use, EM.tr && [EM.tr.to, [...EM.tr.give], [...EM.tr.get]], EM.modal.t === 'loans' && [v.loans, v.ledger, v.bankRoom, v.loanReq, EM.ln]]);
   if (sig === EM.modalSig && !m.hidden) return;
   EM.modalSig = sig;
   const t = EM.modal.t;
-  m.innerHTML = t === 'deed' ? emDeedModal(v, EM.modal.i) : t === 'deeds' ? emDeedsModal(v) : t === 'trade' ? emTradeModal(v) : t === 'quit' ? emQuitModal() : t === 'cards' ? emCardsModal(v) : '';
+  m.innerHTML = t === 'giveup' ? `<div class="emmbox"><button class="emx" data-em="close" aria-label="Fermer">✕</button><h3>Déclarer faillite ?</h3><p>Tu seras éliminé de la partie et tes biens iront à ton créancier.</p><div class="embtns"><button class="go big danger" data-em="giveupok">Oui, faillite</button><button class="go alt" data-em="close">Non</button></div></div>` : t === 'sell' ? emSellModal(v, EM.modal.i, EM.modal.debt) : t === 'loans' ? emLoansModal(v) : t === 'deed' ? emDeedModal(v, EM.modal.i) : t === 'deeds' ? emDeedsModal(v) : t === 'trade' ? emTradeModal(v) : t === 'quit' ? emQuitModal() : t === 'cards' ? emCardsModal(v) : '';
   m.hidden = false;
   if (keep) { const el = document.getElementById(keep.id); if (el) { el.value = keep.val; el.focus(); } }
 }
@@ -511,6 +567,37 @@ function emFloat(i, a) {
   const chip = document.querySelector(`.emchip[data-chip="${i}"]`); if (!chip) return;
   const f = document.createElement('span'); f.className = 'emfloat ' + (a > 0 ? 'plus' : 'minus'); f.textContent = (a > 0 ? '+' : '−') + emMoney(Math.abs(a));
   chip.appendChild(f); setTimeout(() => f.remove(), 1700);
+}
+// ---------- Effets visuels ----------
+function emCenterOf(el) { const r = el.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }
+function emFxLayer() { let l = document.getElementById('emfx'); if (!l) { l = document.createElement('div'); l.id = 'emfx'; document.body.appendChild(l); } return l; }
+// Des pièces qui volent d'un endroit à un autre (paiements, loyers, prêts)
+function emCoinFly(fromEl, toEl, n) {
+  if (reduce || !fromEl || !toEl) return;
+  const [x0, y0] = emCenterOf(fromEl), [x1, y1] = emCenterOf(toEl), L = emFxLayer();
+  for (let k = 0; k < Math.min(8, n); k++) {
+    const c = document.createElement('i'); c.className = 'emcoin'; c.textContent = '🪙';
+    c.style.cssText = `left:${x0}px;top:${y0}px;--dx:${x1 - x0}px;--dy:${y1 - y0}px;--arc:${-40 - Math.random() * 50}px;animation-delay:${k * 70}ms`;
+    L.appendChild(c); setTimeout(() => c.remove(), 1300 + k * 70);
+  }
+}
+function emChipEl(p) { return document.querySelector(`.emchip[data-chip="${p}"]`); }
+function emCellEl(i) { return document.querySelector(`.emc[data-ci="${i}"]`); }
+function emFx(el, cls, ms) { if (!el || reduce) return; el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); setTimeout(() => el.classList.remove(cls), ms || 1400); }
+function emBurst(el, emo, n) {
+  if (reduce || !el) return;
+  const [x, y] = emCenterOf(el), L = emFxLayer();
+  for (let k = 0; k < (n || 8); k++) {
+    const s = document.createElement('i'); s.className = 'emspark'; s.textContent = emo;
+    const a = Math.random() * Math.PI * 2, d = 30 + Math.random() * 40;
+    s.style.cssText = `left:${x}px;top:${y}px;--dx:${Math.cos(a) * d}px;--dy:${Math.sin(a) * d - 20}px`;
+    L.appendChild(s); setTimeout(() => s.remove(), 1200);
+  }
+}
+function emBig(txt, cls) {
+  if (reduce) return;
+  const L = emFxLayer(), b = document.createElement('div'); b.className = 'embigfx ' + (cls || ''); b.innerHTML = txt;
+  L.appendChild(b); setTimeout(() => b.remove(), 2200);
 }
 function emShowCard(v, cd) {
   const box = $('#emcard'); if (!box) return;
@@ -556,7 +643,25 @@ function emUpdate(v) {
   // Effets des événements (après le déplacement du pion)
   if (fresh.length && !first) setTimeout(() => {
     for (const e of fresh) {
-      if (e.k === 'cash') emFloat(e.p, e.a);
+      if (e.k === 'cash') {
+        emFloat(e.p, e.a);
+        const amt = Math.abs(e.a), n = amt >= 300 ? 7 : amt >= 100 ? 4 : 2;
+        if (e.a < 0 && typeof e.to === 'number') emCoinFly(emChipEl(e.p), emChipEl(e.to), n);
+        else if (e.a < 0 && e.to === 'pot') emCoinFly(emChipEl(e.p), $('.empotbox'), n);
+        else if (e.a < 0) emCoinFly(emChipEl(e.p), $('.emlogo'), n);
+        else if (e.w === 'start') emCoinFly(emCellEl(0), emChipEl(e.p), n);
+        else if (e.w === 'pot') emCoinFly($('.empotbox'), emChipEl(e.p), n);
+        else if (e.w === 'casino' || e.w === 'loan' || e.w === 'sell') emCoinFly($('.emlogo'), emChipEl(e.p), n);
+      }
+      if (e.k === 'own' && e.o >= 0) { emFx(emCellEl(e.i), 'stamp', 1200); emBurst(emCellEl(e.i), '✨', 6); }
+      if (e.k === 'own' && e.o < 0) emFx(emCellEl(e.i), 'unstamp', 900);
+      if (e.k === 'build') { emFx(emCellEl(e.i), 'buildfx', 1500); emBurst(emCellEl(e.i), e.l === 4 ? '👑' : '🧱', e.l === 4 ? 12 : 7); if (e.l === 4) emBig('♛ Un palais s’élève !', 'gold'); }
+      if (e.k === 'unbuild') emFx(emCellEl(e.i), 'unbuild', 900);
+      if (e.k === 'jail') { emFx(emCellEl(EM.K.JAIL), 'barsdown', 1800); emFx(emChipEl(e.p), 'shake', 700); emBig('⛓️ Aux Oubliettes !', 'bad'); }
+      if (e.k === 'free') { emFx(emCellEl(EM.K.JAIL), 'barsup', 1500); emBurst(emChipEl(e.p), '🕊️', 5); }
+      if (e.k === 'caught') { emBig('👑 Le roi Majin a tout vu !', 'royal'); const r = $('#emroot'); emFx(r, 'quake', 800); }
+      if (e.k === 'loan') emBurst(emChipEl(e.p), '🏦', 4);
+      if (e.k === 'event') { const r = $('#emroot'); emFx(r, 'evglow', 1600); }
       const cellEl = e.i != null ? document.querySelector(`.emc[data-ci="${e.i}"]`) : null;
       if (cellEl && (e.k === 'own' || e.k === 'build' || e.k === 'name')) { cellEl.classList.remove('pop'); void cellEl.offsetWidth; cellEl.classList.add('pop'); }
       if (e.k === 'pot') { const p = $('.empotbox'); if (p) { p.classList.remove('pop'); void p.offsetWidth; p.classList.add('pop'); } }
@@ -605,6 +710,7 @@ function emUpdate(v) {
   const myP = me >= 0 ? v.ps[me] : null;
   const hand = myP && myP.hand || [];
   const hn = $('#emhandn'); if (hn) hn.textContent = hand.length || '';
+  const ln = $('#emloann'); if (ln) ln.textContent = me >= 0 && v.loans ? v.loans.filter(x => x.to === me).length || '' : '';
   const hb = $('#emhandbox');
   if (hb) hb.innerHTML = EM.port || !myP || myP.out ? '' : (hand.length ? `<h4>Mes cartes</h4>${hand.map(k => `<button class="emmini r-${EM.CARDS[k].r}" data-em="cards" title="${esc(EM.CARDS[k].d)}">${EM.CICON[k]} ${esc(EM.CARDS[k].n)}</button>`).join('')}` : '');
   const tb = $('#emtradebtn'); if (tb) tb.disabled = !v.canTrade;
@@ -639,6 +745,8 @@ function emPanelRender(v) {
     if (phaseChange) { pan.classList.remove('in'); void pan.offsetWidth; pan.classList.add('in'); }
     if (keep) { const el = document.getElementById(keep.id); if (el) { el.value = keep.val; el.focus(); } }
     root.classList.toggle('setup', v.ph === 'pick' || v.ph === 'order');
+    document.querySelectorAll('.emc.glowc').forEach(c => c.classList.remove('glowc'));
+    if (v.ph === 'casino' && v.ps[v.turn]) { const ce = emCellEl(v.ps[v.turn].pos); if (ce) ce.classList.add('glowc'); }
     if (phaseChange && v.turn === me && ['shop', 'resto', 'casino'].includes(v.ph)) emSfx2(v.ph === 'shop' ? 'shop' : v.ph === 'resto' ? 'resto' : 'shop');
   }
 }
@@ -728,7 +836,20 @@ PARTY_UI.emporio = {
       case 'bid': return send({ a: 'bid', v: +t.dataset.amt });
       case 'apass': return send({ a: 'apass' });
       case 'keep': EM.draft = ''; return send({ a: 'keep' });
-      case 'build': case 'sell': case 'travel': return send({ a, i });
+      case 'build': case 'travel': return send({ a, i });
+      case 'sellask': EM.modal = { t: 'sell', i }; return emRenderModal(V);
+      case 'dsellask': EM.modal = { t: 'sell', i, debt: 1 }; return emRenderModal(V);
+      case 'sellok': EM.modal = null; emRenderModal(V); return send({ a: 'sell', i });
+      case 'dsellok': EM.modal = null; emRenderModal(V); return send({ a: 'dsell', i });
+      case 'settle': case 'loanok': case 'loanno': t.disabled = true; return send({ a });
+      case 'giveup': EM.modal = { t: 'giveup' }; return emRenderModal(V);
+      case 'giveupok': EM.modal = null; emRenderModal(V); return send({ a: 'giveup' });
+      case 'loans': EM.modal = { t: 'loans' }; return emRenderModal(V);
+      case 'lnset': { const k = t.dataset.k, x = +t.dataset.x; EM.ln[k] = x; return emRenderModal(V); }
+      case 'lnbank': EM.ln.bank = +t.dataset.amt; return emRenderModal(V);
+      case 'bankgo': t.disabled = true; return send({ a: 'bankloan', v: EM.ln.bank });
+      case 'lnask': { const L = EM.ln; EM.modal = null; emRenderModal(V); return send({ a: 'loanask', to: L.to, amt: L.amt, rate: L.rate, rounds: L.rounds, hidden: L.hidden }); }
+      case 'repay': t.disabled = true; return send({ a: 'repay', id: +t.dataset.i });
       default: t.disabled = true; return send({ a });
     }
   },

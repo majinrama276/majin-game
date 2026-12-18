@@ -41,7 +41,7 @@ class QuizRoom extends P.PartyRoom {
   get min() { return 1; }
   get max() { return 12; }
   get minMsg() { return 'Il faut au moins 1 joueur.'; }
-  cleanCfg(c) { return { time: [10, 15, 20].includes(+c.time) ? +c.time : 15, cat: P.QUIZ_CATS[c.cat] ? c.cat : 'all', fmt: FMT[c.fmt] ? c.fmt : 'mix', lvl: LVL[c.lvl] ? String(c.lvl) : 'mix', nq: clampN(c.nq, 30, 10) }; }
+  cleanCfg(c) { return { time: [15, 20, 30].includes(+c.time) ? +c.time : 20, cat: P.QUIZ_CATS[c.cat] ? c.cat : 'all', fmt: FMT[c.fmt] ? c.fmt : 'mix', lvl: LVL[c.lvl] ? String(c.lvl) : 'mix', nq: clampN(c.nq, 30, 10) }; }
   pool(kind, n) {
     const cat = this.cfg.cat, src = kind === 'qcm' ? P.QUIZ : kind === 'photo' ? P.QUIZ_PHOTO : P.QUIZ_TXT;
     const lv = (P.QUIZ_LV && P.QUIZ_LV[kind]) || [], want = this.cfg.lvl;
@@ -55,14 +55,18 @@ class QuizRoom extends P.PartyRoom {
     for (const l of near) {
       if (picked.length >= n) break;
       const ids = all.filter(i => !l || String(lv[i] || 1) === l);
+      const seen = this.seen || (this.seen = P.quizSeen ? P.quizSeen.get() : new Set());
       let fresh = ids.filter(i => !this.used.has(kind + i));
+      const unseen = fresh.filter(i => !seen.has(kind + ':' + (kind === 'photo' ? src[i][1] : src[i][1])));
+      if (unseen.length >= n - picked.length) fresh = unseen;
       if (fresh.length < n - picked.length && l === near[0]) { ids.forEach(i => this.used.delete(kind + i)); fresh = ids; }
       picked.push(...shuffle(fresh.slice()).slice(0, n - picked.length));
     }
+    if (P.quizSeen) P.quizSeen.add(picked.map(i => kind + ':' + src[i][1]));
     return picked.map(i => {
       this.used.add(kind + i);
       const q = src[i];
-      if (kind === 'qcm') { const o = shuffle(q.slice(2)); return { t: 'qcm', c: q[0], q: q[1], o, k: o.indexOf(q[2]) }; }
+      if (kind === 'qcm') { const o = shuffle(q.slice(2, 6)); return { t: 'qcm', c: q[0], q: q[1], o, k: o.indexOf(q[2]), note: q[6] || '' }; }
       if (kind === 'photo') {
         // Photo à choix multiple (toujours en débutant, une fois sur deux en intermédiaire et mélange, jamais en expert)
         const lvl = this.cfg.lvl, choix = lvl === '1' || (lvl !== '3' && Math.random() < 0.5);
@@ -76,7 +80,7 @@ class QuizRoom extends P.PartyRoom {
         }
         return { t: 'photo', c: q[0], w: q[1], q: q[2], acc: q[3], id: kind + i };
       }
-      return { t: 'txt', c: q[0], q: q[1], acc: q[2] };
+      return { t: 'txt', c: q[0], q: q[1], acc: q[2], note: q[3] || '' };
     });
   }
   begin() {
@@ -95,7 +99,7 @@ class QuizRoom extends P.PartyRoom {
       qs = shuffle([...qs, ...ph]);
       if (qs.length < N) qs.push(...this.pool('qcm', N - qs.length));
       st.qs = qs.slice(0, N);
-      this.say(`${N} questions. Bonne réponse : de 5 à 10 points selon ta rapidité. Mauvaise réponse : −5. Qui fera ${N * 10} ?`);
+      this.say(`${N} questions. Bonne réponse : 10 points si tu réponds vite, puis de moins en moins (5 minimum). Mauvaise réponse : −5. Qui fera ${N * 10} ?`);
       this.next(); this.after();
     };
     st.qs = [{ t: 'qcm', c: 'div', q: '', o: [] }];
@@ -139,7 +143,7 @@ class QuizRoom extends P.PartyRoom {
     if (q.t === 'txt' || q.t === 'photo') { if (a.a !== 'txt') return; const w = clean(a.w, 40); if (!w) return; st.ans[p] = w; good = okText(w, q.acc); }
     else { if (a.a !== 'ans') return; const k = Number(a.k); if (!(k >= 0 && k < 4)) return; st.ans[p] = k; good = k === q.k; }
     st.time[p] += spent;
-    st.gain[p] = good ? 5 + Math.round(5 * left) : -5;
+    st.gain[p] = good ? (left >= 0.6 ? 10 : 5 + Math.round(5 * left / 0.6)) : -5;
     if (this.seats.every((s, i) => st.ans[i] != null)) this.reveal();
     this.after();
   }
@@ -149,7 +153,7 @@ class QuizRoom extends P.PartyRoom {
     const rev = st.phase === 'rev' || st.phase === 'over';
     Object.assign(v, { q: st.n + 1, total: st.qs.length, cat: P.QUIZ_CATS[q.c], qt: q.t, question: q.q, pic: q.pic || null, photo: q.src ? { src: q.src, credit: q.credit, page: q.page } : null, opts: q.o || null, pts: st.pts, ok: st.ok, cfg: this.cfg, dur: this.dur() });
     v.pl.forEach((x, i) => { x.ans = st.ans && st.ans[i] != null ? 1 : 0; });
-    if (rev) { v.k = q.k; v.good = q.acc ? q.acc[0] : null; v.picks = st.ans; v.gain = st.gain; v.drafts = st.draft || {}; }
+    if (rev) { v.note = q.note || ''; v.k = q.k; v.good = q.acc ? q.acc[0] : null; v.picks = st.ans; v.gain = st.gain; v.drafts = st.draft || {}; }
     if (st.phase === 'over') v.rank = st.rank;
     v.my = seat >= 0 ? { ans: st.ans ? st.ans[seat] ?? null : null } : null;
     return v;

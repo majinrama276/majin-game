@@ -1213,15 +1213,46 @@ function admRender() {
       <div class="admrow"><button class="go alt" data-adm="stop">⏹ Arrêter la partie</button><button class="go alt" data-adm="restart">🔁 Relancer</button></div>
       <div class="admrow"><input id="admann" maxlength="140" placeholder="Annonce à tout le salon"><button class="go alt" data-adm="announce">📢 Envoyer</button></div>
       ${g === 'emporio' && V.pl ? `<div class="admrow"><select id="admgw">${V.pl.map(p => `<option>${esc(p.n)}</option>`).join('')}</select><input id="admga" type="number" value="500" step="50" style="max-width:110px" aria-label="Écus"><button class="go alt" data-adm="give">💰 Donner des écus</button></div><p class="note">Un nombre négatif retire des écus.</p>` : ''}
+      <div class="admrow"><button class="go alt" data-adm="cfgopen">⚙️ Modifier les réglages (temps, rôles, modes, thèmes…)</button></div>
       ${g === 'moon' || g === 'intrus' ? `<div class="admrow"><button class="go alt" data-adm="peek">👁 Voir les rôles</button></div>${admPeek ? admPeek.map(x => `<div class="admrow"><span>${x.a ? '' : '☠ '}${esc(x.n)}</span><b>${esc(x.r)}</b></div>`).join('') : ''}` : ''}`}</div>
     <div class="admsec"><p class="note">Attention : sans vrai serveur, le site entier tourne dans les navigateurs. Les ordres admin sont signés et vérifiés, et les idées sont chiffrées, mais ce n’est pas une protection parfaite.</p><button class="go alt" data-adm="logout">Quitter le mode admin</button></div>`;
+}
+// Réglages en direct : le formulaire du salon, recopié dans le panneau admin
+let admCfgOpen = false;
+function admGame() { return (V && V.game) || (lastLobby && (lastLobby.game || lastLobby.va)) || curGame; }
+function admFreeLobby() { const lp = $('#lobparty'); if (lp) { lp.innerHTML = ''; lp.dataset.g = ''; } }
+function admCfgRender() {
+  let w = document.getElementById('admcfgwrap');
+  if (!w) { w = document.createElement('div'); w.id = 'admcfgwrap'; $('#admbody').after(w); }
+  if (!admCfgOpen || !ADM || !(code && mode)) { w.innerHTML = ''; return; }
+  const g = admGame(), cfg = (lastLobby && lastLobby.cfg) || {};
+  let form = '';
+  if (isP(g)) { admFreeLobby(); form = PARTY_UI[g].cfgHTML(); }
+  else if (g === 'moon') form = `<div class="row"><label for="admmdeb">Temps de débat</label><select id="admmdeb">${[60, 120, 180, 300].map(x => `<option value="${x}" ${+cfg.debate === x ? 'selected' : ''}>${x / 60} min</option>`).join('')}</select></div>
+    <label class="chk"><input type="checkbox" id="admmrev" ${cfg.reveal !== false ? 'checked' : ''}> Révéler le rôle des morts</label>
+    <label class="chk"><input type="checkbox" id="admmcomp" ${cfg.roles ? 'checked' : ''}> Rôles choisis (prochaine partie)</label>
+    <div class="row"><label for="admmtue">Tueurs</label><select id="admmtue">${[0, 1, 2, 3, 4].map(x => `<option value="${x}" ${(+cfg.tueurs || 0) === x ? 'selected' : ''}>${x || 'Auto'}</option>`).join('')}</select></div>
+    <div class="ithemes">${MOPT.map(k => `<label class="ichip"><input type="checkbox" class="admmrole" value="${k}" ${!cfg.roles || cfg.roles.includes(k) ? 'checked' : ''}> ${esc(MROLES[k].n)}</label>`).join('')}</div>`;
+  else form = `<div class="row"><label for="adm8chr">Chrono par tour</label><select id="adm8chr">${[0, 15, 30, 45, 60].map(x => `<option value="${x}" ${+cfg.chrono === x ? 'selected' : ''}>${x ? x + ' s' : 'Sans'}</option>`).join('')}</select></div>
+    <div class="row"><label for="adm8lvl">Niveau des robots</label><select id="adm8lvl">${[['easy', 'Débutant'], ['mid', 'Intermédiaire'], ['pro', 'Pro']].map(([k, n]) => `<option value="${k}" ${cfg.level === k ? 'selected' : ''}>${n}</option>`).join('')}</select></div>
+    <label class="chk"><input type="checkbox" id="adm8str" ${cfg.strict !== false ? 'checked' : ''}> Pénalité pour coup interdit</label>`;
+  w.innerHTML = `<div class="admsec"><h3>⚙️ Réglages en direct · ${esc(VNAME[g] || g || '')}</h3><div id="admcfgform">${form}</div>
+    <div class="admrow"><button class="go" data-adm="cfgapply">✅ Appliquer maintenant</button><button class="go alt" data-adm="cfgclose">Fermer</button></div>
+    <p class="note">Les temps changent tout de suite. Les rôles, modes et thèmes s’appliquent dès que le jeu en a besoin (prochain tour ou prochaine manche).</p></div>`;
+  if (isP(g) && PARTY_UI[g].fillCfg) PARTY_UI[g].fillCfg(cfg);
+}
+function admCfgRead() {
+  const g = admGame();
+  if (isP(g)) { admFreeLobby(); return PARTY_UI[g].readCfg(); }
+  if (g === 'moon') { const o = { debate: +$('#admmdeb').value, reveal: $('#admmrev').checked }; if ($('#admmcomp').checked) { o.roles = [...document.querySelectorAll('.admmrole:checked')].map(x => x.value); o.tueurs = +$('#admmtue').value; } else o.roles = null; return o; }
+  return { chrono: +$('#adm8chr').value, level: $('#adm8lvl').value, strict: $('#adm8str').checked };
 }
 function myName() { try { return netName(); } catch (e) { return ''; } }
 function admOpen() { $('#admdlg').hidden = false; $('#admmsg').textContent = ''; admListenIdeas(); admRender(); }
 document.addEventListener('click', async e => {
   const t = e.target.closest('button'); if (!t) return;
   if (t.id === 'admopen' || t.id === 'admopen2' || t.id === 'admbtn') return admOpen();
-  if (t.id === 'admx') { $('#admdlg').hidden = true; return; }
+  if (t.id === 'admx') { $('#admdlg').hidden = true; admCfgOpen = false; admCfgRender(); return; }
   if (t.id === 'h-idea') { $('#ideadlg').hidden = false; $('#ideamsg').textContent = ''; setTimeout(() => $('#ideatxt').focus(), 50); return; }
   if (t.id === 'ideax') { $('#ideadlg').hidden = true; return; }
   if (t.id === 'ideasend') {
@@ -1243,10 +1274,13 @@ document.addEventListener('click', async e => {
   if (t.dataset.admdel) { const id = t.dataset.admdel; ideaClient(c => { if (c) c.publish(`${IDEA_TOPIC}/${id}`, '', { qos: 1, retain: true }); }); admIdeas.delete(id); return admRender(); }
   if (t.dataset.admkick) return admSend({ cmd: 'kick', name: t.dataset.admkick });
   const a = t.dataset.adm; if (!a || !$('#admdlg').contains(t)) return;
-  if (a === 'logout') { ADM = null; admIdeas.clear(); admPeek = null; try { sessionStorage.removeItem('majin-admin'); } catch (er) {} admShowBtn(); return admRender(); }
+  if (a === 'logout') { ADM = null; admIdeas.clear(); admPeek = null; admCfgOpen = false; admCfgRender(); try { sessionStorage.removeItem('majin-admin'); } catch (er) {} admShowBtn(); return admRender(); }
   if (a === 'stop' || a === 'restart' || a === 'peek') return admSend({ cmd: a });
   if (a === 'announce') { const x = clean($('#admann').value.trim(), 140); if (x) { $('#admann').value = ''; admSend({ cmd: 'announce', text: x }); } return; }
   if (a === 'give') return admSend({ cmd: 'give', name: $('#admgw').value, amt: +$('#admga').value });
+  if (a === 'cfgopen') { admCfgOpen = true; return admCfgRender(); }
+  if (a === 'cfgclose') { admCfgOpen = false; return admCfgRender(); }
+  if (a === 'cfgapply') return admSend({ cmd: 'cfg', cfg: admCfgRead() });
 });
 document.addEventListener('submit', async e => {
   if (e.target.id !== 'admform') return;

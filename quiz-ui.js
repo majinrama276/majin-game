@@ -5,11 +5,11 @@ const QFMT = { mix: 'Mélange', qcm: 'Choix multiple', photo: 'Photos', txt: 'R�
 const QCATS = { all: 'Tout', geo: 'Géographie', hist: 'Histoire', sci: 'Sciences', sport: 'Sport', cine: 'Cinéma, séries, jeux', art: 'Arts et musique', nat: 'Nature et animaux', div: 'Divers', foot: 'Football uniquement', poke: 'Pokémon uniquement', manga: 'Mangas et animés' };
 PARTY_UI.quiz = {
   solo: true,
-  cfgHTML: () => `<div class="grid2">${roundsField('l-qnq', 'Nombre de questions', [5, 10, 15, 20], 30)}<div class="row"><label for="l-qtime">Temps par question</label><select id="l-qtime"><option value="10">10 s</option><option value="15">15 s</option><option value="20">20 s</option></select></div>
+  cfgHTML: () => `<div class="grid2">${roundsField('l-qnq', 'Nombre de questions', [5, 10, 15, 20], 30)}<div class="row"><label for="l-qtime">Temps par question</label><select id="l-qtime"><option value="15">15 s</option><option value="20">20 s</option><option value="30">30 s</option></select></div>
     <div class="row"><label for="l-qfmt">Type de questions</label><select id="l-qfmt">${Object.entries(QFMT).map(([k, n]) => `<option value="${k}">${n}</option>`).join('')}</select></div>
     <div class="row"><label for="l-qlvl">Difficulté</label><select id="l-qlvl">${[['1', 'Débutant'], ['2', 'Intermédiaire'], ['3', 'Expert'], ['mix', 'Mélange']].map(([k, n]) => `<option value="${k}">${n}</option>`).join('')}</select></div>
     <div class="row"><label for="l-qcat">Thème</label><select id="l-qcat">${Object.entries(QCATS).map(([k, n]) => `<option value="${k}">${n}</option>`).join('')}</select></div></div>`,
-  fillCfg: c => { $('#l-qtime').value = c.time || 15; $('#l-qcat').value = c.cat || 'all'; $('#l-qfmt').value = c.fmt || 'mix'; $('#l-qlvl').value = c.lvl || 'mix'; fillRounds('l-qnq', c.nq || 10, [5, 10, 15, 20]); },
+  fillCfg: c => { $('#l-qtime').value = c.time || 20; $('#l-qcat').value = c.cat || 'all'; $('#l-qfmt').value = c.fmt || 'mix'; $('#l-qlvl').value = c.lvl || 'mix'; fillRounds('l-qnq', c.nq || 10, [5, 10, 15, 20]); },
   readCfg: () => ({ time: +$('#l-qtime').value, cat: $('#l-qcat').value, fmt: $('#l-qfmt').value, lvl: $('#l-qlvl').value, nq: readRounds('l-qnq', 30, 10) }),
   cfgText: c => `${c.nq || 10} questions, ${QFMT[c.fmt] || 'Mélange'}, niveau ${({ 1: 'débutant', 2: 'intermédiaire', 3: 'expert' })[c.lvl] || 'mélangé'}, ${c.time} s par question, thème : ${QCATS[c.cat] || 'Tout'}.`,
   rules: `<p>10 questions de culture générale. Trois types de questions : <b>choix multiple</b>, <b>photos</b> (qui est-ce ? quel monument ? quel animal ? quel drapeau ?) et <b>réponse écrite</b> (les petites fautes d’orthographe sont acceptées). Les photos se jouent avec 4 choix en Débutant, en réponse écrite en Expert, et un peu des deux sinon.</p>
@@ -44,6 +44,7 @@ PARTY_UI.quiz = {
         return `<button class="qopt ${cls}" data-qk="${k}" ${mine != null || rev || me < 0 ? 'disabled' : ''}><span class="ql">${L[k]}</span><span>${esc(o)}</span>${who(k) ? `<small>${who(k)}</small>` : ''}</button>`;
       }).join('')}</div>`;
     }
+    if (rev && v.note) body += `<p class="qnote">💡 ${esc(v.note)}</p>`;
     if (rev && v.pl.length > 1) {
       // Les réponses de chacun, pour rigoler des mauvaises
       const txt = v.qt === 'txt' || v.qt === 'photo';
@@ -61,9 +62,13 @@ PARTY_UI.quiz = {
       v.pl.length > 1 ? `<p class="mhint">${answered} / ${v.pl.length} ont répondu</p>` : '';
     const sc = me >= 0 ? `<div class="qscore ${v.pts[me] < 0 ? 'neg' : ''}"><span>Ton score</span><b>${v.pts[me]} / ${v.total * 10}</b><i style="width:${Math.max(0, Math.min(100, v.pts[me] / v.total * 10))}%"></i></div>` : '';
     const tag = { qcm: 'Choix multiple', pq: 'Photo · choix multiple', txt: 'Réponse écrite', photo: 'Photo · réponse écrite' }[v.qt];
-    return `${sc}<div class="qcard"><small class="qtag">${tag}</small>${v.photo ? `<figure class="qphoto"><img src="${esc(v.photo.src)}" alt="Photo de la question" referrerpolicy="no-referrer"><figcaption><a href="${esc(v.photo.page)}" target="_blank" rel="noopener">${esc(v.photo.credit)}</a></figcaption></figure>` : ''}<p>${esc(v.question)}</p></div>${body}${res}<div class="qbar"><i id="qbar"></i></div>`;
+    return `${sc}<div class="qcard"><small class="qtag">${tag}</small>${v.photo ? `<figure class="qphoto"><img src="${esc(v.photo.src)}" alt="Photo de la question" referrerpolicy="no-referrer"><figcaption><a href="${esc(v.photo.page)}" target="_blank" rel="noopener">${esc(v.photo.credit)}</a></figcaption></figure>` : ''}<p>${esc(v.question)}</p></div>${body}${res}<div class="qbar"><i id="qbar"></i><em id="qbonus">⚡ +10</em></div>`;
   },
-  tick: (v, l) => { const b = document.getElementById('qbar'); if (b) b.style.width = v.ph === 'q' && l != null ? Math.min(100, l / v.dur * 100) + '%' : '0%'; },
+  tick: (v, l) => {
+    const b = document.getElementById('qbar'), r = v.ph === 'q' && l != null ? Math.min(1, l / v.dur) : 0;
+    if (b) { b.style.width = r * 100 + '%'; b.classList.toggle('bonus', r >= 0.6); }
+    const t = document.getElementById('qbonus'); if (t) t.textContent = r >= 0.6 ? '⚡ +10 si tu réponds maintenant' : r > 0 ? `+${5 + Math.round(5 * r / 0.6)}` : '';
+  },
   after: v => {
     const i = document.getElementById('qtxtin'), ae = document.activeElement;
     if (i && !pState.qf && !(ae && /INPUT|TEXTAREA|SELECT/.test(ae.tagName) && ae !== i)) { pState.qf = 1; i.focus({ preventScroll: true }); }

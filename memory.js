@@ -8,7 +8,7 @@ const THEMES = {
   voyage: '🚀 🛸 🌍 🌙 ⭐ ☀️ 🪐 ☄️ 🌈 ⚡ ❄️ 🔥 🌊 🌋 🗻 🗼 🗽 🏰 🎡 🚂 ✈️ 🚁 ⛵ 🚗 🏝️ 🏜️ 🕌 🗿 🎠 🚠 🧭 🗺️',
 };
 const LIST = {}; for (const k of Object.keys(THEMES)) LIST[k] = THEMES[k].split(' ');
-const PAIRS = [6, 8, 10, 12, 15, 18, 24];
+const PAIRS = [6, 8, 10, 12, 15, 18, 24, 30, 36, 48];
 const BOTS = ['Robot Mémoire', 'Robot Distrait', 'Robot Malin', 'Robot Pixel', 'Robot Écho'];
 const LEVEL = { facile: 0.35, moyen: 0.65, fort: 0.9 };
 const SHOW = 1600; // temps pendant lequel deux cartes différentes restent visibles
@@ -31,7 +31,9 @@ class MemoryRoom extends P.PartyRoom {
   begin() {
     const st = this.st, n = this.cfg.pairs;
     const pool = this.cfg.theme === 'tout' ? [...new Set(Object.values(LIST).flat())] : LIST[this.cfg.theme];
-    const syms = shuffle(pool.slice()).slice(0, n);
+    let syms = shuffle(pool.slice()).slice(0, n);
+    // Grandes grilles : on complète avec les autres thèmes s'il manque des symboles
+    if (syms.length < n) syms = [...syms, ...shuffle([...new Set(Object.values(LIST).flat())].filter(x => !syms.includes(x)))].slice(0, n);
     Object.assign(st, {
       deck: shuffle([...syms, ...syms]), found: Array(n * 2).fill(-1), open: [], seen: {}, pts: this.seats.map(() => 0),
       pairs: this.seats.map(() => 0), tries: this.seats.map(() => 0), combo: 0, turn: Math.floor(Math.random() * this.seats.length),

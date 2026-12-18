@@ -95,10 +95,12 @@ class PartyRoom {
       game: this.game, me: seat, ph: st.phase, log: st.log.slice(-8),
       set: { n: this.setNo, of: this.chain ? this.cfg.sets || 1 : 1, next: st.nextAt ? Math.max(0, st.nextAt - now()) : 0 },
       tl: st.deadline ? Math.max(0, st.deadline - now()) : null,
-      pl: this.seats.map((s, i) => ({ n: s.name, b: s.k === 'bot' ? 1 : 0, sc: this.scoreOf(i), on: s.k === 'bot' || !!(this.players.find(p => p.pid === s.pid) || {}).online })),
+      pl: this.seats.map((s, i) => ({ n: s.name, b: s.k === 'bot' ? 1 : 0, sc: this.scoreOf(i), pt: this.livePts(i), on: s.k === 'bot' || !!(this.players.find(p => p.pid === s.pid) || {}).online })),
     };
   }
   view(seat) { return this.baseView(seat); }
+  // Points de la partie en cours (affichés en direct dans « Scores ») ; null si le jeu n'en a pas
+  livePts(i) { const p = this.st && this.st.pts; return Array.isArray(p) && p[i] != null ? p[i] : null; }
   after() {
     if (!this.st) return;
     for (const p of this.players) if (p.online) send(p.ws, { t: 'view', v: this.view(this.seatOf(p.pid)) });

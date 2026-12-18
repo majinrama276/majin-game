@@ -10,7 +10,7 @@ const clean = (s, n) => String(s == null ? '' : s).replace(/[\u0000-\u001f\u007f
 const ROLES = {
   tueur: { n: 'Tueur', camp: 'tueurs', d: 'Chaque nuit, avec les autres Tueurs, choisis une victime. Le jour, fais-toi passer pour un habitant.' },
   habitant: { n: 'Habitant', camp: 'village', d: 'Aucun pouvoir. Débats, observe et vote pour démasquer les Tueurs.' },
-  oeil: { n: 'L’Œil', camp: 'village', d: 'Chaque nuit, découvre si un joueur est un Tueur ou non.' },
+  oeil: { n: 'L’Œil', camp: 'village', d: 'Une fois par nuit, regarde la carte de n’importe quel joueur : tu découvres son rôle exact. Le pouvoir revient la nuit suivante.' },
   mage: { n: 'Mage', camp: 'village', d: 'Tu as deux potions, une seule fois chacune : la vie sauve la victime des Tueurs, la mort élimine un joueur.' },
   policier: { n: 'Policier', camp: 'village', d: 'Quand tu meurs, tu tires sur un joueur de ton choix et tu l’emportes.' },
   valentin: { n: 'Valentin', camp: 'village', d: 'La première nuit, désigne deux amoureux. Si l’un meurt, l’autre meurt de chagrin.' },
@@ -190,7 +190,7 @@ class MoonRoom {
     let targets = Object.keys(tally).filter(k => tally[k] === max).map(Number);
     if (!targets.length) targets = this.alive().filter(i => !this.isW(i));
     st.victim = targets.length ? pick(targets) : -1;
-    if (a.oracle >= 0) st.seen[a.oracle] = this.isW(a.oracle) ? 1 : 0;
+    if (a.oracle >= 0) st.seen[a.oracle] = st.players[a.oracle].role;
     // Hypnotiseur, Flaireur, Perroquet
     if (a.hyp) a.hyp.forEach(j => { if (!st.hyp.includes(j)) { st.hyp.push(j); st.players[j].note3 = 'Tu as été hypnotisé cette nuit : tu es sous le charme de l’Hypnotiseur.'; } });
     const fl = this.aliveRole('flaireur');
@@ -426,10 +426,10 @@ class MoonRoom {
     const alive = this.alive(), others = i => alive.filter(j => j !== i);
     const suspects = i => {
       const me = st.players[i];
-      if (me.role === 'oeil') { const w = alive.filter(j => st.seen[j] === 1); if (w.length) return w; }
+      if (me.role === 'oeil') { const w = alive.filter(j => st.seen[j] && WOLF(st.seen[j])); if (w.length) return w; }
       if (WOLF(me.role)) return alive.filter(j => !this.isW(j));
       const L = st.lovers; const safe = L && L.includes(i) ? L : [];
-      const c = others(i).filter(j => !safe.includes(j) && st.seen[j] !== 0);
+      const c = others(i).filter(j => !safe.includes(j) && !(me.role === 'oeil' && st.seen[j] && !WOLF(st.seen[j])));
       return c.length ? c : others(i);
     };
     for (const i of alive) {

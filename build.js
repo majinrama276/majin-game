@@ -6,8 +6,8 @@ const path = require('path');
 const R = f => fs.readFileSync(path.join(__dirname, f), 'utf8');
 const LOGO = R('art/logo.svg').trim(), AMB = R('art/ambiance.svg').trim();
 const page = R('page.html').replace(/<!--LOGO-->/g, () => LOGO).replace('<!--AMB-->', () => AMB);
-const engine = R('engine.js'), PARTY = ['intrus', 'quiz', 'pendu', 'dessin', 'indics', 'chevaux', 'bac', 'bombe', 'emporio', 'memory'];
-const room = [R('admin-keys.js'), R('admin.js'), R('moon.js'), R('party.js'), ...PARTY.map(g => (g === 'quiz' ? R('quiz-data.js') + '\n' + R('quiz-levels.js') + '\n' + R('quiz-themes.js') + '\n' : '') + R(g + '.js')), R('room.js')].join('\n'), client = R('client.js').replace('/*MOONUI*/', () => [R('moon-ui.js'), R('party-ui.js'), ...PARTY.map(g => R(g + '-ui.js'))].join('\n'));
+const engine = R('engine.js'), PARTY = ['intrus', 'quiz', 'pendu', 'dessin', 'indics', 'chevaux', 'bac', 'bombe', 'emporio', 'memory', 'baratin'];
+const room = [R('admin-keys.js'), R('admin.js'), R('moon.js'), R('party.js'), ...PARTY.map(g => (g === 'intrus' ? R('intrus-words.js') + '\n' : '') + (g === 'quiz' ? R('quiz-data.js') + '\n' + R('quiz-levels.js') + '\n' + R('quiz-themes.js') + '\n' + R('quiz-more.js') + '\n' : '') + R(g + '.js')), R('room.js')].join('\n'), client = R('client.js').replace('/*MOONUI*/', () => [R('moon-ui.js'), R('party-ui.js'), ...PARTY.map(g => R(g + '-ui.js'))].join('\n'));
 
 function make(target) {
   const p2p = target === 'p2p';

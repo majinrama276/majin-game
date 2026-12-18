@@ -1,7 +1,36 @@
 // ---------- Patate chaude ----------
 Object.assign(VNAME, { bombe: 'Patate chaude' });
 Object.assign(VDESC, { bombe: 'Une syllabe tombe : tape vite un mot qui la contient pour passer la patate au suivant. Si elle explose pendant ton tour, tu perds une vie. Le dernier survivant gagne. Seul avec des robots ou jusqu’à 12 en ligne.' });
-let bTypeT = 0, bLastBoom = '', bShake = '';
+let bTypeT = 0, bLastBoom = '', bShake = '', bPrevTurn = -1, bPrevPot = '';
+function bLayer() { let l = document.getElementById('bfx'); if (!l) { l = document.createElement('div'); l.id = 'bfx'; document.body.appendChild(l); } return l; }
+function bCenter(el) { const r = el.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }
+// La patate vole d'un joueur à l'autre
+function bombeFly(from, to) {
+  if (reduce) return;
+  const a = document.querySelector(`.bseat[data-bs="${from}"] .bav`), b = document.querySelector(`.bseat[data-bs="${to}"] .bav`); if (!a || !b) return;
+  const [x0, y0] = bCenter(a), [x1, y1] = bCenter(b), L = bLayer();
+  const f = document.createElement('i'); f.className = 'bfly'; f.textContent = '🥔';
+  f.style.cssText = `left:${x0}px;top:${y0}px;--dx:${x1 - x0}px;--dy:${y1 - y0}px`;
+  L.appendChild(f); setTimeout(() => f.remove(), 700);
+  for (let k = 0; k < 5; k++) { const t = document.createElement('i'); t.className = 'btrail'; t.style.cssText = `left:${x0}px;top:${y0}px;--dx:${(x1 - x0) * (k + 1) / 6}px;--dy:${(y1 - y0) * (k + 1) / 6}px;animation-delay:${k * 60}ms`; L.appendChild(t); setTimeout(() => t.remove(), 900); }
+}
+// Explosion spectaculaire : flash, onde de choc, débris, fumée
+function bombeBlast() {
+  if (reduce) return;
+  const c = document.querySelector('.bcenter'); if (!c) return;
+  const [x, y] = bCenter(c), L = bLayer();
+  const fl = document.createElement('div'); fl.className = 'bflash'; L.appendChild(fl); setTimeout(() => fl.remove(), 700);
+  for (const d of [0, 120]) { const w = document.createElement('i'); w.className = 'bwave'; w.style.cssText = `left:${x}px;top:${y}px;animation-delay:${d}ms`; L.appendChild(w); setTimeout(() => w.remove(), 1100); }
+  const bits = ['🔥', '💥', '🥔', '✨', '💨'];
+  for (let k = 0; k < 22; k++) {
+    const p = document.createElement('i'), a = Math.random() * Math.PI * 2, d = 80 + Math.random() * 160;
+    p.className = 'bdebris'; p.textContent = bits[k % bits.length];
+    p.style.cssText = `left:${x}px;top:${y}px;--dx:${Math.cos(a) * d}px;--dy:${Math.sin(a) * d}px;--r:${Math.random() * 720 - 360}deg`;
+    L.appendChild(p); setTimeout(() => p.remove(), 1400);
+  }
+  const t = document.createElement('div'); t.className = 'bbigboom'; t.textContent = 'BOUM !'; t.style.cssText = `left:${x}px;top:${y}px`; L.appendChild(t); setTimeout(() => t.remove(), 1600);
+  document.body.classList.remove('bquake'); void document.body.offsetWidth; document.body.classList.add('bquake'); setTimeout(() => document.body.classList.remove('bquake'), 800);
+}
 function potatoSVG(heat, boom) {
   const glow = Math.round(40 + heat * 60), red = boom ? '#ff4b1f' : `hsl(${28 - heat * 22} 90% ${55 - heat * 8}%)`;
   if (boom) return `<svg viewBox="-60 -60 120 120" class="bpot boom" aria-label="La patate explose"><g fill="#ffb020">${[...Array(12)].map((_, k) => `<path d="M0 0 L${Math.cos(k * .52) * 56} ${Math.sin(k * .52) * 56} L${Math.cos(k * .52 + .2) * 30} ${Math.sin(k * .52 + .2) * 30} Z" />`).join('')}</g><circle r="22" fill="#ff4b1f"/><circle r="11" fill="#fff3b0"/></svg>`;
@@ -57,21 +86,32 @@ PARTY_UI.bombe = {
     const seats = v.pl.map((q, i) => {
       const a = (i / n) * Math.PI * 2 - Math.PI / 2, x = 50 + Math.cos(a) * 40, y = 50 + Math.sin(a) * 38;
       const dead = v.lives[i] <= 0, typing = i === v.turn && !boom && v.typing ? `<span class="btyping">${esc(v.typing)}</span>` : '';
-      return `<div class="bseat ${i === holder ? 'hold' : ''} ${dead ? 'dead' : ''} ${i === me ? 'mine' : ''}" style="left:${x}%;top:${y}%"><span class="bav">${esc(q.n.replace(/^Robot /, '').slice(0, 2))}</span><b>${esc(q.n)}</b><span class="bhearts">${dead ? '💀' : hearts(v.lives[i], v.max)}</span>${typing}</div>`;
+      return `<div data-bs="${i}" class="bseat ${i === holder ? 'hold' : ''} ${dead ? 'dead' : ''} ${i === me ? 'mine' : ''}" style="left:${x}%;top:${y}%"><span class="bav">${esc(q.n.replace(/^Robot /, '').slice(0, 2))}</span><b>${esc(q.n)}</b><span class="bhearts">${dead ? '💀' : hearts(v.lives[i], v.max)}</span>${typing}</div>`;
     }).join('');
     const ang = (holder / n) * 360;
     const last = v.last ? `<p class="blast ${v.last.ok ? 'ok' : 'ko'}">${esc(v.pl[v.last.p].n)} : « ${esc(v.last.w)} » ${v.last.ok ? '✔' : '✘ ' + esc(v.last.why)}</p>` : '';
     const ex = boom && v.boom.ex ? `<p class="blast">Il y avait par exemple : « ${esc(v.boom.ex)} »</p>` : '';
     const my = !boom && v.turn === me;
     const form = my ? `<form id="bwin" class="inrow" data-k="${esc(v.syl + '|' + v.potato)}" autocomplete="off"><input id="bwinput" maxlength="30" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="send" placeholder="Un mot avec « ${esc(v.syl.toUpperCase())} »" aria-label="Ton mot"><button class="go">Lancer</button><p id="bwhy" class="bwhy" aria-live="polite"></p></form>` : '';
-    return `<div class="bfire ${boom ? 'shake' : ''}"><div class="bring">${seats}</div>
+    const h = v.heat || 0, emb = boom ? '' : [...Array(Math.round(4 + h * 14))].map((_, k) => `<i style="left:${(k * 37) % 100}%;animation-delay:${(k * 0.23) % 2}s;animation-duration:${2.4 - h * 1.3}s"></i>`).join('');
+    return `<div class="bfire ${boom ? 'shake' : ''} ${h > .7 ? 'hot' : ''}" style="--h:${h.toFixed(2)}"><div class="bembers">${emb}</div><div class="bring">${seats}</div>
       <div class="bcenter"><div class="bpoint" style="transform:rotate(${ang}deg)"></div>${potatoSVG(v.heat || 0, boom)}${boom ? '' : `<div class="bsyl">${esc(v.syl.toUpperCase())}</div>`}</div></div>${last}${ex}${form}`;
   },
   after: v => {
     const i = document.getElementById('bwinput');
     if (i && document.activeElement !== i) i.focus({ preventScroll: true });
     const k = v.ph === 'boom' ? v.potato + '|' + v.boom.p : '';
-    if (k && k !== bLastBoom) { bLastBoom = k; bombeBoom(); }
+    if (k && k !== bLastBoom) { bLastBoom = k; bombeBoom(); bombeBlast(); }
+    // Passe : la patate vole jusqu'au joueur suivant
+    if (v.ph === 'play') {
+      const pk = v.syl + '|' + v.potato;
+      if (bPrevTurn >= 0 && bPrevTurn !== v.turn && pk !== bPrevPot) {
+        bombeFly(bPrevTurn, v.turn);
+        const seat = document.querySelector(`.bseat[data-bs="${v.turn}"]`); if (seat) { seat.classList.add('catch'); }
+        if (v.turn === me && !reduce) { const L = bLayer(), t = document.createElement('div'); t.className = 'byourturn'; t.textContent = 'À toi !'; L.appendChild(t); setTimeout(() => t.remove(), 1100); }
+      }
+      bPrevTurn = v.turn; bPrevPot = pk;
+    } else if (v.ph !== 'boom') bPrevTurn = -1;
     if (v.last && !v.last.ok && v.last.p === me) {
       const key = v.last.w + v.last.why;
       const y = $('#bwhy'); if (y) y.textContent = `« ${v.last.w} » ${v.last.why}.`;

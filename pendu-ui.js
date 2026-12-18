@@ -18,9 +18,10 @@ PARTY_UI.pendu = {
   readCfg: () => ({ rounds: readRounds('l-prounds', 20, 5), cat: $('#l-pcat').value, time: +$('#l-ptime').value }),
   cfgText: c => `${c.rounds} mots, thème : ${PCATS[c.cat] || 'Tout'}.`,
   rules: `<p>Un mot est caché. Chacun son tour, propose une lettre ou tente le mot entier.</p>
-    <ul><li>Lettre présente : <b>+10 points par lettre</b> dans le mot, et tu rejoues.</li><li>Lettre absente : <b>−5 points</b>, le pendu avance et c’est au suivant.</li>
-    <li>Tu complètes le mot avec une lettre : <b>+20</b> de bonus.</li><li>Tu donnes le mot entier : <b>+30, plus 10 par lettre encore cachée</b>. Faux : −20 et le pendu avance.</li>
-    <li>8 erreurs et le pendu est complet : personne ne gagne de bonus pour ce mot.</li></ul>`,
+    <ul><li>Consonne présente : <b>+10 points par lettre</b> dans le mot, voyelle : <b>+5 par lettre</b>, et tu rejoues.</li><li>Lettre absente : <b>−5 points</b>, le pendu avance et c’est au suivant.</li>
+    <li>Temps écoulé sans jouer : <b>−5</b> et c’est au suivant.</li>
+    <li>Tu complètes le mot avec une lettre : <b>+20</b> de bonus.</li><li>Tu donnes le mot entier : <b>+20, plus 10 par lettre encore cachée</b>. Faux : <b>−15</b> et le pendu avance.</li>
+    <li>8 erreurs et le pendu est complet : personne ne gagne de bonus pour ce mot.</li><li>Les points peuvent descendre sous zéro et bougent en direct pour tout le monde.</li></ul>`,
   title: v => {
     if (v.ph === 'over') { const w = v.rank[0]; return ['Fin de la partie !', v.pl.length > 1 ? `${v.pl[w].n} gagne avec ${v.pts[w]} points` : `Ton score : ${v.pts[0]} points`]; }
     if (v.ph === 'show') return [`Mot ${v.round} / ${v.rounds}`, v.solved != null ? `${v.pl[v.solved].n} a trouvé !` : 'Pendu !'];
@@ -34,7 +35,9 @@ PARTY_UI.pendu = {
       const t = v.tried.includes(L), ok = t && v.found.includes(L);
       return `<button class="key ${t ? (ok ? 'ok' : 'ko') : ''}" data-pk="${L}" ${!my || t ? 'disabled' : ''}>${L}</button>`;
     }).join('');
-    const players = v.pl.map((q, i) => `<span class="pchip ${v.turn === i ? 'on' : ''} ${i === me ? 'mine' : ''}">${esc(q.n)} <b>${v.pts[i]}</b></span>`).join('');
+    const L0 = v.last, fresh = L0 && L0.id !== pState.pdLast;
+    if (L0) pState.pdLast = L0.id;
+    const players = v.pl.map((q, i) => `<span class="pchip ${v.turn === i ? 'on' : ''} ${i === me ? 'mine' : ''}">${esc(q.n)} <b class="${fresh && L0.p === i ? 'pdup' : ''}">${v.pts[i]}</b>${fresh && L0.p === i ? `<i class="pdelta ${L0.d < 0 ? 'neg' : ''}">${L0.d > 0 ? '+' : ''}${L0.d}</i>` : ''}</span>`).join('');
     return `<div class="pchips">${players}</div><div class="pbox">${penduSVG(v.err)}<div><div class="pword">${word}</div><p class="mhint">${v.err} / ${v.maxErr} erreurs</p></div></div>
       <div class="kb">${kb}</div>${my ? `<form id="pwordform" class="inrow"><input id="pwordin" maxlength="30" autocomplete="off" placeholder="Je tente le mot entier…" aria-label="Le mot entier"><button class="go">Tenter</button></form>` : ''}`;
   },

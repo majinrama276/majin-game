@@ -248,6 +248,19 @@ async function adminCmd(room, me, ws, m) {
     if (!room.start()) return send(ws, { t: 'adminres', ok: 0, msg: 'Pas assez de joueurs pour relancer.' });
     room.lobby(); notice(room, `${who} (admin) relance la partie.`); return ok('Partie relancée.');
   }
+  // Réglages modifiés en pleine partie : temps, rôles, modes, thèmes… (appliqués tout de suite quand c'est possible)
+  if (c.cmd === 'cfg' && c.cfg && typeof c.cfg === 'object') {
+    const before = JSON.stringify(room.cfg), merged = Object.assign({}, room.cfg, c.cfg);
+    if (typeof room.fullCfg === 'function') { room.cfg = room.fullCfg(merged); room.lobby(); }
+    else { if (room.variant) merged.va = room.variant; room.setCfg(merged); }
+    if (JSON.stringify(room.cfg) === before) return send(ws, { t: 'adminres', ok: 0, msg: 'Rien n’a changé (valeur refusée ou identique).' });
+    // Un chrono en cours est raccourci si le nouveau temps est plus court
+    const T = room.cfg.time || room.cfg.clue || room.cfg.timer || room.cfg.chrono;
+    if (st && st.deadline && T && st.phase !== 'over' && st.deadline - now() > T * 1000) st.deadline = now() + T * 1000;
+    notice(room, `⚙️ ${who} (admin) a modifié les réglages de la partie.`);
+    if (room.st && room.after) room.after();
+    return ok('Réglages appliqués. Les temps changent tout de suite ; les rôles, modes et thèmes s’appliquent dès que le jeu les utilise (nouvelle manche ou nouveau tour).');
+  }
   if (c.cmd === 'announce') { const t = clean(c.text, 140); if (t) notice(room, `📢 ${who} (admin) : ${t}`); return ok('Annonce envoyée.'); }
   if (c.cmd === 'give' && st && room.game === 'emporio' && st.ps) {
     const i = room.seats.findIndex(x => x.name === clean(c.name, 22)), amt = Math.round(+c.amt);

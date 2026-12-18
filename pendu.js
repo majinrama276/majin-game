@@ -22,7 +22,8 @@ class PenduRoom extends P.PartyRoom {
   begin() {
     const st = this.st;
     st.round = 0; st.pts = this.seats.map(() => 0); st.first = Math.floor(Math.random() * this.seats.length);
-    this.say(`Pendu en ${this.cfg.rounds} mots. Lettre trouvée : +10 par lettre. Erreur : −5. Mot entier : +30, plus 10 par lettre cachée.`);
+    this.say(`Pendu en ${this.cfg.rounds} mots. Consonne trouvée : +10 par lettre, voyelle : +5. Erreur ou temps écoulé : −5. Mot entier : +20, plus 10 par lettre cachée (faux : −15).`);
+    st.gid = 0;
     this.newWord();
   }
   pickWord() {
@@ -39,10 +40,12 @@ class PenduRoom extends P.PartyRoom {
     st.round++;
     if (st.round > this.cfg.rounds) return this.end();
     const [c, w] = this.pickWord();
-    Object.assign(st, { cat: c, word: w, found: new Set(), tried: [], err: 0, phase: 'play', turn: (st.first + st.round - 1) % this.seats.length, solved: null });
+    Object.assign(st, { cat: c, word: w, found: new Set(), tried: [], err: 0, phase: 'play', turn: (st.first + st.round - 1) % this.seats.length, solved: null, last: null });
     st.deadline = now() + this.cfg.time * 1000;
     this.say(`Mot ${st.round} / ${this.cfg.rounds} : ${CATS[c]}, ${w.length} lettres.`);
   }
+  // Points changés en direct (g = gain affiché, total = changement réel)
+  gain(p, d, shown) { const st = this.st; if (shown === undefined) { st.pts[p] += d; shown = d; } st.last = { p, d: shown, id: ++st.gid }; }
   mask() { const st = this.st; return st.word.split('').map(ch => /[A-Z]/.test(ch) && !st.found.has(ch) ? '_' : ch).join(''); }
   hidden() { return this.mask().split('').filter(c => c === '_').length; }
   nextTurn() { const st = this.st; st.turn = (st.turn + 1) % this.seats.length; st.deadline = now() + this.cfg.time * 1000; }
@@ -60,12 +63,13 @@ class PenduRoom extends P.PartyRoom {
       st.tried.push(L);
       const n = st.word.split('').filter(c => c === L).length;
       if (n) {
-        st.found.add(L); st.pts[p] += 10 * n;
-        this.say(`${this.name(p)} : ${L} (+${10 * n})`);
-        if (this.hidden() === 0) { st.pts[p] += 20; this.say(`${this.name(p)} complète le mot ${st.word} ! (+20)`); return void (this.wordEnd(p), this.after()); }
+        const g = ('AEIOUY'.includes(L) ? 5 : 10) * n;
+        st.found.add(L); this.gain(p, g);
+        this.say(`${this.name(p)} : ${L} (+${g})`);
+        if (this.hidden() === 0) { st.pts[p] += 20; this.gain(p, g + 20, g + 20); this.say(`${this.name(p)} complète le mot ${st.word} ! (+20)`); return void (this.wordEnd(p), this.after()); }
         st.deadline = now() + this.cfg.time * 1000; // il rejoue
       } else {
-        st.err++; st.pts[p] = Math.max(0, st.pts[p] - 5);
+        st.err++; this.gain(p, -5);
         this.say(`${this.name(p)} : pas de ${L} (−5)`);
         if (st.err >= MAXERR) return void (this.wordEnd(null), this.after());
         this.nextTurn();
@@ -74,13 +78,13 @@ class PenduRoom extends P.PartyRoom {
       const g = norm(a.w).toUpperCase();
       if (!g) return;
       if (g === norm(st.word).toUpperCase()) {
-        const bonus = 30 + 10 * this.hidden();
-        st.pts[p] += bonus; st.word.split('').forEach(c => st.found.add(c));
+        const bonus = 20 + 10 * this.hidden();
+        this.gain(p, bonus); st.word.split('').forEach(c => st.found.add(c));
         this.say(`${this.name(p)} trouve le mot ${st.word} ! (+${bonus})`);
         return void (this.wordEnd(p), this.after());
       }
-      st.err = Math.min(MAXERR, st.err + 1); st.pts[p] = Math.max(0, st.pts[p] - 20);
-      this.say(`${this.name(p)} propose « ${clean(a.w, 30)} »… raté (−20)`);
+      st.err = Math.min(MAXERR, st.err + 1); this.gain(p, -15);
+      this.say(`${this.name(p)} propose « ${clean(a.w, 30)} »… raté (−15)`);
       if (st.err >= MAXERR) return void (this.wordEnd(null), this.after());
       this.nextTurn();
     } else return;
@@ -88,7 +92,7 @@ class PenduRoom extends P.PartyRoom {
   }
   timeout() {
     const st = this.st;
-    if (st.phase === 'play') { this.say(`${this.name(st.turn)} passe son tour.`); this.nextTurn(); }
+    if (st.phase === 'play') { this.gain(st.turn, -5); this.say(`${this.name(st.turn)} n’a pas joué à temps (−5).`); this.nextTurn(); }
     else if (st.phase === 'show') this.newWord();
   }
   end() {
@@ -101,7 +105,7 @@ class PenduRoom extends P.PartyRoom {
   }
   view(seat) {
     const st = this.st, v = this.baseView(seat);
-    Object.assign(v, { round: st.round, rounds: this.cfg.rounds, cat: CATS[st.cat], mask: st.phase === 'play' ? this.mask() : st.word, tried: st.tried, err: st.err, maxErr: MAXERR, turn: st.phase === 'play' ? st.turn : -1, pts: st.pts, solved: st.solved, rank: st.rank, cfg: this.cfg });
+    Object.assign(v, { round: st.round, rounds: this.cfg.rounds, cat: CATS[st.cat], mask: st.phase === 'play' ? this.mask() : st.word, tried: st.tried, err: st.err, maxErr: MAXERR, turn: st.phase === 'play' ? st.turn : -1, pts: st.pts, last: st.last || null, solved: st.solved, rank: st.rank, cfg: this.cfg });
     v.found = [...(st.found || [])];
     return v;
   }

@@ -3,7 +3,7 @@
 // =====================================================================
 const PARTY_UI = {};
 let pState = {}; // état local de l'écran du jeu (sélection, saisie…)
-let pLastKey = '';
+let pLastKey = '', pScoreSeen = {};
 // Réglage « nombre de manches » : choix rapides ou nombre personnalisé
 function roundsField(id, label, opts, max) {
   return `<div class="row"><label for="${id}">${label}</label><div class="rsel"><select id="${id}">${opts.map(o => `<option value="${o}">${o}</option>`).join('')}<option value="c">Personnalisé…</option></select><input type="number" id="${id}-c" min="1" max="${max}" inputmode="numeric" placeholder="1 à ${max}" hidden aria-label="${label} (personnalisé)"></div></div>`;
@@ -39,8 +39,13 @@ function renderParty() {
   if (!ui.keepMain || !ui.keepMain(v)) $('#pmain').innerHTML = ui.main(v);
   if (keep) { const el = document.getElementById(keep.id); if (el) { el.value = keep.val; el.focus(); try { el.setSelectionRange(keep.s, keep.s); } catch (e) {} } }
   if (ui.after) ui.after(v);
-  const order = v.pl.map((p, i) => i).sort((a, b) => v.pl[b].sc - v.pl[a].sc);
-  $('#pscore').innerHTML = order.map(i => `<li class="${i === me ? 'mine' : ''} ${v.pl[i].on ? '' : 'off'}"><span>${esc(v.pl[i].n)}</span><b>${v.pl[i].sc}</b></li>`).join('');
+  // Scores en direct : points de la partie en cours (et total des manches en petit)
+  const live = v.pl.some(p => p.pt != null), val = i => live ? (v.pl[i].pt ?? 0) : v.pl[i].sc;
+  const order = v.pl.map((p, i) => i).sort((a, b) => val(b) - val(a) || v.pl[b].sc - v.pl[a].sc);
+  const prev = pScoreSeen; pScoreSeen = {};
+  $('#pscorettl').textContent = live ? 'Points de la partie' : 'Scores';
+  $('#pscore').innerHTML = order.map(i => { const x = val(i), k = v.pl[i].n; pScoreSeen[k] = x; const up = prev[k] != null && prev[k] !== x;
+    return `<li class="${i === me ? 'mine' : ''} ${v.pl[i].on ? '' : 'off'}"><span>${esc(v.pl[i].n)}</span><b class="${up ? 'scup' : ''}">${x}${up && x > prev[k] ? `<i class="scd">+${x - prev[k]}</i>` : ''}</b>${live && v.set && v.set.of > 1 ? `<small class="sctot">total ${v.pl[i].sc}</small>` : ''}</li>`; }).join('');
   $('#plog').innerHTML = (v.log || []).slice().reverse().map(l => `<li>${esc(l)}</li>`).join('');
   const nextSet = v.set && v.set.next > 0;
   $('#pover').innerHTML = v.ph === 'over' ? (nextSet ? `<p class="pnext">Manche ${v.set.n + 1} / ${v.set.of} dans quelques secondes… Les points s’additionnent.</p>` : `<div class="row2">${isOwner ? '<button class="go" id="pagain">Rejouer</button>' : '<p>En attente de l’hôte pour rejouer…</p>'}<button class="go alt" id="pmenu">Menu</button></div>`) : '';

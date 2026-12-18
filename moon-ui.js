@@ -4,7 +4,7 @@
 const MROLES = {
   tueur: { n: 'Tueur', d: 'Chaque nuit, avec les autres Tueurs, choisis une victime. Le jour, fais-toi passer pour un habitant.' },
   habitant: { n: 'Habitant', d: 'Aucun pouvoir. Débats, observe et vote pour démasquer les Tueurs.' },
-  oeil: { n: 'L’Œil', d: 'Chaque nuit, découvre si un joueur est un Tueur ou non.' },
+  oeil: { n: 'L’Œil', d: 'Une fois par nuit, regarde la carte de n’importe quel joueur et découvre son rôle exact. Le pouvoir revient la nuit suivante.' },
   mage: { n: 'Mage', d: 'Deux potions, une fois chacune : la vie sauve la victime des Tueurs, la mort élimine un joueur.' },
   policier: { n: 'Policier', d: 'Quand tu meurs, tu tires sur un joueur de ton choix et tu l’emportes.' },
   valentin: { n: 'Valentin', d: 'La première nuit, désigne deux amoureux. Si l’un meurt, l’autre meurt de chagrin.' },
@@ -116,7 +116,7 @@ function mTitle() {
     if (role === 'hypno') return [`Nuit ${v.night}`, v.my.hypDone ? 'Tes victimes sont sous le charme. Attends le jour.' : 'Hypnotise deux joueurs.'];
     if (role === 'flaireur') return [`Nuit ${v.night}`, v.my.pick === -2 ? 'Tu as perdu ton flair.' : v.my.pick >= 0 ? 'Tu flaires… Réponse au matin.' : 'Choisis un joueur à flairer (avec ses deux voisins).'];
     if (role === 'perroquet') return [`Nuit ${v.night}`, v.my.pick >= 0 ? 'Tu connais son rôle… et tu vas le crier au matin !' : 'Choisis un joueur à espionner.'];
-    if (role === 'oeil') return [`Nuit ${v.night}`, v.my.pick >= 0 ? 'Vision reçue. Attends le jour.' : 'Choisis un joueur à observer.'];
+    if (role === 'oeil') return [`Nuit ${v.night}`, v.my.pick >= 0 ? 'Vision reçue. Attends le jour.' : 'Ton pouvoir est prêt : choisis la carte d’un joueur à regarder (tu verras son rôle exact).'];
     if (role === 'garcon') return [`Nuit ${v.night}`, 'Tu espionnes les Tueurs… sans te faire voir.'];
     return [`Nuit ${v.night}`, 'Le village dort… Ferme les yeux.'];
   }
@@ -165,8 +165,7 @@ function renderMoon() {
     if (v.my && v.my.mentor === i) tags.push('<b class="tg lv">protecteur</b>');
     if (v.my && (v.my.hyp || []).includes(i)) tags.push('<b class="tg">🌀 hypnotisé</b>');
     if (q.r && MROLES[q.r]) tags.push(`<b class="tg ${MWOLF(q.r) ? 'wf' : ''}">${MROLES[q.r].n}</b>`);
-    if (seen[i] === 1 && q.a) tags.push('<b class="tg wf">Tueur !</b>');
-    if (seen[i] === 0 && q.a) tags.push('<b class="tg ok">Innocent</b>');
+    if (seen[i] && q.a) tags.push(MWOLF(seen[i]) ? `<b class="tg wf">${MROLES[seen[i]].n} !</b>` : `<b class="tg ok">👁 ${MROLES[seen[i]] ? MROLES[seen[i]].n : 'Habitant'}</b>`);
     if (packCount[i]) tags.push(`<b class="tg wf">${packCount[i]} 🗡</b>`);
     if (tally[i]) tags.push(`<b class="tg vt">${tally[i]} voix</b>`);
     if (v.ph === 'debate' && q.a && q.rd) tags.push('<b class="tg ok">prêt</b>');

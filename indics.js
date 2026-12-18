@@ -18,7 +18,35 @@ class IndicsRoom extends P.PartyRoom {
     this.say('Choisissez votre réseau (Vert ou Rouge) et un chef par réseau.');
   }
   members(t) { return this.st.team.map((x, i) => x === t ? i : -1).filter(i => i >= 0); }
-  ready() { const st = this.st; return TEAMS.every(t => st.chef[t] >= 0 && this.members(t).length >= 2); }
+  // Joueurs vraiment là (les absents ne bloquent plus rien)
+  here(i) { const s = this.seats[i], pl = s && this.players.find(x => x.pid === s.pid); return !!(pl && pl.online); }
+  live(t) { return this.members(t).filter(i => this.here(i)); }
+  after() { this.fix(); return super.after(); }
+  fix() {
+    const st = this.st; if (!st || st.phase === 'over' || !st.team) return;
+    if (st.phase === 'setup') {
+      // Les absents sortent des réseaux ; les nouveaux vont dans le plus petit réseau
+      st.team.forEach((t, i) => { if (t && !this.here(i)) { if (st.chef[t] === i) st.chef[t] = -1; st.team[i] = null; } });
+      st.team.forEach((t, i) => { if (!t && this.here(i)) { const g = this.live('vert').length <= this.live('rouge').length ? 'vert' : 'rouge'; st.team[i] = g; this.teamOf[this.pkey(i)] = g; } });
+      // Rééquilibrage automatique si un réseau tombe sous 2 joueurs
+      for (const t of TEAMS) {
+        const o = t === 'vert' ? 'rouge' : 'vert';
+        while (this.live(t).length < 2 && this.live(o).length > 2) { const m = this.live(o).filter(i => st.chef[o] !== i).pop(); st.team[m] = t; this.teamOf[this.pkey(m)] = t; this.say(`${this.name(m)} passe dans le réseau ${t === 'vert' ? 'Vert' : 'Rouge'} pour équilibrer.`); }
+      }
+      return;
+    }
+    for (const t of TEAMS) {
+      const L = this.live(t), N = t === 'vert' ? 'Vert' : 'Rouge';
+      if (!L.length) { const o = t === 'vert' ? 'rouge' : 'vert'; if (this.live(o).length) return this.win(o, `Plus personne dans le réseau ${N} : le réseau ${o === 'vert' ? 'Vert' : 'Rouge'} gagne par forfait.`); continue; }
+      if (!this.here(st.chef[t])) {
+        const n = L.find(i => i !== st.chef[t]);
+        st.chef[t] = n; st.pins = {};
+        this.say(`Le chef ${N} est parti : ${this.name(n)} devient chef et voit la carte secrète.`);
+      }
+    }
+  }
+  soloTeam(t) { return this.live(t).length <= 1; }
+  ready() { const st = this.st; return TEAMS.every(t => this.live(t).length >= 2); }
   deal() {
     const st = this.st;
     let fresh = WORDS.filter(w => !this.used.has(w)); if (fresh.length < 25) { this.used.clear(); fresh = WORDS.slice(); }
@@ -76,7 +104,11 @@ class IndicsRoom extends P.PartyRoom {
         const order = shuffle(this.seats.map((s, i) => i));
         order.forEach((i, k) => { st.team[i] = TEAMS[k % 2]; this.teamOf[this.pkey(i)] = st.team[i]; });
         st.chef = { vert: this.members('vert')[0] ?? -1, rouge: this.members('rouge')[0] ?? -1 };
-      } else if (a.a === 'go' && this.isOwnerSeat(p) && this.ready()) return void (this.deal(), this.after());
+      } else if (a.a === 'go' && this.isOwnerSeat(p) && this.ready()) {
+        // Pas de chef choisi ? On en tire un au sort
+        for (const t of TEAMS) if (!this.live(t).includes(st.chef[t])) { st.chef[t] = shuffle(this.live(t))[0]; this.say(`${this.name(st.chef[t])} est tiré au sort comme chef ${t === 'vert' ? 'Vert' : 'Rouge'}.`); }
+        return void (this.deal(), this.after());
+      }
       else return;
       return this.after();
     }
@@ -89,7 +121,7 @@ class IndicsRoom extends P.PartyRoom {
       this.say(`Indice du chef ${st.turn === 'vert' ? 'Vert' : 'Rouge'} : « ${w} » en ${n === 0 ? '0 (illimité)' : n}.`);
       return this.after();
     }
-    if (st.phase === 'guess' && me === st.turn && st.chef[me] !== p) {
+    if (st.phase === 'guess' && me === st.turn && (st.chef[me] !== p || this.soloTeam(me))) {
       if (a.a === 'pin') { const i = Number(a.i); if (!st.board[i] || st.board[i].r) return; const cur = st.pins[p]; st.pins[p] = cur === i ? null : i; return this.after(); }
       if (a.a === 'reveal') { const i = Number(a.i); if (!st.board[i] || st.board[i].r) return; this.reveal(p, i); return this.after(); }
       if (a.a === 'stop' && st.guessed > 0) { this.say(`Le réseau ${st.turn === 'vert' ? 'Vert' : 'Rouge'} s’arrête là.`); this.endTurn(); return this.after(); }
@@ -115,6 +147,9 @@ class IndicsRoom extends P.PartyRoom {
       }
     }
     v.turnKey = st.phase + '|' + (st.hist ? st.hist.length : 0) + '|' + st.turn;
+    v.here = this.seats.map((s, i) => this.here(i) ? 1 : 0);
+    v.solo = { vert: this.soloTeam('vert'), rouge: this.soloTeam('rouge') };
+    v.hn = st.hist ? st.hist.length : 0;
     return v;
   }
 }

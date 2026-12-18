@@ -2,6 +2,7 @@
 Object.assign(VNAME, { indics: 'Les Indics' });
 Object.assign(VDESC, { indics: 'Deux réseaux d’indics s’affrontent, Vert contre Rouge. Ton chef donne un indice d’un seul mot et un nombre ; à toi de retrouver les bons mots sur la grille de 25… sans tomber sur la Taupe ! De 4 à 16 joueurs, en ligne.' });
 const IN = { vert: 'Vert', rouge: 'Rouge' };
+let iSeen = { hn: -1, clue: '', turn: '' };
 const ILOGO = `<svg class="ilogo" viewBox="0 0 120 120" aria-hidden="true"><rect x="10" y="18" width="62" height="84" rx="10" fill="#2f9e6a" transform="rotate(-10 41 60)"/><rect x="44" y="18" width="62" height="84" rx="10" fill="#d7263d" transform="rotate(10 75 60)"/><circle cx="58" cy="56" r="24" fill="#fff6d8" stroke="#0b1430" stroke-width="7"/><path d="M75 73 L98 96" stroke="#0b1430" stroke-width="10" stroke-linecap="round"/><path d="M48 56 q10 -12 20 0" fill="none" stroke="#0b1430" stroke-width="4"/></svg>`;
 const IICON = {
   vert: '<svg viewBox="0 0 40 40" class="ic"><path d="M20 4 C30 10 34 20 20 36 C6 20 10 10 20 4Z" fill="#fff" opacity=".9"/><path d="M20 10 V32" stroke="#2f9e6a" stroke-width="2"/></svg>',
@@ -32,25 +33,34 @@ PARTY_UI.indics = {
   main: v => {
     const myTeam = me >= 0 ? v.team[me] : null, chef = myTeam && v.chef[myTeam] === me;
     if (v.ph === 'setup') {
-      const col = t => `<div class="iteam ${t}"><h4>Réseau ${IN[t]}</h4><ul>${v.pl.map((p, i) => v.team[i] === t ? `<li>${esc(p.n)}${v.chef[t] === i ? ' <b class="tg dy">Chef</b>' : ''}${i === me ? ' <b class="tg me">toi</b>' : ''}</li>` : '').join('') || '<li class="empty">Personne</li>'}</ul>
+      const col = t => `<div class="iteam ${t}"><h4>Réseau ${IN[t]}</h4><ul>${v.pl.map((p, i) => v.team[i] === t ? `<li class="${v.here && !v.here[i] ? 'gone' : ''}">${esc(p.n)}${v.chef[t] === i ? ' <b class="tg dy">Chef</b>' : ''}${i === me ? ' <b class="tg me">toi</b>' : ''}</li>` : '').join('') || '<li class="empty">Personne</li>'}</ul>
         <button class="go" data-iteam="${t}" ${myTeam === t ? 'disabled' : ''}>Rejoindre ${IN[t]}</button>${myTeam === t ? `<button class="go alt" id="ichef">${v.chef[t] === me ? 'Ne plus être chef' : v.chef[t] >= 0 ? 'Prendre la place de chef' : 'Devenir chef'}</button>` : ''}</div>`;
       const none = v.pl.map((p, i) => v.team[i] ? '' : esc(p.n)).filter(Boolean);
       return `<div class="ihead">${ILOGO}<div><b>Les Indics</b><span>Vert contre Rouge</span></div></div><div class="iteams">${col('vert')}${col('rouge')}</div>
         ${none.length ? `<p class="mhint">Sans réseau : ${none.join(', ')}</p>` : ''}
-        ${v.owner ? `<div class="row2"><button class="go alt" id="ishuffle">Équipes au hasard</button><button class="go" id="igo" ${v.ready ? '' : 'disabled'}>Commencer</button></div>${v.ready ? '' : '<p class="mhint">Il faut au moins 2 joueurs et un chef dans chaque réseau.</p>'}` : '<p class="mhint">L’hôte lancera la partie quand les réseaux seront prêts.</p>'}`;
+        ${v.owner ? `<div class="row2"><button class="go alt" id="ishuffle">Équipes au hasard</button><button class="go" id="igo" ${v.ready ? '' : 'disabled'}>Commencer</button></div>${v.ready ? '' : '<p class="mhint">Il faut au moins 2 joueurs présents dans chaque réseau. Sans chef choisi, il sera tiré au sort.</p>'}` : '<p class="mhint">L’hôte lancera la partie quand les réseaux seront prêts.</p>'}`;
     }
-    const can = v.ph === 'guess' && myTeam === v.turn && !chef;
+    const solo = v.solo && myTeam && v.solo[myTeam];
+    const can = v.ph === 'guess' && myTeam === v.turn && (!chef || solo);
+    // Animations : nouvelle carte retournée, nouvel indice, changement de tour
+    const newRev = iSeen.hn >= 0 && v.hn > iSeen.hn ? v.hn - iSeen.hn : 0;
+    const lastW = newRev && v.hist.length ? v.hist[v.hist.length - 1].w : null;
+    const clueKey = v.clue ? v.clue.t + v.clue.w + v.clue.n : '', newClue = clueKey && clueKey !== iSeen.clue;
+    const newTurn = iSeen.turn && iSeen.turn !== v.turn + v.ph && v.ph === 'clue';
+    iSeen = { hn: v.hn, clue: clueKey, turn: v.turn + v.ph };
     const pins = v.pins || {};
     const cards = v.board.map((c, i) => {
-      const cls = ['icard', c.r ? 'rev ' + c.r : '', !c.r && c.k ? 'key ' + c.k : '', can && !c.r ? 'can' : '', pState.pin === i ? 'mine' : ''].join(' ');
+      const cls = ['icard', c.r ? 'rev ' + c.r : '', c.r && c.w === lastW ? 'flip' : '', 'd' + (i % 5), !c.r && c.k ? 'key ' + c.k : '', can && !c.r ? 'can' : '', pState.pin === i ? 'mine' : ''].join(' ');
       return `<button class="${cls}" data-ic="${i}" ${can && !c.r ? '' : 'tabindex="-1"'}>${c.r ? IICON[c.r] : ''}<span class="iw${c.w.length > 9 ? ' long' : ''}">${esc(c.w)}</span>${pins[i] ? `<span class="ipins">${pins[i].map(esc).join(', ')}</span>` : ''}${!c.r && c.k === 'taupe' ? '<span class="itag">TAUPE</span>' : ''}</button>`;
     }).join('');
-    const score = `<div class="iscore"><span class="v">Vert <b>${v.remain.vert}</b></span><span class="clue">${v.clue ? `« ${esc(v.clue.w)} » <b>${v.clue.n === 0 ? '∞' : v.clue.n}</b>${v.ph === 'guess' ? ` <small>${v.left > 20 ? '' : v.left + ' essai' + (v.left > 1 ? 's' : '')}</small>` : ''}` : v.ph === 'over' ? 'Fin' : 'En attente de l’indice…'}</span><span class="r">Rouge <b>${v.remain.rouge}</b></span></div>`;
+    const bar = t => `<i class="ibar ${t}"><i style="width:${(v.remain[t] / (v.board.filter(c => c.k === t || c.r === t).length || 9)) * 100}%"></i></i>`;
+    const banner = v.ph === 'over' ? '' : `<div class="iturn ${v.turn} ${newTurn ? 'pop' : ''}"><span class="idot"></span>Tour du réseau <b>${IN[v.turn]}</b>${myTeam === v.turn ? ' · <em>c’est à vous !</em>' : ''}</div>`;
+    const score = `${banner}<div class="iscore ${newClue ? 'newclue' : ''}"><span class="v">Vert <b>${v.remain.vert}</b>${bar('vert')}</span><span class="clue">${v.clue ? `« ${esc(v.clue.w)} » <b>${v.clue.n === 0 ? '∞' : v.clue.n}</b>${v.ph === 'guess' ? ` <small>${v.left > 20 ? '' : v.left + ' essai' + (v.left > 1 ? 's' : '')}</small>` : ''}` : v.ph === 'over' ? 'Fin' : 'En attente de l’indice…'}</span><span class="r">Rouge <b>${v.remain.rouge}</b>${bar('rouge')}</span></div>`;
     let act = '';
     if (v.ph === 'clue' && chef && myTeam === v.turn) act = `<form id="icform" class="icform"><input id="icw" maxlength="24" autocomplete="off" placeholder="Indice (un seul mot)" aria-label="Indice"><select id="icn" aria-label="Nombre">${[1, 2, 3, 4, 5, 6, 7, 8, 9, 0].map(n => `<option value="${n}">${n === 0 ? '0 (∞)' : n}</option>`).join('')}</select><button class="go">Donner</button></form>`;
     else if (can && v.guessed > 0) act = `<button class="go alt" id="istop">Terminer notre tour</button>`;
-    const role = myTeam ? `<p class="irole ${myTeam}">Tu es ${chef ? 'chef' : 'agent'} du réseau ${IN[myTeam]}${chef ? ' : tu vois la carte secrète (bordures de couleur).' : '.'}</p>` : '';
-    return `${score}${role}<div class="igrid ${chef ? 'chefv' : ''}">${cards}</div><div class="pact">${act}</div>`;
+    const role = myTeam ? `<p class="irole ${myTeam}">Tu es ${chef ? 'chef' : 'agent'} du réseau ${IN[myTeam]}${chef ? ' : tu vois la carte secrète (bordures de couleur).' : '.'}${chef && solo ? ' Tu es seul dans ton réseau : tu peux aussi retourner les cartes.' : ''}</p>` : '';
+    return `${score}${role}<div class="igrid ${chef ? 'chefv' : ''} ${v.ph === 'guess' ? 'guess ' + v.turn : ''}">${cards}</div><div class="pact">${act}</div>`;
   },
   click: t => {
     if (t.dataset.iteam) return send({ a: 'team', t: t.dataset.iteam });

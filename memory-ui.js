@@ -3,8 +3,27 @@ Object.assign(VNAME, { memory: 'Memory' });
 Object.assign(VDESC, { memory: 'Des cartes face cachée : retourne-en deux à chaque tour et retrouve les paires. Une paire rapporte des points et tu rejoues. Seul, contre des robots ou jusqu’à 8 en ligne.' });
 const MTHEMES = { tout: 'Tout mélangé', animaux: 'Animaux', cuisine: 'Cuisine', sport: 'Sport et loisirs', voyage: 'Voyage et espace' };
 let MM = { deal: '', lastId: null };
+// Taille automatique : on cherche le nombre de colonnes qui donne les plus grandes cartes dans la place disponible
+function memFit() {
+  const g = document.getElementById('mgrid'); if (!g) return;
+  const n = g.children.length; if (!n) return;
+  const top = g.getBoundingClientRect().top + window.scrollY - window.scrollY;
+  const W = Math.max(200, (g.parentElement ? g.parentElement.clientWidth : innerWidth) - 4);
+  const H = Math.max(220, innerHeight - Math.max(0, top) - 16);
+  const gap = W < 600 ? 5 : n > 40 ? 6 : 9;
+  let best = { s: 0, c: 4 };
+  for (let c = 2; c <= Math.min(n, 16); c++) {
+    const r = Math.ceil(n / c), w = Math.min((W - gap * (c - 1)) / c, ((H - gap * (r - 1)) / r) * 0.75, 120);
+    if (w > best.s + 0.5) best = { s: w, c };
+  }
+  const w = Math.max(28, Math.floor(best.s));
+  g.style.setProperty('--cols', best.c); g.style.setProperty('--rows', Math.ceil(n / best.c));
+  g.style.maxWidth = (w * best.c + gap * (best.c - 1)) + 'px'; g.style.gap = gap + 'px';
+  g.style.setProperty('--mfs', Math.max(14, Math.round(w * 0.55)) + 'px');
+}
+addEventListener('resize', () => { if (typeof V !== 'undefined' && V && V.game === 'memory') memFit(); });
 function memCols(n, port) {
-  const c = { 12: 4, 16: 4, 20: 5, 24: 6, 30: 6, 36: 6, 48: 8 }[n] || 6;
+  const c = { 12: 4, 16: 4, 20: 5, 24: 6, 30: 6, 36: 6, 48: 8, 60: 10, 72: 12, 96: 12 }[n] || 6;
   return port ? Math.min(c, n >= 30 ? 6 : 4) : c;
 }
 function memSfx(k) {
@@ -19,7 +38,7 @@ function memSfx(k) {
 PARTY_UI.memory = {
   solo: true, soloLabel: 'Jouer seul (ou avec des robots)',
   cfgHTML: () => `${roundsField('l-memsets', 'Nombre de manches', [1, 3, 5], 10)}<div class="grid2">
-    <div class="row"><label for="l-mpairs">Nombre de paires</label><select id="l-mpairs">${[6, 8, 10, 12, 15, 18, 24].map(n => `<option value="${n}">${n} paires (${n * 2} cartes)</option>`).join('')}</select></div>
+    <div class="row"><label for="l-mpairs">Nombre de paires</label><select id="l-mpairs">${[6, 8, 10, 12, 15, 18, 24, 30, 36, 48].map(n => `<option value="${n}">${n} paires (${n * 2} cartes)</option>`).join('')}</select></div>
     <div class="row"><label for="l-mtheme">Thème des cartes</label><select id="l-mtheme">${Object.entries(MTHEMES).map(([k, n]) => `<option value="${k}">${n}</option>`).join('')}</select></div>
     <div class="row"><label for="l-mtime">Temps par carte</label><select id="l-mtime"><option value="10">10 s</option><option value="15">15 s</option><option value="20">20 s</option><option value="30">30 s</option></select></div>
     <div class="row"><label for="l-memb">Robots</label><select id="l-memb"><option value="0">Aucun</option><option value="1">1 robot</option><option value="2">2 robots</option><option value="3">3 robots</option></select></div>
@@ -49,6 +68,7 @@ PARTY_UI.memory = {
   },
   after: v => {
     const g = $('#mgrid'); if (!g) return;
+    memFit();
     g.querySelectorAll('.memc').forEach(el => {
       const i = +el.dataset.mc, s = v.cards[i], up = s != null, f = v.found[i];
       if (up) el.querySelector('.mcface').textContent = s;
