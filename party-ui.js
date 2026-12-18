@@ -48,7 +48,7 @@ function renderParty() {
     return `<li class="${i === me ? 'mine' : ''} ${v.pl[i].on ? '' : 'off'}"><span>${esc(v.pl[i].n)}</span><b class="${up ? 'scup' : ''}">${x}${up && x > prev[k] ? `<i class="scd">+${x - prev[k]}</i>` : ''}</b>${live && v.set && v.set.of > 1 ? `<small class="sctot">total ${v.pl[i].sc}</small>` : ''}</li>`; }).join('');
   $('#plog').innerHTML = (v.log || []).slice().reverse().map(l => `<li>${esc(l)}</li>`).join('');
   const nextSet = v.set && v.set.next > 0;
-  $('#pover').innerHTML = v.ph === 'over' ? (nextSet ? `<p class="pnext">Manche ${v.set.n + 1} / ${v.set.of} dans quelques secondes… Les points s’additionnent.</p>` : `<div class="row2">${isOwner ? '<button class="go" id="pagain">Rejouer</button>' : '<p>En attente de l’hôte pour rejouer…</p>'}<button class="go alt" id="pmenu">Menu</button></div>`) : '';
+  $('#pover').innerHTML = v.ph === 'over' ? (nextSet ? `<p class="pnext">Manche ${v.set.n + 1} / ${v.set.of} dans quelques secondes… Les points s’additionnent.</p>` : `<div class="row2">${isOwner ? '<button class="go" id="pagain">Rejouer</button>' + swBtn() : '<p>En attente de l’hôte : rejouer ou changer de jeu…</p>'}<button class="go alt" id="pmenu">Menu</button></div>`) : '';
   if (me < 0 && v.ph !== 'over') $('#psub').textContent = 'Tu regardes la partie : tu joueras à la prochaine manche.';
   renderPartyChat(); renderPartyTime();
 }
@@ -102,6 +102,6 @@ function pPlayers(v, opts = {}) {
     if (i === me) tags.unshift('<b class="tg me">toi</b>');
     return `<button class="mp ${q.a === 0 ? 'dead' : ''} ${can ? 'can' : ''} ${pState.sel === i ? 'sel' : ''}" data-pp="${i}" ${can ? '' : 'tabindex="-1"'}>
       <span class="av">${esc((q.n || '?').replace(/^Robot /, '').slice(0, 1).toUpperCase())}</span>
-      <span class="mn">${esc(q.n)}</span><span class="tags">${tags.join('')}</span></button>`;
+      <span class="mn">${esc(q.n)}</span><span class="tags">${tags.join('')}</span>${opts.extra ? opts.extra(i) : ''}</button>`;
   }).join('');
 }

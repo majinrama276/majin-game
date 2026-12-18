@@ -185,7 +185,7 @@ function renderMoon() {
   else if (targets.length) act = `<button class="go" id="mok" ${mSel >= 0 && targets.includes(mSel) ? '' : 'disabled'}>${mSel >= 0 ? esc(`${mVerb()} ${v.pl[mSel].n}`) : 'Touche un joueur'}</button>`;
   else if (v.ph === 'debate' && p && p.a) act = `<button class="go ${v.pl[me].rd ? 'alt' : ''}" id="mready">${v.pl[me].rd ? 'Prêt ✓ (annuler)' : 'Je suis prêt à voter'}</button>`;
   else if (v.ph === 'over' && v.set && v.set.next > 0) act = `<p class="pnext">Manche ${v.set.n + 1} / ${v.set.of} dans quelques secondes, avec de nouveaux rôles…</p>`;
-  else if (v.ph === 'over') act = `<div class="row2">${isOwner ? '<button class="go" id="magain">Rejouer</button>' : '<p>En attente de l’hôte pour rejouer…</p>'}<button class="go alt" id="mmenu">Menu</button></div>`;
+  else if (v.ph === 'over') act = `<div class="row2">${isOwner ? '<button class="go" id="magain">Rejouer</button>' + swBtn() : '<p>En attente de l’hôte : rejouer ou changer de jeu…</p>'}<button class="go alt" id="mmenu">Menu</button></div>`;
   $('#mactions').innerHTML = act;
   $('#mlog').innerHTML = v.log.map(l => `<li>${esc(l)}</li>`).join('');
   // Chat : onglets selon le rôle et l'état

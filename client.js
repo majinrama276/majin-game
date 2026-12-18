@@ -427,6 +427,13 @@ function onNet(m) {
     if (V && isP(V.game)) { renderPartyChat(); if (typeof emPrivUpdate === 'function') emPrivUpdate(); return; }
     if (!chatOpen && !m.mine) unread++;
     renderChat();
+  } else if (m.t === 'switched') {
+    // L'hôte a changé de jeu : tout le groupe passe au salon du nouveau jeu, sans nouveau code
+    curGame = m.game === '8a' ? '8a' : m.game; if (m.va) settings.variant = m.va;
+    V = null; st = null; lastLobby = null; sel = []; giveSel = []; admCfgOpen = false; admPeek = null;
+    leavePartyView(); leaveMoonView(); document.body.classList.remove('moon');
+    $('#overdlg').hidden = true; $('#swdlg').hidden = true; const em = document.getElementById('emmodal'); if (em) { em.hidden = true; em.innerHTML = ''; }
+    showLobby(); toast(`Nouveau jeu : ${VNAME[m.game === '8a' ? m.va : m.game] || m.game}. Le groupe reste ensemble !`); sfx('join');
   } else if (m.t === 'avatar') {
     toast(`Ton emoji était déjà pris dans ce salon : tu joues avec ${clean(m.av, 8)} pour cette partie.`);
   } else if (m.t === 'adminres' || m.t === 'adminpeek') {
@@ -466,9 +473,18 @@ function leaveRoom() {
   if (localHub) { const MH = window.MajinHub; for (const [c, r] of MH.rooms) { r.close(); MH.rooms.delete(c); } }
   setTimeout(() => { dropPeer(); dropRelay(); relaySend = relayRejoin = null; relayJoined = false; }, 300); localOnly = false;
   if (typeof leaveMoonView === 'function') { leaveMoonView(); leavePartyView(); }
-  ws = null; mode = null; isOwner = false; $('#chatbtn').hidden = true; $('#chat').hidden = true; chatOpen = false;
+  ws = null; mode = null; code = ''; lastLobby = null; admCfgOpen = false; admPeek = null; isOwner = false; $('#chatbtn').hidden = true; $('#chat').hidden = true; chatOpen = false;
 }
 
+// Choisir un autre jeu pour tout le groupe (hôte seulement)
+function swOpen() {
+  if (!isOwner || mode !== 'net') return;
+  const cur = lastLobby ? (lastLobby.game || lastLobby.va) : '';
+  const list = [['8a:classic', 'classic'], ['8a:extreme', 'extreme'], ['moon', 'moon'], ...Object.keys(PARTY_UI).map(g => [g, g])];
+  $('#swlist').innerHTML = list.map(([k, n]) => `<button class="swg ${n === cur ? 'on' : ''}" data-sw="${k}" ${n === cur ? 'disabled' : ''}><b>${esc(VNAME[n] || n)}</b>${n === cur ? '<small>jeu actuel</small>' : ''}</button>`).join('');
+  $('#swdlg').hidden = false;
+}
+function swBtn() { return isOwner && !localOnly ? '<button class="go alt swopen">🔄 Changer de jeu</button>' : ''; }
 function showLobby() {
   $('#lobby').hidden = false; $('#overdlg').hidden = true;
   $('#lobcode').textContent = code;
@@ -492,7 +508,7 @@ function renderLobby() {
   $('#lobcode').textContent = m.code;
   const moon = m.game === 'moon', party = isP(m.game);
   $('#lobmode').textContent = VNAME[moon || party ? m.game : m.va] || '';
-  $('#lobhost').hidden = !isOwner;
+  $('#lobhost').hidden = !isOwner; $('#lobswitch').hidden = !isOwner || localOnly;
   $('#lobmoon').hidden = !moon; $('#lob8').hidden = moon || party; $('#lobparty').hidden = !party;
   if (party && $('#lobparty').dataset.g !== m.game) { $('#lobparty').dataset.g = m.game; $('#lobparty').innerHTML = PARTY_UI[m.game].cfgHTML(); PARTY_UI[m.game].fillCfg && PARTY_UI[m.game].fillCfg(m.cfg); }
   $('#lobplayers').innerHTML = m.players.map(p => `<li>${esc(p.n)}${p.o ? ' <small>hôte</small>' : ''}</li>`).join('') || '<li>…</li>';
@@ -729,6 +745,7 @@ function renderOver() {
   $('#overset').textContent = more ? `Manche ${S.n} / ${S.of} terminée. La manche ${S.n + 1} démarre dans quelques secondes…` : `Fin des ${S.of} manches !`;
   $('#again').hidden = more || (mode === 'net' && !isOwner);
   $('#overwait').hidden = more || !(mode === 'net' && !isOwner);
+  $('#overswitch').hidden = more || !(mode === 'net' && isOwner && !localOnly);
 }
 
 function viewLabel() { const b = $('#h-view'); if (b) b.textContent = document.documentElement.classList.contains('mobile') ? 'téléphone (passer en ordinateur)' : 'ordinateur (passer en téléphone)'; }
@@ -840,6 +857,9 @@ document.addEventListener('click', e => {
   if (t.id === 'new') { if (mode === 'net') { $('#quitdlg').hidden = false; return; } return openHome(); }
   if (t.id === 'quitno') { $('#quitdlg').hidden = true; return; }
   if (t.id === 'quityes') { $('#quitdlg').hidden = true; leaveRoom(); st = null; V = null; clearTimeout(botTimer); return openHome(); }
+  if (t.classList.contains('swopen')) return swOpen();
+  if (t.dataset.sw) { $('#swdlg').hidden = true; const [g, va] = t.dataset.sw.split(':'); return wsSend({ t: 'switch', game: g, va }); }
+  if (t.id === 'swx') { $('#swdlg').hidden = true; return; }
   if (t.id === 'again') {
     if (mode === 'net') { $('#overdlg').hidden = true; return wsSend({ t: 'start' }); }
     if (mode === 'solo') { $('#overdlg').hidden = true; return hostNew(false); }
@@ -1206,7 +1226,7 @@ function admRender() {
   }
   $('#admtitle').textContent = `🛡️ Mode admin · ${ADM.who}`;
   const pl = (lastLobby && lastLobby.players || []).map(p => p.n).filter(n => n !== myName());
-  const inRoom = !!(code && mode), g = V && V.game;
+  const inRoom = !!(code && mode === 'net'), g = inRoom ? admGame() : null;
   const ideas = [...admIdeas.entries()].sort((a, b) => b[1].at - a[1].at);
   box.innerHTML = `
     <div class="admsec"><h3>💡 Boîte à idées (${ideas.length})</h3>${ideas.map(([id, x]) => `<div class="admidea"><small>${esc(x.n || 'Anonyme')} · ${x.at ? new Date(x.at).toLocaleString('fr-FR') : ''}</small>${esc(x.t)}<div class="admrow"><button class="go alt" data-admdel="${esc(id)}">Supprimer</button></div></div>`).join('') || '<p class="note">Aucune idée pour le moment (ou le relais n’est pas joignable).</p>'}</div>
@@ -1231,7 +1251,7 @@ function admFreeLobby() { const lp = $('#lobparty'); if (lp) { lp.innerHTML = ''
 function admCfgRender() {
   let w = document.getElementById('admcfgwrap');
   if (!w) { w = document.createElement('div'); w.id = 'admcfgwrap'; $('#admbody').after(w); }
-  if (!admCfgOpen || !ADM || !(code && mode)) { w.innerHTML = ''; return; }
+  if (!admCfgOpen || !ADM || !(code && mode === 'net')) { w.innerHTML = ''; return; }
   const g = admGame(), cfg = (lastLobby && lastLobby.cfg) || {};
   let form = '';
   if (isP(g)) { admFreeLobby(); form = PARTY_UI[g].cfgHTML(); }

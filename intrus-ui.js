@@ -36,7 +36,13 @@ PARTY_UI.intrus = {
     let card = '';
     if (my) card = `<div class="wcard ${my.fant ? 'fant' : my.imp ? 'imp' : ''}"><small>${my.fant ? 'Tu es' : my.imp ? 'Tu es l’Imposteur ! Ton mot' : 'Ton mot secret'}</small><b>${esc(my.fant ? 'Mister White' : my.word)}</b><small>${my.fant ? 'Tu n’as pas de mot : écoute les autres, bluffe, et tente de deviner le mot des Civils.' : my.imp ? 'Les autres ont un mot proche : fonds-toi dans la masse !' : 'Ne le dis jamais. Les Imposteurs ont un mot proche…'}</small></div>`;
     const canVote = i => v.ph === 'vote' && my && v.pl[me].a && my.vote == null && v.cands.includes(i) && i !== me;
-    const players = pPlayers(v, { can: canVote, tags: i => {
+    // Les indices sont affichés directement sur la carte de chaque joueur : on voit qui a dit quoi, tour par tour
+    const extra = i => {
+      const mine = v.clues.map((row, k) => { const c = row.find(x => x.p === i); return c ? { k, w: c.w } : null; }).filter(Boolean);
+      if (!mine.length) return '';
+      return `<span class="iclues">${mine.map(c => `<span class="icl ${c.w == null ? 'wait' : ''} ${c.k === v.clues.length - 1 ? 'last' : ''}"><small>Tour ${c.k + 1}</small>${c.w == null ? (v.ph === 'clue' && v.turn === i ? '✎ réfléchit…' : '…') : esc(c.w)}</span>`).join('')}</span>`;
+    };
+    const players = pPlayers(v, { can: canVote, extra, tags: i => {
       const q = v.pl[i], t = [];
       if (q.r) t.push(`<b class="tg ${q.r === 'civil' ? 'ok' : 'wf'}">${R[q.r]}</b>`);
       if (v.ph === 'clue' && v.turn === i) t.push('<b class="tg dy">✎ indice</b>');
@@ -44,7 +50,7 @@ PARTY_UI.intrus = {
       return t;
     } });
     // Les indices de chaque manche
-    const rows = v.clues.map((row, k) => `<div class="clrow"><span class="clr">M${k + 1}</span>${row.map(c => `<span class="clue ${c.w == null ? 'wait' : ''}"><i>${esc(v.pl[c.p].n)}</i> ${c.w == null ? '…' : esc(c.w)}</span>`).join('')}</div>`).join('');
+    const rows = v.clues.length ? `<p class="mhint ihint">Les indices de chacun sont écrits sur sa carte, tour par tour.${v.ph === 'vote' ? ' Touche la carte du joueur que tu soupçonnes.' : ''}</p>` : '';
     let act = '';
     if (v.ph === 'clue' && v.turn === me) act = `<form id="iclueform" class="inrow"><input id="iclue" maxlength="30" autocomplete="off" placeholder="Ton indice (un mot ou deux)" aria-label="Ton indice"><button class="go">Valider</button></form><p class="mhint" id="iwarn"></p>`;
     else if (v.ph === 'vote' && my && v.pl[me].a) act = my.vote != null ? `<p class="mhint">Tu as voté contre ${esc(v.pl[my.vote].n)}. Attends les autres…</p>` : `<button class="go" id="ivote" ${pState.sel != null ? '' : 'disabled'}>${pState.sel != null ? esc('Éliminer ' + v.pl[pState.sel].n) : 'Touche un joueur'}</button>`;
@@ -52,7 +58,7 @@ PARTY_UI.intrus = {
     else if (v.ph === 'guess' && v.out === me) act = `<form id="iguessform" class="inrow"><input id="iguess" maxlength="40" autocomplete="off" placeholder="Le mot des Civils" aria-label="Le mot des Civils"><button class="go">Deviner</button></form>`;
     if (my && my.fant && v.pl[me].a && !v.tried && ['clue', 'choice', 'vote'].includes(v.ph)) act += iBluffOpen ? `<div class="ibluff"><form id="ibluffform" class="inrow"><input id="ibluff" maxlength="40" autocomplete="off" placeholder="Le mot des Civils" aria-label="Le mot des Civils"><button class="go">Tenter</button><button type="button" class="go alt" id="ibluffx">Annuler</button></form><p class="mhint">Une seule chance : si tu te trompes, tu es éliminé.</p></div>` : `<div class="ibluff"><button class="go alt" id="ibluffbtn">🎯 Je tente le mot des Civils</button></div>`;
     const banner = v.ph === 'clue' ? `<div class="iturnban ${v.turn === me ? 'me' : ''}"><span class="imic">🎤</span>${v.turn === me ? '<b>C’est à votre tour !</b> Donnez votre indice.' : `C’est au tour de <b>${esc(v.pl[v.turn].n)}</b>`}</div>` : '';
-    return `${card}${banner}<div class="cltable">${rows}</div><div id="mplayers" class="pgrid">${players}</div><div class="pact">${act}</div>`;
+    return `${card}${banner}${rows}<div id="mplayers" class="pgrid intgrid">${players}</div><div class="pact">${act}</div>`;
   },
   keepMain: v => false,
   after: v => {

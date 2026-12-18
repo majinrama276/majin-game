@@ -115,7 +115,7 @@ PARTY_UI.baratin = {
     if (v.ph === 'shot' && v.shot.p === me) acts = `<div class="bracts"><button class="go brdrink" id="brdrink">🥃 Boire le verre</button></div>`;
     const look = me >= 0 ? `<button class="go alt brlookbtn" id="brlook">🎩 Mon look</button>` : '';
     const lookBox = pState.brlook ? `<div class="brlookbox"><p>Chapeau</p><div>${BR.HATS.map((h, k) => `<button class="brlk ${v.look[me].h === k ? 'on' : ''}" data-brh="${k}">${h}</button>`).join('')}</div><p>Couleur</p><div>${BR.COLS.map((c, k) => `<button class="brlk col ${v.look[me].c === k ? 'on' : ''}" data-brc="${k}" style="background:${c}" aria-label="Couleur ${k + 1}"></button>`).join('')}</div></div>` : '';
-    return `<div class="brbar"><div class="brneon">BAR<i>-</i>RATIN <span class="brrat">🐀</span></div><div class="brshelf"><span>🍾</span><span>🍸</span><span>🥂</span><span>🍹</span><span>🧉</span><span>🍶</span><span>🥃</span></div><div class="brroom">${table}</div></div>${banner}${hand}${acts}<div class="brtools">${look}</div>${lookBox}`;
+    return `<div class="brbar"><div class="brneon">BAR<i>-</i>RATIN <span class="brrat">🐀</span></div><div class="brshelf"><span>🍾</span><span>🍸</span><span>🥂</span><span>🍹</span><span>🧉</span><span>🍶</span><span>🥃</span></div><div class="brroom">${table}</div></div><div class="brdock ${acts ? 'act' : ''}">${banner}${hand}${acts}</div><div class="brtools">${look}</div>${lookBox}`;
   },
   tick: (v, l) => { const t = document.querySelector('.brturnbar .ptimer'); if (t) t.textContent = l == null ? '' : '⏱ ' + Math.ceil(l / 1000) + ' s'; },
   after: v => {

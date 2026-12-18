@@ -226,6 +226,18 @@ function stopGame(room) {
   for (const p of room.players) if (p.online) send(p.ws, { t: 'stopped' });
   room.lobby();
 }
+// Changer de jeu sans quitter le groupe : nouveau salon du bon jeu, même code, mêmes joueurs
+const SW_OK = g => g === '8a' || g === 'moon' || !!(Party && Party.games[g]);
+function switchGame(room, game, va) {
+  if (!SW_OK(game)) return null;
+  room.close && room.close();
+  const nr = game === 'moon' ? new Moon.MoonRoom(room.code) : game !== '8a' ? new Party.games[game](room.code) : new Room(room.code, va);
+  nr.players = room.players; if (room.banned) nr.banned = room.banned; if (room.scores && nr.scores) nr.scores = room.scores;
+  room.moved = nr; rooms.set(room.code, nr);
+  for (const p of nr.players) send(p.ws, { t: 'switched', game, va: game === '8a' ? nr.variant : undefined });
+  nr.lobby();
+  return nr;
+}
 const AVS = ['🦁', '🐯', '🦊', '🐼', '🐸', '🐙', '🦄', '🐲', '🦅', '🐺', '🐬', '🐢', '🌵', '🌙', '⭐', '🔥', '⚡', '🎩', '👑', '🍀', '🐝', '🦋', '🍉', '🎲', '🚀', '🎸', '🐧', '🦉', '🍩', '🌈'];
 function avOf(n) { const i = String(n).indexOf(' '); if (i <= 0) return ''; const a = n.slice(0, i); return /[a-zà-ÿ0-9]/i.test(a) ? '' : a; }
 function uniqueAvatar(room, name, pid) {
@@ -297,6 +309,7 @@ function connect(ws, opts = {}) {
     if (bucket < 1) return;
     bucket--;
     let m; try { m = JSON.parse(raw); } catch (e) { return; }
+    while (room && room.moved) room = room.moved;
     if (!m || typeof m !== 'object') return;
     if (m.t === 'create' || m.t === 'join') {
       if (room && me) { const r = room, n = me.name; room.leave(me, true); notice(r, `${n} a quitté la partie.`); }
@@ -332,6 +345,11 @@ function connect(ws, opts = {}) {
     if (!room || !me) return;
     if (m.t === 'config' && me.owner && (!room.st || room.st.phase === 'over')) return room.setCfg(m.cfg || {});
     if (m.t === 'start' && me.owner && (!room.st || room.st.phase === 'over')) { if (!room.start()) send(ws, { t: 'error', msg: room.minMsg ? room.minMsg : room.game === 'moon' ? 'Il faut au moins 5 joueurs (ajoute des robots).' : 'Il faut au moins 2 joueurs (ajoute des robots).' }); room.lobby(); return; }
+    if (m.t === 'switch' && me.owner && (!room.st || room.st.phase === 'over')) {
+      const g = clean(m.game, 12), nr = switchGame(room, g, m.va === 'classic' ? 'classic' : 'extreme');
+      if (nr) { room = nr; notice(nr, `${me.name} change de jeu : tout le groupe reste ensemble.`); }
+      return;
+    }
     if (m.t === 'act') return room.act(room.seatOf(me.pid), m.a);
     if (m.t === 'admin') { adminCmd(room, me, ws, m).catch(() => {}); return; }
     if (m.t === 'chat') return room.chat(me, m.text, m.ch, typeof m.to === 'string' ? clean(m.to, 40) : '');
@@ -340,6 +358,7 @@ function connect(ws, opts = {}) {
   };
   // Connexion perdue : on prévient les autres si le joueur ne revient pas vite
   const close = closed => {
+    while (room && room.moved) room = room.moved;
     if (!(room && me && me.ws === ws)) return;
     const r = room, pl = me;
     r.leave(pl, false);
