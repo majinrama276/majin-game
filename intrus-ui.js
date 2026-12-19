@@ -52,13 +52,19 @@ PARTY_UI.intrus = {
     // Les indices de chaque manche
     const rows = v.clues.length ? `<p class="mhint ihint">Les indices de chacun sont écrits sur sa carte, tour par tour.${v.ph === 'vote' ? ' Touche la carte du joueur que tu soupçonnes.' : ''}</p>` : '';
     let act = '';
-    if (v.ph === 'clue' && v.turn === me) act = `<form id="iclueform" class="inrow"><input id="iclue" maxlength="30" autocomplete="off" placeholder="Ton indice (un mot ou deux)" aria-label="Ton indice"><button class="go">Valider</button></form><p class="mhint" id="iwarn"></p>`;
+    if (v.ph === 'clue' && v.turn === me) act = '';
     else if (v.ph === 'vote' && my && v.pl[me].a) act = my.vote != null ? `<p class="mhint">Tu as voté contre ${esc(v.pl[my.vote].n)}. Attends les autres…</p>` : `<button class="go" id="ivote" ${pState.sel != null ? '' : 'disabled'}>${pState.sel != null ? esc('Éliminer ' + v.pl[pState.sel].n) : 'Touche un joueur'}</button>`;
     else if (v.ph === 'choice' && my && v.pl[me].a) act = my.wish ? `<p class="mhint">Tu as choisi : ${my.wish === 'vote' ? 'voter' : 'un tour de plus'}. (${v.wishes.vote} pour voter, ${v.wishes.more} pour un tour de plus)</p>` : `<div class="inrow"><button class="go" id="iwvote">🗳️ Voter maintenant</button><button class="go alt" id="iwmore">🔁 Encore un tour d’indices</button></div><p class="mhint">${v.wishes.vote} pour voter, ${v.wishes.more} pour un tour de plus. Égalité = on vote.</p>`;
     else if (v.ph === 'guess' && v.out === me) act = `<form id="iguessform" class="inrow"><input id="iguess" maxlength="40" autocomplete="off" placeholder="Le mot des Civils" aria-label="Le mot des Civils"><button class="go">Deviner</button></form>`;
     if (my && my.fant && v.pl[me].a && !v.tried && ['clue', 'choice', 'vote'].includes(v.ph)) act += iBluffOpen ? `<div class="ibluff"><form id="ibluffform" class="inrow"><input id="ibluff" maxlength="40" autocomplete="off" placeholder="Le mot des Civils" aria-label="Le mot des Civils"><button class="go">Tenter</button><button type="button" class="go alt" id="ibluffx">Annuler</button></form><p class="mhint">Une seule chance : si tu te trompes, tu es éliminé.</p></div>` : `<div class="ibluff"><button class="go alt" id="ibluffbtn">🎯 Je tente le mot des Civils</button></div>`;
-    const banner = v.ph === 'clue' ? `<div class="iturnban ${v.turn === me ? 'me' : ''}"><span class="imic">🎤</span>${v.turn === me ? '<b>C’est à votre tour !</b> Donnez votre indice.' : `C’est au tour de <b>${esc(v.pl[v.turn].n)}</b>`}</div>` : '';
-    return `${card}${banner}${rows}<div id="mplayers" class="pgrid intgrid">${players}</div><div class="pact">${act}</div>`;
+    // Bandeau du tour : à mon tour, la case pour écrire l'indice est DANS le bandeau (impossible de la rater)
+    const banner = v.ph === 'clue' ? (v.turn === me
+      ? `<div class="iturnban me"><div class="iturnt"><span class="imic">🎤</span><b>C’est à toi !</b> Écris ton indice ici 👇</div><form id="iclueform" class="inrow iclueform"><input id="iclue" maxlength="30" autocomplete="off" placeholder="Ton indice (un mot ou deux)…" aria-label="Ton indice"><button class="go">Valider ✓</button></form><p class="mhint" id="iwarn"></p></div>`
+      : `<div class="iturnban"><span class="imic">🎤</span>C’est au tour de <b>${esc(v.pl[v.turn].n)}</b> de donner un indice…</div>`) : '';
+    // Le fil des indices du tour en cours : qui a dit quoi, dans l'ordre, le dernier en évidence
+    const cur = v.clues.length ? v.clues[v.clues.length - 1].filter(x => x.w != null) : [];
+    const feed = cur.length && ['clue', 'choice', 'vote'].includes(v.ph) ? `<div class="ifeed"><span class="ifeedt">Indices du tour ${v.clues.length}</span>${cur.map((x, k) => `<span class="ifc ${k === cur.length - 1 ? 'last' : ''}"><small>${esc(v.pl[x.p].n)}</small>« ${esc(x.w)} »</span>`).join('')}</div>` : '';
+    return `${card}${banner}${feed}${rows}<div id="mplayers" class="pgrid intgrid">${players}</div><div class="pact">${act}</div>`;
   },
   keepMain: v => false,
   after: v => {

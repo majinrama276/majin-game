@@ -16,7 +16,10 @@ const LV = { easy: { forget: 0.4, catchBot: 0.3, catchMe: 0.5 }, mid: { forget: 
 let pendingJoin = null;
 const lv = () => LV[settings.level] || LV.mid;
 try { Object.assign(settings, JSON.parse(localStorage.getItem('8ae-settings') || '{}')); } catch (e) {}
-const saveSettings = () => { try { localStorage.setItem('8ae-settings', JSON.stringify(settings)); } catch (e) {} };
+// Mode test (admin) : ce joueur tourne dans une petite fenêtre de la page de l'admin, sans rien enregistrer
+const TB = (() => { try { return clean(new URLSearchParams(location.search).get('tb') || '', 16); } catch (e) { return ''; } })();
+if (TB) Object.assign(settings, { name: TB, sound: false, emMusic: false, av: ['🤖', '👽', '🐸', '🦊', '🐼', '🐙'][(TB.match(/\d/) || [0])[0] % 6] });
+const saveSettings = () => { if (TB) return; try { localStorage.setItem('8ae-settings', JSON.stringify(settings)); } catch (e) {} };
 
 let mode = null;      // 'solo' | 'host' | 'client'
 let st = null;        // état complet (solo et hôte)
@@ -52,8 +55,9 @@ const actor = () => st.phase === 'play' ? st.turn : st.cont ? st.cont.p : st.tur
 const say = (p, t) => bubs.push({ p, t, until: now() + 1900 });
 const pen = (p, x) => E.penalty(st, p, x.t === '4' ? 2 : 1, x.t === '4' ? 'a oublié de dire « 4 »' : 'a oublié de dire « carte »');
 
+let tot8 = {};
 function hostNew(keep) {
-  if (!keep) setNo = 1;
+  if (!keep) { setNo = 1; tot8 = {}; }
   clearTimeout(localNext); localNext = 0; localNextAt = 0;
   st = E.newGame({ seats: seats.map(s => ({ name: s.name, human: s.k !== 'bot', lvl: settings.level })), decks: settings.decks, strict: settings.strict, variant: settings.variant });
   st.win = null; st.deadline = 0; turnKey = ''; bubs = [];
@@ -132,6 +136,7 @@ function hostAfter() {
     st.deadline = settings.chrono && st.phase !== 'over' && !isBot(a) && !st.players[a].out
       ? now() + settings.chrono * 1000 + (st.win ? st.win.dur : 0) : 0;
   }
+  if (st.phase === 'over' && !st.scored) { st.scored = 1; const n = st.players.length; st.finished.forEach((i, k) => { const nm = st.players[i].name; tot8[nm] = (tot8[nm] || 0) + Math.max(0, n - 1 - k); }); }
   // Manches : la suivante démarre toute seule
   if (st.phase === 'over' && mode === 'solo' && !localNext && setNo < (settings.sets || 1)) {
     localNextAt = now() + 10000;
@@ -144,10 +149,10 @@ function hostAfter() {
 function makeView() {
   const t = now();
   return {
-    pl: st.players.map((p, i) => ({ n: p.name, h: p.hand.map(c => c.id), o: p.out ? 1 : 0, pl: p.place, b: isBot(i) ? 1 : 0, pe: seats[i].peer || null })),
+    pl: st.players.map((p, i) => ({ n: p.name, h: p.hand.map(c => c.id), o: p.out ? 1 : 0, pl: p.place, b: isBot(i) ? 1 : 0, pe: seats[i].peer || null, sc: tot8[p.name] || 0 })),
     top: st.discard.slice(-3).map(c => c.id), dk: st.deck.length, s: st.suit, dir: st.dir, t: st.turn,
     pd: st.pending, ph: st.phase, cp: st.cont ? st.cont.p : null, gv: st.give, fin: st.finished,
-    log: st.log.slice(-3), rp: st.replayTurn ? 1 : 0, va: st.variant,
+    log: st.log.slice(-8), rp: st.replayTurn ? 1 : 0, va: st.variant,
     set: { n: setNo, of: settings.sets || 1, next: localNextAt ? Math.max(0, localNextAt - t) : 0 },
     w: st.win ? { p: st.win.p, it: st.win.items, g: Math.max(0, st.win.start + st.win.grace - t), r: Math.max(0, st.win.start + st.win.dur - t) } : null,
     tl: st.deadline ? Math.max(0, st.deadline - t) : null, ch: settings.chrono,
@@ -400,10 +405,11 @@ function wsSend(m) {
 function onNet(m) {
   if (m.t === 'joined') {
     mode = 'net'; code = m.code; pid = m.pid;
-    if (!localOnly) try { sessionStorage.setItem('majin-pid-' + code, pid); sessionStorage.setItem('majin-current', code); if (localHub) sessionStorage.setItem('majin-host', code); } catch (e) {}
+    if (!localOnly && !TB) try { sessionStorage.setItem('majin-pid-' + code, pid); sessionStorage.setItem('majin-current', code); if (localHub) sessionStorage.setItem('majin-host', code); } catch (e) {}
     $('#home').hidden = true; $('#modedlg').hidden = true; $('#chatbtn').hidden = false; homeMsg('');
     if (!V) showLobby();
     if (localOnly) wsSend({ t: 'config', cfg: readLobbyCfg() });
+    if (tbWant) { const n = tbWant; tbWant = 0; for (let i = 0; i < n; i++) setTimeout(tbAdd, 400 + i * 700); }
   } else if (m.t === 'lobby') {
     lastLobby = m; isOwner = !!m.owner;
     const moonV = ownView();
@@ -414,7 +420,7 @@ function onNet(m) {
     V = { ...m.v, at: now() }; me = V.me; fxView(V);
     if (V.game === 'moon') { $('#lobby').hidden = true; $('#overdlg').hidden = true; $('#chatbtn').hidden = true; $('#chat').hidden = true; return renderMoon(); }
     if (isP(V.game)) { $('#lobby').hidden = true; $('#overdlg').hidden = true; $('#chatbtn').hidden = true; $('#chat').hidden = true; return renderParty(); }
-    if (document.body.classList.contains('moon')) { leaveMoonView(); leavePartyView(); }
+    if (document.body.classList.contains('moon')) { leaveMoonView(); leavePartyView(); document.body.classList.remove('moon'); }
     const hand = me >= 0 ? V.pl[me].h : [];
     sel = sel.filter(id => hand.includes(id)); giveSel = giveSel.filter(id => hand.includes(id));
     $('#lobby').hidden = true;
@@ -424,7 +430,7 @@ function onNet(m) {
     chatLog = chatLog.slice(-120);
     if (m.priv && !m.mine) { const k = clean(m.n, 22); privUnread[k] = (privUnread[k] || 0) + 1; }
     if (V && V.game === 'moon') return renderMoonChat();
-    if (V && isP(V.game)) { renderPartyChat(); if (typeof emPrivUpdate === 'function') emPrivUpdate(); return; }
+    if (V && isP(V.game)) { pChatArrived(!!m.mine || m.n === '★'); renderPartyChat(); if (typeof emPrivUpdate === 'function') emPrivUpdate(); return; }
     if (!chatOpen && !m.mine) unread++;
     renderChat();
   } else if (m.t === 'switched') {
@@ -459,7 +465,7 @@ function onNet(m) {
 function enterRoom(c, asHost, solo) {
   chatLog = []; unread = 0; V = null; st = null; lastLobby = null;
   homeMsg('Connexion…');
-  let old = null; try { old = sessionStorage.getItem('majin-pid-' + c); } catch (e) {}
+  let old = null; if (!TB) try { old = sessionStorage.getItem('majin-pid-' + c); } catch (e) {}
   code = c || '';
   const hello = asHost ? { t: 'create', name: netName(), va: settings.variant, game: curGame !== '8a' ? curGame : undefined } : null;
   if (asHost && solo) return startLocal(hello);
@@ -467,8 +473,9 @@ function enterRoom(c, asHost, solo) {
 }
 
 function leaveRoom() {
+  if (typeof tbClear === 'function' && tbList.length) tbClear();
   leaving = true; wsSend({ t: 'leave' });
-  try { sessionStorage.removeItem('majin-current'); } catch (e) {}
+  if (!TB) try { sessionStorage.removeItem('majin-current'); } catch (e) {}
   try { if (ws) ws.close(); } catch (e) {}
   if (localHub) { const MH = window.MajinHub; for (const [c, r] of MH.rooms) { r.close(); MH.rooms.delete(c); } }
   setTimeout(() => { dropPeer(); dropRelay(); relaySend = relayRejoin = null; relayJoined = false; }, 300); localOnly = false;
@@ -645,7 +652,7 @@ function render() {
       ${b ? `<div class="bub">${esc(b)}</div>` : ''}
       <div class="fan">${Array.from({ length: fan }, () => back('sm')).join('')}</div>
       <div class="nm"><span class="seat" title="Place ${i + 1}">${i + 1}</span>${esc(p.n)}</div>
-      <div class="ct">${p.o ? (p.pl === 1 ? 'Gagnant' : ord(p.pl) + ' place') : p.h.length + ' carte' + (p.h.length > 1 ? 's' : '')}</div>
+      <div class="ct">${p.o ? (p.pl === 1 ? 'Gagnant' : ord(p.pl) + ' place') : p.h.length + ' carte' + (p.h.length > 1 ? 's' : '')}${(V.set && V.set.of > 1) || p.sc ? ` · <b class="opts">🏆 ${p.sc || 0}</b>` : ''}</div>
       ${i === nx ? '<div class="tag">joue après toi</div>' : ''}
       ${act === i && V.tl != null ? '<div class="tm" data-tm></div>' : ''}
       ${can ? `<button class="contre" data-c="${i}">Contre !</button>` : ''}
@@ -662,7 +669,9 @@ function render() {
   if (V.pd) $('#pend').textContent = `+${V.pd.n} à piocher`;
   $('#gamename').textContent = VNAME[V.va] || '';
   $('#status').textContent = status();
-  $('#log').innerHTML = V.log.map(l => `<li>${esc(l)}</li>`).join('');
+  $('#status').classList.toggle('mine', myTurn() || !!(w && w.p === me) || (V.ph === 'suit' && V.cp === me) || (V.ph === 'give' && V.gv && V.gv.from === me));
+  $('#log').innerHTML = V.log.slice(-3).map(l => `<li>${esc(l)}</li>`).join('');
+  renderSide8(act);
   // Moi
   const spect = me < 0;
   const mp = spect ? null : V.pl[me];
@@ -670,7 +679,7 @@ function render() {
   $('#mebub').textContent = mb; $('#mebub').hidden = !mb;
   $('#me').classList.toggle('on', act === me && !spect);
   $('#myseat').textContent = spect ? '–' : me + 1;
-  $('#mename').textContent = spect ? 'Tu regardes la partie' : `${mp.n} · ${mp.h.length} carte${mp.h.length > 1 ? 's' : ''}`;
+  $('#mename').textContent = spect ? 'Tu regardes la partie' : `${mp.n} · ${mp.h.length} carte${mp.h.length > 1 ? 's' : ''}${(V.set && V.set.of > 1) || mp.sc ? ` · 🏆 ${mp.sc || 0} pt${mp.sc > 1 ? 's' : ''}` : ''}`;
   const my = myTurn();
   const hand = spect ? [] : mp.h;
   const selRank = sel.length ? C(sel[0]).r : null;
@@ -695,6 +704,28 @@ function render() {
   $('#suitdlg').hidden = !(V.ph === 'suit' && V.cp === me);
   renderGive(); renderOver(); renderTime();
   lastFull = fullKey();
+}
+
+// Colonne de droite (PC) : joueurs dans l'ordre du jeu, cartes, points des manches, journal et chat
+function renderSide8(act) {
+  const onHome = !$('#home').hidden || !$('#modedlg').hidden || !$('#setup').hidden;
+  document.body.classList.toggle('in8', !onHome); document.body.classList.toggle('net8', mode === 'net' && !onHome);
+  const pc = document.documentElement.classList.contains('pc'), chat = $('#chat');
+  if (pc && chat.parentElement !== $('#side8')) $('#side8').appendChild(chat);
+  if (!pc && chat.parentElement !== document.body) document.body.appendChild(chat);
+  $('#chatbtn').hidden = mode !== 'net' || pc;
+  if (pc && mode === 'net') { chat.hidden = false; chatOpen = true; unread = 0; }
+  const n = V.pl.length, S = V.set || { n: 1, of: 1 };
+  const seq = []; let i = act >= 0 ? act : 0;
+  for (let k = 0; k < n; k++) { seq.push((i + (V.dir === 1 ? k : n - k)) % n); }
+  const rows = V.ph === 'over' ? V.pl.map((p, j) => j).sort((a, b) => (V.pl[b].sc || 0) - (V.pl[a].sc || 0) || (V.pl[a].pl || 99) - (V.pl[b].pl || 99)) : seq;
+  $('#s8players').innerHTML = rows.map(j => {
+    const p = V.pl[j], on = j === act && V.ph !== 'over';
+    const st = p.o ? (p.pl === 1 ? '🥇 Gagnant' : p.pl === 2 ? '🥈 2e' : p.pl === 3 ? '🥉 3e' : ord(p.pl) + ' place') : `${p.h.length} carte${p.h.length > 1 ? 's' : ''}`;
+    return `<li class="${on ? 'on' : ''} ${j === me ? 'mine' : ''} ${p.o ? 'out' : ''}"><span class="seat">${j + 1}</span><span class="s8n">${esc(p.n)}${j === me ? ' <em>toi</em>' : ''}${on ? `<small>${j === me ? '▶ À TOI DE JOUER' : '▶ joue…'}</small>` : ''}</span><span class="s8c">${st}</span><b class="s8p" title="Points des manches">${p.sc || 0}</b></li>`;
+  }).join('');
+  $('#s8note').textContent = (S.of > 1 ? `Manche ${S.n} / ${S.of} · ` : '') + '1 point par joueur battu à chaque manche.';
+  $('#s8log').innerHTML = V.log.slice().reverse().map(l => `<li>${esc(l)}</li>`).join('');
 }
 
 function orderText() {
@@ -795,6 +826,7 @@ function renderHome() {
 }
 function homeMsg(m) { $('#h-online').textContent = m; $('#m-online').textContent = m; }
 function openHome() {
+  document.body.classList.remove('in8', 'net8');
   $('#h-name').value = settings.name;
   $('#gamename').textContent = '';
   if (typeof leaveMoonView === 'function') leaveMoonView();
@@ -1133,7 +1165,7 @@ function liveShow() {
 }
 // Classement de la soirée : les points de tous les jeux s'additionnent (gardé sur cet appareil)
 function soireeGet() { try { return JSON.parse(localStorage.getItem('majin-soiree') || '{}'); } catch (e) { return {}; } }
-function soireeSave(s) { try { localStorage.setItem('majin-soiree', JSON.stringify(s)); } catch (e) {} }
+function soireeSave(s) { if (TB) return; try { localStorage.setItem('majin-soiree', JSON.stringify(s)); } catch (e) {} }
 function soireeRecord(v) {
   if (v.ph !== 'over' || !v.pl) return;
   const s = soireeGet(); s.pts = s.pts || {}; s.last = s.last || {}; s.seen = s.seen || {};
@@ -1182,7 +1214,45 @@ window.claude?.hot?.ready ? window.claude.hot.ready(boot) : boot(window.claude?.
 // Mode admin (Majin & Haz) et boîte à idées
 // =====================================================================
 let ADM = null; // { who, jwk } une fois le code vérifié
-try { const s = sessionStorage.getItem('majin-admin'); if (s) ADM = JSON.parse(s); } catch (e) {}
+// ---------- Mode test : des joueurs « test » dans des petits écrans pilotables (iframes) ----------
+const TB_GAMES = [['classic', '8 Américain Classique'], ['extreme', '8 Américain Extrême'], ['moon', 'Moon'], ['quiz', 'Quiz'], ['pendu', 'Pendu'], ['dessin', 'Dessine et devine'], ['intrus', 'L’Intrus'], ['bac', 'Petit Bac'], ['memory', 'Memory'], ['bombe', 'Patate chaude'], ['baratin', 'Bar-Ratin'], ['indics', 'Les Indics'], ['emporio', 'Kingdom'], ['chevaux', 'Cavalcade']];
+let tbList = [], tbWant = 0, tbOpen = -1;
+function tbLaunch(g, n) {
+  if (!readName()) { openHome(); return; }
+  tbClear(); if (mode) { leaveRoom(); leavePartyView(); leaveMoonView(); V = null; }
+  openMode(g); tbWant = n; enterRoom('', true);
+}
+function tbAdd() {
+  if (!code || mode !== 'net') return;
+  const k = tbList.length ? Math.max(...tbList.map(x => x.k)) + 1 : 1; if (tbList.length >= 6) return toast('6 joueurs test au maximum.');
+  const f = document.createElement('iframe'); f.className = 'tbf'; f.title = 'Joueur test ' + k;
+  f.src = location.pathname + '?tb=' + encodeURIComponent('Test ' + k) + '#j-' + code.toLowerCase();
+  tbList.push({ k, f }); tbDock().querySelector('.tbwin').appendChild(f); tbRender();
+}
+function tbClear() { tbList.forEach(x => x.f.remove()); tbList = []; tbOpen = -1; tbRender(); }
+function tbDock() {
+  let d = document.getElementById('tbdock');
+  if (!d) {
+    d = document.createElement('div'); d.id = 'tbdock';
+    d.innerHTML = '<div class="tbwin"><div class="tbhead"><b></b><button type="button" class="tbmin">▾ Réduire</button></div></div><div class="tbtabs"></div>';
+    document.body.appendChild(d);
+    d.addEventListener('click', e => {
+      const t = e.target.closest('button'); if (!t) return;
+      if (t.classList.contains('tbmin')) { tbOpen = -1; return tbRender(); }
+      if (t.dataset.tbk) { const k = +t.dataset.tbk; tbOpen = tbOpen === k ? -1 : k; return tbRender(); }
+      if (t.dataset.tbadd != null) return tbAdd();
+    });
+  }
+  return d;
+}
+function tbRender() {
+  const d = tbDock(); d.hidden = !tbList.length;
+  d.classList.toggle('open', tbOpen >= 0);
+  d.querySelector('.tbtabs').innerHTML = '<span class="tblab">🧪 Test</span>' + tbList.map(x => `<button type="button" data-tbk="${x.k}" class="${tbOpen === x.k ? 'on' : ''}">Test ${x.k}</button>`).join('') + '<button type="button" data-tbadd title="Ajouter un joueur test">＋</button>';
+  d.querySelector('.tbhead b').textContent = tbOpen >= 0 ? `Tu joues à la place de « Test ${tbOpen} »` : '';
+  tbList.forEach(x => x.f.classList.toggle('on', x.k === tbOpen));
+}
+if (!TB) try { const s = sessionStorage.getItem('majin-admin'); if (s) ADM = JSON.parse(s); } catch (e) {}
 const IDEA_TOPIC = 'majin-game/v2/_ideas';
 let admIdeas = new Map(), admPeek = null, admSub = false;
 function admShowBtn() { $('#admbtn').hidden = !ADM; if (ADM) $('#admbtn').textContent = `🛡️ ${ADM.who}`; }
@@ -1242,6 +1312,11 @@ function admRender() {
       ${g === 'emporio' && V.pl ? `<div class="admrow"><select id="admgw">${V.pl.map(p => `<option>${esc(p.n)}</option>`).join('')}</select><input id="admga" type="number" value="500" step="50" style="max-width:110px" aria-label="Écus"><button class="go alt" data-adm="give">💰 Donner des écus</button></div><p class="note">Un nombre négatif retire des écus.</p>` : ''}
       <div class="admrow"><button class="go alt" data-adm="cfgopen">⚙️ Modifier les réglages (temps, rôles, modes, thèmes…)</button></div>
       ${g === 'moon' || g === 'intrus' ? `<div class="admrow"><button class="go alt" data-adm="peek">👁 Voir les rôles</button></div>${admPeek ? admPeek.map(x => `<div class="admrow"><span>${x.a ? '' : '☠ '}${esc(x.n)}</span><b>${esc(x.r)}</b></div>`).join('') : ''}` : ''}`}</div>
+    <div class="admsec"><h3>🧪 Mode test</h3><p class="note">Pour tester un jeu tout seul : il crée la partie en ligne et ajoute des joueurs test. Chaque joueur test s’ouvre dans un petit écran (onglets 🧪 en bas à droite) : touche un onglet pour jouer à sa place.</p>
+      ${inRoom ? `<div class="admrow"><button class="go" data-adm="tbadd">➕ Ajouter un joueur test</button>${tbList.length ? '<button class="go alt" data-adm="tbclear">🧹 Retirer les joueurs test</button>' : ''}</div><p class="note">${tbList.length} joueur${tbList.length > 1 ? 's' : ''} test dans ce salon.</p>` : `
+      <div class="grid2"><div class="row"><label for="tbgame">Jeu</label><select id="tbgame">${TB_GAMES.map(([k, n]) => `<option value="${k}">${esc(n)}</option>`).join('')}</select></div>
+      <div class="row"><label for="tbn">Joueurs test</label><select id="tbn">${[1, 2, 3, 4, 5].map(x => `<option ${x === 3 ? 'selected' : ''}>${x}</option>`).join('')}</select></div></div>
+      <div class="admrow"><button class="go" data-adm="tbgo">🧪 Lancer le test</button></div>`}</div>
     <div class="admsec"><p class="note">Attention : sans vrai serveur, le site entier tourne dans les navigateurs. Les ordres admin sont signés et vérifiés, et les idées sont chiffrées, mais ce n’est pas une protection parfaite.</p><button class="go alt" data-adm="logout">Quitter le mode admin</button></div>`;
 }
 // Réglages en direct : le formulaire du salon, recopié dans le panneau admin
@@ -1303,6 +1378,9 @@ document.addEventListener('click', async e => {
   const a = t.dataset.adm; if (!a || !$('#admdlg').contains(t)) return;
   if (a === 'logout') { ADM = null; admIdeas.clear(); admPeek = null; admCfgOpen = false; admCfgRender(); try { sessionStorage.removeItem('majin-admin'); } catch (er) {} admShowBtn(); return admRender(); }
   if (a === 'stop' || a === 'restart' || a === 'peek') return admSend({ cmd: a });
+  if (a === 'tbgo') { const g = $('#tbgame').value, n = +$('#tbn').value; $('#admdlg').hidden = true; return tbLaunch(g, n); }
+  if (a === 'tbadd') { tbAdd(); return admRender(); }
+  if (a === 'tbclear') { tbClear(); return admRender(); }
   if (a === 'announce') { const x = clean($('#admann').value.trim(), 140); if (x) { $('#admann').value = ''; admSend({ cmd: 'announce', text: x }); } return; }
   if (a === 'give') return admSend({ cmd: 'give', name: $('#admgw').value, amt: +$('#admga').value });
   if (a === 'soloapply' && mode === 'solo' && st) {

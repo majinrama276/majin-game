@@ -64,11 +64,13 @@ PARTY_UI.indics = {
     const banner = v.ph === 'over' ? '' : `<div class="iturn ${v.turn} ${newTurn ? 'pop' : ''} ${meNow ? 'menow' : ''}"><span class="idot"></span><span>Réseau <b>${IN[v.turn]}</b></span><span class="iwho">${who}</span></div>`;
     const score = `${banner}<div class="iscore ${newClue ? 'newclue' : ''}"><span class="v">Vert <b>${v.remain.vert}</b>${bar('vert')}</span><span class="clue">${v.clue ? `« ${esc(v.clue.w)} » <b>${v.clue.n === 0 ? '∞' : v.clue.n}</b>${v.ph === 'guess' ? ` <small>${v.left > 20 ? '' : v.left + ' essai' + (v.left > 1 ? 's' : '')}</small>` : ''}` : v.ph === 'over' ? 'Fin' : 'En attente de l’indice…'}</span><span class="r">Rouge <b>${v.remain.rouge}</b>${bar('rouge')}</span></div>`;
     let act = '';
-    if (v.ph === 'clue' && chef && myTeam === v.turn) act = `<form id="icform" class="icform"><input id="icw" maxlength="24" autocomplete="off" placeholder="Indice (un seul mot)" aria-label="Indice"><select id="icn" aria-label="Nombre">${[1, 2, 3, 4, 5, 6, 7, 8, 9, 0].map(n => `<option value="${n}">${n === 0 ? '0 (∞)' : n}</option>`).join('')}</select><button class="go">Donner</button></form>`;
-    else if (can && v.guessed > 0) act = `<button class="go alt" id="istop">Terminer notre tour</button>`;
+    // Chef : la case de l'indice juste sous le bandeau, bien visible
+    const cform = v.ph === 'clue' && chef && myTeam === v.turn ? `<form id="icform" class="icform ibig"><label for="icw">✍️ Ton indice (un seul mot)</label><input id="icw" maxlength="24" autocomplete="off" placeholder="Ex. : Mer" aria-label="Indice"><label for="icn">Nombre de mots</label><select id="icn" aria-label="Nombre">${[1, 2, 3, 4, 5, 6, 7, 8, 9, 0].map(n => `<option value="${n}">${n === 0 ? '0 (∞)' : n}</option>`).join('')}</select><button class="go">Donner l’indice</button></form>` : '';
+    if (can && v.guessed > 0) act = `<button class="go alt" id="istop">Terminer notre tour</button>`;
     const role = myTeam ? `<p class="irole ${myTeam}">Tu es ${chef ? 'chef' : 'agent'} du réseau ${IN[myTeam]}${chef ? ' : tu vois la carte secrète (cartes vertes, rouges, beiges et la Taupe noire).' : '.'}${chef && solo ? ' Tu es seul dans ton réseau : tu peux aussi retourner les cartes.' : ''}</p>` : '';
-    return `${score}${role}<div class="igrid ${dealNow ? 'deal' : ''} ${chef ? 'chefv' : ''} ${v.ph === 'guess' ? 'guess ' + v.turn : ''}">${cards}</div><div class="pact">${act}</div>`;
+    return `${score}${cform}${role}<div class="igrid ${dealNow ? 'deal' : ''} ${chef ? 'chefv' : ''} ${v.ph === 'guess' ? 'guess ' + v.turn : ''}">${cards}</div><div class="pact">${act}</div>`;
   },
+  myTurn: v => { if (me < 0 || !['clue', 'guess'].includes(v.ph)) return false; const t = v.team[me], chef = v.chef[t] === me, solo = v.solo && t && v.solo[t]; return t === v.turn && (v.ph === 'clue' ? chef : (!chef || solo)); },
   after: v => {
     if (!v || v.ph === 'setup' || v.ph === 'over' || me < 0) return;
     const myTeam = v.team[me], chef = v.chef[myTeam] === me, solo = v.solo && myTeam && v.solo[myTeam];

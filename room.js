@@ -41,7 +41,7 @@ class Room {
     this.lobby();
   }
   start(keep) {
-    if (!keep) this.setNo = 1;
+    if (!keep) { this.setNo = 1; this.tot = {}; }
     clearTimeout(this.nextTimer); this.nextTimer = null; this.nextAt = 0;
     const humans = this.players.filter(p => p.online).slice(0, 6);
     this.seats = humans.map(p => ({ k: 'remote', name: p.name, pid: p.pid }));
@@ -128,6 +128,8 @@ class Room {
     }
     if (st.phase === 'over') {
       clearInterval(this.tick); this.tick = null;
+      // Points des manches : 1 point par joueur battu (le 1er de 4 joueurs marque 3, le dernier 0)
+      if (!st.scored) { st.scored = 1; this.tot = this.tot || {}; const n = st.players.length; st.finished.forEach((i, k) => { const nm = st.players[i].name; this.tot[nm] = (this.tot[nm] || 0) + Math.max(0, n - 1 - k); }); }
       // Manches : la suivante démarre toute seule ; ceux qui ont rejoint entre-temps prennent place
       if (!this.nextTimer && (this.setNo || 1) < (this.cfg.sets || 1)) {
         this.nextAt = now() + 10000;
@@ -172,10 +174,10 @@ class Room {
     const st = this.st, t = now();
     return {
       me: seat,
-      pl: st.players.map((p, i) => ({ n: p.name, h: i === seat ? p.hand.map(c => c.id) : p.hand.map(() => -1), o: p.out ? 1 : 0, pl: p.place, b: this.isBot(i) ? 1 : 0 })),
+      pl: st.players.map((p, i) => ({ n: p.name, h: i === seat ? p.hand.map(c => c.id) : p.hand.map(() => -1), o: p.out ? 1 : 0, pl: p.place, b: this.isBot(i) ? 1 : 0, sc: (this.tot || {})[p.name] || 0 })),
       top: st.discard.slice(-3).map(c => c.id), dk: st.deck.length, s: st.suit, dir: st.dir, t: st.turn,
       pd: st.pending, ph: st.phase, cp: st.cont ? st.cont.p : null, gv: st.give, fin: st.finished,
-      log: st.log.slice(-3), rp: st.replayTurn ? 1 : 0, va: st.variant,
+      log: st.log.slice(-8), rp: st.replayTurn ? 1 : 0, va: st.variant,
       set: { n: this.setNo || 1, of: this.cfg.sets || 1, next: this.nextAt ? Math.max(0, this.nextAt - t) : 0 },
       w: st.win ? { p: st.win.p, it: st.win.items, g: Math.max(0, st.win.start + st.win.grace - t), r: Math.max(0, st.win.start + st.win.dur - t) } : null,
       tl: st.deadline ? Math.max(0, st.deadline - t) : null, ch: this.cfg.chrono,
