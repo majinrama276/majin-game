@@ -560,6 +560,8 @@ function emRenderModal(v) {
   // Garder la position de défilement quand la fenêtre se redessine (sinon elle remonte en haut pendant le tour des autres)
   const ob = m.querySelector('.emmbox'), scr = !m.hidden && EM.modalT === t ? [m.scrollTop, ob ? ob.scrollTop : 0] : null; EM.modalT = t;
   m.innerHTML = t === 'giveup' ? `<div class="emmbox"><button class="emx" data-em="close" aria-label="Fermer">✕</button><h3>Déclarer faillite ?</h3><p>Tu seras éliminé de la partie et tes biens iront à ton créancier.</p><div class="embtns"><button class="go big danger" data-em="giveupok">Oui, faillite</button><button class="go alt" data-em="close">Non</button></div></div>` : t === 'sell' ? emSellModal(v, EM.modal.i, EM.modal.debt) : t === 'loans' ? emLoansModal(v) : t === 'deed' ? emDeedModal(v, EM.modal.i) : t === 'deeds' ? emDeedsModal(v) : t === 'trade' ? emTradeModal(v) : t === 'quit' ? emQuitModal() : t === 'cards' ? emCardsModal(v) : '';
+  // Même fenêtre redessinée (choix d'un taux, d'un joueur…) : pas de nouvelle animation d'ouverture, sinon elle « clignote »
+  if (scr) { const nb = m.querySelector('.emmbox'); if (nb) nb.classList.add('still'); }
   m.hidden = false;
   if (scr) { m.scrollTop = scr[0]; const nb = m.querySelector('.emmbox'); if (nb) nb.scrollTop = scr[1]; }
   if (keep) { const el = document.getElementById(keep.id); if (el) { el.value = keep.val; el.focus(); } }

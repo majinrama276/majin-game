@@ -131,7 +131,7 @@ function mTitle() {
 
 function renderMoon() {
   const v = V;
-  document.body.classList.add('moon');
+  document.body.classList.add('moon'); document.body.classList.remove('in8', 'net8');
   $('#moonview').hidden = false;
   $('#gamename').textContent = 'Moon';
   if (v.ph !== mLastPh) { mSel = -1; mPair = []; mLastPh = v.ph; }

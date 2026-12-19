@@ -38,7 +38,7 @@ PARTY_UI.pendu = {
     const L0 = v.last, fresh = L0 && L0.id !== pState.pdLast;
     if (L0) pState.pdLast = L0.id;
     const players = v.pl.map((q, i) => `<span class="pchip ${v.turn === i ? 'on' : ''} ${i === me ? 'mine' : ''}">${esc(q.n)} <b class="${fresh && L0.p === i ? 'pdup' : ''}">${v.pts[i]}</b>${fresh && L0.p === i ? `<i class="pdelta ${L0.d < 0 ? 'neg' : ''}">${L0.d > 0 ? '+' : ''}${L0.d}</i>` : ''}</span>`).join('');
-    return `<div class="pchips">${players}</div><div class="pbox">${penduSVG(v.err)}<div><div class="pword">${word}</div><p class="mhint">${v.err} / ${v.maxErr} erreurs</p></div></div>
+    return `<div class="pchips">${players}</div><div class="pbox">${penduSVG(v.err)}<div><div class="pword">${word}</div><p class="mhint">${v.err} / ${v.maxErr} erreurs</p>${v.tried.length ? (() => { const L = v.tried[v.tried.length - 1], ok = v.found.includes(L); return `<p class="plast">Dernière lettre : <b class="${ok ? 'ok' : 'ko'}">${L}</b> ${ok ? '✓ dans le mot' : '✗ pas dans le mot'}</p>`; })() : ''}</div></div>
       <div class="kb">${kb}</div>${my ? `<form id="pwordform" class="inrow"><input id="pwordin" maxlength="30" autocomplete="off" placeholder="Je tente le mot entier…" aria-label="Le mot entier"><button class="go">Tenter</button></form>` : ''}`;
   },
   click: t => { if (t.dataset.pk && !t.disabled) { t.disabled = true; send({ a: 'letter', l: t.dataset.pk }); } },
