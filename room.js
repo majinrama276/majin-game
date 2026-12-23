@@ -3,6 +3,8 @@
 // ---------- Outils ----------
 const now = () => Date.now();
 const clean = (s, n) => String(s == null ? '' : s).replace(/[\u0000-\u001f\u007f-\u009f​-‏‪-‮⁠-⁤﻿]/g, '').trim().slice(0, n);
+// Personnage du 8 Américain : 8 petits nombres, rien d'autre
+const cleanLook = l => Array.isArray(l) && l.length === 8 && l.every(x => Number.isInteger(x) && x >= 0 && x < 32) ? l.slice() : null;
 const rid = n => Array.from({ length: n }, () => 'abcdefghijkmnpqrstuvwxyz23456789'[Math.floor(Math.random() * 32)]).join('');
 const newCode = () => { let c; do c = Array.from({ length: 4 }, () => 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[Math.floor(Math.random() * 32)]).join(''); while (rooms.has(c)); return c; };
 const LV = { easy: { forget: 0.4, catchBot: 0.3, catchMe: 0.5 }, mid: { forget: 0.2, catchBot: 0.5, catchMe: 1 }, pro: { forget: 0.03, catchBot: 0.9, catchMe: 1 } };
@@ -24,6 +26,8 @@ class Room {
   say(p, t) { this.bubs.push({ p, t, until: now() + 1900 }); }
   pen(p, x) { E.penalty(this.st, p, x.t === '4' ? 2 : 1, x.t === '4' ? 'a oublié de dire « 4 »' : 'a oublié de dire « carte »'); }
   seatOf(pid) { return this.seats.findIndex(s => s.pid === pid); }
+  // Personnage choisi par un joueur : montré aux autres au salon et pendant la partie
+  lookChanged(pl) { const s = this.seats[this.seatOf(pl.pid)]; if (s) s.look = pl.look; this.lobby(); this.broadcast(); }
   owner() { return this.players.find(p => p.owner); }
 
   // --- Mode admin ---
@@ -44,7 +48,7 @@ class Room {
 
   // --- Salon ---
   lobby() {
-    const players = this.players.filter(p => p.online).map(p => ({ n: p.name, o: p.owner ? 1 : 0 }));
+    const players = this.players.filter(p => p.online).map(p => ({ n: p.name, o: p.owner ? 1 : 0, lk: p.look }));
     for (const p of this.players) send(p.ws, { t: 'lobby', code: this.code, va: this.variant, cfg: this.cfg, players, owner: p.owner ? 1 : 0, playing: this.st && this.st.phase !== 'over' ? 1 : 0 });
   }
   setCfg(c) {
@@ -60,7 +64,7 @@ class Room {
     if (!keep) { this.setNo = 1; this.tot = {}; }
     clearTimeout(this.nextTimer); this.nextTimer = null; this.nextAt = 0;
     const humans = this.players.filter(p => p.online).slice(0, 6);
-    this.seats = humans.map(p => ({ k: 'remote', name: p.name, pid: p.pid }));
+    this.seats = humans.map(p => ({ k: 'remote', name: p.name, pid: p.pid, look: p.look }));
     const names = E.BOT_NAMES.slice();
     for (let i = 0; i < this.cfg.bots && this.seats.length < 6; i++) this.seats.push({ k: 'bot', name: 'Robot ' + names[i] });
     if (this.seats.length < 2) return false;
@@ -190,7 +194,7 @@ class Room {
     const st = this.st, t = now();
     return {
       me: seat,
-      pl: st.players.map((p, i) => ({ n: p.name, h: i === seat ? p.hand.map(c => c.id) : p.hand.map(() => -1), o: p.out ? 1 : 0, pl: p.place, b: this.isBot(i) ? 1 : 0, sc: (this.tot || {})[p.name] || 0 })),
+      pl: st.players.map((p, i) => ({ n: p.name, h: i === seat ? p.hand.map(c => c.id) : p.hand.map(() => -1), o: p.out ? 1 : 0, pl: p.place, b: this.isBot(i) ? 1 : 0, lk: (this.seats[i] || {}).look, sc: (this.tot || {})[p.name] || 0 })),
       top: st.discard.slice(-3).map(c => c.id), dk: st.deck.length, s: st.suit, dir: st.dir, t: st.turn,
       pd: st.pending, ph: st.phase, cp: st.cont ? st.cont.p : null, gv: st.give, fin: st.finished,
       log: st.log.slice(-8), rp: st.replayTurn ? 1 : 0, va: st.variant,
@@ -501,6 +505,7 @@ function connect(ws, opts = {}) {
       if (nr) { room = nr; notice(nr, `${me.name} change de jeu : tout le groupe reste ensemble.`); }
       return;
     }
+    if (m.t === 'look') { const l = cleanLook(m.look); if (l && String(l) !== String(me.look)) { me.look = l; if (room.lookChanged) room.lookChanged(me); } return; }
     if (m.t === 'ready') { if (room.hold) { room.hold.ok.add(me.pid); checkHold(room); } return; }
     // En pause, rien ne bouge : seuls passent la resynchronisation du dessin et l'enregistrement du Petit Bac
     if (m.t === 'act' && room.paused && !(m.a && ['sync', 'save'].includes(m.a.a))) return;

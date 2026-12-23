@@ -1,0 +1,30 @@
+/* ---------- 8 Américain : portraits et écran « Mon personnage » ---------- */
+.a8p{display:inline-block;flex:none;width:44px;height:44px;border-radius:50%;background:radial-gradient(circle at 50% 35%,#ffcf8a,#e0703f 75%) center/cover;vertical-align:middle}
+.a8p[class*=a8k]{background:center/cover no-repeat,radial-gradient(circle at 50% 35%,#ffcf8a,#e0703f 75%);background-color:#e98a50}
+.a8p.a8none{display:inline-grid;place-items:center;font-style:normal;font-size:26px}
+.a8me{display:flex;align-items:center;gap:12px;width:100%;margin:10px 0;padding:8px 16px 8px 8px;border:2px solid #d9702f;border-radius:18px;background:linear-gradient(100deg,#ffe0b0,#ffc98f);color:#4a1f10;text-align:left;cursor:pointer}
+.a8me[hidden]{display:none}.a8me .a8p{width:58px;height:58px;border:2px solid #fff}.a8me span{flex:1;min-width:0}.a8me b{display:block;font-size:18px}.a8me small{display:block;font-size:14px;line-height:1.25}
+.a8me em{font-style:normal;font-weight:900;background:#b5302a;color:#fff;border-radius:99px;padding:7px 14px}.a8me:hover{filter:brightness(1.05)}
+#lobplayers .a8p{margin-right:8px}
+#mepic{flex:none;padding:0;border:0;background:none;border-radius:50%;min-height:0;line-height:0;cursor:pointer}#mepic[hidden]{display:none}#mepic .a8p{width:46px;height:46px;border:2px solid var(--gold)}
+.opp .a8p{position:absolute;z-index:3;left:-8px;top:-6px;width:50px;height:50px;border:2px solid #fff;box-shadow:0 3px 8px #0008}.c3on .opp .a8p{display:none}.mobile .opp .a8p{width:36px;height:36px;left:0;top:0}
+/* Fin de partie : bouton plus petit, la scène reste visible au-dessus */
+#overdlg .a8me{padding:4px 12px 4px 4px;margin:4px 0}#overdlg .a8me .a8p{width:42px;height:42px}#overdlg .a8me small{display:none}#overdlg .a8me em{padding:5px 12px}
+#lobby .code .link{color:#fff}
+#a8dlg{z-index:60;background:#12060ce0}
+.a8box{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);width:min(980px,100%);height:min(640px,calc(100dvh - 32px));border-radius:24px;overflow:hidden;background:#fff6e8;color:#3a1a10;box-shadow:0 24px 70px #000c}
+.a8view{position:relative;min-height:0;touch-action:none;cursor:grab;background:radial-gradient(circle at 50% 58%,#ffe9a8 0 13%,#ffb35c 14%,#ffb35c00 46%),linear-gradient(#3b2a78,#a8437f 34%,#f0745a 60%,#c2603a 74%,#8a3f2a)}
+.a8view:active{cursor:grabbing}.a8view canvas{position:absolute;inset:0;width:100%;height:100%}
+#a8name{position:absolute;left:0;right:0;top:16px;text-align:center;font:400 26px/1.1 'Alfa Slab One',Georgia,serif;color:#fff;text-shadow:0 2px 10px #3b1030;pointer-events:none}
+.a8dice{position:absolute;left:50%;bottom:16px;translate:-50% 0;border:0;border-radius:99px;padding:10px 20px;min-height:44px;background:#fff6e8;color:#7a2030;font-weight:900;font-size:16px;white-space:nowrap;cursor:pointer}
+.a8side{display:flex;flex-direction:column;min-height:0;padding:18px 18px 14px}.a8side h2{font:400 26px/1.1 'Alfa Slab One',Georgia,serif;margin:0 0 12px;color:#9c2a24}
+.a8tabs{display:flex;gap:6px;flex-wrap:wrap}.a8tabs button{flex:1 0 auto;border:0;border-radius:99px;padding:8px 12px;min-height:40px;background:#f3dcbc;color:#5a2a18;font-weight:800;font-size:15px;cursor:pointer}.a8tabs .on{background:#9c2a24;color:#fff}
+.a8opts{flex:1;min-height:0;overflow-y:auto;margin:12px -6px 0;padding:4px 6px 10px}.a8opts h3{margin:4px 0 8px;font-size:15px}.a8opts p{font-size:16px;line-height:1.45}
+.a8grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px}
+.a8grid button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px 4px 8px;border:3px solid transparent;border-radius:16px;background:#fbe6c8;color:#4a1f10;font-weight:800;font-size:13.5px;line-height:1.15;cursor:pointer}.a8grid .a8p{width:100%;height:auto;aspect-ratio:1;border-radius:11px}
+.a8grid button:hover{background:#ffd9a4}.a8grid .on{border-color:#b5302a;background:#ffd9a4}
+.a8dots{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:16px}.a8dots button{width:44px;height:44px;min-height:0;border-radius:50%;border:3px solid #fff;background:var(--c);box-shadow:0 0 0 1px #0003;cursor:pointer;padding:0}.a8dots .on{box-shadow:0 0 0 4px #b5302a}
+.a8foot{display:flex;gap:10px;padding-top:12px}.a8foot button{border:0;border-radius:99px;min-height:50px;font-weight:900;font-size:18px;cursor:pointer}.a8no{flex:0 0 auto;padding:0 20px;background:#f3dcbc;color:#5a2a18}.a8ok{flex:1;background:linear-gradient(135deg,#ff8a3d,#d81f44);color:#fff;box-shadow:0 4px 0 #8f1630}
+.a8box:focus{outline:none}#a8dlg button:focus-visible{outline:3px solid #2f6fd0;outline-offset:2px}
+@media(max-width:700px){#a8dlg{padding:0}.a8box{grid-template-columns:1fr;grid-template-rows:minmax(0,36fr) minmax(0,64fr);width:100%;height:100dvh;border-radius:0}.a8side{padding:12px 12px calc(12px + env(safe-area-inset-bottom))}.a8side h2{display:none}.a8tabs{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -12px;padding:0 12px}.a8tabs{gap:4px}.a8tabs button{min-height:44px;font-size:13px;padding:8px 8px}.a8grid{grid-template-columns:repeat(4,1fr);gap:7px}.a8grid button{font-size:11.5px;border-radius:12px;padding:4px 2px 6px}#a8name{font-size:21px;top:12px}.a8dice{left:auto;right:10px;bottom:10px;translate:none;padding:8px 14px;font-size:14px}}
+html:not(.c3on) #mepic .a8p{width:34px;height:34px}
