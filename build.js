@@ -5,7 +5,7 @@ const fs = require('fs');
 const path = require('path');
 const R = f => fs.readFileSync(path.join(__dirname, f), 'utf8');
 // Vues 3D : <nom>-3d.js et <nom>-3d.css sont ajoutés au site s'ils existent (cartes et plateaux : bases communes à plusieurs jeux)
-const G3D = ['cartes', 'a8', 'blackzitoun', 'baratin', 'plateaux', 'kingdom', 'cavalcade', 'moon'], opt = f => fs.existsSync(path.join(__dirname, f)) ? R(f) + '\n' : '';
+const G3D = ['cartes', 'a8', 'a8-perso', 'blackzitoun', 'baratin', 'plateaux', 'kingdom', 'cavalcade', 'moon'], opt = f => fs.existsSync(path.join(__dirname, f)) ? R(f) + '\n' : '';
 const LOGO = R('art/logo.svg').trim(), AMB = R('art/ambiance.svg').trim();
 const page = R('page.html').replace(/<!--LOGO-->/g, () => LOGO).replace('<!--AMB-->', () => AMB).replace('</style>', () => R('blackzitoun.css') + R('chasse.css') + G3D.map(g => opt(g + '-3d.css')).join('') + '</style>');
 const engine = R('engine.js'), PARTY = ['intrus', 'quiz', 'pendu', 'dessin', 'indics', 'chevaux', 'bac', 'bombe', 'emporio', 'memory', 'baratin', 'blackzitoun', 'chasse'];

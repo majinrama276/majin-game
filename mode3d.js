@@ -62,6 +62,6 @@ const V3D = (() => {
   document.addEventListener('click', e => { if (e.target.closest('#v3btn')) { const g = idOf(V); if (g && games[g]) set(g, !pref(g)); } });
   // Sortie du jeu (menu, salon, autre jeu) : on libère la scène
   setInterval(() => { if (active && !visible(active)) stop(); label(); }, 600);
-  return { reg(g, h) { games[g] = h || {}; }, draw, load, fail, set, use, get active() { return active; } };
+  return { reg(g, h) { games[g] = h || {}; }, can, draw, load, fail, set, use, get active() { return active; } };
 })();
 const vue3D = g => V3D.use(g);
