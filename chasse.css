@@ -1,4 +1,4 @@
-/* ===================== La Chasse aux Zitoun : île ronde au crépuscule ===================== */
+/* ===================== Hunter of Zitoun : île ronde au crépuscule ===================== */
 #home .mode[data-game="chasse"]{background:radial-gradient(circle at 92% 97%,#d3ec62 0 15px,#4a7414 16px 19px,transparent 20px),radial-gradient(circle at 74% 101%,#d3ec62 0 10px,#4a7414 11px 14px,transparent 15px),linear-gradient(135deg,#3b1766,#8a3f7e 55%,#e58a4a)}
 body.moon:has(#partyview[data-g="chasse"]:not([hidden])){background:linear-gradient(#24104a 0%,#5a2a78 45%,#c25e6a 80%,#f0a05a 100%) fixed}
 body:has(#partyview[data-g="chasse"]:not([hidden])) header{background:linear-gradient(90deg,#2a1152,#5b2a86)!important;box-shadow:0 3px 0 #a5cf3a!important}
@@ -128,9 +128,84 @@ html.mobile .czhead{margin-bottom:7px}html.mobile .czhead h3{font-size:18px}
 html.mobile .czking{padding:4px 10px;font-size:13px;order:2}html.mobile #czinfo{order:3}
 html.mobile .czp em{font-size:11px;left:24px}
 html.mobile #czpanel.move .czhead p{display:none}html.mobile #czpanel.move .czdice{position:absolute;top:8px;right:12px;gap:6px;margin:0}html.mobile #czpanel.move .czdie{width:34px;height:34px}html.mobile #czpanel.move .czface{width:32px;height:32px}html.mobile #czpanel.move .czhead h3{padding-right:80px}
-html.mobile #czpanel.move .czopts{grid-template-columns:1fr 1fr;gap:5px}html.mobile #czpanel.move .czopt{padding:4px 9px}html.mobile #czpanel.move .czopt b{font-size:14px}
+html.mobile #czpanel.move .czopts,html.mobile .czmoves{grid-template-columns:1fr 1fr;gap:5px}html.mobile #czpanel.move .czopt{padding:4px 9px}html.mobile #czpanel.move .czopt b{font-size:14px}
 html.mobile #czroot.fin #czwrap,html.mobile #czroot.fin #czinfo,#czroot.fin #czinfo{display:none}html.mobile #czroot.fin #czpanel{position:static;max-height:none}
 @media (prefers-reduced-motion:reduce){.czchest,.cztarget,.cztok.turn .bob,.czres,.czclash{animation:none!important}}
 .czdefs{position:absolute;width:0;height:0}
 .czopt>span{min-width:0;overflow-wrap:anywhere}.czopt em{flex:none}
 .czopts.moves .czopt{padding:7px 8px;gap:4px}.czopts.moves .czopt b{font-size:14px}.czopts.moves .czopt em{font-size:14px}
+/* Sens de marche, routes numérotées et noms des lieux */
+.czlab{font-size:23px;stroke-width:6px}.czlab.big{font-size:27px}html.mobile .czlab{font-size:28px;stroke-width:7px}html.mobile .czlab.big{font-size:32px}
+.czarrow{animation:czarr 1.1s ease-in-out infinite}
+@keyframes czarr{0%,100%{transform:translateX(-3px)}50%{transform:translateX(4px)}}
+.czroute{fill:none;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+.czbadge{cursor:pointer}.czbadge text{font:900 27px Nunito,system-ui,sans-serif;text-anchor:middle;fill:#fff}
+.cznum{display:inline-grid;place-items:center;flex:none;width:27px;height:27px;border-radius:50%;color:#fff;font-weight:900;font-size:16px;text-shadow:none}
+.czopt.main .cznum{border:2px solid #fff}
+.czmoves{display:grid;gap:6px}
+.czmove{display:flex;align-items:center;gap:8px;width:100%;text-align:left;padding:6px 9px;border-radius:13px;border:2px solid #d9b56c;background:#fff;color:#2c1a08;font:inherit;cursor:pointer}
+.czmove:focus-visible{outline:3px solid #7a1fa8;outline-offset:2px}
+@media (hover:hover){.czmove:hover{border-color:#83b32a;background:#f6fbe2}}
+.czmove>span:not(.cznum){flex:1;min-width:0}.czmove b{display:block;font-size:15px;line-height:1.15}
+.czmove small{display:block;font-size:12.5px;line-height:1.25;color:#5b4326}.czmove .w{color:#3d5f10;font-weight:800}
+.czmove em{font-style:normal;font-weight:900;font-size:15px;color:#3d5f10;white-space:nowrap}
+.czico{width:34px;height:34px;flex:none}.czway{width:14px;height:14px;vertical-align:-2px}
+#czinfo p{margin:0 0 6px}#czlegbtn{width:100%;min-height:38px;border-radius:11px;border:1px solid #ffffff55;background:#ffffff1f;color:#fff;font:800 14px Nunito,system-ui,sans-serif;cursor:pointer}
+.czleg{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:7px}.czleg li{display:flex;gap:9px;align-items:center}.czleg b{display:block;font-size:14px}.czleg small{display:block;font-size:12.5px;color:#e8dcf5}
+.czbig.place{animation-duration:1.5s;grid-template-columns:auto auto;align-items:center;gap:12px}.czbig.place .czico{width:56px;height:56px}
+html.mobile .czmove{padding:4px 7px;gap:6px}html.mobile .czmove .czico{width:24px;height:24px}html.mobile .czmove .cznum{width:23px;height:23px;font-size:14px}html.mobile .czmove b{font-size:13.5px}html.mobile .czmove small{font-size:11.5px}html.mobile .czmove em{font-size:13px}
+@media (prefers-reduced-motion:reduce){.czarrow{animation:none}}
+/* ---------- L'île en 3D, plein cadre, avec les menus posés dessus ---------- */
+.cz3d{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:pan-y;cursor:grab;border-radius:inherit}
+.cz3d:active{cursor:grabbing}
+#czwrap{border-radius:24px;overflow:hidden;z-index:0}
+#czwrap.on3d{box-shadow:0 0 0 3px #ffd25a88,0 18px 50px #0009;background:#1b2a5c}
+#czwrap.on3d .czboard,#czwrap.wait .czboard{visibility:hidden}
+#czwrap.wait::before{content:"L’île arrive…";position:absolute;font:400 24px 'Alfa Slab One',Georgia,serif;color:#ffe9a8;animation:pblink 1s steps(2) infinite}
+#czwrap.on3d::after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;background:radial-gradient(ellipse at 45% 50%,transparent 40%,#ff1f4b);opacity:var(--fl,0)}
+#czwrap .czbig{background:none;border:0;padding:0;font:400 clamp(30px,4.6vw,62px)/1 'Alfa Slab One',Georgia,serif;color:#ffe27a;-webkit-text-stroke:2px #3a1406;text-shadow:0 4px 0 #3a1406,0 8px 24px #000c;top:12%;bottom:auto}
+#czwrap .czbig.haz{color:#ff4d6d}#czwrap .czbig.good{color:#d9f07a}#czwrap .czbig b{font-weight:400}
+.czpop{position:absolute;display:flex;align-items:center;gap:4px;font:400 40px/1 'Alfa Slab One',Georgia,serif;color:#d9f07a;-webkit-text-stroke:1.5px #1c2d06;text-shadow:0 3px 0 #1c2d06,0 6px 18px #000a;pointer-events:none;z-index:3;animation:czpp 1.7s ease-out forwards}
+.czpop svg{width:34px;height:38px}.czpop.down{color:#ff6b81;-webkit-text-stroke-color:#3d0714}.czpop.haz{color:#d59bff;-webkit-text-stroke-color:#25083f}
+@keyframes czpp{0%{transform:translate(-50%,0) scale(.3);opacity:0}18%{transform:translate(-50%,-30px) scale(1.25);opacity:1}30%{transform:translate(-50%,-34px) scale(1)}75%{opacity:1}100%{transform:translate(-50%,-90px);opacity:0}}
+/* Menus du jeu : bois sombre et or */
+.czcard{background:linear-gradient(165deg,#3a1f5cf5,#1c0e38f7);color:#fff;border:3px solid #e0a93f;border-radius:20px;box-shadow:inset 0 0 0 2px #5a2c12,inset 0 2px 22px #b46bff33,0 14px 34px #0009}
+.czcard.my{border-color:#ffd25a;box-shadow:inset 0 0 0 2px #7a4310,inset 0 2px 26px #ffd25a33,0 0 26px #ffd25a77}
+.czhead h3,.czhead.bad h3,.czres h3,.czres.good h3,.czres.bad h3{color:#ffe27a;text-shadow:0 2px 0 #3a1406}.czhead.bad h3,.czres.bad h3{color:#ff8fa3}.czres.good h3{color:#d9f07a}
+.czhead p,.czwait,.czres p,.czq,.czbag p{color:#eadff7}
+.czopt,.czmove,.czitem{background:linear-gradient(#ffffff1f,#ffffff0d);border:2px solid #ffffff3d;color:#fff}
+.czopt small,.czmove small,.czitem small{color:#d8c9ec}.czmove .w,.czopt em,.czmove em{color:#d9f07a}.czway path{fill:#d9f07a}
+@media (hover:hover){.czopt:not(.main):hover:not(:disabled),.czmove:hover,.czitem:hover:not(:disabled){background:#ffd25a2e;border-color:#ffd25a;transform:translateY(-1px)}}
+.czopt.main{background:linear-gradient(#ffdf6b,#f59a13);border-color:#fff0b8;color:#3a1a02;text-shadow:none;box-shadow:0 5px 0 #a65a08,0 10px 20px #0006;justify-content:center;text-align:center}
+.czopt.main small{color:#5a2c06}.czopt.main:active{transform:translateY(4px);box-shadow:0 1px 0 #a65a08}
+.czbag{border-color:#ffffff33}.czitem.on,.czopt.picked{background:#ffd25a44;border-color:#ffd25a}
+.czsix button{background:linear-gradient(#ffdf6b,#f59a13);border-color:#fff0b8;color:#3a1a02}
+.czpads button{background:#ffffff1f;border-color:#ffffff55}.czpads .lit{background:#ffe27a;border-color:#fff}
+.czrank li{background:#ffffff1a}.czrank li.mine{background:#ffd25a3d}
+.czgauge{border-color:#ffd25a}.czduel i{color:#ff5a7a}.czscore{color:#ffd25a}
+.czp{background:linear-gradient(165deg,#3a1f5cf0,#1c0e38f0);border-color:#e0a93f88;box-shadow:0 6px 16px #0007}.czp.mine{background:linear-gradient(165deg,#59318cf2,#2b1550f2)}.czp.haz{background:linear-gradient(165deg,#6b1550f2,#2b0a3df2)}
+.czp.on{border-color:#ffe27a;box-shadow:0 0 0 2px #ffe27a88,0 0 22px #ffd25a88}
+.czking{background:#2b1550e6;border-color:#e0a93f}.czking.haz{background:#5a1f9ae6}.czking.joueur{background:#3f6a14e6}
+#czinfo{background:#1c0e38e0}
+html.pc #czwrap{grid-column:1/-1;grid-row:1/-1;position:relative}
+html.pc #czteam{grid-row:1;z-index:1;padding:16px 14px 0;pointer-events:none}
+html.pc #czside{grid-column:2;grid-row:2;z-index:1;padding:4px 14px 14px 4px}
+html.pc #czwrap:not(.on3d) .czboard{width:calc(100% - 370px);top:74px;height:calc(100% - 80px)}
+html.pc #partyview[data-g="chasse"] #pstage{padding:3px}
+html.mobile #czwrap{height:46dvh;min-height:290px;border-radius:18px;margin:0 -8px}
+html.mobile #czwrap .czboard{height:100%}
+html.mobile .czpop{font-size:30px}.czbig.place .czico{display:none}
+/* Téléphone : les routes possibles défilent sous le plateau */
+html.mobile #czpanel.move .czmoves{display:flex;overflow-x:auto;gap:7px;margin:0 -4px;padding:2px 4px 6px;scroll-snap-type:x proximity;scrollbar-width:thin}
+html.mobile #czpanel.move .czmove{flex:0 0 148px;display:grid;grid-template-columns:auto auto 1fr;align-content:start;padding:7px;scroll-snap-align:start}
+html.mobile #czpanel.move .czmove .cznum{width:26px;height:26px;font-size:15px}html.mobile #czpanel.move .czmove .czico{width:28px;height:28px}
+html.mobile #czpanel.move .czmove em{grid-column:3;grid-row:1;justify-self:end}html.mobile #czpanel.move .czmove>span:not(.cznum){grid-column:1/-1;grid-row:2}
+html.mobile #czpanel.move .czmove b{font-size:14.5px}html.mobile #czpanel.move .czmove small{font-size:12px}
+html.pc #czwrap .czbig{right:345px;top:104px;font-size:clamp(28px,3.6vw,56px)}
+html.pc #czpanel.move{position:relative;padding-top:12px}html.pc #czpanel.move .czhead p{display:none}
+html.pc #czpanel.move .czmove{padding:6px 10px}
+.czmove:hover{outline:2px solid #ffe27a}
+html.pc #czpanel.move .czdice{position:absolute;top:12px;right:14px;gap:6px;margin:0}html.pc #czpanel.move .czdie{width:40px;height:40px}
+html.pc #czpanel.move .czface{width:34px;height:34px}html.pc #czpanel.move .czhead h3{font-size:19px}html.pc #czpanel.move .czdie{width:34px;height:34px}
+.czpop.haz{margin-left:-70px}.czpop.down{margin-left:60px}
+html.pc #czpanel.move .czhead h3{padding-right:82px}

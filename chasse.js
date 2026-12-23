@@ -1,4 +1,4 @@
-// Majin Game · La Chasse aux Zitoun : plateau rond à plusieurs chemins. Les chasseurs récoltent des Zitoun
+// Majin Game · Hunter of Zitoun : plateau rond à plusieurs chemins. Les chasseurs récoltent des Zitoun
 // (sentiers, jardins, coffres, défis, Colisée…) pendant que Haz, le prédateur des Zitoun, les poursuit, les vole et les blesse.
 // Haz est joué par un robot ou par un joueur. Le roi Majin peut être l'allié d'un chasseur, celui de Haz, ou rester neutre.
 (function (P) {
