@@ -620,7 +620,7 @@ function sendChat() {
   wsSend({ t: 'chat', text: t });
 }
 function renderChat() {
-  $('#chatbtn').textContent = unread ? `Chat (${unread})` : 'Chat';
+  $('#chatbtn').textContent = unread ? `Chat (${unread})` : 'Chat'; $('#chatbtn').dataset.n = unread || '';
   const box = $('#chatlist');
   box.innerHTML = chatLog.map(m => `<li class="${m.mine ? 'mine' : ''}"><b>${esc(m.n)}</b> ${esc(m.t)}</li>`).join('') || '<li class="empty">Pas encore de message.</li>';
   box.scrollTop = box.scrollHeight;

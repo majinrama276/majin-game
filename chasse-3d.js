@@ -279,9 +279,7 @@ const CZ3 = (() => {
     const fail = () => { state = 'ko'; wrap.classList.remove('wait'); done && done(); };
     if (state === 'on') return place(); if (state === 'ko') return fail(); if (state === 'load') return;
     state = 'load'; wrap.classList.add('wait');
-    const s = document.createElement('script'); s.src = 'vendor/three.min.js';
-    s.onerror = fail;
-    s.onload = () => {
+    V3D.load(() => {
       try {
         T = window.THREE; canvas = document.createElement('canvas'); canvas.className = 'cz3d'; canvas.setAttribute('role', 'img'); canvas.setAttribute('aria-label', 'Plateau de Hunter of Zitoun en 3D');
         R = new T.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' }); R.setPixelRatio(Math.min(devicePixelRatio || 1, mobile ? 1.75 : 2)); R.shadowMap.enabled = true; R.shadowMap.type = T.PCFSoftShadowMap; R.toneMapping = T.ACESFilmicToneMapping; R.toneMappingExposure = 1.12;
@@ -289,8 +287,7 @@ const CZ3 = (() => {
         build(); touch(); state = 'on'; new ResizeObserver(() => { size(); kick(); }).observe(wrap); document.addEventListener('visibilitychange', kick);
         if (canvas && $('#czwrap')) { wrap = $('#czwrap'); place(); }
       } catch (e) { console.warn('3D indisponible', e); fail(); }
-    };
-    document.head.appendChild(s);
+    }, fail);
   }
   // Route regardée : survolée sur ordinateur, première visible quand on fait défiler sur téléphone
   document.addEventListener('pointerover', e => { const b = e.target.closest && e.target.closest('.czmove'); if (b) hot = +b.dataset.k; });
