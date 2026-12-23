@@ -22,6 +22,8 @@ npm start          # http://localhost:3000
 - `server.js` : le serveur (site + parties en ligne par WebSocket). L'état des parties reste sur le serveur, chaque joueur ne reçoit que ses cartes.
 - `engine.js` : les règles du jeu (partagé entre le serveur et la page).
 - `client.js` + `page.html` : l'interface. `npm run build` les assemble dans `docs/` (GitHub Pages) et `public/` (serveur).
+- `mode3d.js` : le bouton 2D / 3D, commun à tous les jeux ; `musique.js` : le lecteur des musiques d'ambiance.
+- `musiques/` : les partitions originales et leurs enregistrements (`node musiques/generer.js` pour les refaire, puis `npm run build`).
 - `render.yaml` : déploiement sur Render.
 
 © 2026 Majin Game · by Majin
