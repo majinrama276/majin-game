@@ -248,6 +248,41 @@ const E = (() => {
     st.seq++;
   }
 
+  // Ajoute un robot en cours de partie, avec une main normale
+  function add(st, name, lvl) {
+    st.players.push({ name, human: false, lvl, hand: [], out: false, place: 0 });
+    draw(st, st.players.length - 1, handSize(st.players.length, st.decks, st.variant));
+    log(st, `${name} rejoint la table.`);
+  }
+  // Passe à deux paquets en cours de partie : le second est mélangé à la pioche
+  function addDeck(st) {
+    if (st.decks === 2) return;
+    st.decks = 2; st.deck.push(...makeDeck(2, st.variant).filter(c => c.id >= 54)); shuffle(st.deck);
+    log(st, 'Un second paquet est mélangé à la pioche.');
+  }
+  // Retire un joueur exclu : ses cartes retournent dans la pioche, son tour passe au suivant, les numéros se décalent
+  function remove(st, i) {
+    const p = st.players[i], less = x => x > i ? x - 1 : x;
+    if (st.cont && st.cont.p === i) { st.phase = 'play'; st.cont = null; st.give = null; st.turn = i; }
+    if (st.give && st.give.to === i) st.give.to = null; // le donneur choisit quelqu'un d'autre
+    if (st.phase === 'play' && st.turn === i && !p.out) { p.out = true; st.turn = next(st, i); st.replayTurn = false; }
+    st.deck.push(...p.hand); shuffle(st.deck);
+    st.players.splice(i, 1);
+    st.turn = less(st.turn);
+    if (st.cont) st.cont.p = less(st.cont.p);
+    if (st.give) { st.give.from = less(st.give.from); if (st.give.to !== null) st.give.to = less(st.give.to); }
+    st.calls = st.calls.filter(c => c.p !== i).map(c => Object.assign(c, { p: less(c.p) }));
+    st.finished = st.finished.filter(x => x !== i).map(less);
+    st.finished.forEach((x, k) => { st.players[x].place = k + 1; });
+    st.seq++;
+    log(st, `${p.name} quitte la table : ses cartes retournent dans la pioche.`);
+    const a = active(st);
+    if (a.length <= 1) {
+      if (a.length) { const l = st.players[a[0]]; l.out = true; st.finished.push(a[0]); l.place = st.finished.length; }
+      st.phase = 'over'; st.pending = null; st.cont = null; st.give = null;
+    }
+  }
+
   // ---------- Joueurs automatiques ----------
   function suitPref(hand) {
     const cnt = { H: 0, S: 0, D: 0, C: 0 };
@@ -350,6 +385,6 @@ const E = (() => {
     return pass(st, p);
   }
 
-  return { lvlOf, BOT_NAMES, cardOf, SUITS, SYM, SUIT_NAME, label, newGame, canStart, checkSet, play, chooseSuit, give, pass, penalty, botStep, botGive, next, active, top };
+  return { lvlOf, BOT_NAMES, cardOf, SUITS, SYM, SUIT_NAME, label, newGame, canStart, checkSet, play, chooseSuit, give, pass, penalty, remove, add, addDeck, botStep, botGive, next, active, top };
 })();
 if (typeof module !== 'undefined') module.exports = E;

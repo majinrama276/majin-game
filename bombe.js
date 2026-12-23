@@ -1,6 +1,6 @@
 // Majin Game · Patate chaude : tape un mot qui contient la syllabe avant que la patate n'explose dans tes mains.
 (function (P) {
-const { now, clean, shuffle, pick, clampN } = P.util;
+const { now, clean, shuffle, pick, clampN, less } = P.util;
 const BOTS = ['Robot Braise', 'Robot Tison', 'Robot Cendre', 'Robot Flammèche'];
 const FUSE = { court: [6, 14], normal: [10, 24], long: [16, 34] };
 const LVL = { 1: 'Facile', 2: 'Moyen', 3: 'Difficile', mix: 'Mélange' };
@@ -46,7 +46,7 @@ class BombeRoom extends P.PartyRoom {
     st.lives = this.seats.map(() => this.cfg.lives); st.used = new Set(); st.words = this.seats.map(() => 0);
     st.typing = ''; st.last = null; st.boom = null; st.turn = Math.floor(Math.random() * this.seats.length);
     st.phase = 'load'; st.deadline = now() + 20000;
-    loadDict().then(() => { if (this.st === st && st.phase === 'load') { this.newPotato(); this.after(); } },
+    loadDict().then(() => this.whenLive(() => { if (this.st === st && st.phase === 'load') { this.newPotato(); this.after(); } }),
       () => { if (this.st === st) { this.say('Impossible de charger le dictionnaire. Réessaie.'); st.phase = 'over'; this.finish(); this.after(); } });
   }
   alive() { return this.seats.map((s, i) => i).filter(i => this.st.lives[i] > 0); }
@@ -99,6 +99,25 @@ class BombeRoom extends P.PartyRoom {
       st.turn = st.lives[st.boom.p] > 0 ? st.boom.p : this.nextAlive(st.boom.p);
       this.newPotato();
     }
+  }
+  get minLive() { return 2; }
+  // Vies changées en pleine partie : la différence s'ajoute (ou se retire) pour ceux qui jouent encore
+  applyCfg(before) {
+    const st = this.st, d = this.cfg.lives - before.lives;
+    if (d) st.lives = st.lives.map(l => l > 0 ? Math.max(1, l + d) : l);
+  }
+  addSeat() { this.st.lives.push(this.cfg.lives); this.st.words.push(0); }
+  dropSeat(i) {
+    const st = this.st, was = st.phase === 'boom' ? st.boom.p : st.turn;
+    this.seats.splice(i, 1); st.lives.splice(i, 1); st.words.splice(i, 1);
+    if (st.last) st.last = st.last.p === i ? null : Object.assign(st.last, { p: less(st.last.p, i) });
+    st.turn = less(st.turn, i) % Math.max(1, this.seats.length);
+    if (st.phase === 'load' || this.seats.length < 2) return;
+    if (this.alive().length <= 1) { if (st.boom && st.boom.p === i) st.boom = null; else if (st.boom) st.boom.p = less(st.boom.p, i); return this.end(); }
+    if (was !== i) { if (st.boom) st.boom.p = less(st.boom.p, i); return; }
+    // C'était à lui : la patate passe au suivant
+    if (!(st.lives[st.turn] > 0)) st.turn = this.nextAlive(st.turn);
+    this.newPotato();
   }
   // Un mot possible, montré après l'explosion
   example(s) { const l = D.list || [...D.words]; for (let k = 0; k < 400; k++) { const w = l[Math.floor(Math.random() * l.length)]; if (w.includes(s) && w.length < 11 && !this.st.used.has(w)) return w; } return ''; }

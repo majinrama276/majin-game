@@ -1,6 +1,6 @@
 // ---------- Quiz culture G ----------
 Object.assign(VNAME, { quiz: 'Quiz culture G' });
-Object.assign(VDESC, { quiz: '10 questions de culture générale : choix multiple, images à deviner et réponses à écrire. Plus tu réponds vite, plus tu gagnes ; une erreur coûte 5 points. Seul ou jusqu’à 12 en ligne.' });
+Object.assign(VDESC, { quiz: '10 questions de culture générale : choix multiple, images à deviner et réponses à écrire. Les points descendent de 10 à 0 avec le chrono ; une erreur coûte 5 points. Seul ou jusqu’à 12 en ligne.' });
 const QFMT = { mix: 'Mélange', qcm: 'Choix multiple', photo: 'Photos', txt: 'Réponse écrite' };
 const QCATS = { all: 'Tout', geo: 'Géographie', hist: 'Histoire', sci: 'Sciences', sport: 'Sport', cine: 'Cinéma, séries, jeux', art: 'Arts et musique', nat: 'Nature et animaux', div: 'Divers', foot: 'Football uniquement', poke: 'Pokémon uniquement', manga: 'Mangas et animés' };
 PARTY_UI.quiz = {
@@ -13,7 +13,7 @@ PARTY_UI.quiz = {
   readCfg: () => ({ time: +$('#l-qtime').value, cat: $('#l-qcat').value, fmt: $('#l-qfmt').value, lvl: $('#l-qlvl').value, nq: readRounds('l-qnq', 30, 10) }),
   cfgText: c => `${c.nq || 10} questions, ${QFMT[c.fmt] || 'Mélange'}, niveau ${({ 1: 'débutant', 2: 'intermédiaire', 3: 'expert' })[c.lvl] || 'mélangé'}, ${c.time} s par question, thème : ${QCATS[c.cat] || 'Tout'}.`,
   rules: `<p>10 questions de culture générale. Trois types de questions : <b>choix multiple</b>, <b>photos</b> (qui est-ce ? quel monument ? quel animal ? quel drapeau ?) et <b>réponse écrite</b> (les petites fautes d’orthographe sont acceptées). Les photos se jouent avec 4 choix en Débutant, en réponse écrite en Expert, et un peu des deux sinon.</p>
-    <ul><li>Seul : bonne réponse = <b>de 5 à 10 points</b>, plus tu réponds vite, plus tu gagnes.</li><li>À plusieurs : c'est la <b>course</b> ! Parmi les bonnes réponses, le premier gagne <b>+10</b>, le dernier <b>+7</b>, et les autres entre les deux, même à une seconde d'écart.</li><li>Le maximum est 10 fois le nombre de questions (100 pour 10 questions).</li>
+    <ul><li>Une bonne réponse vaut <b>10 points</b> au départ, avec un petit délai pour lire la question. Ensuite, les points <b>descendent avec le chrono jusqu’à 0</b> : plus tu réponds vite, plus tu gagnes.</li><li>À plusieurs, <b>seul le premier à bien répondre peut avoir 10</b>. Dès que quelqu’un a trouvé, les autres peuvent encore gagner jusqu’à 9 points, toujours selon le chrono.</li><li>Le maximum est 10 fois le nombre de questions (100 pour 10 questions).</li>
     <li>Mauvaise réponse : <b>−5 points</b>. Ton score peut passer dans le négatif ! Si tu n’es pas sûr, tu peux ne rien répondre (0 point).</li>
     <li>Une seule réponse par question. Les réponses écrites ont 10 secondes de plus.</li>
     <li>Les photos viennent de Wikipédia et Wikimedia Commons (images libres). L’auteur et la licence sont affichés sous chaque photo.</li>
@@ -65,10 +65,18 @@ PARTY_UI.quiz = {
     const tag = { qcm: 'Choix multiple', pq: 'Photo · choix multiple', txt: 'Réponse écrite', photo: 'Photo · réponse écrite' }[v.qt];
     return `${sc}<div class="qcard"><small class="qtag">${tag}</small>${v.photo ? `<figure class="qphoto"><img src="${esc(v.photo.src)}" alt="Photo de la question" referrerpolicy="no-referrer"><figcaption><a href="${esc(v.photo.page)}" target="_blank" rel="noopener">${esc(v.photo.credit)}</a></figcaption></figure>` : ''}<p>${esc(v.question)}</p></div>${body}${res}<div class="qbar"><i id="qbar"></i><em id="qbonus">⚡ +10</em></div>`;
   },
+  // Ce que vaut une bonne réponse à cet instant (même calcul que quiz.js)
+  worth: (v, l) => {
+    const spent = v.dur - l, left = spent <= v.grace ? 10 : Math.max(l > 0 ? 1 : 0, Math.min(10, Math.ceil(10 * l / (v.dur - v.grace))));
+    return Math.min(v.top, left);
+  },
   tick: (v, l) => {
     const b = document.getElementById('qbar'), r = v.ph === 'q' && l != null ? Math.min(1, l / v.dur) : 0;
-    if (b) { b.style.width = r * 100 + '%'; b.classList.toggle('bonus', r >= 0.6); }
-    const t = document.getElementById('qbonus'); if (t) t.textContent = v.multi ? (r > 0 ? '⚡ Le 1er à trouver gagne +10' : '') : r >= 0.6 ? '⚡ +10 si tu réponds maintenant' : r > 0 ? `+${5 + Math.round(5 * r / 0.6)}` : '';
+    if (b) { b.style.width = r * 100 + '%'; b.classList.toggle('bonus', r > 0 && v.dur - l <= v.grace); }
+    const t = document.getElementById('qbonus'); if (!t) return;
+    if (!(r > 0)) { t.textContent = ''; return; }
+    const w = PARTY_UI.quiz.worth(v, l);
+    t.textContent = w === 10 ? '⚡ +10 si tu réponds maintenant' : `Bonne réponse : +${w}${v.top < 10 ? ' (le 10 est déjà pris)' : ''}`;
   },
   after: v => {
     const i = document.getElementById('qtxtin'), ae = document.activeElement;

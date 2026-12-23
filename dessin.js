@@ -1,6 +1,6 @@
 // Majin Game · Dessine et devine : un joueur dessine, les autres devinent dans le chat.
 (function (P) {
-const { now, clean, shuffle, norm } = P.util;
+const { now, clean, shuffle, norm, less, dropIn } = P.util;
 const LIST = ['maison', 'soleil', 'voiture', 'arbre', 'chat', 'chien', 'poisson', 'fleur', 'bateau', 'avion', 'fusée', 'lune', 'étoile', 'nuage', 'pluie', 'parapluie',
   'pomme', 'banane', 'cerise', 'fraise', 'ananas', 'carotte', 'gâteau', 'pizza', 'glace', 'hamburger', 'frites', 'croissant', 'œuf', 'bonbon', 'café',
   'téléphone', 'ordinateur', 'télévision', 'lunettes', 'montre', 'chapeau', 'chaussure', 't-shirt', 'pantalon', 'sac', 'clé', 'lampe', 'bougie', 'livre', 'crayon', 'ciseaux',
@@ -72,6 +72,7 @@ class DessinRoom extends P.PartyRoom {
     const st = this.st;
     if (st.phase !== 'draw') return false;
     const g = norm(t), w = norm(st.word);
+    if (this.paused) return g.includes(w); // en pause, le chat marche mais on ne devine pas
     if (i === st.drawer) return g.includes(w); // le dessinateur ne peut pas souffler le mot
     if (st.found.includes(i)) { if (g.includes(w)) return true; return false; }
     if (g === w) {
@@ -83,6 +84,7 @@ class DessinRoom extends P.PartyRoom {
       if (this.seats.every((s, j) => j === st.drawer || st.found.includes(j) || (s.pid && !(this.players.find(p => p.pid === s.pid) || {}).online))) this.turnEnd();
       return true;
     }
+    this.tell(i, { t: 'pwrong' }); // son d'erreur chez celui qui s'est trompé
     if (w.length > 3 && lev(g, w) === 1) this.tell(i, { t: 'chat', n: '★', text: `« ${clean(t, 30)} » : tout près !`, mine: 0, ch: 'village' });
     return false;
   }
@@ -112,6 +114,23 @@ class DessinRoom extends P.PartyRoom {
     if (st.phase === 'choose') { this.choose(st.choices[0]); }
     else if (st.phase === 'draw') this.turnEnd();
     else if (st.phase === 'show') this.nextTurn();
+  }
+  clockKey() { return this.st.phase === 'draw' ? 'time' : null; }
+  applyCfg(before) {
+    const st = this.st;
+    st.total = Math.max(st.k + 1, st.order.length * this.cfg.rounds);
+    // Les lettres d'aide pas encore données suivent le nouveau temps
+    if (st.phase === 'draw' && before.time !== this.cfg.time) st.hintAt = [0.5, 0.75].slice(2 - st.hintAt.length).map(f => st.t0 + this.cfg.time * 1000 * f);
+  }
+  dropSeat(i) {
+    const st = this.st, L = st.order.length, tour = Math.floor(st.k / L), pos = st.k % L, at = st.order.indexOf(i), mine = st.drawer === i;
+    this.seats.splice(i, 1); st.pts.splice(i, 1);
+    st.order = dropIn(st.order, i); st.found = dropIn(st.found, i);
+    st.total = Math.max(1, st.order.length * this.cfg.rounds);
+    st.k = tour * (L - 1) + (at <= pos ? pos - 1 : pos);
+    if (mine) return void (this.seats.length && this.nextTurn());
+    st.drawer = less(st.drawer, i);
+    if (st.phase === 'draw' && this.seats.every((s, j) => j === st.drawer || st.found.includes(j))) this.turnEnd();
   }
   end() {
     const st = this.st;

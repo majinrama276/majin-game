@@ -1,6 +1,6 @@
 // Majin Game · L'Intrus : chacun reçoit un mot secret, les imposteurs ont un mot voisin.
 (function (P) {
-const { now, clean, shuffle, pick, norm } = P.util;
+const { now, clean, shuffle, pick, norm, less, dropIn, dropKey } = P.util;
 const PAIRS = [
   ['Chat', 'Chien'], ['Pizza', 'Burger'], ['Plage', 'Piscine'], ['Avion', 'Hélicoptère'], ['Café', 'Thé'], ['Football', 'Rugby'],
   ['Guitare', 'Violon'], ['Pomme', 'Poire'], ['Soleil', 'Lune'], ['Montagne', 'Colline'], ['Train', 'Métro'], ['Lion', 'Tigre'],
@@ -189,6 +189,34 @@ class IntrusRoom extends P.PartyRoom {
       this.checkWin() || this.newRound();
     } else return;
     this.after();
+  }
+  get minLive() { return 2; }
+  clockKey() { return this.st.phase === 'clue' ? 'clue' : null; }
+  // Rôles, thèmes ou nombre d'Imposteurs changés : on redistribue si aucun indice n'est encore donné, sinon à la manche suivante
+  applyCfg(before) {
+    const st = this.st, diff = ['imp', 'fant', 'themes'].some(k => JSON.stringify(before[k]) !== JSON.stringify(this.cfg[k]));
+    if (!diff || st.round !== 1 || st.phase !== 'clue' || st.ti > 0) return;
+    this.begin(); this.redealt = true;
+    this.say('Réglages changés : nouveaux mots et nouveaux rôles.');
+  }
+  dropSeat(i) {
+    const st = this.st;
+    if (st.alive[i]) {
+      this.say(`${this.name(i)} quitte la table : c’était ${st.roles[i] === 'imp' ? 'un Imposteur' : st.roles[i] === 'fant' ? 'Mister White' : 'un Civil'}.`);
+      st.alive[i] = false;
+      if (this.checkWin()) return;
+      this.dropOut(i);
+    } else if (st.phase === 'guess' && st.out === i) { if (this.checkWin()) return; this.newRound(); }
+    if (st.phase === 'over') return;
+    const k = st.order.indexOf(i);
+    if (k >= 0) { st.order.splice(k, 1); if (k < st.ti) st.ti--; }
+    this.seats.splice(i, 1); st.roles.splice(i, 1); st.alive.splice(i, 1);
+    st.order = st.order.map(x => less(x, i));
+    st.clues = st.clues.map(r => r.filter(c => c.p !== i).map(c => ({ p: less(c.p, i), w: c.w })));
+    st.votes = Object.fromEntries(Object.entries(dropKey(st.votes, i)).map(([a, b]) => [a, less(b, i)]));
+    st.wish = dropKey(st.wish, i);
+    if (st.cands) st.cands = dropIn(st.cands, i);
+    st.out = st.out === i ? -1 : less(st.out, i); st.start = less(st.start, i);
   }
   timeout() {
     const st = this.st;

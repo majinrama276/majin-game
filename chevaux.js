@@ -2,7 +2,7 @@
 // Il faut un 6 pour sortir un cheval ; on avance du nombre du dé ; tomber sur un cheval adverse le renvoie à l'écurie ;
 // on finit dans son couloir d'arrivée (4 cases) avec le compte exact. Un 6 fait rejouer.
 (function (P) {
-const { now, shuffle } = P.util;
+const { now, shuffle, less } = P.util;
 const RING = 40, LAST = 43; // 0..39 : tour du plateau, 40..43 : couloir d'arrivée
 const COLORS = ['rouge', 'bleu', 'jaune', 'vert'];
 const BOTS = ['Robot Éclair', 'Robot Tornade', 'Robot Comète'];
@@ -144,6 +144,26 @@ class ChevauxRoom extends P.PartyRoom {
     clearTimeout(this.botTimer);
     if (!this.st || this.st.phase === 'over' || !this.isBot(this.st.turn)) return;
     this.botTimer = setTimeout(() => { if (this.botMove()) this.after(); else this.schedule(); }, this.st.phase === 'roll' ? 700 : 900);
+  }
+  get minLive() { return 2; }
+  clockKey() { const st = this.st; return st.phase === 'roll' || (st.phase === 'move' && !st.auto) ? 'time' : null; }
+  // Nombre de chevaux changé en pleine partie : on ajoute des chevaux à l'écurie, ou on garde les plus avancés
+  applyCfg(before) {
+    const st = this.st, n = this.cfg.horses;
+    if (before.horses === n) return;
+    st.h = st.h.map(h => h.length < n ? [...h, ...Array(n - h.length).fill(-1)] : h.slice().sort((a, b) => b - a).slice(0, n));
+    st.last = null;
+    this.say(`Chaque écurie a maintenant ${n} chevaux.`);
+    const w = st.h.findIndex(h => h.every(pos => pos >= RING));
+    if (w >= 0) return this.win(w);
+    if (st.phase === 'move') this.toRoll();
+  }
+  addSeat() { const st = this.st; st.col.push([0, 1, 2, 3].find(c => !st.col.includes(c))); st.h.push(Array(this.cfg.horses).fill(-1)); }
+  dropSeat(i) {
+    const st = this.st, mine = st.turn === i;
+    this.seats.splice(i, 1); st.col.splice(i, 1); st.h.splice(i, 1); st.last = null;
+    st.turn = less(st.turn, i) % Math.max(1, this.seats.length);
+    if (mine) { st.six = 0; this.toRoll(); }
   }
   timeout() {
     const st = this.st;

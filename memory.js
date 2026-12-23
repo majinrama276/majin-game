@@ -1,6 +1,6 @@
 // Majin Game · Memory : des cartes face cachée, retrouve les paires. Une paire = des points et tu rejoues.
 (function (P) {
-const { now, shuffle, pick } = P.util;
+const { now, shuffle, pick, less } = P.util;
 const THEMES = {
   animaux: '🐶 🐱 🐭 🐹 🐰 🦊 🐻 🐼 🐨 🐯 🦁 🐮 🐷 🐸 🐵 🐔 🐧 🦉 🦆 🐴 🦄 🐝 🐞 🦋 🐢 🐍 🐙 🦀 🐬 🐳 🦒 🦓 🐘 🦩',
   cuisine: '🍎 🍐 🍊 🍋 🍌 🍉 🍇 🍓 🍒 🍑 🥭 🍍 🥥 🥝 🍅 🥑 🥕 🌽 🥐 🍞 🧀 🍕 🍔 🍟 🌮 🍩 🍪 🎂 🍫 🍿 🍦 🥨',
@@ -28,6 +28,27 @@ class MemoryRoom extends P.PartyRoom {
     const humans = this.players.filter(p => p.online).length;
     return BOTS.slice(0, Math.max(0, Math.min(this.max - humans, +this.cfg.bots)));
   }
+  clockKey() { return this.st.phase === 'play' ? 'time' : null; }
+  // Autre nombre de paires ou autre thème : nouvelle grille tout de suite, les points sont gardés
+  applyCfg(before) {
+    if (before.pairs === this.cfg.pairs && before.theme === this.cfg.theme) return;
+    const { pts, tries, turn } = this.st;
+    this.begin();
+    Object.assign(this.st, { pts, tries, turn });
+    this.say('Nouvelle grille : les points déjà gagnés sont gardés.');
+  }
+  addSeat() { for (const k of ['pts', 'pairs', 'tries']) this.st[k].push(0); }
+  dropSeat(i) {
+    const st = this.st, mine = st.turn === i;
+    this.seats.splice(i, 1);
+    // Ses paires restent retournées, mais ne sont plus à personne
+    st.gone = (st.gone || 0) + st.pairs[i];
+    st.found = st.found.map(f => f === i ? 99 : f === 99 ? 99 : less(f, i));
+    for (const k of ['pts', 'pairs', 'tries']) st[k].splice(i, 1);
+    if (st.last) st.last = st.last.p === i ? null : Object.assign(st.last, { p: less(st.last.p, i) });
+    st.turn = less(st.turn, i) % Math.max(1, this.seats.length);
+    if (mine) { st.open = []; st.combo = 0; st.phase = 'play'; st.deadline = now() + this.cfg.time * 1000; }
+  }
   begin() {
     const st = this.st, n = this.cfg.pairs;
     const pool = this.cfg.theme === 'tout' ? [...new Set(Object.values(LIST).flat())] : LIST[this.cfg.theme];
@@ -36,7 +57,7 @@ class MemoryRoom extends P.PartyRoom {
     if (syms.length < n) syms = [...syms, ...shuffle([...new Set(Object.values(LIST).flat())].filter(x => !syms.includes(x)))].slice(0, n);
     Object.assign(st, {
       deck: shuffle([...syms, ...syms]), found: Array(n * 2).fill(-1), open: [], seen: {}, pts: this.seats.map(() => 0),
-      pairs: this.seats.map(() => 0), tries: this.seats.map(() => 0), combo: 0, turn: Math.floor(Math.random() * this.seats.length),
+      pairs: this.seats.map(() => 0), tries: this.seats.map(() => 0), combo: 0, gone: 0, turn: Math.floor(Math.random() * this.seats.length),
       phase: 'play', deal: Math.random().toString(36).slice(2, 8), last: null,
     });
     st.deadline = now() + this.cfg.time * 1000;
@@ -118,7 +139,7 @@ class MemoryRoom extends P.PartyRoom {
     Object.assign(v, {
       cards: st.deck.map((s, i) => st.found[i] >= 0 || shown.has(i) || st.phase === 'over' ? s : null), found: st.found, open: st.open,
       turn: st.phase === 'over' ? -1 : st.turn, pts: st.pts, pairs: st.pairs, tries: st.tries, combo: st.combo, deal: st.deal,
-      last: st.last, rank: st.rank, cfg: this.cfg, total: st.deck.length / 2,
+      last: st.last, rank: st.rank, cfg: this.cfg, total: st.deck.length / 2 - (st.gone || 0),
     });
     return v;
   }
