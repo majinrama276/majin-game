@@ -5,7 +5,7 @@ const J3 = (() => {
   let T = null, state = 'off', R, cam, canvas, raf = 0, last = 0, clock = 0, slow = 0, mobile = false, glowTex, G, M;
   let cur = null, curId = '', host = null, view = null, W = 0, H = 0, lastSize = 0, base = [0, 0];
   const defs = {}, live = {}, ins = { t: 0, b: 0, l: 0 }, insNow = { t: 0, b: 0, l: 0, d: 0 }, mouse = { x: 0, y: 0, a: 0, b: 0, yaw: 0, y2: 0 };
-  let tweens = [], bits = [], shake = 0;
+  let tweens = [], bits = [], shake = 0, later = [];
 
   // ----- Formes colorées assemblées en un seul objet -----
   class Kit {
@@ -205,13 +205,15 @@ const J3 = (() => {
         cam = new T.PerspectiveCamera(32, 1, .5, 160); G = shapes(); cardGeo = buildCard();
         glowTex = tex(128, 128, x => { const g = x.createRadialGradient(64, 64, 0, 64, 64, 64); g.addColorStop(0, '#fff'); g.addColorStop(.25, '#ffffff99'); g.addColorStop(1, '#fff0'); x.fillStyle = g; x.fillRect(0, 0, 128, 128); });
         M = { lit: new T.MeshStandardMaterial({ vertexColors: true, roughness: .72 }), shiny: new T.MeshStandardMaterial({ vertexColors: true, roughness: .22, metalness: .1 }), gold: new T.MeshStandardMaterial({ vertexColors: true, roughness: .3, metalness: .45, emissive: '#5a3a08' }), glow: new T.MeshBasicMaterial({ vertexColors: true, toneMapped: false }), edge: new T.MeshStandardMaterial({ color: '#efe6d2', roughness: .6 }), glass: new T.MeshStandardMaterial({ color: '#dff4ff', transparent: true, opacity: .3, roughness: .05, metalness: .2, depthWrite: false, side: T.DoubleSide }) };
-        Object.assign(api, { T, G, M }); state = 'on'; again();
+        Object.assign(api, { T, G, M }); state = 'on'; again(); later.splice(0).forEach(f => f());
       } catch (e) { fail(e); }
     };
     // Les enseignes sont dessinées avec les polices du site : on les attend un court instant
     const fonts = () => { const f = document.fonts; Promise.race([f ? Promise.all([f.load('40px "Alfa Slab One"', 'BAR 8'), f.load('900 40px Nunito', 'A8')]).catch(() => 0) : 0, new Promise(r => setTimeout(r, 1200))]).then(go); };
     V3D.load(fonts, () => fail('bibliothèque absente'));
   }
+  // Pour ce qui a besoin de la 3D hors d'une partie (portraits des joueurs)
+  function ready(fn) { if (state === 'on') return fn(); later.push(fn); load(); }
   // Vrai si ce jeu doit s'afficher en 3D maintenant (lance le chargement la première fois)
   function on(id) { if (!want(id)) return false; if (state === 'off') load(); if (state !== 'on') return false; if (!live[id]) { try { live[id] = defs[id](api); } catch (e) { setTimeout(() => V3D.fail(id, e)); return false; } } return true; }
   function show(id, el, v) {
@@ -231,7 +233,7 @@ const J3 = (() => {
   document.addEventListener('pointermove', e => { if (!cur || !canvas) return; const r = canvas.getBoundingClientRect(); if (e.pointerType === 'mouse') { mouse.x = Math.max(-1, Math.min(1, (e.clientX - r.left) / r.width * 2 - 1)); mouse.y = Math.max(-1, Math.min(1, (e.clientY - r.top) / r.height * 2 - 1)); } if (mouse.drag != null) { mouse.yaw = Math.max(-.6, Math.min(.6, mouse.yaw - (e.clientX - mouse.drag) * .004)); mouse.drag = e.clientX; } });
   document.addEventListener('pointerdown', e => { if (cur && host && host.contains(e.target) && !e.target.closest('button,input,a,select,.c3keep')) mouse.drag = e.clientX; });
   ['pointerup', 'pointercancel'].forEach(n => document.addEventListener(n, () => { mouse.drag = null; mouse.yaw = 0; }));
-  const api = { on, show, hide, load, want, kick, defs, Kit, tex, glow, neon, emoji, card, front, back, playing, Deck, up, down, set, to, wait, puff, ring, actor, moveActor, project, CW, CH,
+  const api = { on, show, hide, load, ready, want, kick, defs, Kit, tex, glow, neon, emoji, card, front, back, playing, Deck, up, down, set, to, wait, puff, ring, actor, moveActor, project, CW, CH,
     quake: n => { shake = n; }, get id() { return curId; }, get mobile() { return mobile; }, get clock() { return clock; }, get state() { return state; }, get info() { return { W, H, ins: insNow, calls: R && R.info.render.calls, tris: R && R.info.render.triangles }; } };
   return api;
 })();

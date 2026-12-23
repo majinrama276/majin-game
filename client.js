@@ -161,7 +161,7 @@ function hostAfter() {
 function makeView() {
   const t = now();
   return {
-    pl: st.players.map((p, i) => ({ n: p.name, h: p.hand.map(c => c.id), o: p.out ? 1 : 0, pl: p.place, b: isBot(i) ? 1 : 0, pe: seats[i].peer || null, sc: tot8[p.name] || 0 })),
+    pl: st.players.map((p, i) => ({ n: p.name, h: p.hand.map(c => c.id), o: p.out ? 1 : 0, pl: p.place, b: isBot(i) ? 1 : 0, lk: isBot(i) ? undefined : A8P.mine() || undefined, pe: seats[i].peer || null, sc: tot8[p.name] || 0 })),
     top: st.discard.slice(-3).map(c => c.id), dk: st.deck.length, s: st.suit, dir: st.dir, t: st.turn,
     pd: st.pending, ph: st.phase, cp: st.cont ? st.cont.p : null, gv: st.give, fin: st.finished,
     log: st.log.slice(-8), rp: st.replayTurn ? 1 : 0, va: st.variant,
@@ -419,6 +419,7 @@ function onNet(m) {
     mode = 'net'; code = m.code; pid = m.pid;
     if (!localOnly && !TB) try { sessionStorage.setItem('majin-pid-' + code, pid); sessionStorage.setItem('majin-current', code); if (localHub) sessionStorage.setItem('majin-host', code); } catch (e) {}
     $('#home').hidden = true; $('#modedlg').hidden = true; $('#chatbtn').hidden = false; homeMsg('');
+    A8P.tell();
     if (!V) showLobby();
     if (localOnly) wsSend({ t: 'config', cfg: readLobbyCfg() });
     if (tbWant) { const n = tbWant; tbWant = 0; for (let i = 0; i < n; i++) setTimeout(tbAdd, 400 + i * 700); }
@@ -540,7 +541,8 @@ function renderLobby() {
   $('#lobhost').hidden = !isOwner; $('#lobswitch').hidden = !isOwner || localOnly;
   $('#lobmoon').hidden = !moon; $('#lob8').hidden = moon || party; $('#lobparty').hidden = !party;
   if (party && $('#lobparty').dataset.g !== m.game) { $('#lobparty').dataset.g = m.game; $('#lobparty').innerHTML = PARTY_UI[m.game].cfgHTML(); PARTY_UI[m.game].fillCfg && PARTY_UI[m.game].fillCfg(m.cfg); }
-  $('#lobplayers').innerHTML = m.players.map(p => `<li>${esc(p.n)}${p.o ? ' <small>hôte</small>' : ''}</li>`).join('') || '<li>…</li>';
+  const lks = moon || party ? [] : A8P.looks(m.players); A8P.buttons();
+  $('#lobplayers').innerHTML = m.players.map((p, i) => `<li>${A8P.face(lks[i])}${esc(p.n)}${p.o ? ' <small>hôte</small>' : ''}</li>`).join('') || '<li>…</li>';
   $('#lobmsg').textContent = isOwner ? 'Tes amis scannent le QR code ou ouvrent le lien, ou choisissent « Rejoindre » et tapent le code.' : 'En attente que l’hôte lance la partie…';
   if (localOnly) $('#lobmsg').textContent = 'Choisis le nombre de robots, puis lance la partie.';
   if (party) {
@@ -666,7 +668,7 @@ function render() {
   const nx = me >= 0 && !V.pl[me].o ? nextOf(me) : -1;
   // Adversaires, dans l'ordre des places à partir de la mienne
   const order = Array.from({ length: n }, (_, k) => (base + 1 + k) % n).filter(i => i !== me);
-  const w = V.w;
+  const w = V.w, lks = A8P.looks(V.pl);
   // Quelqu'un a oublié d'annoncer : le bouton « Contre » est au même endroit et de la même taille que « Carte »
   const canContre = !!w && w.p !== me && me >= 0 && w.it.some(x => !x.said) && winGraceOver();
   $('#opps').innerHTML = order.map(i => {
@@ -674,7 +676,7 @@ function render() {
     const can = canContre && w.p === i;
     return `<div class="opp ${act === i ? 'on' : ''} ${p.o ? 'out' : ''} ${can ? 'late' : ''}">
       ${b ? `<div class="bub">${esc(b)}</div>` : ''}
-      <div class="fan">${Array.from({ length: fan }, () => back('sm')).join('')}</div>
+      ${A8P.face(lks[i])}<div class="fan">${Array.from({ length: fan }, () => back('sm')).join('')}</div>
       <div class="nm"><span class="seat" title="Place ${i + 1}">${i + 1}</span>${esc(p.n)}</div>
       <div class="ct">${p.o ? (p.pl === 1 ? 'Gagnant' : ord(p.pl) + ' place') : p.h.length + ' carte' + (p.h.length > 1 ? 's' : '')}${(V.set && V.set.of > 1) || p.sc ? ` · <b class="opts">🏆 ${p.sc || 0}</b>` : ''}</div>
       ${i === nx ? '<div class="tag">joue après toi</div>' : ''}
@@ -704,6 +706,7 @@ function render() {
   const mb = spect ? '' : bubOf(me);
   $('#mebub').textContent = mb; $('#mebub').hidden = !mb;
   $('#me').classList.toggle('on', act === me && !spect);
+  $('#mepic').innerHTML = spect ? '' : A8P.face(lks[me]); $('#mepic').hidden = !$('#mepic').firstChild;
   $('#myseat').textContent = spect ? '–' : me + 1;
   $('#mename').textContent = spect ? 'Tu regardes la partie' : `${mp.n} · ${mp.h.length} carte${mp.h.length > 1 ? 's' : ''}${(V.set && V.set.of > 1) || mp.sc ? ` · 🏆 ${mp.sc || 0} pt${mp.sc > 1 ? 's' : ''}` : ''}`;
   const my = myTurn();
@@ -798,6 +801,7 @@ function renderOver() {
   const mp = me >= 0 ? V.pl[me] : null;
   $('#overt').textContent = !mp ? 'Partie terminée' : mp.pl === 1 ? 'Tu as gagné !' : `Tu finis ${ord(mp.pl)}.`;
   $('#rank').innerHTML = V.fin.map((i, k) => `<li><b>${k + 1}</b> ${esc(V.pl[i].n)}</li>`).join('');
+  A8P.buttons();
   const S = V.set || { n: 1, of: 1, next: 0 }, more = S.of > 1 && S.next > 0;
   $('#overset').hidden = S.of <= 1;
   $('#overset').textContent = more ? `Manche ${S.n} / ${S.of} terminée. La manche ${S.n + 1} démarre dans quelques secondes…` : `Fin des ${S.of} manches !`;
@@ -867,7 +871,7 @@ function openMode(v) {
   $('#h-solo').hidden = isP(v) && !PARTY_UI[v].solo;
   $('#h-solo').textContent = v === 'moon' ? 'Jouer avec des robots' : isP(v) ? (PARTY_UI[v].soloLabel || 'Jouer seul') : 'Jouer contre l’ordinateur';
   $('#modename').textContent = VNAME[v]; $('#modedesc').textContent = VDESC[v];
-  $('#home').hidden = true; $('#modedlg').hidden = false; renderHome();
+  $('#home').hidden = true; $('#modedlg').hidden = false; renderHome(); A8P.buttons();
 }
 function readName() {
   const v = clean($('#h-name').value.trim(), 16);
@@ -879,6 +883,7 @@ function openSetup() {
   $('#f-help').checked = settings.help; $('#f-strict').checked = settings.strict; $('#f-chrono').value = settings.chrono; $('#f-level').value = settings.level; fillRounds('f-sets', settings.sets || 1, [1, 3, 5, 10]);
   $('#modedlg').hidden = true; $('#setup').hidden = false;
   $('#setuptitle').textContent = VNAME[settings.variant] + ' · contre l’ordinateur';
+  A8P.buttons();
 }
 function startSolo() {
   settings.players = +$('#f-players').value; settings.decks = +$('#f-decks').value;
