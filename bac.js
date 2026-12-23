@@ -1,6 +1,6 @@
 // Majin Game · Petit Bac : une lettre, des catégories, le plus vite possible.
 (function (P) {
-const { now, clean, shuffle, pick, norm, clampN } = P.util;
+const { now, clean, shuffle, pick, norm, clampN, less, dropIn } = P.util;
 // Catégories proposées (l'hôte en coche 3 à 10)
 const CATS = {
   prenom: 'Prénom', pays: 'Pays', ville: 'Ville', animal: 'Animal', fruit: 'Fruit ou légume', metier: 'Métier',
@@ -54,21 +54,41 @@ class BacRoom extends P.PartyRoom {
     this.say(`Petit Bac en ${this.cfg.rounds} lettre${this.cfg.rounds > 1 ? 's' : ''} : ${this.cfg.cats.length} catégories, ${this.cfg.time} s par lettre.`);
     this.newLetter();
   }
+  // Les catégories sont figées le temps d'une lettre : de nouveaux réglages valent dès la lettre suivante
+  get cats() { return (this.st && this.st.cats) || this.cfg.cats; }
+  clockKey() { return this.st.phase === 'write' && this.st.stopBy < 0 ? 'time' : null; }
+  addSeat() {
+    const st = this.st;
+    st.pts.push(0); st.ans.push(st.phase === 'write' ? this.botAnswers(st.L) : this.cats.map(() => ''));
+    if (st.res) st.res.push(this.cats.map(() => 0));
+    if (st.gain) st.gain.push(0);
+  }
+  dropSeat(i) {
+    const st = this.st;
+    this.seats.splice(i, 1);
+    for (const k of ['pts', 'ans', 'res', 'gain']) if (st[k]) st[k].splice(i, 1);
+    st.stopBy = st.stopBy === i ? -1 : less(st.stopBy, i);
+    st.ready = dropIn(st.ready, i);
+    const rej = {};
+    for (const [id, who] of Object.entries(st.rej || {})) { const [p, k] = id.split(':').map(Number); if (p !== i) rej[less(p, i) + ':' + k] = dropIn(who, i); }
+    st.rej = rej;
+    if (st.phase === 'vote' && this.humansIn().length && this.humansIn().every(j => st.ready.includes(j))) this.score();
+  }
   newLetter() {
     const st = this.st;
-    st.round++;
+    st.round++; st.cats = this.cfg.cats.slice();
     if (st.round > this.cfg.rounds) return this.end();
     let pool = (this.cfg.hard ? ALL : EASY).split('').filter(l => !st.usedL.includes(l));
     if (!pool.length) { st.usedL = []; pool = (this.cfg.hard ? ALL : EASY).split(''); }
     const L = pick(pool); st.usedL.push(L);
-    Object.assign(st, { L, phase: 'write', ans: this.seats.map(() => this.cfg.cats.map(() => '')), stopBy: -1, rej: {}, ready: [], res: null, gain: null });
+    Object.assign(st, { L, phase: 'write', ans: this.seats.map(() => this.cats.map(() => '')), stopBy: -1, rej: {}, ready: [], res: null, gain: null });
     st.deadline = now() + this.cfg.time * 1000;
     this.seats.forEach((s, i) => { if (s.k === 'bot') st.ans[i] = this.botAnswers(L); });
     this.say(`Lettre ${st.round} / ${this.cfg.rounds} : ${L} !`);
   }
   botAnswers(L) {
     const l = L.toLowerCase();
-    return this.cfg.cats.map(c => { const list = (BY[c] || {})[l]; return list && Math.random() < 0.72 ? pick(list) : ''; });
+    return this.cats.map(c => { const list = (BY[c] || {})[l]; return list && Math.random() < 0.72 ? pick(list) : ''; });
   }
   filled(i) { return this.st.ans[i].filter(w => okStart(w, this.st.L)).length; }
   humansIn() { return this.seats.map((s, i) => i).filter(i => this.seats[i].k !== 'bot' && (this.players.find(p => p.pid === this.seats[i].pid) || {}).online); }
@@ -76,9 +96,9 @@ class BacRoom extends P.PartyRoom {
     const st = this.st;
     if (!st || p < 0 || !a) return;
     if (st.phase === 'write' && (a.a === 'save' || a.a === 'stop')) {
-      if (Array.isArray(a.w)) st.ans[p] = this.cfg.cats.map((c, k) => clean(a.w[k], 30));
+      if (Array.isArray(a.w)) st.ans[p] = this.cats.map((c, k) => clean(a.w[k], 30));
       if (a.a === 'stop') {
-        if (st.stopBy >= 0 || this.filled(p) < this.cfg.cats.length) return this.after();
+        if (st.stopBy >= 0 || this.filled(p) < this.cats.length) return this.after();
         st.stopBy = p; st.deadline = Math.min(st.deadline, now() + 5000);
         this.say(`${this.name(p)} crie STOP ! Plus que 5 secondes.`);
         return this.after();
@@ -88,7 +108,7 @@ class BacRoom extends P.PartyRoom {
     if (st.phase === 'vote') {
       if (a.a === 'rej') {
         const i = +a.i, k = +a.k;
-        if (!(i >= 0 && i < this.seats.length) || i === p || !(k >= 0 && k < this.cfg.cats.length) || !st.ans[i][k]) return;
+        if (!(i >= 0 && i < this.seats.length) || i === p || !(k >= 0 && k < this.cats.length) || !st.ans[i][k]) return;
         const id = i + ':' + k, s = new Set(st.rej[id] || []);
         s.has(p) ? s.delete(p) : s.add(p); st.rej[id] = [...s];
         return this.after();
@@ -110,8 +130,8 @@ class BacRoom extends P.PartyRoom {
   }
   score() {
     const st = this.st, n = this.seats.length;
-    st.res = this.seats.map(() => this.cfg.cats.map(() => 0));
-    this.cfg.cats.forEach((c, k) => {
+    st.res = this.seats.map(() => this.cats.map(() => 0));
+    this.cats.forEach((c, k) => {
       const keys = {};
       for (let i = 0; i < n; i++) if (this.valid(i, k)) { const kk = key(st.ans[i][k]); keys[kk] = (keys[kk] || 0) + 1; }
       for (let i = 0; i < n; i++) st.res[i][k] = this.valid(i, k) ? (keys[key(st.ans[i][k])] > 1 ? 5 : 10) : 0;
@@ -129,7 +149,7 @@ class BacRoom extends P.PartyRoom {
       const humans = this.humansIn();
       // Personne avec qui débattre (seul ou avec des robots seulement contre soi) : on compte tout de suite
       if (humans.length <= 1 && !this.seats.some(s => s.k === 'bot')) return this.score();
-      st.deadline = now() + Math.min(60000, 25000 + 3000 * this.cfg.cats.length);
+      st.deadline = now() + Math.min(60000, 25000 + 3000 * this.cats.length);
       this.say('Temps écoulé ! Vérifiez les réponses : touchez celles qui ne sont pas valables.');
     } else if (st.phase === 'vote') this.score();
     else if (st.phase === 'show') this.newLetter();
@@ -144,14 +164,14 @@ class BacRoom extends P.PartyRoom {
   }
   view(seat) {
     const st = this.st, v = this.baseView(seat);
-    Object.assign(v, { round: st.round, rounds: this.cfg.rounds, L: st.L, cats: this.cfg.cats.map(c => CATS[c]), pts: st.pts, rank: st.rank, stopBy: st.stopBy, dur: this.cfg.time * 1000 });
+    Object.assign(v, { round: st.round, rounds: this.cfg.rounds, L: st.L, cats: this.cats.map(c => CATS[c]), pts: st.pts, rank: st.rank, stopBy: st.stopBy, dur: this.cfg.time * 1000 });
     if (st.phase === 'write') {
       v.mine = seat >= 0 ? st.ans[seat] : null;
       v.fill = this.seats.map((s, i) => this.filled(i));
     } else if (st.ans) {
       v.ans = st.ans; v.ready = st.ready; v.res = st.res; v.gain = st.gain;
       v.ok = st.ans.map((r, i) => r.map((w, k) => this.valid(i, k)));
-      v.rej = this.seats.map((s, i) => this.cfg.cats.map((c, k) => (st.rej[i + ':' + k] || []).length));
+      v.rej = this.seats.map((s, i) => this.cats.map((c, k) => (st.rej[i + ':' + k] || []).length));
       v.myRej = seat >= 0 ? Object.keys(st.rej).filter(id => st.rej[id].includes(seat)) : [];
     }
     return v;

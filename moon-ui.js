@@ -81,7 +81,7 @@ function mTargets() {
     if (role === 'hypno' && !v.my.hypDone) return alive.filter(j => j !== i && !(v.my.hyp || []).includes(j));
   }
   if (v.ph === 'mage' && role === 'mage' && p.a && v.my.death) return alive.filter(j => j !== i);
-  if (v.ph === 'elect' && p.a && v.my.vote == null) return alive;
+  if (v.ph === 'elect' && p.a && v.my.vote == null) return v.cands || alive;
   if (v.ph === 'vote' && p.a && v.my.vote == null) return (v.cands || []).filter(j => j !== i);
   if ((v.ph === 'trap' || v.ph === 'succ') && v.actor === i) return alive.filter(j => j !== i);
   return [];
@@ -93,10 +93,10 @@ function mVerb() {
   if (V.ph === 'setup') return role === 'echangeur' ? 'Échanger avec' : role === 'orphelin' ? 'Choisir comme protecteur' : 'Lier';
   if (V.ph === 'night') return mNightStep() === 'betray' ? 'Trahir' : MWOLF(role) ? 'Tuer' : role === 'flaireur' ? 'Flairer' : role === 'perroquet' ? 'Espionner' : 'Observer';
   if (V.ph === 'mage') return 'Empoisonner';
-  if (V.ph === 'elect') return 'Élire';
+  if (V.ph === 'elect') return 'Élire Roi :';
   if (V.ph === 'vote') return 'Voter contre';
   if (V.ph === 'trap') return 'Tirer sur';
-  if (V.ph === 'succ') return 'Nommer Chef';
+  if (V.ph === 'succ') return 'Nommer Roi';
   return 'Choisir';
 }
 function mTitle() {
@@ -121,14 +121,51 @@ function mTitle() {
     return [`Nuit ${v.night}`, 'Le village dort… Ferme les yeux.'];
   }
   if (v.ph === 'mage') return [`Nuit ${v.night}`, role === 'mage' && p.a ? (v.my.victim >= 0 ? `Les Tueurs ont attaqué ${v.pl[v.my.victim].n}.` : 'Personne n’a été attaqué.') + ' Utilise tes potions ?' : 'La nuit s’achève…'];
-  if (v.ph === 'elect') return [`Jour ${v.day}`, 'Élection du Chef : sa voix comptera double.'];
+  if (v.ph === 'elect') return [v.cands ? 'Élection du Roi · second tour' : 'Élection du Roi', v.cands ? `Vote pour ${mNames(v.cands, ' ou ')}.` : 'Qui doit porter la couronne ? Sa voix comptera double.'];
+  if (v.ph === 'duel') return ['Élection du Roi · débat', `${mNames(v.cands)} sont à égalité : écoutez-les avant le second tour.`];
   if (v.ph === 'debate') return [`Jour ${v.day}`, 'Débat : qui sont les Tueurs ?'];
   if (v.ph === 'vote') return [`Jour ${v.day}`, v.revote ? 'Égalité : nouveau vote.' : 'Vote : qui le village élimine-t-il ?'];
   if (v.ph === 'trap') return [`Jour ${v.day}`, v.actor === me ? 'Tu es le Policier : tire sur quelqu’un.' : `${v.pl[v.actor].n} était le Policier…`];
-  if (v.ph === 'succ') return [`Jour ${v.day}`, v.actor === me ? 'Choisis le nouveau Chef.' : `${v.pl[v.actor].n} choisit le nouveau Chef…`];
+  if (v.ph === 'succ') return [`Jour ${v.day}`, v.actor === me ? 'Choisis le nouveau Roi.' : `${v.pl[v.actor].n} choisit le nouveau Roi…`];
   return ['Moon', ''];
 }
 
+const mNames = (a, sep) => { const n = (a || []).map(i => V.pl[i].n); return n.length > 1 ? n.slice(0, -1).join(', ') + (sep || ' et ') + n[n.length - 1] : n[0] || ''; };
+// Le moment de la partie, en gros : une couleur par moment, l'élection en or
+function mMoment() {
+  const v = V, al = v.pl.filter(q => q.a), voted = `${al.filter(q => q.vt).length} / ${al.length} votes`, ready = `${al.filter(q => q.rd).length} / ${al.length} prêts`;
+  switch (v.ph) {
+    case 'setup': case 'night': case 'mage': return ['🌙', `Nuit ${v.night}`, 'Le village dort, les rôles spéciaux agissent en secret.', ''];
+    case 'elect': return v.cands ? ['👑', 'Second tour de l’élection', `${mNames(v.cands, ' contre ')} : un seul portera la couronne.`, voted] : ['👑', 'Élection du Roi', 'On ne vote contre personne ici : on choisit qui on veut comme Roi.', voted];
+    case 'duel': return ['🎤', 'Débat des finalistes', `Égalité ! ${mNames(v.cands)} doivent convaincre le village.`, ready];
+    case 'debate': return ['💬', 'Débat du village', 'Qui sont les Tueurs ? Parlez, puis passez au vote.', ready];
+    case 'vote': return ['⚖️', v.revote ? 'Égalité : on revote' : 'Vote d’élimination', v.revote ? `Entre ${mNames(v.cands)}.` : 'Le joueur le plus désigné est éliminé.', voted];
+    case 'trap': return ['🎯', 'Le tir du Policier', 'Avant de partir, il peut emporter quelqu’un.', ''];
+    case 'succ': return ['👑', 'La couronne change de tête', 'Le Roi est mort : il désigne son successeur.', ''];
+    default: return null;
+  }
+}
+let mMomentKey = '';
+function mSplash(cls, m) {
+  const old = $('#msplash'); if (old) old.remove();
+  if (reduce) return;
+  const el = document.createElement('div'); el.id = 'msplash'; el.className = cls; el.setAttribute('aria-hidden', 'true');
+  el.innerHTML = `<div><span>${m[0]}</span><b>${esc(m[1])}</b><small>${esc(m[2])}</small></div>`;
+  document.body.appendChild(el); setTimeout(() => el.remove(), 2100);
+}
+function mBanner() {
+  const v = V, m = mMoment(), box = $('#mbanner'), kind = ['setup', 'night', 'mage'].includes(v.ph) ? 'night' : v.ph;
+  box.hidden = !m || kind === 'night'; // la nuit, le titre du haut suffit
+  const mv = $('#moonview'); mv.className = mv.className.replace(/\bb-\w+/g, '').trim();
+  mv.classList.add('b-' + kind); mv.classList.toggle('royal', ['elect', 'duel', 'succ'].includes(v.ph));
+  if (!m) { mMomentKey = ''; return; }
+  box.className = 'mbanner b-' + kind;
+  box.innerHTML = `<span>${m[0]}</span><div><b>${esc(m[1])}</b><small>${esc(m[2])}</small></div>${m[3] ? `<em>${m[3]}</em>` : ''}`;
+  const key = [kind, v.day, v.night, v.eround, v.revote ? 1 : 0].join('|');
+  if (mMomentKey && key !== mMomentKey) mSplash('b-' + kind, m);
+  mMomentKey = key;
+}
+const mAv = n => { const k = String(n).indexOf(' '), a = k > 0 ? n.slice(0, k) : ''; return a && !/[a-zà-ÿ0-9]/i.test(a) ? [a, n.slice(k + 1)] : [String(n || '?').replace(/^Robot /, '').slice(0, 1).toUpperCase(), n]; };
 function renderMoon() {
   const v = V;
   document.body.classList.add('moon'); document.body.classList.remove('in8', 'net8');
@@ -138,7 +175,8 @@ function renderMoon() {
   const p = v.pl[me], role = v.my && v.my.role;
   const [t1, t2] = mTitle();
   $('#mphase').textContent = t1; $('#msub').textContent = t2;
-  $('#moonview').classList.toggle('day', ['elect', 'debate', 'vote', 'trap', 'succ'].includes(v.ph));
+  $('#moonview').classList.toggle('day', ['elect', 'duel', 'debate', 'vote', 'trap', 'succ'].includes(v.ph));
+  mBanner();
   // Ma carte
   $('#mycard').innerHTML = role && (mShow || v.ph === 'over') ? moonCard(role) : moonCard('', 'back');
   $('#mreveal').textContent = mShow ? 'Cacher ma carte' : 'Voir ma carte';
@@ -147,7 +185,7 @@ function renderMoon() {
   const extra = [];
   if (p && !p.a) extra.push('Tu es mort.');
   if (role === 'mage') extra.push(`Potion de vie : ${v.my.life ? 'oui' : 'utilisée'} · Potion de mort : ${v.my.death ? 'oui' : 'utilisée'}`);
-  if (me >= 0 && v.doyen === me) extra.push('Tu es le Chef (voix double).');
+  if (me >= 0 && v.doyen === me) extra.push('👑 Tu es le Roi (voix double).');
   if (v.my && v.my.hypd) extra.push('🌀 Tu es sous le charme de l’Hypnotiseur.');
   if (v.my && v.my.note) extra.push(v.my.note);
   $('#mextra').textContent = extra.join(' ');
@@ -157,24 +195,29 @@ function renderMoon() {
   const packCount = {}; Object.values(pack).forEach(t => { if (t != null) packCount[t] = (packCount[t] || 0) + 1; });
   ((v.my && v.my.spy) || []).forEach(t => { packCount[t] = (packCount[t] || 0) + 1; });
   const tally = v.tally || {};
-  $('#mplayers').innerHTML = v.pl.map((q, i) => {
+  const cards = v.pl.map((q, i) => {
+    if (q.gone) return ''; // joueur exclu par un admin
     const tags = [];
     if (i === me) tags.push('<b class="tg me">toi</b>');
-    if (v.doyen === i) tags.push('<b class="tg dy">★ Chef</b>');
+    if (v.doyen === i) tags.push('<b class="tg dy">Roi</b>');
     if (v.my && v.my.lover === i) tags.push('<b class="tg lv">♥ amoureux</b>');
     if (v.my && v.my.mentor === i) tags.push('<b class="tg lv">protecteur</b>');
     if (v.my && (v.my.hyp || []).includes(i)) tags.push('<b class="tg">🌀 hypnotisé</b>');
     if (q.r && MROLES[q.r]) tags.push(`<b class="tg ${MWOLF(q.r) ? 'wf' : ''}">${MROLES[q.r].n}</b>`);
     if (seen[i] && q.a) tags.push(MWOLF(seen[i]) ? `<b class="tg wf">${MROLES[seen[i]].n} !</b>` : `<b class="tg ok">👁 ${MROLES[seen[i]] ? MROLES[seen[i]].n : 'Habitant'}</b>`);
     if (packCount[i]) tags.push(`<b class="tg wf">${packCount[i]} 🗡</b>`);
-    if (tally[i]) tags.push(`<b class="tg vt">${tally[i]} voix</b>`);
-    if (v.ph === 'debate' && q.a && q.rd) tags.push('<b class="tg ok">prêt</b>');
-    if ((v.ph === 'vote' || v.ph === 'elect') && q.a && q.vt) tags.push('<b class="tg">a voté</b>');
+    const done = q.a && ((['debate', 'duel'].includes(v.ph) && q.rd) || (['vote', 'elect'].includes(v.ph) && q.vt));
+    const cand = q.a && v.cands && ['elect', 'duel', 'vote'].includes(v.ph) && v.cands.length < v.pl.filter(x => x.a).length ? (v.cands.includes(i) ? 'cand' : 'off') : '';
+    if (cand === 'cand' && v.ph !== 'vote') tags.push('<b class="tg dy">finaliste</b>');
+    const [av, nm] = mAv(q.n);
     const can = targets.includes(i);
-    return `<button class="mp ${q.a ? '' : 'dead'} ${can ? 'can' : ''} ${mSel === i || mPair.includes(i) ? 'sel' : ''}" data-mp="${i}" ${can ? '' : 'tabindex="-1"'}>
-      <span class="av">${esc((q.n || '?').replace(/^Robot /, '').slice(0, 1).toUpperCase())}</span>
-      <span class="mn">${esc(q.n)}</span><span class="tags">${tags.join('')}</span></button>`;
-  }).join('');
+    return `<button class="mp ${q.a ? '' : 'dead'} ${i === me ? 'me' : ''} ${v.doyen === i && q.a ? 'king' : ''} ${cand} ${can ? 'can' : ''} ${mSel === i || mPair.includes(i) ? 'sel' : ''}" data-mp="${i}" style="--mc:hsl(${(i * 47 + 210) % 360} 45% 34%)" ${can ? '' : 'tabindex="-1"'}>
+      ${v.doyen === i && q.a ? '<span class="crown" aria-hidden="true">👑</span>' : ''}${done ? `<span class="mdone" title="${['debate', 'duel'].includes(v.ph) ? 'Prêt' : 'A voté'}">✓</span>` : ''}${tally[i] ? `<span class="mvotes" title="Voix">${tally[i]}</span>` : ''}
+      <span class="av">${esc(av)}</span>
+      <span class="mn">${esc(nm)}</span><span class="tags">${tags.join('')}</span></button>`;
+  });
+  const alive = cards.filter((c, i) => v.pl[i].a), dead = cards.filter((c, i) => !v.pl[i].a && !v.pl[i].gone);
+  $('#mplayers').innerHTML = `<p class="mgt">${v.ph === 'over' ? 'Encore en vie' : 'En vie'} (${alive.length})</p><div class="mogrid">${alive.join('')}</div>${dead.length ? `<p class="mgt">Éliminés (${dead.length})</p><div class="mdead">${dead.join('')}</div>` : ''}`;
   // Actions
   let act = '';
   if (v.ph === 'setup' && role === 'valentin' && targets.length) act = `<button class="go" id="mlove" ${mPair.length === 2 ? '' : 'disabled'}>${mPair.length === 2 ? esc(`Lier ${v.pl[mPair[0]].n} et ${v.pl[mPair[1]].n}`) : `Touche deux joueurs (${mPair.length}/2)`}</button>`;
@@ -183,7 +226,7 @@ function renderMoon() {
   else if (v.ph === 'setup' && role === 'echangeur' && targets.length) act = `<div class="row2"><button class="go" id="mok" ${mSel >= 0 ? '' : 'disabled'}>${mSel >= 0 ? esc(`Échanger avec ${v.pl[mSel].n}`) : 'Touche un joueur'}</button><button class="go alt" id="mkeep">Garder ma carte</button></div>`;
   else if (v.ph === 'mage' && role === 'mage' && p.a) act = `${v.my.life && v.my.victim >= 0 ? `<label class="mchk"><input type="checkbox" id="mlife"> Potion de vie : sauver ${esc(v.pl[v.my.victim].n)}</label>` : ''}${v.my.death ? `<p class="mhint">Potion de mort : ${mSel >= 0 ? esc(`empoisonner ${v.pl[mSel].n}`) + ' (touche-le encore pour annuler)' : 'touche un joueur si tu veux l’empoisonner'}</p>` : ''}<button class="go" id="mmage">Valider</button>`;
   else if (targets.length) act = `<button class="go" id="mok" ${mSel >= 0 && targets.includes(mSel) ? '' : 'disabled'}>${mSel >= 0 ? esc(`${mVerb()} ${v.pl[mSel].n}`) : 'Touche un joueur'}</button>`;
-  else if (v.ph === 'debate' && p && p.a) act = `<button class="go ${v.pl[me].rd ? 'alt' : ''}" id="mready">${v.pl[me].rd ? 'Prêt ✓ (annuler)' : 'Je suis prêt à voter'}</button>`;
+  else if (['debate', 'duel'].includes(v.ph) && p && p.a) act = `<button class="go ${v.pl[me].rd ? 'alt' : ''}" id="mready">${v.pl[me].rd ? 'Prêt ✓ (annuler)' : (v.ph === 'duel' ? 'Prêt pour le second tour' : 'Je suis prêt à voter')}</button>`;
   else if (v.ph === 'over' && v.set && v.set.next > 0) act = `<p class="pnext">Manche ${v.set.n + 1} / ${v.set.of} dans quelques secondes, avec de nouveaux rôles…</p>`;
   else if (v.ph === 'over') act = `<div class="row2">${isOwner ? '<button class="go" id="magain">Rejouer</button>' + swBtn() : '<p>En attente de l’hôte : rejouer ou changer de jeu…</p>'}<button class="go alt" id="mmenu">Menu</button></div>`;
   $('#mactions').innerHTML = act;
@@ -215,7 +258,7 @@ function renderMoonTime() {
   $('#mtimer').textContent = l == null ? '' : Math.ceil(l / 1000) + ' s';
   $('#mtimer').classList.toggle('hot', l != null && l < 10000);
 }
-function leaveMoonView() { document.body.classList.remove('moon'); $('#moonview').hidden = true; mShow = false; mLastPh = ''; }
+function leaveMoonView() { document.body.classList.remove('moon'); $('#moonview').hidden = true; mShow = false; mLastPh = ''; mMomentKey = ''; }
 
 $('#moonview').addEventListener('click', e => {
   const t = e.target.closest('button');
