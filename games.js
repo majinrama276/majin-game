@@ -17,4 +17,5 @@ require('./bombe.js');
 require('./emporio.js');
 require('./baratin.js');
 require('./memory.js');
+require('./blackzitoun.js');
 module.exports = P;

@@ -1215,7 +1215,7 @@ window.claude?.hot?.ready ? window.claude.hot.ready(boot) : boot(window.claude?.
 // =====================================================================
 let ADM = null; // { who, jwk } une fois le code vérifié
 // ---------- Mode test : des joueurs « test » dans des petits écrans pilotables (iframes) ----------
-const TB_GAMES = [['classic', '8 Américain Classique'], ['extreme', '8 Américain Extrême'], ['moon', 'Moon'], ['quiz', 'Quiz'], ['pendu', 'Pendu'], ['dessin', 'Dessine et devine'], ['intrus', 'L’Intrus'], ['bac', 'Petit Bac'], ['memory', 'Memory'], ['bombe', 'Patate chaude'], ['baratin', 'Bar-Ratin'], ['indics', 'Les Indics'], ['emporio', 'Kingdom'], ['chevaux', 'Cavalcade']];
+const TB_GAMES = [['classic', '8 Américain Classique'], ['extreme', '8 Américain Extrême'], ['moon', 'Moon'], ['quiz', 'Quiz'], ['pendu', 'Pendu'], ['dessin', 'Dessine et devine'], ['intrus', 'L’Intrus'], ['bac', 'Petit Bac'], ['memory', 'Memory'], ['bombe', 'Patate chaude'], ['baratin', 'Bar-Ratin'], ['blackzitoun', 'Black Zitoun'], ['indics', 'Les Indics'], ['emporio', 'Kingdom'], ['chevaux', 'Cavalcade']];
 let tbList = [], tbWant = 0, tbOpen = -1;
 function tbLaunch(g, n) {
   if (!readName()) { openHome(); return; }
