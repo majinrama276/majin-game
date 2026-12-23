@@ -1548,6 +1548,21 @@ html.mobile body.in8 header h1,html.mobile body.moon header h1{font-size:0!impor
 html.mobile body.in8 header h1 b,html.mobile body.moon header h1 b{font-size:0;-webkit-text-stroke:0}
 html.mobile body.in8 header h1 small,html.mobile body.moon header h1 small{font-size:13px;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 html.mobile body.moon footer,html.mobile body.in8 footer{display:none}
+/* Bouton vue d'origine / vue 3D : la vue en cours est en surbrillance */
+#v3btn{display:inline-flex;align-items:center;gap:2px;padding:4px!important}#v3btn[hidden]{display:none}
+#v3btn i{font-style:normal;pointer-events:none;padding:4px 8px;border-radius:999px;opacity:.65}
+#v3btn:not(.is3) i:first-child,#v3btn.is3 i:last-child{background:var(--gold);color:#2c1408;opacity:1}
+/* Téléphone : Son, Musique et Règles en icônes pendant la partie, pour garder la place du nom du jeu */
+#musbtn::before{content:"🎵 "}#musbtn.off{opacity:.6;text-decoration:line-through}
+html.mobile body.moon header .tb:is(#sndbtn,#musbtn,#rules),html.mobile body.in8 header .tb:is(#sndbtn,#musbtn,#rules){font-size:0!important;width:32px;padding:0!important;display:inline-grid;place-items:center;flex:none}
+html.mobile body.moon header .tb:is(#sndbtn,#musbtn,#rules)::before,html.mobile body.in8 header .tb:is(#sndbtn,#musbtn,#rules)::before{font-size:15px;content:"📖"}
+html.mobile body:is(.moon,.in8) header #sndbtn::before{content:"🔊"!important}html.mobile body:is(.moon,.in8) header #sndbtn.off::before{content:"🔇"!important}
+html.mobile body:is(.moon,.in8) header #musbtn::before{content:"🎵"!important}
+html.mobile body:is(.moon,.in8) header #musbtn.off{position:relative;opacity:1}html.mobile body:is(.moon,.in8) header #musbtn.off::after{content:"";position:absolute;left:5px;right:5px;top:50%;height:2px;background:#ff6b5e;transform:rotate(-45deg)}
+html.mobile body.in8 header #chatbtn{font-size:0!important;min-width:32px;padding:0 5px!important;flex:none}html.mobile body.in8 header #chatbtn::before{content:"💬" attr(data-n);font-size:14px}
+@media (max-width:400px){html.mobile body.in8 header:has(#chatbtn:not([hidden])) .logo{display:none}html.mobile body.in8 header:has(#chatbtn:not([hidden])) .byline{left:12px}}
+html.mobile body:is(.moon,.in8) header #v3btn{padding:2px!important}html.mobile body:is(.moon,.in8) header #v3btn i{padding:4px 5px;font-size:11px}html.mobile body:is(.moon,.in8) header #v3btn i:first-child{display:none}html.mobile body:is(.moon,.in8) header{gap:5px}
+html.mobile body:is(.moon,.in8) header #admtop{padding:4px 6px!important}
 /* ---------- Black Zitoun : table en bois d'olivier, tapis olive, carreaux de zellige ---------- */
 #home .mode[data-game="blackzitoun"]{background:radial-gradient(ellipse 34px 26px at 88% 30%,#4a3a52 0 60%,#17111c 98%,transparent),radial-gradient(ellipse 26px 20px at 76% 78%,#b4c455 0 50%,#6d7d24 98%,transparent),linear-gradient(160deg,#46531f,#1d240e);text-shadow:0 1px 4px #000c}
 body.moon:has(#partyview[data-g="blackzitoun"]:not([hidden])){background:linear-gradient(#0c1f2ccc,#081019ee),url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='72' height='72'><rect width='72' height='72' fill='%23e8dfc8'/><path d='M36 4l9 18 19-8-8 19 16 3-16 3 8 19-19-8-9 18-9-18-19 8 8-19-16-3 16-3-8-19 19 8z' fill='%231f6f8b'/><path d='M36 20l5 11 11 5-11 5-5 11-5-11-11-5 11-5z' fill='%23d9a441'/><path d='M0 0h12L0 12zM72 0v12L60 0zM0 72V60l12 12zM72 72H60l12-12z' fill='%236d7d24'/></svg>") 0 0/72px;background-attachment:fixed}
@@ -1900,6 +1915,8 @@ html.pc #czpanel.move .czhead h3{padding-right:82px}
   <span class="byline">by <b>Majin</b> &amp; <b>Haz</b></span>
   <button class="tb" id="chatbtn" hidden>Chat</button>
   <button class="tb" id="sndbtn" aria-pressed="true">Son</button>
+  <button class="tb" id="musbtn" aria-pressed="true">Musique</button>
+  <button class="tb" id="v3btn" hidden><i>2D</i><i>3D</i></button>
   <button class="tb" id="rules">Règles</button>
   <button class="tb" id="new">Menu</button>
   <button class="tb" id="admtop" aria-label="Mode admin" title="Mode admin">🔑</button>
@@ -10120,7 +10137,7 @@ function sendChat() {
   wsSend({ t: 'chat', text: t });
 }
 function renderChat() {
-  $('#chatbtn').textContent = unread ? `Chat (${unread})` : 'Chat';
+  $('#chatbtn').textContent = unread ? `Chat (${unread})` : 'Chat'; $('#chatbtn').dataset.n = unread || '';
   const box = $('#chatlist');
   box.innerHTML = chatLog.map(m => `<li class="${m.mine ? 'mine' : ''}"><b>${esc(m.n)}</b> ${esc(m.t)}</li>`).join('') || '<li class="empty">Pas encore de message.</li>';
   box.scrollTop = box.scrollHeight;
@@ -10230,6 +10247,7 @@ function render() {
   $('#suitdlg').hidden = !(V.ph === 'suit' && V.cp === me);
   renderGive(); renderOver(); renderTime();
   lastFull = fullKey();
+  V3D.draw(V);
 }
 
 // Colonne de droite (PC) : joueurs dans l'ordre du jeu, cartes, points des manches, journal et chat
@@ -10489,6 +10507,132 @@ document.addEventListener('click', e => {
 $('#chatform').addEventListener('submit', e => { e.preventDefault(); sendChat(); });
 $('#h-code').addEventListener('keydown', e => { if (e.key === 'Enter') $('#h-join').click(); });
 $('#f-help').addEventListener('change', e => { settings.help = e.target.checked; saveSettings(); if (V) render(); });
+
+// =====================================================================
+// Vue 3D ou vue d'origine : le joueur choisit, jeu par jeu (gardé sur cet appareil).
+// Un jeu devient 3D en s'inscrivant : V3D.reg('chevaux', { sync(v, THREE), stop() })
+//  - sync(v, T) : appelé après chaque affichage normal du jeu (installe la scène au 1er appel, puis la met à jour)
+//  - stop()     : retour à la vue d'origine ou sortie du jeu (enlever le canvas, arrêter la boucle d'animation)
+// Autre façon de faire : V3D.reg('chevaux') seul, puis vue3D('chevaux') et l'évènement « vue3d » (document) à chaque bascule.
+// Pendant la 3D, <body> porte la classe « v3d » : c'est la seule accroche pour le CSS de la vue 3D.
+// La vue d'origine est toujours dessinée dessous : sans WebGL ou en cas d'erreur, elle reste en place.
+// =====================================================================
+const V3D = (() => {
+  const games = {}, broken = {}, waiting = [];
+  let active = null, lib = 'off', gl = null;
+  const idOf = v => v ? v.game || '8a' : null;
+  const webgl = () => { if (gl == null) { try { const c = document.createElement('canvas'); const x = c.getContext('webgl2') || c.getContext('webgl'); gl = !!x; const e = x && x.getExtension('WEBGL_lose_context'); if (e) e.loseContext(); } catch (e) { gl = false; } } return gl; };
+  const can = g => !!games[g] && !broken[g] && lib !== 'ko' && webgl();
+  // Les joueurs de test de l'admin restent en 2D par défaut : plusieurs scènes 3D à la fois feraient ramer l'ordinateur
+  const pref = g => { const x = (settings.v3d || {})[g]; return x == null ? !TB : !!x; };
+  const use = g => can(g) && pref(g);
+  const visible = g => !!V && idOf(V) === g && (g === '8a' ? document.body.classList.contains('in8') : !$('#partyview').hidden);
+  // Charge three.js une seule fois pour tous les jeux
+  function load(ok, ko) {
+    if (window.THREE) { lib = 'on'; return ok(window.THREE); }
+    if (lib === 'ko') return ko && ko();
+    waiting.push([ok, ko]); if (lib === 'load') return;
+    lib = 'load';
+    const s = document.createElement('script'), end = good => { lib = good ? 'on' : 'ko'; waiting.splice(0).forEach(([a, b]) => good ? a(window.THREE) : b && b()); };
+    s.src = 'vendor/three.min.js'; s.onload = () => end(!!window.THREE); s.onerror = () => end(false);
+    document.head.appendChild(s);
+  }
+  function stop() {
+    if (!active) return;
+    const g = active; active = null; document.body.classList.remove('v3d');
+    try { games[g].stop && games[g].stop(); } catch (e) { console.warn('3D', g, e); }
+  }
+  // La 3D de ce jeu ne marche pas ici : vue d'origine jusqu'au prochain chargement de la page
+  function fail(g, e) { if (e) console.warn('3D indisponible', g, e); broken[g] = true; if (active === g) stop(); label(); if (visible(g)) redraw(g); }
+  // Appelé à la fin de chaque affichage d'un jeu
+  function draw(v) {
+    const g = idOf(v);
+    if (active && (active !== g || !use(g))) stop();
+    label();
+    if (!g || !use(g)) return;
+    if (!window.THREE) return load(() => { if (visible(g)) redraw(g); }, () => label());
+    active = g; document.body.classList.add('v3d');
+    try { games[g].sync && games[g].sync(v, window.THREE); } catch (e) { fail(g, e); }
+  }
+  // Redessine tout l'écran du jeu
+  function redraw(g) {
+    if (g === '8a') return render();
+    pLastKey = ''; $('#pmain').innerHTML = ''; $('#pmain').dataset.g = ''; renderParty();
+  }
+  function set(g, on) { settings.v3d = { ...(settings.v3d || {}), [g]: !!on }; saveSettings(); if (!on) stop(); label(); if (visible(g)) redraw(g); document.dispatchEvent(new Event('vue3d')); }
+  function label() {
+    const b = $('#v3btn'); if (!b) return;
+    const g = idOf(V), show = !!g && visible(g) && can(g), on = show && pref(g);
+    if (b.hidden === show) b.hidden = !show;
+    if (!show) return;
+    b.classList.toggle('is3', on); b.setAttribute('aria-pressed', on);
+    b.title = on ? 'Revenir à la vue d’origine (2D)' : 'Passer en vue 3D'; b.setAttribute('aria-label', b.title);
+  }
+  document.addEventListener('click', e => { if (e.target.closest('#v3btn')) { const g = idOf(V); if (g && games[g]) set(g, !pref(g)); } });
+  // Sortie du jeu (menu, salon, autre jeu) : on libère la scène
+  setInterval(() => { if (active && !visible(active)) stop(); label(); }, 600);
+  return { reg(g, h) { games[g] = h || {}; }, draw, load, fail, set, use, get active() { return active; } };
+})();
+const vue3D = g => V3D.use(g);
+
+// =====================================================================
+// Lecteur des musiques d'ambiance : une par jeu, dans son univers, en boucle et à volume bas.
+// Les morceaux sont des compositions originales : partitions et enregistrement dans le dossier musiques/.
+// Le fichier d'un jeu n'est téléchargé qu'en ouvrant ce jeu, et jamais si la musique est coupée.
+// =====================================================================
+const MUS = (() => {
+  const LEN = {"8a":78.36734375,"8x":65.08475,"moonN":72,"moonD":55.384625,"emporio":110.76921875,"chevaux":49.09090625,"blackzitoun":81.702125,"baratin":83.47825,"chasse":68.5714375,"quiz":62.9508125,"pendu":72.45284375,"dessin":66.20690625,"intrus":87.27271875,"indics":60,"bac":62.9508125,"bombe":51.89190625,"memory":58.7755}; // durée exacte de chaque boucle (musiques/durees.json, ajouté par build.js)
+  // ---------- Lecture ----------
+  const VOL = .4; let cur = null, node = null, bufs = {}, busy = false, touched = false;
+  const on = () => settings.sound !== false && settings.music !== false;
+  function want() {
+    if (!V || !on() || document.hidden || paused) return null;
+    const g = V.game || '8a';
+    if (g === 'moon') return $('#moonview').hidden || V.ph === 'over' ? null : ambWant === 'night' ? 'moonN' : 'moonD';
+    if (g === '8a') return document.body.classList.contains('in8') ? (V.va === 'extreme' ? '8x' : '8a') : null;
+    if (g === 'emporio' && settings.emMusic === false) return null;
+    return LEN[g] && !$('#partyview').hidden ? g : null;
+  }
+  function stop() {
+    const o = node; cur = null; node = null; if (!o) return;
+    try { const t = actx.currentTime; o.g.gain.cancelScheduledValues(t); o.g.gain.setTargetAtTime(0, t, .25); o.s.stop(t + 1.5); } catch (e) {}
+  }
+  function start(id, b) {
+    const c = ambCtx(), s = c.createBufferSource(), g = c.createGain(); s.buffer = b; s.loop = true;
+    // Le fichier déborde un peu de chaque côté de la boucle : les décalages du mp3 ne s'entendent pas au raccord
+    s.loopStart = .15; s.loopEnd = .15 + LEN[id];
+    g.gain.setValueAtTime(0, c.currentTime); g.gain.linearRampToValueAtTime(VOL, c.currentTime + 1.5);
+    s.connect(g); g.connect(c.destination); s.start(0, .15); cur = id; node = { s, g };
+  }
+  function tick() {
+    const w = want();
+    if (cur && cur !== w) stop();
+    if (!w || cur === w || busy || !touched) return;
+    if (bufs[w]) { try { start(w, bufs[w]); } catch (e) {} return; }
+    busy = true;
+    // On ne garde que les morceaux du jeu en cours (Moon en a deux) pour ménager la mémoire
+    if (!(w.startsWith('moon') && Object.keys(bufs).every(k => k.startsWith('moon')))) bufs = {};
+    fetch('musiques/' + w + '.mp3').then(r => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); })
+      .then(a => new Promise((ok, ko) => { ambCtx().decodeAudioData(a, ok, ko); })).then(b => { bufs[w] = b; busy = false; tick(); })
+      .catch(e => { console.warn('Musique', w, e); setTimeout(() => { busy = false; }, 15000); });
+  }
+  function label() { const b = $('#musbtn'); if (!b) return; const y = settings.music !== false; b.classList.toggle('off', !y); b.setAttribute('aria-pressed', y); b.title = y ? 'Couper la musique' : 'Remettre la musique'; b.setAttribute('aria-label', b.title); }
+  // Un seul réglage pour tous les jeux ; le bouton « Musique » de Kingdom fait la même chose
+  function toggle() {
+    const inK = V && V.game === 'emporio', y = settings.music === false || (inK && settings.emMusic === false);
+    settings.music = y; if (y) settings.emMusic = true;
+    if (y && settings.sound === false) { settings.sound = true; soundLabel(); }
+    saveSettings(); label(); tick();
+    const k = $('#emmusic'); if (k) k.classList.toggle('off', !y);
+  }
+  // Les navigateurs n'autorisent le son qu'après un premier geste
+  const wake = () => { touched = true; if (actx && actx.state === 'suspended' && on()) actx.resume(); tick(); };
+  document.addEventListener('pointerdown', wake, true); document.addEventListener('keydown', wake, true);
+  document.addEventListener('visibilitychange', tick);
+  document.addEventListener('click', e => { if (e.target.closest('#musbtn')) toggle(); });
+  setInterval(tick, 700); setTimeout(label, 0);
+  return { toggle, get now() { return cur; } };
+})();
 
 // =====================================================================
 // Moon : affichage du jeu de loups-garous
@@ -10842,6 +10986,7 @@ function renderParty() {
   $('#pover').innerHTML = v.ph === 'over' ? (nextSet ? `<p class="pnext">Manche ${v.set.n + 1} / ${v.set.of} dans quelques secondes… Les points s’additionnent.</p>` : `<div class="row2">${isOwner ? '<button class="go" id="pagain">Rejouer</button>' + swBtn() : '<p>En attente de l’hôte : rejouer ou changer de jeu…</p>'}<button class="go alt" id="pmenu">Menu</button></div>`) : '';
   if (me < 0 && v.ph !== 'over') $('#psub').textContent = 'Tu regardes la partie : tu joueras à la prochaine manche.';
   renderPartyChat(); renderPartyTime();
+  V3D.draw(v);
 }
 // Mise à jour « en douceur » : on ne remplace que ce qui a changé (plus de cartes qui clignotent ni d'animations rejouées)
 function pMorph(el, html) { const t = document.createElement('div'); t.innerHTML = html; pMorphKids(el, t); }
@@ -11846,47 +11991,7 @@ function emSfx(k) {
     else if (k === 'bad') emTone(c, 330, t, 0.25, { type: 'sawtooth', vol: 0.05, f2: 160 });
   } catch (e) {}
 }
-// ---------- Petite musique chill (générée, sans fichier) ----------
-const EMM = { on: false, timer: 0, next: 0, step: 0, bus: null };
-const emHz = m => 440 * Math.pow(2, (m - 69) / 12);
-const EM_CH = [[53, 57, 60, 64], [52, 55, 59, 62], [50, 53, 57, 60], [48, 52, 55, 59]]; // Fa7M, Mi m7, Ré m7, Do 7M
-const EM_MEL = [72, 74, 76, 79, 81, 84];
-function emMusicStart() {
-  const c = emCtx(); if (!c || EMM.on) return;
-  EMM.on = true;
-  const bus = c.createGain(), lp = c.createBiquadFilter();
-  lp.type = 'lowpass'; lp.frequency.value = 1700; bus.gain.setValueAtTime(0.0001, c.currentTime); bus.gain.exponentialRampToValueAtTime(0.5, c.currentTime + 2);
-  bus.connect(lp); lp.connect(c.destination); EMM.bus = bus; EMM.out = lp;
-  EMM.next = c.currentTime + 0.2; EMM.step = 0;
-  EMM.timer = setInterval(() => emMusicSched(c), 100);
-}
-function emMusicStop() {
-  if (!EMM.on) return;
-  EMM.on = false; clearInterval(EMM.timer);
-  const bus = EMM.bus, out = EMM.out;
-  try { const c = bus.context; bus.gain.cancelScheduledValues(c.currentTime); bus.gain.setValueAtTime(Math.max(bus.gain.value, 0.0002), c.currentTime); bus.gain.exponentialRampToValueAtTime(0.0001, c.currentTime + 0.8); setTimeout(() => { try { bus.disconnect(); out.disconnect(); } catch (e) {} }, 1200); } catch (e) {}
-}
-function emNote(c, f, t, d, vol, type) {
-  const o = c.createOscillator(), o2 = c.createOscillator(), g = c.createGain();
-  o.type = type || 'sine'; o2.type = 'triangle'; o.frequency.value = f; o2.frequency.value = f * 1.003;
-  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.04); g.gain.exponentialRampToValueAtTime(vol * 0.5, t + d * 0.4); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
-  o.connect(g); o2.connect(g); g.connect(EMM.bus); o.start(t); o2.start(t); o.stop(t + d + 0.05); o2.stop(t + d + 0.05);
-}
-function emMusicSched(c) {
-  if (!EMM.on) return;
-  const e8 = 60 / 72 / 2;
-  while (EMM.next < c.currentTime + 0.5) {
-    const s = EMM.step, t = EMM.next + (s % 2 ? e8 * 0.12 : 0), ch = EM_CH[Math.floor(s / 8) % 4];
-    if (s % 8 === 0) ch.forEach((m, k) => emNote(c, emHz(m), t + k * 0.03, e8 * 7.5, 0.028));
-    if (s % 8 === 0 || s % 8 === 5) emNote(c, emHz(ch[0] - 12), t, e8 * 2.5, 0.07, 'sine');
-    if (s % 2 === 1) emNoise(c, t, 0.05, { vol: 0.025, hp: 7000, lp: 14000, out: EMM.bus });
-    if (s % 4 === 2 && Math.random() < 0.5) emNote(c, emHz(EM_MEL[Math.floor(Math.random() * EM_MEL.length)]), t, e8 * 3, 0.03, 'sine');
-    EMM.next += e8; EMM.step++;
-  }
-}
 setInterval(() => {
-  const want = typeof V !== 'undefined' && V && V.game === 'emporio' && !$('#partyview').hidden && settings.sound !== false && settings.emMusic !== false;
-  if (want && !EMM.on) emMusicStart(); else if (!want && EMM.on) emMusicStop();
   const m = document.getElementById('emmodal'); if (m && !m.hidden && (!V || V.game !== 'emporio' || $('#partyview').hidden)) { m.hidden = true; EM.modal = null; }
 }, 800);
 
@@ -12525,7 +12630,7 @@ function emUpdate(v) {
   if (hb) hb.innerHTML = EM.port || !myP || myP.out ? '' : (hand.length ? `<h4>Mes cartes</h4>${hand.map(k => `<button class="emmini r-${EM.CARDS[k].r}" data-em="cards" title="${esc(EM.CARDS[k].d)}">${EM.CICON[k]} ${esc(EM.CARDS[k].n)}</button>`).join('')}` : '');
   const tb = $('#emtradebtn'); if (tb) tb.disabled = !v.canTrade;
   const cb = $('#emcardsbtn'); if (cb) cb.disabled = !myP || !!myP.out;
-  const mb = $('#emmusic'); if (mb) mb.classList.toggle('off', settings.emMusic === false);
+  const mb = $('#emmusic'); if (mb) mb.classList.toggle('off', settings.emMusic === false || settings.music === false);
   const qb = root.querySelector('[data-em="quit"]'); if (qb) qb.hidden = !myP || v.ph === 'over' || !!myP.out || v.ph === 'pick' || v.ph === 'order';
   // Bandeau quand on a abandonné ou qu'on est ruiné
   const ob = $('#emout');
@@ -12621,7 +12726,7 @@ PARTY_UI.emporio = {
       case 'deedsmine': EM.deedsMine = true; return emRenderModal(V);
       case 'quit': EM.modal = { t: 'quit' }; return emRenderModal(V);
       case 'quitok': EM.modal = null; emRenderModal(V); return send({ a: 'quit' });
-      case 'music': settings.emMusic = settings.emMusic === false; saveSettings(); t.classList.toggle('off', settings.emMusic === false); return;
+      case 'music': MUS.toggle(); return;
       case 'chat': {
         const pv = $('#partyview'), on = pv.classList.toggle('emchat');
         const mr = pv.querySelector('.mright'); if (mr && !mr.querySelector('.emchatx')) mr.insertAdjacentHTML('afterbegin', '<button class="emchatx" data-em="chat" aria-label="Fermer le chat">✕ Fermer</button>');
@@ -13446,9 +13551,7 @@ const CZ3 = (() => {
     const fail = () => { state = 'ko'; wrap.classList.remove('wait'); done && done(); };
     if (state === 'on') return place(); if (state === 'ko') return fail(); if (state === 'load') return;
     state = 'load'; wrap.classList.add('wait');
-    const s = document.createElement('script'); s.src = 'vendor/three.min.js';
-    s.onerror = fail;
-    s.onload = () => {
+    V3D.load(() => {
       try {
         T = window.THREE; canvas = document.createElement('canvas'); canvas.className = 'cz3d'; canvas.setAttribute('role', 'img'); canvas.setAttribute('aria-label', 'Plateau de Hunter of Zitoun en 3D');
         R = new T.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' }); R.setPixelRatio(Math.min(devicePixelRatio || 1, mobile ? 1.75 : 2)); R.shadowMap.enabled = true; R.shadowMap.type = T.PCFSoftShadowMap; R.toneMapping = T.ACESFilmicToneMapping; R.toneMappingExposure = 1.12;
@@ -13456,8 +13559,7 @@ const CZ3 = (() => {
         build(); touch(); state = 'on'; new ResizeObserver(() => { size(); kick(); }).observe(wrap); document.addEventListener('visibilitychange', kick);
         if (canvas && $('#czwrap')) { wrap = $('#czwrap'); place(); }
       } catch (e) { console.warn('3D indisponible', e); fail(); }
-    };
-    document.head.appendChild(s);
+    }, fail);
   }
   // Route regardée : survolée sur ordinateur, première visible quand on fait défiler sur téléphone
   document.addEventListener('pointerover', e => { const b = e.target.closest && e.target.closest('.czmove'); if (b) hot = +b.dataset.k; });
@@ -13844,6 +13946,13 @@ PARTY_UI.chasse = {
     if (d.czn != null) { CZ.tip = +d.czn; return czRender(v); }
   },
 };
+
+
+
+
+
+
+
 
 
 // Reprise d'une partie solo après rechargement

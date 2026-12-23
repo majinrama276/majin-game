@@ -68,47 +68,7 @@ function emSfx(k) {
     else if (k === 'bad') emTone(c, 330, t, 0.25, { type: 'sawtooth', vol: 0.05, f2: 160 });
   } catch (e) {}
 }
-// ---------- Petite musique chill (générée, sans fichier) ----------
-const EMM = { on: false, timer: 0, next: 0, step: 0, bus: null };
-const emHz = m => 440 * Math.pow(2, (m - 69) / 12);
-const EM_CH = [[53, 57, 60, 64], [52, 55, 59, 62], [50, 53, 57, 60], [48, 52, 55, 59]]; // Fa7M, Mi m7, Ré m7, Do 7M
-const EM_MEL = [72, 74, 76, 79, 81, 84];
-function emMusicStart() {
-  const c = emCtx(); if (!c || EMM.on) return;
-  EMM.on = true;
-  const bus = c.createGain(), lp = c.createBiquadFilter();
-  lp.type = 'lowpass'; lp.frequency.value = 1700; bus.gain.setValueAtTime(0.0001, c.currentTime); bus.gain.exponentialRampToValueAtTime(0.5, c.currentTime + 2);
-  bus.connect(lp); lp.connect(c.destination); EMM.bus = bus; EMM.out = lp;
-  EMM.next = c.currentTime + 0.2; EMM.step = 0;
-  EMM.timer = setInterval(() => emMusicSched(c), 100);
-}
-function emMusicStop() {
-  if (!EMM.on) return;
-  EMM.on = false; clearInterval(EMM.timer);
-  const bus = EMM.bus, out = EMM.out;
-  try { const c = bus.context; bus.gain.cancelScheduledValues(c.currentTime); bus.gain.setValueAtTime(Math.max(bus.gain.value, 0.0002), c.currentTime); bus.gain.exponentialRampToValueAtTime(0.0001, c.currentTime + 0.8); setTimeout(() => { try { bus.disconnect(); out.disconnect(); } catch (e) {} }, 1200); } catch (e) {}
-}
-function emNote(c, f, t, d, vol, type) {
-  const o = c.createOscillator(), o2 = c.createOscillator(), g = c.createGain();
-  o.type = type || 'sine'; o2.type = 'triangle'; o.frequency.value = f; o2.frequency.value = f * 1.003;
-  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.04); g.gain.exponentialRampToValueAtTime(vol * 0.5, t + d * 0.4); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
-  o.connect(g); o2.connect(g); g.connect(EMM.bus); o.start(t); o2.start(t); o.stop(t + d + 0.05); o2.stop(t + d + 0.05);
-}
-function emMusicSched(c) {
-  if (!EMM.on) return;
-  const e8 = 60 / 72 / 2;
-  while (EMM.next < c.currentTime + 0.5) {
-    const s = EMM.step, t = EMM.next + (s % 2 ? e8 * 0.12 : 0), ch = EM_CH[Math.floor(s / 8) % 4];
-    if (s % 8 === 0) ch.forEach((m, k) => emNote(c, emHz(m), t + k * 0.03, e8 * 7.5, 0.028));
-    if (s % 8 === 0 || s % 8 === 5) emNote(c, emHz(ch[0] - 12), t, e8 * 2.5, 0.07, 'sine');
-    if (s % 2 === 1) emNoise(c, t, 0.05, { vol: 0.025, hp: 7000, lp: 14000, out: EMM.bus });
-    if (s % 4 === 2 && Math.random() < 0.5) emNote(c, emHz(EM_MEL[Math.floor(Math.random() * EM_MEL.length)]), t, e8 * 3, 0.03, 'sine');
-    EMM.next += e8; EMM.step++;
-  }
-}
 setInterval(() => {
-  const want = typeof V !== 'undefined' && V && V.game === 'emporio' && !$('#partyview').hidden && settings.sound !== false && settings.emMusic !== false;
-  if (want && !EMM.on) emMusicStart(); else if (!want && EMM.on) emMusicStop();
   const m = document.getElementById('emmodal'); if (m && !m.hidden && (!V || V.game !== 'emporio' || $('#partyview').hidden)) { m.hidden = true; EM.modal = null; }
 }, 800);
 
@@ -747,7 +707,7 @@ function emUpdate(v) {
   if (hb) hb.innerHTML = EM.port || !myP || myP.out ? '' : (hand.length ? `<h4>Mes cartes</h4>${hand.map(k => `<button class="emmini r-${EM.CARDS[k].r}" data-em="cards" title="${esc(EM.CARDS[k].d)}">${EM.CICON[k]} ${esc(EM.CARDS[k].n)}</button>`).join('')}` : '');
   const tb = $('#emtradebtn'); if (tb) tb.disabled = !v.canTrade;
   const cb = $('#emcardsbtn'); if (cb) cb.disabled = !myP || !!myP.out;
-  const mb = $('#emmusic'); if (mb) mb.classList.toggle('off', settings.emMusic === false);
+  const mb = $('#emmusic'); if (mb) mb.classList.toggle('off', settings.emMusic === false || settings.music === false);
   const qb = root.querySelector('[data-em="quit"]'); if (qb) qb.hidden = !myP || v.ph === 'over' || !!myP.out || v.ph === 'pick' || v.ph === 'order';
   // Bandeau quand on a abandonné ou qu'on est ruiné
   const ob = $('#emout');
@@ -843,7 +803,7 @@ PARTY_UI.emporio = {
       case 'deedsmine': EM.deedsMine = true; return emRenderModal(V);
       case 'quit': EM.modal = { t: 'quit' }; return emRenderModal(V);
       case 'quitok': EM.modal = null; emRenderModal(V); return send({ a: 'quit' });
-      case 'music': settings.emMusic = settings.emMusic === false; saveSettings(); t.classList.toggle('off', settings.emMusic === false); return;
+      case 'music': MUS.toggle(); return;
       case 'chat': {
         const pv = $('#partyview'), on = pv.classList.toggle('emchat');
         const mr = pv.querySelector('.mright'); if (mr && !mr.querySelector('.emchatx')) mr.insertAdjacentHTML('afterbegin', '<button class="emchatx" data-em="chat" aria-label="Fermer le chat">✕ Fermer</button>');

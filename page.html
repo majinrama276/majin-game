@@ -1548,6 +1548,21 @@ html.mobile body.in8 header h1,html.mobile body.moon header h1{font-size:0!impor
 html.mobile body.in8 header h1 b,html.mobile body.moon header h1 b{font-size:0;-webkit-text-stroke:0}
 html.mobile body.in8 header h1 small,html.mobile body.moon header h1 small{font-size:13px;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 html.mobile body.moon footer,html.mobile body.in8 footer{display:none}
+/* Bouton vue d'origine / vue 3D : la vue en cours est en surbrillance */
+#v3btn{display:inline-flex;align-items:center;gap:2px;padding:4px!important}#v3btn[hidden]{display:none}
+#v3btn i{font-style:normal;pointer-events:none;padding:4px 8px;border-radius:999px;opacity:.65}
+#v3btn:not(.is3) i:first-child,#v3btn.is3 i:last-child{background:var(--gold);color:#2c1408;opacity:1}
+/* Téléphone : Son, Musique et Règles en icônes pendant la partie, pour garder la place du nom du jeu */
+#musbtn::before{content:"🎵 "}#musbtn.off{opacity:.6;text-decoration:line-through}
+html.mobile body.moon header .tb:is(#sndbtn,#musbtn,#rules),html.mobile body.in8 header .tb:is(#sndbtn,#musbtn,#rules){font-size:0!important;width:32px;padding:0!important;display:inline-grid;place-items:center;flex:none}
+html.mobile body.moon header .tb:is(#sndbtn,#musbtn,#rules)::before,html.mobile body.in8 header .tb:is(#sndbtn,#musbtn,#rules)::before{font-size:15px;content:"📖"}
+html.mobile body:is(.moon,.in8) header #sndbtn::before{content:"🔊"!important}html.mobile body:is(.moon,.in8) header #sndbtn.off::before{content:"🔇"!important}
+html.mobile body:is(.moon,.in8) header #musbtn::before{content:"🎵"!important}
+html.mobile body:is(.moon,.in8) header #musbtn.off{position:relative;opacity:1}html.mobile body:is(.moon,.in8) header #musbtn.off::after{content:"";position:absolute;left:5px;right:5px;top:50%;height:2px;background:#ff6b5e;transform:rotate(-45deg)}
+html.mobile body.in8 header #chatbtn{font-size:0!important;min-width:32px;padding:0 5px!important;flex:none}html.mobile body.in8 header #chatbtn::before{content:"💬" attr(data-n);font-size:14px}
+@media (max-width:400px){html.mobile body.in8 header:has(#chatbtn:not([hidden])) .logo{display:none}html.mobile body.in8 header:has(#chatbtn:not([hidden])) .byline{left:12px}}
+html.mobile body:is(.moon,.in8) header #v3btn{padding:2px!important}html.mobile body:is(.moon,.in8) header #v3btn i{padding:4px 5px;font-size:11px}html.mobile body:is(.moon,.in8) header #v3btn i:first-child{display:none}html.mobile body:is(.moon,.in8) header{gap:5px}
+html.mobile body:is(.moon,.in8) header #admtop{padding:4px 6px!important}
 </style>
 </head>
 <body>
@@ -1557,6 +1572,8 @@ html.mobile body.moon footer,html.mobile body.in8 footer{display:none}
   <span class="byline">by <b>Majin</b> &amp; <b>Haz</b></span>
   <button class="tb" id="chatbtn" hidden>Chat</button>
   <button class="tb" id="sndbtn" aria-pressed="true">Son</button>
+  <button class="tb" id="musbtn" aria-pressed="true">Musique</button>
+  <button class="tb" id="v3btn" hidden><i>2D</i><i>3D</i></button>
   <button class="tb" id="rules">Règles</button>
   <button class="tb" id="new">Menu</button>
   <button class="tb" id="admtop" aria-label="Mode admin" title="Mode admin">🔑</button>
