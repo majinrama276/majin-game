@@ -29,7 +29,7 @@ const WOLF = r => r === 'tueur' || r === 'traitre';
 // Rôles qu'on peut cocher au salon (ordre d'ajout quand on manque de place)
 const OPTIONAL = ['oeil', 'mage', 'policier', 'valentin', 'garcon', 'echangeur', 'chien', 'flaireur', 'perroquet', 'orphelin', 'jumeau', 'elu', 'hypno', 'traitre'];
 const BOTS = ['Robot Alba', 'Robot Brume', 'Robot Cendre', 'Robot Daim', 'Robot Écorce', 'Robot Fougère', 'Robot Givre', 'Robot Houx', 'Robot Iris', 'Robot Jonc', 'Robot Lierre', 'Robot Mousse', 'Robot Noisette', 'Robot Orme', 'Robot Pin', 'Robot Ronce', 'Robot Saule'];
-const T = { setup: 30000, night: 45000, mage: 25000, elect: 45000, vote: 45000, trap: 25000, succ: 20000 };
+const T = { setup: 30000, night: 45000, mage: 25000, elect: 45000, duel: 60000, vote: 45000, trap: 25000, succ: 20000 };
 const art = n => /^[AEIOUHÉÈL]/.test(n) && !/^L’/.test(n) ? 'l’' : /^L’/.test(n) ? '' : 'le ';
 
 // Composition : 1 Tueur jusqu'à 6 joueurs, 2 de 7 à 11, 3 au-delà.
@@ -95,7 +95,7 @@ class MoonRoom {
     this.st = {
       game: 'moon', players: this.seats.map((s, i) => ({ name: s.name, role: roles[i], alive: true, note: '' })),
       phase: '', day: 0, night: 0, log: [], doyen: -1, life: true, death: true, seen: {}, lovers: null,
-      acts: null, votes: {}, cands: null, revote: false, ready: {}, victim: -1, deadline: 0,
+      acts: null, votes: {}, cands: null, revote: false, ready: {}, victim: -1, deadline: 0, round: 1, finalists: null,
       queue: [], next: '', winner: null, comp: roles.slice().sort(), spy: [],
       mentor: -1, hyp: [], sniff: {}, flairOff: false, parrot: null, bark: null, forceWin: null,
     };
@@ -242,7 +242,7 @@ class MoonRoom {
       if (st.players[o].alive) { this.say(`${this.name(o)} meurt de chagrin.`); this.kill(o); }
     }
   }
-  // Morts en chaîne (Policier, Chef), puis victoire ou suite
+  // Morts en chaîne (Policier, Roi), puis victoire ou suite
   resolve() {
     const st = this.st;
     if (this.checkWin()) return;
@@ -250,7 +250,7 @@ class MoonRoom {
     if (q) {
       st.phase = q.t; st.actor = q.p; st.deadline = now() + T[q.t];
       if (q.t === 'trap') this.say(`${this.name(q.p)} était le Policier : il peut tirer sur quelqu’un.`);
-      if (q.t === 'succ') this.say(`${this.name(q.p)} était le Chef : il choisit son successeur.`);
+      if (q.t === 'succ') this.say(`${this.name(q.p)} était le Roi : il choisit son successeur.`);
       return this.after();
     }
     if (st.next === 'day') this.startDay(); else this.startNight();
@@ -285,7 +285,7 @@ class MoonRoom {
   startDay() {
     const st = this.st;
     st.votes = {}; st.ready = {};
-    if (st.doyen < 0 && st.day === 1) { st.phase = 'elect'; st.deadline = now() + T.elect; this.say('Le village élit son Chef : sa voix comptera double.'); }
+    if (st.doyen < 0 && st.day === 1) { st.phase = 'elect'; st.round = 1; st.finalists = null; st.deadline = now() + T.elect; this.say('👑 Le village élit son Roi : sa voix comptera double.'); }
     else { st.phase = 'debate'; st.deadline = now() + this.cfg.debate * 1000; this.say('Le village débat. Qui sont les Tueurs ?'); }
     this.after();
   }
@@ -304,11 +304,89 @@ class MoonRoom {
     const st = this.st, t = this.tally(false);
     const max = Math.max(0, ...Object.values(t));
     const top = Object.keys(t).filter(k => t[k] === max).map(Number);
-    st.doyen = top.length ? pick(top) : pick(this.alive());
-    this.say(`${this.name(st.doyen)} est élu Chef.`);
+    // Égalité au premier tour : les ex aequo débattent, puis un second tour les départage (comme à une présidentielle)
+    if (top.length > 1 && st.round === 1) {
+      st.finalists = top; st.phase = 'duel'; st.ready = {}; st.votes = {}; st.deadline = now() + T.duel;
+      this.say(`👑 Égalité entre ${this.list(top)} ! Ils débattent, puis le village revote entre eux.`);
+      return this.after();
+    }
+    // Personne n'a voté, ou encore une égalité au second tour : là seulement, le sort décide
+    const from = top.length ? top : st.finalists || this.alive();
+    st.doyen = pick(from);
+    if (from.length > 1) this.say(top.length ? 'Encore une égalité au second tour : le sort désigne le Roi.' : 'Personne n’a voté : le sort désigne le Roi.');
+    this.say(`👑 ${this.name(st.doyen)} est élu Roi${st.round === 2 && top.length === 1 ? ' au second tour' : ''} !`);
+    st.finalists = null;
     st.phase = 'debate'; st.ready = {}; st.votes = {}; st.deadline = now() + this.cfg.debate * 1000;
     this.say('Le village débat. Qui sont les Tueurs ?');
     this.after();
+  }
+  list(a) { const n = a.map(i => this.name(i)); return n.length > 1 ? n.slice(0, -1).join(', ') + ' et ' + n[n.length - 1] : n[0] || ''; }
+  // Second tour de l'élection : seulement entre les ex aequo
+  secondRound() {
+    const st = this.st;
+    st.phase = 'elect'; st.round = 2; st.votes = {}; st.ready = {}; st.deadline = now() + T.elect;
+    this.say(`👑 Second tour : ${this.list(st.finalists)}. Qui sera Roi ?`);
+    this.after();
+  }
+  // Est-ce que tout le monde a fini dans cette phase ? Si oui, on avance (vrai si la phase a changé)
+  advance() {
+    const st = this.st, al = this.alive();
+    if (st.phase === 'setup' && this.setupReady()) return this.endSetup(), true;
+    if (st.phase === 'night' && this.nightReady()) return this.endNight(), true;
+    if (st.phase === 'elect' && al.every(i => st.votes[i] != null)) return this.endElect(), true;
+    if (st.phase === 'duel' && al.every(i => st.ready[i])) return this.secondRound(), true;
+    if (st.phase === 'debate' && al.every(i => st.ready[i])) return this.startVote(al, false), true;
+    if (st.phase === 'vote' && al.every(i => st.votes[i] != null || !st.cands.some(c => c !== i))) return this.endVote(), true;
+    return false;
+  }
+
+  // ---------- Mode admin ----------
+  get minLive() { return 3; }
+  clockKey() { return this.st.phase === 'debate' ? 'debate' : null; }
+  // Rôles changés pendant la première nuit : on redistribue tout de suite ; plus tard, ce sera à la prochaine partie
+  applyCfg(before) {
+    const st = this.st, diff = ['bots', 'roles', 'tueurs'].some(k => JSON.stringify(before[k]) !== JSON.stringify(this.cfg[k]));
+    if (!diff || st.night !== 1 || st.day || this.seats.filter(s => s.pid && !s.gone).length + this.cfg.bots < 5) return;
+    if (before.bots !== this.cfg.bots) {
+      this.seats = this.seats.filter(s => s.pid && !s.gone);
+      for (let i = 0; i < this.cfg.bots && this.seats.length < 18; i++) this.seats.push({ k: 'bot', name: BOTS[i] });
+    } else this.seats = this.seats.filter(s => !s.gone);
+    this.redealt = true;
+    this.newGame();
+  }
+  // Joueur exclu : il sort du village sans que cela compte comme une mort (pas de tir du Policier ni de chagrin d'amour)
+  removeSeat(i) {
+    const st = this.st, p = st.players[i], was = p.alive, role = p.role;
+    this.seats[i].gone = 1; p.gone = 1; p.alive = false;
+    st.queue = st.queue.filter(q => q.p !== i);
+    if (!was && st.actor !== i) return true;
+    if (was) this.say(`${p.name} quitte le village${this.cfg.reveal ? ` : c’était ${art(ROLES[role].n)}${ROLES[role].n}` : ''}.`);
+    if (st.lovers && st.lovers.includes(i)) { const o = st.lovers[0] === i ? st.lovers[1] : st.lovers[0]; st.lovers = null; st.players[o].note2 = ''; }
+    if (st.mentor === i) { st.mentor = -1; const o = st.players.find(q => q.alive && q.role === 'orphelin'); if (o) o.note = 'Ton protecteur a quitté le village : tu restes un habitant.'; }
+    st.hyp = st.hyp.filter(j => j !== i);
+    if (st.victim === i) st.victim = -1;
+    if (st.doyen === i && this.alive().length) { st.doyen = pick(this.alive()); this.say(`👑 ${this.name(st.doyen)} devient le nouveau Roi.`); }
+    delete st.votes[i]; delete st.ready[i];
+    for (const k in st.votes) if (st.votes[k] === i) delete st.votes[k];
+    if (st.cands) st.cands = st.cands.filter(j => j !== i);
+    if (st.finalists) st.finalists = st.finalists.filter(j => j !== i);
+    // Les choix de la nuit qui le visaient sont à refaire
+    const a = st.acts;
+    if (a) {
+      delete a.wolves[i]; for (const k in a.wolves) if (a.wolves[k] === i) delete a.wolves[k];
+      for (const k of ['oracle', 'sniff', 'parrot', 'kill']) if (a[k] === i) a[k] = -1;
+      for (const k of ['swap', 'mentor', 'betray']) if (a[k] === i) a[k] = null;
+      for (const k of ['love', 'hyp']) if (a[k] && a[k].includes(i)) a[k] = null;
+    }
+    if (this.checkWin()) return true;
+    if (['trap', 'succ'].includes(st.phase) && st.actor === i) { st.phase = ''; this.resolve(); }
+    else if (st.phase === 'mage' && role === 'mage') this.dawn();
+    else if (['duel', 'elect'].includes(st.phase) && st.finalists && st.finalists.length === 1) {
+      st.votes = { [st.finalists[0]]: st.finalists[0] }; this.endElect();
+    }
+    else if (st.phase === 'vote' && st.cands.length < 2) { this.say('Plus assez de candidats : personne n’est éliminé.'); st.next = 'night'; this.resolve(); }
+    else this.advance();
+    return true;
   }
   endVote() {
     const st = this.st, t = this.tally(true);
@@ -368,14 +446,15 @@ class MoonRoom {
         if (st.death && valid && tg !== p) { st.acts.kill = tg; st.death = false; }
         return this.dawn();
       case 'elect':
-        if (!me.alive || a.a !== 'vote' || !valid) return;
+        if (!me.alive || a.a !== 'vote' || !valid || (st.finalists && !st.finalists.includes(tg))) return;
         st.votes[p] = tg;
-        if (this.alive().every(i => st.votes[i] != null)) return this.endElect();
+        if (this.advance()) return;
         break;
+      case 'duel':
       case 'debate':
         if (!me.alive || a.a !== 'ready') return;
         st.ready[p] = a.on === false ? 0 : 1;
-        if (this.alive().every(i => st.ready[i])) return this.startVote(this.alive(), false);
+        if (this.advance()) return;
         break;
       case 'vote':
         if (!me.alive || a.a !== 'vote' || !st.cands.includes(tg) || tg === p) return;
@@ -388,7 +467,7 @@ class MoonRoom {
         st.phase = ''; this.kill(tg); return this.resolve();
       case 'succ':
         if (st.actor !== p || a.a !== 'target' || !valid) return;
-        st.doyen = tg; this.say(`${this.name(tg)} devient le nouveau Chef.`);
+        st.doyen = tg; this.say(`${this.name(tg)} devient le nouveau Roi.`);
         st.phase = ''; return this.resolve();
       default: return;
     }
@@ -413,10 +492,11 @@ class MoonRoom {
       case 'night': return this.endNight();
       case 'mage': return this.dawn();
       case 'elect': return this.endElect();
+      case 'duel': return this.secondRound();
       case 'debate': return this.startVote(this.alive(), false);
       case 'vote': return this.endVote();
       case 'trap': this.say('Le Policier n’a tiré sur personne.'); st.phase = ''; return this.resolve();
-      case 'succ': { const o = this.alive(); st.doyen = o.length ? pick(o) : -1; if (st.doyen >= 0) this.say(`${this.name(st.doyen)} devient le nouveau Chef.`); st.phase = ''; return this.resolve(); }
+      case 'succ': { const o = this.alive(); st.doyen = o.length ? pick(o) : -1; if (st.doyen >= 0) this.say(`${this.name(st.doyen)} devient le nouveau Roi.`); st.phase = ''; return this.resolve(); }
     }
   }
   // Les robots jouent l'un après l'autre, avec un petit délai
@@ -457,15 +537,15 @@ class MoonRoom {
         const kill = st.death && Math.random() < 0.3 ? pick(suspects(i).filter(j => j !== i)) : -1;
         this.act(i, { a: 'mage', save: st.victim !== i ? Math.random() < 0.6 : true, id: kill ?? -1 }); return true;
       }
-      if (st.phase === 'elect' && st.votes[i] == null) { this.act(i, { a: 'vote', id: pick(alive) }); return true; }
-      if (st.phase === 'debate' && !st.ready[i]) { this.act(i, { a: 'ready' }); return true; }
+      if (st.phase === 'elect' && st.votes[i] == null) { this.act(i, { a: 'vote', id: pick(st.finalists || alive) }); return true; }
+      if ((st.phase === 'debate' || st.phase === 'duel') && !st.ready[i]) { this.act(i, { a: 'ready' }); return true; }
       if (st.phase === 'vote' && st.votes[i] == null) {
         const c = st.cands.filter(j => j !== i), s = suspects(i).filter(j => c.includes(j));
         if (c.length) { this.act(i, { a: 'vote', id: pick(s.length ? s : c) }); return true; }
       }
       if ((st.phase === 'trap' || st.phase === 'succ') && st.actor === i) { this.act(i, { a: 'target', id: pick(st.phase === 'trap' ? suspects(i).filter(j => j !== i) : others(i)) }); return true; }
     }
-    // Un robot mort peut encore devoir agir (Policier, Chef)
+    // Un robot mort peut encore devoir agir (Policier, Roi)
     if ((st.phase === 'trap' || st.phase === 'succ') && this.isBot(st.actor)) {
       const c = alive.filter(j => j !== st.actor);
       this.act(st.actor, { a: 'target', id: pick(c) }); return true;
@@ -486,8 +566,8 @@ class MoonRoom {
     const v = {
       game: 'moon', me: seat, ph: st.phase, set: { n: this.setNo || 1, of: this.cfg.sets || 1, next: this.nextAt ? Math.max(0, this.nextAt - t) : 0 }, day: st.day, night: st.night, log: st.log.slice(-6), winner: st.winner,
       tl: st.deadline ? Math.max(0, st.deadline - t) : null, doyen: st.doyen, comp: st.comp,
-      pl: st.players.map((p, i) => ({ n: p.name, a: p.alive ? 1 : 0, r: showRole(i) ? p.role : WOLF(mine) && p.role === 'traitre' && p.alive ? 'tueur' : null, b: this.isBot(i) ? 1 : 0, rd: st.ready[i] ? 1 : 0, vt: st.votes[i] != null ? 1 : 0 })),
-      actor: st.actor, cands: st.phase === 'vote' ? st.cands : null, revote: st.revote,
+      pl: st.players.map((p, i) => ({ n: p.name, a: p.alive ? 1 : 0, gone: p.gone, r: showRole(i) ? p.role : WOLF(mine) && p.role === 'traitre' && p.alive ? 'tueur' : null, b: this.isBot(i) ? 1 : 0, rd: st.ready[i] ? 1 : 0, vt: st.votes[i] != null ? 1 : 0 })),
+      actor: st.actor, cands: st.phase === 'vote' ? st.cands : ['elect', 'duel'].includes(st.phase) ? st.finalists : null, revote: st.revote, eround: st.round,
     };
     if (st.phase === 'vote' || st.phase === 'elect') v.tally = this.tally(st.phase === 'vote');
     if (me) {

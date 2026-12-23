@@ -56,7 +56,19 @@ const say = (p, t) => bubs.push({ p, t, until: now() + 1900 });
 const pen = (p, x) => E.penalty(st, p, x.t === '4' ? 2 : 1, x.t === '4' ? 'a oublié de dire « 4 »' : 'a oublié de dire « carte »');
 
 let tot8 = {};
+// Contre l'ordinateur : pause de l'admin, ou règles ouvertes au lancement. Les chronos repartent là où ils en étaient.
+let soloPausedAt = 0;
+function soloPause() { if (mode !== 'solo' || soloPausedAt || !st || st.phase === 'over') return false; soloPausedAt = now(); clearTimeout(botTimer); clearTimeout(winTimer); return true; }
+function soloResume() {
+  if (!soloPausedAt) return;
+  const d = now() - soloPausedAt; soloPausedAt = 0;
+  if (!st) return;
+  if (st.deadline) st.deadline += d;
+  if (st.win) { st.win.start += d; winTimer = setTimeout(() => { closeWin(false); hostAfter(); }, Math.max(0, st.win.start + st.win.dur - now())); }
+  hostAfter();
+}
 function hostNew(keep) {
+  soloPausedAt = 0; showPause(false);
   if (!keep) { setNo = 1; tot8 = {}; }
   clearTimeout(localNext); localNext = 0; localNextAt = 0;
   st = E.newGame({ seats: seats.map(s => ({ name: s.name, human: s.k !== 'bot', lvl: settings.level })), decks: settings.decks, strict: settings.strict, variant: settings.variant });
@@ -66,7 +78,7 @@ function hostNew(keep) {
 }
 
 function act(p, a) {
-  if (!st || st.phase === 'over' || !a) return;
+  if (soloPausedAt || !st || st.phase === 'over' || !a) return;
   const w = st.win;
   if (a.a === 'say') {
     if (w && w.p === p) {
@@ -162,7 +174,7 @@ function makeView() {
 
 function schedule() {
   clearTimeout(botTimer);
-  if (!st || st.phase === 'over' || st.win) return;
+  if (soloPausedAt || !st || st.phase === 'over' || st.win) return;
   const a = actor();
   if (!isBot(a)) return;
   const fast = !seats.some((s, i) => s.k !== 'bot' && !st.players[i].out);
@@ -204,7 +216,7 @@ function startHost(hello, tries = 0) {
   const c = makeCode();
   const p = peer = new Peer(PEER_PREFIX + c.toLowerCase(), peerOpts());
   p.on('open', () => {
-    const local = { readyState: 1, send: t => { let m; try { m = JSON.parse(t); } catch (e) { return; } onNet(m); }, close() {} };
+    const local = { host: true, readyState: 1, send: t => { let m; try { m = JSON.parse(t); } catch (e) { return; } onNet(m); }, close() {} };
     localHub = MajinHub.connect(local, { code: c });
     localHub.message(JSON.stringify(hello));
     p.on('connection', conn => {
@@ -230,7 +242,7 @@ function startLocal(hello) {
   dropPeer();
   if (!window.MajinHub) return homeMsg('Le jeu n’a pas pu se charger.');
   localOnly = true;
-  const local = { readyState: 1, send: t => { let m; try { m = JSON.parse(t); } catch (e) { return; } onNet(m); }, close() {} };
+  const local = { host: true, readyState: 1, send: t => { let m; try { m = JSON.parse(t); } catch (e) { return; } onNet(m); }, close() {} };
   localHub = MajinHub.connect(local, { code: makeCode() });
   localHub.message(JSON.stringify(hello));
 }
@@ -304,7 +316,7 @@ function relayHost(hello) {
   const c = mq = relayClient(f => {
     c.subscribe(base + '/up', { qos: 0 });
     if (!f) return;
-    const local = { readyState: 1, send: t => { let m; try { m = JSON.parse(t); } catch (e) { return; } onNet(m); }, close() {} };
+    const local = { host: true, readyState: 1, send: t => { let m; try { m = JSON.parse(t); } catch (e) { return; } onNet(m); }, close() {} };
     localHub = MajinHub.connect(local, { code });
     localHub.message(JSON.stringify(hello));
   });
@@ -445,12 +457,21 @@ function onNet(m) {
   } else if (m.t === 'adminres' || m.t === 'adminpeek') {
     admOnMessage(m);
   } else if (m.t === 'kicked') {
-    const msg = clean(m.msg, 120); leaveRoom(); leavePartyView(); leaveMoonView(); V = null; openHome(); homeMsg(msg); flash(msg);
+    const msg = clean(m.msg, 120); $('#admdlg').hidden = true; leaveRoom(); leavePartyView(); leaveMoonView(); V = null; openHome(); homeMsg(msg); flash(msg);
   } else if (m.t === 'stopped') {
     if (V && V.game === 'moon') leaveMoonView(); else if (V && isP(V.game)) leavePartyView();
     document.body.classList.remove('moon'); V = null; showLobby(); toast('La partie a été arrêtée par un admin.');
   } else if (m.t === 'notice') {
     toast(clean(m.text, 120)); sfx('join');
+  } else if (m.t === 'launch') {
+    if (TB) return wsSend({ t: 'ready' }); // les joueurs test n'ont pas de règles à lire
+    openRules(m.game, true);
+  } else if (m.t === 'hold') {
+    rulesHold = !!m.on; rulesWait(m.n);
+  } else if (m.t === 'pause') {
+    showPause(!!m.on, m.by);
+  } else if (m.t === 'pwrong') {
+    sfx('bad'); const f = $('#dguessform'); if (f) { f.classList.remove('wrong'); void f.offsetWidth; f.classList.add('wrong'); }
   } else if (m.t === 'pdraw') {
     if (typeof dessinOnDraw === 'function') dessinOnDraw(m);
   } else if (m.t === 'nogame') {
@@ -481,6 +502,7 @@ function leaveRoom() {
   setTimeout(() => { dropPeer(); dropRelay(); relaySend = relayRejoin = null; relayJoined = false; }, 300); localOnly = false;
   if (typeof leaveMoonView === 'function') { leaveMoonView(); leavePartyView(); }
   ws = null; mode = null; code = ''; lastLobby = null; admCfgOpen = false; admPeek = null; isOwner = false; $('#chatbtn').hidden = true; $('#chat').hidden = true; chatOpen = false;
+  soloPausedAt = 0; rulesHold = false; rulesWait(0); showPause(false);
 }
 
 // Choisir un autre jeu pour tout le groupe (hôte seulement)
@@ -645,24 +667,28 @@ function render() {
   // Adversaires, dans l'ordre des places à partir de la mienne
   const order = Array.from({ length: n }, (_, k) => (base + 1 + k) % n).filter(i => i !== me);
   const w = V.w;
+  // Quelqu'un a oublié d'annoncer : le bouton « Contre » est au même endroit et de la même taille que « Carte »
+  const canContre = !!w && w.p !== me && me >= 0 && w.it.some(x => !x.said) && winGraceOver();
   $('#opps').innerHTML = order.map(i => {
     const p = V.pl[i], fan = Math.min(p.h.length, 9), b = bubOf(i);
-    const can = w && w.p === i && me >= 0 && me !== i && w.it.some(x => !x.said) && winGraceOver();
-    return `<div class="opp ${act === i ? 'on' : ''} ${p.o ? 'out' : ''}">
+    const can = canContre && w.p === i;
+    return `<div class="opp ${act === i ? 'on' : ''} ${p.o ? 'out' : ''} ${can ? 'late' : ''}">
       ${b ? `<div class="bub">${esc(b)}</div>` : ''}
       <div class="fan">${Array.from({ length: fan }, () => back('sm')).join('')}</div>
       <div class="nm"><span class="seat" title="Place ${i + 1}">${i + 1}</span>${esc(p.n)}</div>
       <div class="ct">${p.o ? (p.pl === 1 ? 'Gagnant' : ord(p.pl) + ' place') : p.h.length + ' carte' + (p.h.length > 1 ? 's' : '')}${(V.set && V.set.of > 1) || p.sc ? ` · <b class="opts">🏆 ${p.sc || 0}</b>` : ''}</div>
       ${i === nx ? '<div class="tag">joue après toi</div>' : ''}
       ${act === i && V.tl != null ? '<div class="tm" data-tm></div>' : ''}
-      ${can ? `<button class="contre" data-c="${i}">Contre !</button>` : ''}
     </div>`;
   }).join('');
   // Centre
   const pile = V.top.map(C);
   $('#pile').innerHTML = pile.map((c, k) => cardHTML(c, 'p' + (pile.length - 1 - k), 'tabindex="-1"')).join('');
   $('#deckn').textContent = V.dk;
-  $('#suit').innerHTML = `<span class="${V.s === 'H' || V.s === 'D' ? 'r' : ''}">${E.SYM[V.s]}</span> ${E.SUIT_NAME[V.s]}`;
+  // Le signe en cours, en grand ; « demandé » quand il ne correspond pas à la carte du dessus (après un 8)
+  const topc = pile[pile.length - 1], asked = topc && (topc.r === '8' || topc.r === 'JK');
+  $('#suit').className = V.s === 'H' || V.s === 'D' ? 'r' : '';
+  $('#suit').innerHTML = `<small>${asked ? 'Signe demandé' : 'Signe en cours'}</small><span>${E.SYM[V.s]}</span><b>${E.SUIT_NAME[V.s]}</b>`;
   $('#dir').textContent = V.dir === 1 ? '↻ sens horaire' : '↺ sens inverse';
   $('#order').textContent = V.ph === 'over' ? '' : 'Ordre : ' + orderText();
   $('#pend').hidden = !V.pd;
@@ -700,7 +726,7 @@ function render() {
   $('#deck').disabled = !my;
   $('#acts').hidden = spect;
   const mine = w && w.p === me ? w.it.filter(x => !x.said) : [];
-  $('#calls').innerHTML = mine.map(x => `<button class="call" data-t="${x.t}">${x.t === '4' ? '« 4 » !' : '« Carte » !'}</button>`).join('');
+  $('#calls').innerHTML = mine.map(x => `<button class="call" data-t="${x.t}">${x.t === '4' ? '« 4 » !' : '« Carte » !'}</button>`).join('') + (canContre ? `<button class="call contre">🚨 Contre ${esc(V.pl[w.p].n)} !</button>` : '');
   $('#suitdlg').hidden = !(V.ph === 'suit' && V.cp === me);
   renderGive(); renderOver(); renderTime();
   lastFull = fullKey();
@@ -807,6 +833,7 @@ function netMsg(m) { flash(m); if (!$('#lobby').hidden) $('#lobmsg').textContent
 
 // Horloge : chrono, fin des annonces, bulles
 setInterval(() => {
+  if (paused || rulesHold || soloPausedAt) return; // chronos figés
   if ((mode === 'solo' || mode === 'host') && st && st.phase !== 'over') {
     if (st.deadline && now() > st.deadline && !st.win) return timeout();
     if (bubs.length && bubs[0].until < now()) bubs = bubs.filter(b => b.until > now());
@@ -861,6 +888,41 @@ function startSolo() {
   for (let i = 1; i < settings.players; i++) seats.push({ k: 'bot', name: names[i - 1] });
   mode = 'solo'; me = 0; $('#setup').hidden = true;
   hostNew();
+  if (soloPause()) openRules('8a', true);
+}
+
+// ---------- Règles et pause ----------
+const RULE_DLG = ['#grulesdlg', '#mrulesdlg', '#rulesdlg'];
+let rulesHold = false, rulesLaunch = false, paused = false;
+// Ouvre les règles du jeu g ; au lancement d'une partie, les fermer dit à l'hôte qu'on est prêt
+function openRules(g, atLaunch) {
+  RULE_DLG.forEach(d => { $(d).hidden = true; });
+  if (atLaunch) rulesLaunch = true;
+  let d = '#rulesdlg';
+  if (isP(g)) { $('#grulestitle').textContent = 'Règles : ' + VNAME[g]; $('#grulesbody').innerHTML = PARTY_UI[g].rules; d = '#grulesdlg'; }
+  else if (g === 'moon') { $('#mrulecards').innerHTML = Object.keys(MROLES).map(r => moonCard(r)).join(''); d = '#mrulesdlg'; }
+  $(d).hidden = false; $(d).querySelector('.box').scrollTop = 0;
+}
+function closeRules() {
+  RULE_DLG.forEach(d => { $(d).hidden = true; });
+  if (!rulesLaunch) return;
+  rulesLaunch = false;
+  if (mode === 'solo') return soloResume();
+  wsSend({ t: 'ready' });
+}
+// Bandeau d'attente quand on a fini de lire avant les autres
+function rulesWait(n) {
+  let b = $('#rwait');
+  if (!b) { b = document.createElement('div'); b.id = 'rwait'; b.setAttribute('role', 'status'); document.body.appendChild(b); }
+  b.hidden = !rulesHold || !n;
+  b.textContent = n > 1 ? `📖 ${n} joueurs lisent encore les règles…` : '📖 Un joueur lit encore les règles…';
+}
+function showPause(on, by) {
+  paused = !!on;
+  $('#pausedlg').hidden = !on;
+  if (on) { $('#pauseby').textContent = by ? `Pause demandée par ${clean(by, 12)} (admin). La partie reprendra exactement où elle en était.` : 'La partie reprendra exactement où elle en était.'; if (document.activeElement) document.activeElement.blur(); }
+  $('#pausego').hidden = !ADM;
+  if (!$('#admdlg').hidden) admRender();
 }
 
 // ---------- Clics ----------
@@ -917,13 +979,9 @@ document.addEventListener('click', e => {
   if (t.id === 'copycode') { navigator.clipboard?.writeText(joinUrl()).then(() => { t.textContent = 'Copié'; }, () => {}); return; }
   if (t.id === 'rules' || t.id === 'lobrules') {
     const g = t.id === 'lobrules' ? (lastLobby && lastLobby.game) || curGame : V ? V.game : curGame;
-    if (isP(g)) { $('#grulestitle').textContent = 'Règles : ' + VNAME[g]; $('#grulesbody').innerHTML = PARTY_UI[g].rules; return ($('#grulesdlg').hidden = false); }
-    if (g === 'moon') { $('#mrulecards').innerHTML = Object.keys(MROLES).map(r => moonCard(r)).join(''); return ($('#mrulesdlg').hidden = false); }
-    return ($('#rulesdlg').hidden = false);
+    return openRules(g);
   }
-  if (t.id === 'mrulesx') return ($('#mrulesdlg').hidden = true);
-  if (t.id === 'grulesx') return ($('#grulesdlg').hidden = true);
-  if (t.id === 'rulesx') return ($('#rulesdlg').hidden = true);
+  if (t.classList.contains('rclose')) return closeRules();
   if (t.id === 'chatbtn') { chatOpen = $('#chat').hidden; $('#chat').hidden = !chatOpen; if (chatOpen) { unread = 0; renderChat(); $('#chatin').focus(); } return; }
   if (t.id === 'chatx') { chatOpen = false; $('#chat').hidden = true; return; }
   if (t.id === 'sort') { sortMode = sortMode === 'suit' ? 'rank' : 'suit'; t.textContent = sortMode === 'suit' ? 'Trier par valeur' : 'Trier par couleur'; return render(); }
@@ -1255,7 +1313,7 @@ function tbRender() {
 if (!TB) try { const s = sessionStorage.getItem('majin-admin'); if (s) ADM = JSON.parse(s); } catch (e) {}
 const IDEA_TOPIC = 'majin-game/v2/_ideas';
 let admIdeas = new Map(), admPeek = null, admSub = false;
-function admShowBtn() { $('#admbtn').hidden = !ADM; if (ADM) $('#admbtn').textContent = `🛡️ ${ADM.who}`; }
+function admShowBtn() { $('#admbtn').hidden = !ADM; $('#admtop').textContent = ADM ? '🛡️' : '🔑'; $('#admtop').classList.toggle('on', !!ADM); $('#pausego').hidden = !ADM; if (ADM) $('#admbtn').textContent = `🛡️ ${ADM.who}`; }
 function ideaClient(cb) {
   if (TRANSPORT !== 'relay' || !window.mqtt) return cb(null);
   liveStart();
@@ -1283,6 +1341,10 @@ function admListenIdeas() {
 }
 async function admSend(cmd) {
   if (!ADM) return;
+  if (mode === 'solo' && (cmd.cmd === 'pause' || cmd.cmd === 'resume')) {
+    if (cmd.cmd === 'pause') { if (soloPause()) showPause(true, ADM.who); } else { showPause(false); soloResume(); }
+    return admRender();
+  }
   if (!code || !mode) { $('#admmsg').textContent = 'Rejoins ou crée une partie pour utiliser ces outils.'; return; }
   try { const m = await MajinAdmin.sign(ADM, { ...cmd, room: code }); wsSend({ t: 'admin', body: m.body, sig: m.sig }); $('#admmsg').textContent = 'Ordre envoyé…'; }
   catch (e) { $('#admmsg').textContent = 'Impossible de signer l’ordre sur ce navigateur.'; }
@@ -1295,17 +1357,22 @@ function admRender() {
     setTimeout(() => $('#admcode') && $('#admcode').focus(), 50); return;
   }
   $('#admtitle').textContent = `🛡️ Mode admin · ${ADM.who}`;
-  const pl = (lastLobby && lastLobby.players || []).map(p => p.n).filter(n => n !== myName());
+  // Tous ceux du salon et de la partie en cours (même déconnectés, même les robots), sauf moi
+  const inGame = V && V.pl && V.ph !== 'over' ? V.pl : [], mine = inGame[me] ? inGame[me].n : myName();
+  const pl = [...new Set([...(lastLobby && lastLobby.players || []).map(p => p.n), ...inGame.filter((p, i) => !p.gone && !(V.ps && V.ps[i] && V.ps[i].gone)).map(p => p.n)])].filter(n => n !== mine);
+  const pauseBtn = `<div class="admrow"><button class="go" data-adm="${paused ? 'resume' : 'pause'}">${paused ? '▶️ Reprendre la partie' : '⏸️ Mettre le jeu en pause'}</button></div>`, live = !!(V && V.ph !== 'over');
   const inRoom = !!(code && mode === 'net'), g = inRoom ? admGame() : null;
   const ideas = [...admIdeas.entries()].sort((a, b) => b[1].at - a[1].at);
-  box.innerHTML = `
-    <div class="admsec"><h3>💡 Boîte à idées (${ideas.length})</h3>${ideas.map(([id, x]) => `<div class="admidea"><small>${esc(x.n || 'Anonyme')} · ${x.at ? new Date(x.at).toLocaleString('fr-FR') : ''}</small>${esc(x.t)}<div class="admrow"><button class="go alt" data-admdel="${esc(id)}">Supprimer</button></div></div>`).join('') || '<p class="note">Aucune idée pour le moment (ou le relais n’est pas joignable).</p>'}</div>
-    <div class="admsec"><h3>🎮 Partie en cours ${inRoom ? `(code ${esc(code)})` : mode === 'solo' && st ? '(8 Américain contre les robots)' : ''}</h3>${!inRoom ? (mode === 'solo' && st ? `
+  const ideaBox = `<div class="admsec"><h3>💡 Boîte à idées (${ideas.length})</h3>${ideas.map(([id, x]) => `<div class="admidea"><small>${esc(x.n || 'Anonyme')} · ${x.at ? new Date(x.at).toLocaleString('fr-FR') : ''}</small>${esc(x.t)}<div class="admrow"><button class="go alt" data-admdel="${esc(id)}">Supprimer</button></div></div>`).join('') || '<p class="note">Aucune idée pour le moment (ou le relais n’est pas joignable).</p>'}</div>`;
+  // En partie, les outils de la partie passent en premier
+  box.innerHTML = `${live ? '' : ideaBox}
+    <div class="admsec"><h3>🎮 Partie en cours ${inRoom ? `(code ${esc(code)})` : mode === 'solo' && st ? '(8 Américain contre les robots)' : ''}</h3>${!inRoom ? (mode === 'solo' && st ? `${live ? pauseBtn : ''}
       <div class="grid2"><div class="row"><label for="adms-chr">Chrono par tour</label><select id="adms-chr">${[0, 15, 30, 45, 60].map(x => `<option value="${x}" ${+settings.chrono === x ? 'selected' : ''}>${x ? x + ' s' : 'Sans'}</option>`).join('')}</select></div>
       <div class="row"><label for="adms-lvl">Niveau des robots</label><select id="adms-lvl">${[['easy', 'Débutant'], ['mid', 'Intermédiaire'], ['pro', 'Pro']].map(([k, n]) => `<option value="${k}" ${settings.level === k ? 'selected' : ''}>${n}</option>`).join('')}</select></div></div>
       <label class="chk admchk"><input type="checkbox" id="adms-str" ${st.strict ? 'checked' : ''}> Pénalité de 2 cartes pour un coup interdit</label>
       <label class="chk admchk"><input type="checkbox" id="adms-help" ${settings.help ? 'checked' : ''}> Aide (cartes jouables en surbrillance)</label>
       <div class="admrow"><button class="go" data-adm="soloapply">✅ Appliquer maintenant</button><button class="go alt" data-adm="solorestart">🔁 Relancer la partie</button></div>` : '<p class="note">Rejoins ou crée une partie pour exclure un joueur, arrêter ou relancer.</p>') : `
+      ${live ? pauseBtn : ''}
       ${pl.map(n => `<div class="admrow"><span>${esc(n)}</span><button class="go alt" data-admkick="${esc(n)}">Exclure</button></div>`).join('') || '<p class="note">Personne d’autre dans le salon.</p>'}
       <div class="admrow"><button class="go alt" data-adm="stop">⏹ Arrêter la partie</button><button class="go alt" data-adm="restart">🔁 Relancer</button></div>
       <div class="admrow"><input id="admann" maxlength="140" placeholder="Annonce à tout le salon"><button class="go alt" data-adm="announce">📢 Envoyer</button></div>
@@ -1317,6 +1384,7 @@ function admRender() {
       <div class="grid2"><div class="row"><label for="tbgame">Jeu</label><select id="tbgame">${TB_GAMES.map(([k, n]) => `<option value="${k}">${esc(n)}</option>`).join('')}</select></div>
       <div class="row"><label for="tbn">Joueurs test</label><select id="tbn">${[1, 2, 3, 4, 5].map(x => `<option ${x === 3 ? 'selected' : ''}>${x}</option>`).join('')}</select></div></div>
       <div class="admrow"><button class="go" data-adm="tbgo">🧪 Lancer le test</button></div>`}</div>
+    ${live ? ideaBox : ''}
     <div class="admsec"><p class="note">Attention : sans vrai serveur, le site entier tourne dans les navigateurs. Les ordres admin sont signés et vérifiés, et les idées sont chiffrées, mais ce n’est pas une protection parfaite.</p><button class="go alt" data-adm="logout">Quitter le mode admin</button></div>`;
 }
 // Réglages en direct : le formulaire du salon, recopié dans le panneau admin
@@ -1330,30 +1398,31 @@ function admCfgRender() {
   const g = admGame(), cfg = (lastLobby && lastLobby.cfg) || {};
   let form = '';
   if (isP(g)) { admFreeLobby(); form = PARTY_UI[g].cfgHTML(); }
-  else if (g === 'moon') form = `<div class="row"><label for="admmdeb">Temps de débat</label><select id="admmdeb">${[60, 120, 180, 300].map(x => `<option value="${x}" ${+cfg.debate === x ? 'selected' : ''}>${x / 60} min</option>`).join('')}</select></div>
+  else if (g === 'moon') form = `<div class="row"><label for="admmbots">Robots</label><select id="admmbots">${[...Array(18)].map((_, x) => `<option ${(+cfg.bots || 0) === x ? 'selected' : ''}>${x}</option>`).join('')}</select></div><div class="row"><label for="admmdeb">Temps de débat</label><select id="admmdeb">${[60, 120, 180, 300].map(x => `<option value="${x}" ${+cfg.debate === x ? 'selected' : ''}>${x / 60} min</option>`).join('')}</select></div>
     <label class="chk"><input type="checkbox" id="admmrev" ${cfg.reveal !== false ? 'checked' : ''}> Révéler le rôle des morts</label>
-    <label class="chk"><input type="checkbox" id="admmcomp" ${cfg.roles ? 'checked' : ''}> Rôles choisis (prochaine partie)</label>
+    <label class="chk"><input type="checkbox" id="admmcomp" ${cfg.roles ? 'checked' : ''}> Choisir les rôles</label>
     <div class="row"><label for="admmtue">Tueurs</label><select id="admmtue">${[0, 1, 2, 3, 4].map(x => `<option value="${x}" ${(+cfg.tueurs || 0) === x ? 'selected' : ''}>${x || 'Auto'}</option>`).join('')}</select></div>
     <div class="ithemes">${MOPT.map(k => `<label class="ichip"><input type="checkbox" class="admmrole" value="${k}" ${!cfg.roles || cfg.roles.includes(k) ? 'checked' : ''}> ${esc(MROLES[k].n)}</label>`).join('')}</div>`;
-  else form = `<div class="row"><label for="adm8chr">Chrono par tour</label><select id="adm8chr">${[0, 15, 30, 45, 60].map(x => `<option value="${x}" ${+cfg.chrono === x ? 'selected' : ''}>${x ? x + ' s' : 'Sans'}</option>`).join('')}</select></div>
+  else form = `<div class="row"><label for="adm8bots">Robots</label><select id="adm8bots">${[...Array(6)].map((_, x) => `<option ${(+cfg.bots || 0) === x ? 'selected' : ''}>${x}</option>`).join('')}</select></div><div class="row"><label for="adm8decks">Paquets</label><select id="adm8decks">${[1, 2].map(x => `<option value="${x}" ${(+cfg.decks || 1) === x ? 'selected' : ''}>${x} jeu${x > 1 ? 'x' : ''}</option>`).join('')}</select></div><div class="row"><label for="adm8chr">Chrono par tour</label><select id="adm8chr">${[0, 15, 30, 45, 60].map(x => `<option value="${x}" ${+cfg.chrono === x ? 'selected' : ''}>${x ? x + ' s' : 'Sans'}</option>`).join('')}</select></div>
     <div class="row"><label for="adm8lvl">Niveau des robots</label><select id="adm8lvl">${[['easy', 'Débutant'], ['mid', 'Intermédiaire'], ['pro', 'Pro']].map(([k, n]) => `<option value="${k}" ${cfg.level === k ? 'selected' : ''}>${n}</option>`).join('')}</select></div>
     <label class="chk"><input type="checkbox" id="adm8str" ${cfg.strict !== false ? 'checked' : ''}> Pénalité pour coup interdit</label>`;
   w.innerHTML = `<div class="admsec"><h3>⚙️ Réglages en direct · ${esc(VNAME[g] || g || '')}</h3><div id="admcfgform">${form}</div>
     <div class="admrow"><button class="go" data-adm="cfgapply">✅ Appliquer maintenant</button><button class="go alt" data-adm="cfgclose">Fermer</button></div>
-    <p class="note">Les temps changent tout de suite. Les rôles, modes et thèmes s’appliquent dès que le jeu en a besoin (prochain tour ou prochaine manche).</p></div>`;
+    <p class="note">Tout s’applique tout de suite, sans relancer. Si un réglage ne peut changer qu’à la prochaine manche (par exemple des rôles déjà distribués), un message te le dit.</p></div>`;
   if (isP(g) && PARTY_UI[g].fillCfg) PARTY_UI[g].fillCfg(cfg);
 }
 function admCfgRead() {
   const g = admGame();
   if (isP(g)) { admFreeLobby(); return PARTY_UI[g].readCfg(); }
-  if (g === 'moon') { const o = { debate: +$('#admmdeb').value, reveal: $('#admmrev').checked }; if ($('#admmcomp').checked) { o.roles = [...document.querySelectorAll('.admmrole:checked')].map(x => x.value); o.tueurs = +$('#admmtue').value; } else o.roles = null; return o; }
-  return { chrono: +$('#adm8chr').value, level: $('#adm8lvl').value, strict: $('#adm8str').checked };
+  if (g === 'moon') { const o = { bots: +$('#admmbots').value, debate: +$('#admmdeb').value, reveal: $('#admmrev').checked }; if ($('#admmcomp').checked) { o.roles = [...document.querySelectorAll('.admmrole:checked')].map(x => x.value); o.tueurs = +$('#admmtue').value; } else o.roles = null; return o; }
+  return { bots: +$('#adm8bots').value, decks: +$('#adm8decks').value, chrono: +$('#adm8chr').value, level: $('#adm8lvl').value, strict: $('#adm8str').checked };
 }
 function myName() { try { return netName(); } catch (e) { return ''; } }
 function admOpen() { $('#admdlg').hidden = false; $('#admmsg').textContent = ''; admListenIdeas(); admRender(); }
 document.addEventListener('click', async e => {
   const t = e.target.closest('button'); if (!t) return;
-  if (t.id === 'admopen' || t.id === 'admopen2' || t.id === 'admbtn') return admOpen();
+  if (t.id === 'admopen' || t.id === 'admopen2' || t.id === 'admtop' || t.id === 'pauseadm' || t.id === 'admbtn') return admOpen();
+  if (t.id === 'pausego') return admSend({ cmd: 'resume' });
   if (t.id === 'admx') { $('#admdlg').hidden = true; admCfgOpen = false; admCfgRender(); return; }
   if (t.id === 'h-idea') { $('#ideadlg').hidden = false; $('#ideamsg').textContent = ''; setTimeout(() => $('#ideatxt').focus(), 50); return; }
   if (t.id === 'ideax') { $('#ideadlg').hidden = true; return; }
@@ -1377,7 +1446,7 @@ document.addEventListener('click', async e => {
   if (t.dataset.admkick) return admSend({ cmd: 'kick', name: t.dataset.admkick });
   const a = t.dataset.adm; if (!a || !$('#admdlg').contains(t)) return;
   if (a === 'logout') { ADM = null; admIdeas.clear(); admPeek = null; admCfgOpen = false; admCfgRender(); try { sessionStorage.removeItem('majin-admin'); } catch (er) {} admShowBtn(); return admRender(); }
-  if (a === 'stop' || a === 'restart' || a === 'peek') return admSend({ cmd: a });
+  if (['stop', 'restart', 'peek', 'pause', 'resume'].includes(a)) return admSend({ cmd: a });
   if (a === 'tbgo') { const g = $('#tbgame').value, n = +$('#tbn').value; $('#admdlg').hidden = true; return tbLaunch(g, n); }
   if (a === 'tbadd') { tbAdd(); return admRender(); }
   if (a === 'tbclear') { tbClear(); return admRender(); }
@@ -1389,7 +1458,7 @@ document.addEventListener('click', async e => {
     hostAfter(); $('#admmsg').textContent = 'Réglages appliqués à la partie en cours.'; return;
   }
   if (a === 'solorestart' && mode === 'solo') { $('#admdlg').hidden = true; hostNew(); return; }
-  if (a === 'cfgopen') { admCfgOpen = true; return admCfgRender(); }
+  if (a === 'cfgopen') { admCfgOpen = true; admCfgRender(); return $('#admcfgwrap').scrollIntoView({ block: 'start', behavior: reduce ? 'auto' : 'smooth' }); }
   if (a === 'cfgclose') { admCfgOpen = false; return admCfgRender(); }
   if (a === 'cfgapply') return admSend({ cmd: 'cfg', cfg: admCfgRead() });
 });
@@ -1404,7 +1473,7 @@ document.addEventListener('submit', async e => {
 });
 // Réponses de l'hôte aux ordres admin
 function admOnMessage(m) {
-  if (m.t === 'adminres') { $('#admmsg').textContent = clean(m.msg, 120); if (!$('#admdlg').hidden) return; toast(clean(m.msg, 120)); }
+  if (m.t === 'adminres') { $('#admmsg').textContent = clean(m.msg, 260); if (!$('#admdlg').hidden) return admRender(); toast(clean(m.msg, 260)); }
   if (m.t === 'adminpeek') { admPeek = (m.list || []).slice(0, 20).map(x => ({ n: clean(x.n, 22), r: clean(x.r, 60), a: x.a })); admRender(); }
 }
 admShowBtn(); if (ADM) setTimeout(admListenIdeas, 1500);

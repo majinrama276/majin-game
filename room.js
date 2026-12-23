@@ -26,6 +26,22 @@ class Room {
   seatOf(pid) { return this.seats.findIndex(s => s.pid === pid); }
   owner() { return this.players.find(p => p.owner); }
 
+  // --- Mode admin ---
+  get minLive() { return 2; }
+  clockKey() { const st = this.st; return st.phase !== 'over' && !this.isBot(this.actor()) ? 'chrono' : null; }
+  applyCfg() { this.st.strict = this.cfg.strict; this.st.players.forEach(p => { p.lvl = this.cfg.level; }); if (this.cfg.decks === 2) E.addDeck(this.st); }
+  get max() { return 6; }
+  bots() { return E.BOT_NAMES.slice(0, this.cfg.bots).map(n => 'Robot ' + n); }
+  addSeat(i) { E.add(this.st, this.seats[i].name, this.cfg.level); }
+  removeSeat(i) {
+    const st = this.st, w = st.win;
+    if (w) { if (w.p === i) { st.win = null; clearTimeout(this.winTimer); } else if (w.p > i) w.p--; }
+    this.bubs = this.bubs.filter(b => b.p !== i).map(b => Object.assign(b, { p: b.p > i ? b.p - 1 : b.p }));
+    if (this.tot) delete this.tot[st.players[i].name];
+    E.remove(st, i); this.seats.splice(i, 1); this.turnKey = '';
+    return true;
+  }
+
   // --- Salon ---
   lobby() {
     const players = this.players.filter(p => p.online).map(p => ({ n: p.name, o: p.owner ? 1 : 0 }));
@@ -222,7 +238,97 @@ function notice(room, text, but) {
 }
 // ---------- Mode admin : ordres signés par Majin ou Haz, vérifiés ici ----------
 const adminApi = () => typeof module !== 'undefined' && module.exports ? require('./admin.js') : window.MajinAdmin;
+// ---------- Pause : tout s'arrête (chronos, robots, coups) et repart exactement au même point ----------
+// Dans l'état d'une partie, tout nombre de cette taille est une heure (Date.now()) : on les décale à la reprise
+const isTime = x => typeof x === 'number' && x > 1.6e12 && x < 1e13;
+function shiftTimes(o, d, seen = new Set()) {
+  if (!o || typeof o !== 'object' || seen.has(o)) return;
+  seen.add(o);
+  for (const k of Object.keys(o)) { if (isTime(o[k])) o[k] += d; else shiftTimes(o[k], d, seen); }
+}
+const pauseMsg = room => ({ t: 'pause', on: room.paused && !room.hold ? 1 : 0, by: room.paused ? room.paused.by : '' });
+const tellPause = room => { for (const p of room.players) if (p.online) send(p.ws, pauseMsg(room)); };
+const running = room => !!(room.st && room.st.phase !== 'over');
+function pauseRoom(room, by, pid) {
+  if (room.paused || !running(room)) return false;
+  room.paused = { by, pid, at: now() };
+  clearTimeout(room.botTimer); clearTimeout(room.winTimer);
+  room.onTick = room.schedule = () => {}; // cache les méthodes de la classe jusqu'à la reprise
+  return true;
+}
+function resumeRoom(room) {
+  const p = room.paused; if (!p) return false;
+  const d = now() - p.at, st = room.st;
+  room.paused = null; delete room.onTick; delete room.schedule;
+  shiftTimes(st, d);
+  for (const q of room.players) if (!q.online && q.goneAt) q.goneAt += d;
+  if (st && st.win && room.closeWin) room.winTimer = setTimeout(() => { room.closeWin(false); room.after(); }, Math.max(0, st.win.start + st.win.dur - now()));
+  const w = room.waiting || []; room.waiting = []; w.forEach(fn => fn());
+  return true;
+}
+// Un ordre admin donné pendant une pause agit sur la partie « réveillée », puis la pause reprend
+function awake(room, fn) {
+  const p = room.paused;
+  if (p) resumeRoom(room);
+  const r = fn();
+  if (p && !room.hold && !running(room)) { tellPause(room); return r; }
+  if (p && !pauseRoom(room, p.by, p.pid)) tellPause(room);
+  return r;
+}
+function unpause(room, text) { if (!resumeRoom(room)) return; tellPause(room); if (text) notice(room, text); if (room.st) room.after(); }
+
+// ---------- Lancement : les règles s'ouvrent chez tout le monde ----------
+// Les chronos attendent que chacun ait fermé les règles (45 secondes au maximum). Les jeux qui commencent par une
+// préparation (look, pion, équipes) démarrent tout de suite : personne n'y perd de temps.
+const HOLD_MAX = 45000;
+const holdLeft = room => room.players.filter(p => p.online && room.seatOf(p.pid) >= 0 && !room.hold.ok.has(p.pid));
+function launch(room) {
+  if (room.start() === false) return false;
+  const prep = room.game === 'indics' || ['look', 'pick'].includes(room.st.phase);
+  for (const p of room.players) if (p.online) send(p.ws, { t: 'launch', game: room.game || '8a' });
+  if (prep || !pauseRoom(room, '', '')) return true;
+  const h = room.hold = { ok: new Set(), timer: 0 };
+  h.timer = setTimeout(() => { if (room.hold === h) endHold(room); }, HOLD_MAX);
+  tellHold(room);
+  return true;
+}
+function tellHold(room) { const n = room.hold ? holdLeft(room).length : 0; for (const p of room.players) if (p.online) send(p.ws, { t: 'hold', on: room.hold ? 1 : 0, n }); }
+function endHold(room) {
+  if (!room.hold) return;
+  clearTimeout(room.hold.timer); room.hold = null;
+  resumeRoom(room); tellHold(room);
+  if (room.st) room.after();
+}
+function checkHold(room) { if (!room.hold) return; if (holdLeft(room).length) tellHold(room); else endHold(room); }
+
+// ---------- Exclusion : le joueur sort vraiment de la partie en cours ----------
+function dropFromGame(room, i) {
+  if (!running(room) || i < 0) return;
+  const others = room.seats.filter((s, j) => j !== i && !s.gone);
+  if (others.length < (room.minLive || 2) || !others.some(s => s.k !== 'bot')) { stopGame(room); notice(room, 'Il ne reste plus assez de joueurs : la partie s’arrête.'); return; }
+  if (room.removeSeat) room.removeSeat(i); else room.seats[i].k = 'bot';
+}
+
+// Nombre de robots changé en pleine partie : on en retire ou on en fait entrer tout de suite. Faux si le jeu ne le permet pas.
+function syncBots(room) {
+  if (!room.addSeat || !room.bots) return false;
+  const live = () => room.seats.map((s, i) => i).filter(i => room.seats[i].k === 'bot' && !room.seats[i].pid && !room.seats[i].gone);
+  const names = room.bots(), want = names.length;
+  let guard = 0;
+  while (running(room) && live().length > want && guard++ < 12) {
+    if (room.seats.filter(s => !s.gone).length - 1 < (room.minLive || 2)) return true; // il faut garder un adversaire
+    dropFromGame(room, live().pop());
+  }
+  while (running(room) && live().length < want && room.seats.length < room.max) {
+    const used = room.seats.map(s => s.name), name = names.find(n => !used.includes(n)) || `Robot ${room.seats.length + 1}`;
+    room.seats.push({ k: 'bot', name }); room.addSeat(room.seats.length - 1);
+  }
+  return true;
+}
+
 function stopGame(room) {
+  if (room.hold) { clearTimeout(room.hold.timer); room.hold = null; tellHold(room); }
+  if (room.paused) { resumeRoom(room); tellPause(room); }
   clearInterval(room.tick); room.tick = null; clearTimeout(room.botTimer); clearTimeout(room.winTimer); clearTimeout(room.nextTimer); room.nextTimer = null; room.nextAt = 0;
   room.st = null;
   for (const p of room.players) if (p.online) send(p.ws, { t: 'stopped' });
@@ -242,6 +348,13 @@ function switchGame(room, game, va) {
 }
 const AVS = ['🦁', '🐯', '🦊', '🐼', '🐸', '🐙', '🦄', '🐲', '🦅', '🐺', '🐬', '🐢', '🌵', '🌙', '⭐', '🔥', '⚡', '🎩', '👑', '🍀', '🐝', '🦋', '🍉', '🎲', '🚀', '🎸', '🐧', '🦉', '🍩', '🌈'];
 function avOf(n) { const i = String(n).indexOf(' '); if (i <= 0) return ''; const a = n.slice(0, i); return /[a-zà-ÿ0-9]/i.test(a) ? '' : a; }
+// Deux joueurs du même nom : le second devient « Nom 2 » (sinon, impossible de savoir qui un admin exclut)
+function uniqueName(room, name, pid) {
+  const used = new Set(room.players.filter(p => p.online && p.pid !== pid).map(p => p.name.toLowerCase()));
+  let n = name, k = 2;
+  while (used.has(n.toLowerCase())) n = `${name.slice(0, 19)} ${k++}`;
+  return n;
+}
 function uniqueAvatar(room, name, pid) {
   const av = avOf(name); if (!av) return name;
   const used = new Set(room.players.filter(p => p.online && p.pid !== pid).map(p => avOf(p.name)).filter(Boolean));
@@ -249,40 +362,68 @@ function uniqueAvatar(room, name, pid) {
   const free = AVS.find(a => !used.has(a)); if (!free) return name;
   return free + name.slice(av.length);
 }
+// Réglages liés à la distribution du début : impossibles à changer sans redistribuer
+const LATER = { bots: 'le nombre de robots', decks: 'le nombre de paquets', roles: 'les rôles', tueurs: 'le nombre de Tueurs', imp: 'le nombre d’Imposteurs', fant: 'Mister White', themes: 'les thèmes' };
 async function adminCmd(room, me, ws, m) {
   const A = adminApi(); if (!A) return;
   const c = await A.verify(m, room.code);
   if (!c) return send(ws, { t: 'adminres', ok: 0, msg: 'Ordre admin refusé (code ou signature invalide).' });
   const ok = msg => send(ws, { t: 'adminres', ok: 1, msg });
+  while (room.moved) room = room.moved;
   const st = room.st, who = clean(c.who, 12);
   if (c.cmd === 'kick') {
-    const pl = room.players.find(p => p.online && p.name === clean(c.name, 22));
-    if (!pl || pl === me) return send(ws, { t: 'adminres', ok: 0, msg: 'Joueur introuvable.' });
+    const name = clean(c.name, 22), pl = room.players.find(p => p.name === name && p !== me);
+    const seat = pl ? room.seatOf(pl.pid) : room.seats.findIndex(s => s.name === name && !s.gone && s.pid !== me.pid);
+    if (!pl && !(seat >= 0 && running(room))) return send(ws, { t: 'adminres', ok: 0, msg: 'Joueur introuvable.' });
+    if (!pl) { // un robot, ou un joueur déjà parti
+      const s = room.seats[seat]; if (s.pid) { room.banned = room.banned || new Set(); room.banned.add(s.pid); }
+      awake(room, () => dropFromGame(room, seat));
+      notice(room, `${name} a été retiré de la partie par ${who} (admin).`);
+      if (room.st) room.after();
+      return ok(`${name} est retiré de la partie.`);
+    }
+    // La partie tourne sur l'appareil de celui qui a créé le salon : sans lui, elle s'arrêterait pour tout le monde
+    if (pl.ws && pl.ws.host) return send(ws, { t: 'adminres', ok: 0, msg: `La partie tourne sur l’appareil de ${name} : l’exclure couperait la partie de tout le monde. Tu peux arrêter la partie à la place.` });
     room.banned = room.banned || new Set(); room.banned.add(pl.pid); room.banned.add('n:' + pl.name.toLowerCase());
     send(pl.ws, { t: 'kicked', msg: 'Un admin t’a exclu de ce salon.' });
-    room.leave(pl, true);
+    pl.kicked = true;
+    awake(room, () => { room.leave(pl, true); room.players = room.players.filter(p => p !== pl); dropFromGame(room, seat); });
     notice(room, `${pl.name} a été exclu par ${who} (admin).`);
-    if (room.st && room.after) room.after();
+    room.lobby(); checkHold(room);
+    if (room.st) room.after();
     return ok(`${pl.name} est exclu.`);
   }
+  if (c.cmd === 'pause') {
+    endHold(room);
+    if (!pauseRoom(room, who, me.pid)) return send(ws, { t: 'adminres', ok: 0, msg: room.paused ? 'La partie est déjà en pause.' : 'Aucune partie en cours.' });
+    tellPause(room); return ok('Partie en pause.');
+  }
+  if (c.cmd === 'resume') { if (!room.paused || room.hold) return ok('La partie n’est pas en pause.'); unpause(room, `▶️ ${who} (admin) relance la partie.`); return ok('La partie reprend.'); }
   if (c.cmd === 'stop') { if (!st) return ok('Aucune partie en cours.'); stopGame(room); notice(room, `${who} (admin) a arrêté la partie.`); return ok('Partie arrêtée.'); }
   if (c.cmd === 'restart') {
     if (st) stopGame(room);
-    if (!room.start()) return send(ws, { t: 'adminres', ok: 0, msg: 'Pas assez de joueurs pour relancer.' });
+    if (!launch(room)) return send(ws, { t: 'adminres', ok: 0, msg: 'Pas assez de joueurs pour relancer.' });
     room.lobby(); notice(room, `${who} (admin) relance la partie.`); return ok('Partie relancée.');
   }
   // Réglages modifiés en pleine partie : temps, rôles, modes, thèmes… (appliqués tout de suite quand c'est possible)
   if (c.cmd === 'cfg' && c.cfg && typeof c.cfg === 'object') {
-    const before = JSON.stringify(room.cfg), merged = Object.assign({}, room.cfg, c.cfg);
+    const old = JSON.parse(JSON.stringify(room.cfg)), before = JSON.stringify(room.cfg), merged = Object.assign({}, room.cfg, c.cfg);
     if (typeof room.fullCfg === 'function') { room.cfg = room.fullCfg(merged); room.lobby(); }
     else { if (room.variant) merged.va = room.variant; room.setCfg(merged); }
     if (JSON.stringify(room.cfg) === before) return send(ws, { t: 'adminres', ok: 0, msg: 'Rien n’a changé (valeur refusée ou identique).' });
-    // Un chrono en cours est raccourci si le nouveau temps est plus court
-    const T = room.cfg.time || room.cfg.clue || room.cfg.timer || room.cfg.chrono;
-    if (st && st.deadline && T && st.phase !== 'over' && st.deadline - now() > T * 1000) st.deadline = now() + T * 1000;
+    let botsDone = false; room.redealt = false;
+    if (running(room)) awake(room, () => {
+      // Le chrono en cours s'allonge ou se raccourcit tout de suite
+      const st = room.st, k = room.clockKey ? room.clockKey() : null, a = k ? +old[k] || 0 : 0, b = k ? +room.cfg[k] || 0 : 0;
+      if (a !== b) st.deadline = !b ? 0 : !a || !st.deadline ? now() + b * 1000 : Math.max(now() + 1500, st.deadline + (b - a) * 1000);
+      if (room.applyCfg) room.applyCfg(old);
+      botsDone = JSON.stringify(old.bots) === JSON.stringify(room.cfg.bots) || syncBots(room);
+    });
+    // Un jeu peut avoir redistribué lui-même (room.redealt) quand rien n'était encore joué
+    const later = running(room) && !room.redealt ? Object.keys(LATER).filter(k => !(k === 'bots' && botsDone) && !(k === 'decks' && room.cfg.decks === 2)).filter(k => JSON.stringify(old[k]) !== JSON.stringify(room.cfg[k])).map(k => LATER[k]) : [];
     notice(room, `⚙️ ${who} (admin) a modifié les réglages de la partie.`);
     if (room.st && room.after) room.after();
-    return ok('Réglages appliqués. Les temps changent tout de suite ; les rôles, modes et thèmes s’appliquent dès que le jeu les utilise (nouvelle manche ou nouveau tour).');
+    return ok(later.length ? `Réglages appliqués. À partir de la prochaine manche ou partie seulement : ${later.join(', ')}.` : 'Réglages appliqués tout de suite.');
   }
   if (c.cmd === 'announce') { const t = clean(c.text, 140); if (t) notice(room, `📢 ${who} (admin) : ${t}`); return ok('Annonce envoyée.'); }
   if (c.cmd === 'give' && st && room.game === 'emporio' && st.ps) {
@@ -301,6 +442,11 @@ async function adminCmd(room, me, ws, m) {
   }
   send(ws, { t: 'adminres', ok: 0, msg: 'Ordre inconnu ou impossible maintenant.' });
 }
+// Départ volontaire ; si c'est l'admin qui avait mis en pause, la partie reprend
+function leaveFor(room, pl) {
+  room.leave(pl, true); checkHold(room);
+  if (room.paused && room.paused.pid === pl.pid) unpause(room, '▶️ L’admin est parti : la partie reprend.');
+}
 // conn : { readyState, send(texte), close() }
 function connect(ws, opts = {}) {
   let room = null, me = null;
@@ -313,8 +459,9 @@ function connect(ws, opts = {}) {
     let m; try { m = JSON.parse(raw); } catch (e) { return; }
     while (room && room.moved) room = room.moved;
     if (!m || typeof m !== 'object') return;
+    if (me && me.kicked) { room = null; me = null; }
     if (m.t === 'create' || m.t === 'join') {
-      if (room && me) { const r = room, n = me.name; room.leave(me, true); notice(r, `${n} a quitté la partie.`); }
+      if (room && me) { const r = room, n = me.name; leaveFor(r, me); notice(r, `${n} a quitté la partie.`); }
       let name = clean(m.name, 22) || 'Joueur';
       if (m.t === 'create') {
         if (rooms.size >= 500) return send(ws, { t: 'error', msg: 'Trop de parties en cours, réessaie plus tard.' });
@@ -327,6 +474,7 @@ function connect(ws, opts = {}) {
       if (room.banned && (room.banned.has(m.pid) || room.banned.has('n:' + name.toLowerCase()))) { room = null; return send(ws, { t: 'error', msg: 'Tu as été exclu de ce salon par un admin.' }); }
       // Deux joueurs ne peuvent pas avoir le même emoji d'avatar : on en donne un libre au second
       { const fixed = uniqueAvatar(room, name, m.pid); if (fixed !== name) { name = fixed; send(ws, { t: 'avatar', av: fixed.split(' ')[0] }); } }
+      name = uniqueName(room, name, m.pid);
       // Retour d'un joueur (rechargement de la page, téléphone en veille)
       me = m.pid && room.players.find(p => p.pid === m.pid);
       if (me) { if (me.ws && me.ws !== ws) { try { me.ws.close(); } catch (e) {} } me.ws = ws; me.online = true; me.goneAt = 0; me.name = name; if (me.lostSaid) { me.lostSaid = false; notice(room, `${name} est de retour.`, me); } }
@@ -341,29 +489,35 @@ function connect(ws, opts = {}) {
       send(ws, { t: 'joined', code: room.code, pid: me.pid });
       room.lobby();
       if (room.st) send(ws, { t: 'view', v: room.view(room.seatOf(me.pid)) });
+      if (room.hold) { send(ws, { t: 'launch', game: room.game || '8a' }); tellHold(room); } else if (room.paused) send(ws, pauseMsg(room));
       if (back >= 0) room.after();
       return;
     }
     if (!room || !me) return;
     if (m.t === 'config' && me.owner && (!room.st || room.st.phase === 'over')) return room.setCfg(m.cfg || {});
-    if (m.t === 'start' && me.owner && (!room.st || room.st.phase === 'over')) { if (!room.start()) send(ws, { t: 'error', msg: room.minMsg ? room.minMsg : room.game === 'moon' ? 'Il faut au moins 5 joueurs (ajoute des robots).' : 'Il faut au moins 2 joueurs (ajoute des robots).' }); room.lobby(); return; }
+    if (m.t === 'start' && me.owner && (!room.st || room.st.phase === 'over')) { if (!launch(room)) send(ws, { t: 'error', msg: room.minMsg ? room.minMsg : room.game === 'moon' ? 'Il faut au moins 5 joueurs (ajoute des robots).' : 'Il faut au moins 2 joueurs (ajoute des robots).' }); room.lobby(); return; }
     if (m.t === 'switch' && me.owner && (!room.st || room.st.phase === 'over')) {
       const g = clean(m.game, 12), nr = switchGame(room, g, m.va === 'classic' ? 'classic' : 'extreme');
       if (nr) { room = nr; notice(nr, `${me.name} change de jeu : tout le groupe reste ensemble.`); }
       return;
     }
+    if (m.t === 'ready') { if (room.hold) { room.hold.ok.add(me.pid); checkHold(room); } return; }
+    // En pause, rien ne bouge : seuls passent la resynchronisation du dessin et l'enregistrement du Petit Bac
+    if (m.t === 'act' && room.paused && !(m.a && ['sync', 'save'].includes(m.a.a))) return;
     if (m.t === 'act') return room.act(room.seatOf(me.pid), m.a);
     if (m.t === 'admin') { adminCmd(room, me, ws, m).catch(() => {}); return; }
     if (m.t === 'chat') return room.chat(me, m.text, m.ch, typeof m.to === 'string' ? clean(m.to, 40) : '');
-    if (m.t === 'leave') { const r = room, n = me.name; room.leave(me, true); notice(r, `${n} a quitté la partie.`); room = null; me = null; return; }
+    if (m.t === 'leave') { const r = room, n = me.name; leaveFor(r, me); notice(r, `${n} a quitté la partie.`); room = null; me = null; return; }
     if (m.t === 'away') return close(true);
   };
   // Connexion perdue : on prévient les autres si le joueur ne revient pas vite
   const close = closed => {
     while (room && room.moved) room = room.moved;
-    if (!(room && me && me.ws === ws)) return;
+    if (!(room && me && me.ws === ws) || me.kicked) return;
     const r = room, pl = me;
-    r.leave(pl, false);
+    r.leave(pl, false); checkHold(r);
+    // L'admin qui a mis en pause a disparu : la partie ne reste pas bloquée
+    if (r.paused && r.paused.pid === pl.pid) setTimeout(() => { if (r.paused && r.paused.pid === pl.pid && !pl.online) unpause(r, '▶️ L’admin est parti : la partie reprend.'); }, 20000);
     setTimeout(() => {
       if (pl.online || r.players.some(p => p.online && (p === pl || p.name === pl.name))) return;
       if (!r.players.some(p => p.online)) return;

@@ -81,6 +81,22 @@ class PartyRoom {
     if (st.phase === 'over') { if (st.nextAt && now() > st.nextAt) { st.nextAt = 0; this.nextSet(); this.after(); } return; }
     if (st.deadline && now() > st.deadline) { st.deadline = 0; this.timeout(); this.after(); }
   }
+  // Un chargement qui se termine pendant une pause attend la reprise (voir pauseRoom dans room.js)
+  whenLive(fn) { if (this.paused) (this.waiting = this.waiting || []).push(fn); else fn(); }
+  // --- Crochets du mode admin (chaque jeu les complète) ---
+  // Nombre de joueurs en dessous duquel une partie en cours s'arrête
+  get minLive() { return this.min; }
+  // Le joueur i vient d'être retiré de this.seats : le jeu retire ses données et décale les numéros.
+  // Sans dropSeat, la place d'un exclu est tenue par un robot.
+  removeSeat(i) {
+    if (typeof this.dropSeat !== 'function') { this.seats[i].k = 'bot'; return false; }
+    this.dropSeat(i);
+    return true;
+  }
+  // Réglage (time, clue, timer…) qui donne le temps de la phase en cours, ou null
+  clockKey() { return null; }
+  // Réglages changés en pleine partie : le jeu met à jour ce qu'il avait déjà calculé
+  applyCfg(before) {}
   timeout() {}
   act() {}
   botMove() { return false; }
@@ -139,6 +155,11 @@ class PartyRoom {
   close() { clearInterval(this.tick); clearTimeout(this.botTimer); }
 }
 
-const api = { PartyRoom, games: {}, util: { now, clean, shuffle, pick, norm, clampN } };
+// Retirer le joueur i : décale un numéro, une liste de numéros ou un objet rangé par numéro
+const less = (x, i) => x > i ? x - 1 : x;
+const dropIn = (list, i) => (list || []).filter(x => x !== i).map(x => less(x, i));
+const dropKey = (o, i) => Object.fromEntries(Object.entries(o || {}).filter(([k]) => +k !== i).map(([k, v]) => [less(+k, i), v]));
+
+const api = { PartyRoom, games: {}, util: { now, clean, shuffle, pick, norm, clampN, less, dropIn, dropKey } };
 if (typeof module !== 'undefined' && module.exports) module.exports = api; else window.MajinParty = api;
 })();
