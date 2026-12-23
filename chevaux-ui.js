@@ -85,6 +85,16 @@ function cvBoard(v) {
   }));
   return `<svg class="cvboard" viewBox="0 0 440 440" role="img" aria-label="Plateau de Cavalcade"><rect x="0" y="0" width="440" height="440" rx="26" fill="#e9d9ae"/><rect x="5" y="5" width="430" height="430" rx="22" fill="none" stroke="#8a6338" stroke-width="4"/>${g}</svg>`;
 }
+// Les morceaux de l'écran : joueurs, plateau, panneau du dé, fin du plateau, classement
+function cvHTML(v) {
+  const chips = v.pl.map((q, i) => `<span class="pchip cvchip ${v.turn === i && v.ph !== 'over' ? 'on' : ''} ${i === me ? 'mine' : ''}"><i style="background:${CV.HEX[v.col[i]]}"></i>${esc(q.n)} <b>${v.h[i].filter(x => x >= 40).length}/${v.h[i].length}</b></span>`).join('');
+  if (v.ph === 'over') return [`<div class="pchips">${chips}</div>`, `<div class="cvwrap">${cvBoard(v)}`, '', `</div>`, `<ol class="qrank">${v.rank.map((i, k) => `<li class="${i === me ? 'mine' : ''}"><b>${k + 1}</b><span>${esc(v.pl[i].n)}</span><em>${CV.NAMES[v.col[i]]}</em></li>`).join('')}</ol>`];
+  const myRoll = v.turn === me && v.ph === 'roll';
+  const dieBox = `<div class="cvside"><button class="cvdie ${myRoll ? 'go-roll' : ''}" id="cvroll" ${myRoll ? '' : 'disabled'} aria-label="Lancer le dé">${cvDie(v.ph === 'roll' ? 0 : v.die)}</button>
+    ${myRoll ? '<button class="go" id="cvroll2">Lancer le dé</button>' : v.turn === me && v.ph === 'move' ? (v.auto ? `<p class="cvhint">Un seul coup possible : ton cheval part tout seul…</p>` : `<p class="cvhint">Choisis ton coup :</p><div class="cvmoves">${v.moves.map(m => { const from = v.h[me][m.k]; const cap = cvCapture(v, m); return `<button class="go alt" data-hk="${m.k}">${from < 0 ? '🐴 Sortir un cheval' : m.to >= 40 ? `🏁 Cheval ${m.k + 1} : couloir d’arrivée` : `Cheval ${m.k + 1} : +${v.die}`}${cap ? ' · 💥 capture !' : ''}</button>`; }).join('')}</div>`) : `<p class="cvhint">${esc(v.pl[v.turn].n)} joue…</p>`}
+    ${v.six && v.ph === 'roll' && v.turn === me ? '<p class="cvsix">🎲 6 : tu rejoues !</p>' : ''}</div>`;
+  return [`<div class="pchips">${chips}</div>`, `<div class="cvwrap">${cvBoard(v)}`, dieBox, '</div>', ''];
+}
 PARTY_UI.chevaux = {
   solo: true, soloLabel: 'Jouer contre des robots',
   cfgHTML: () => `${roundsField('l-sets', 'Nombre de manches', [1, 3, 5, 10], 20)}<div class="grid2"><div class="row"><label for="l-cvbots">Robots</label><select id="l-cvbots"><option value="auto">Automatique</option><option value="0">Aucun</option><option value="1">1 robot</option><option value="2">2 robots</option><option value="3">3 robots</option></select></div>
@@ -105,19 +115,13 @@ PARTY_UI.chevaux = {
     const what = v.ph === 'roll' ? (v.turn === me ? ' : lance le dé.' : '…') : v.ph === 'move' ? (v.turn === me ? (v.auto ? ` : tu as fait ${v.die}, ton cheval part tout seul.` : ` : tu as fait ${v.die}, choisis ton coup.`) : ` (dé : ${v.die})`) : ` : ${v.die}, pas de coup possible.`;
     return ['Cavalcade · écurie ' + CV.NAMES[v.col[v.turn]], who + what];
   },
-  main: v => {
-    const chips = v.pl.map((q, i) => `<span class="pchip cvchip ${v.turn === i && v.ph !== 'over' ? 'on' : ''} ${i === me ? 'mine' : ''}"><i style="background:${CV.HEX[v.col[i]]}"></i>${esc(q.n)} <b>${v.h[i].filter(x => x >= 40).length}/${v.h[i].length}</b></span>`).join('');
-    if (v.ph === 'over') return `<div class="pchips">${chips}</div><div class="cvwrap">${cvBoard(v)}</div><ol class="qrank">${v.rank.map((i, k) => `<li class="${i === me ? 'mine' : ''}"><b>${k + 1}</b><span>${esc(v.pl[i].n)}</span><em>${CV.NAMES[v.col[i]]}</em></li>`).join('')}</ol>`;
-    const myRoll = v.turn === me && v.ph === 'roll';
-    const dieBox = `<div class="cvside"><button class="cvdie ${myRoll ? 'go-roll' : ''}" id="cvroll" ${myRoll ? '' : 'disabled'} aria-label="Lancer le dé">${cvDie(v.ph === 'roll' ? 0 : v.die)}</button>
-      ${myRoll ? '<button class="go" id="cvroll2">Lancer le dé</button>' : v.turn === me && v.ph === 'move' ? (v.auto ? `<p class="cvhint">Un seul coup possible : ton cheval part tout seul…</p>` : `<p class="cvhint">Choisis ton coup :</p><div class="cvmoves">${v.moves.map(m => { const from = v.h[me][m.k]; const cap = cvCapture(v, m); return `<button class="go alt" data-hk="${m.k}">${from < 0 ? '🐴 Sortir un cheval' : m.to >= 40 ? `🏁 Cheval ${m.k + 1} : couloir d’arrivée` : `Cheval ${m.k + 1} : +${v.die}`}${cap ? ' · 💥 capture !' : ''}</button>`; }).join('')}</div>`) : `<p class="cvhint">${esc(v.pl[v.turn].n)} joue…</p>`}
-      ${v.six && v.ph === 'roll' && v.turn === me ? '<p class="cvsix">🎲 6 : tu rejoues !</p>' : ''}</div>`;
-    return `<div class="pchips">${chips}</div><div class="cvwrap">${cvBoard(v)}${dieBox}</div>`;
-  },
+  // Vue 3D : l'écran reste en place, seuls les joueurs et le panneau du dé sont redessinés
+  keepMain: v => !!window.THREE && vue3D('chevaux') && C3.frame(v),
+  main: v => cvHTML(v).join(''),
   after: v => {
-    if (v.last && v.last.id !== cvLastMove) { const first = cvLastMove < 0; cvLastMove = v.last.id; if (!first && !reduce) cvAnimMove(v); }
+    if (v.last && v.last.id !== cvLastMove) { const first = cvLastMove < 0; cvLastMove = v.last.id; if (!first && !reduce) { if (C3.on) C3.move(v); else cvAnimMove(v); } }
     if (!v.last) cvLastMove = 0;
-    if (v.rollId !== cvLastRoll) { cvLastRoll = v.rollId; const d = document.querySelector('.cvdie'); if (d && v.die) { d.classList.remove('rolled'); void d.offsetWidth; d.classList.add('rolled'); } }
+    if (v.rollId !== cvLastRoll) { cvLastRoll = v.rollId; const d = document.querySelector('.cvdie'); if (d && v.die) { d.classList.remove('rolled'); void d.offsetWidth; d.classList.add('rolled'); C3.roll(v); } }
   },
   click: t => {
     if (t.id === 'cvroll' || t.id === 'cvroll2') { send({ a: 'roll' }); t.disabled = true; return; }
