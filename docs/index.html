@@ -7806,7 +7806,7 @@ P.BARATIN = { NAMES, HATS, COLS };
 // (sentiers, jardins, coffres, défis, Colisée…) pendant que Haz, le prédateur des Zitoun, les poursuit, les vole et les blesse.
 // Haz est joué par un robot ou par un joueur. Le roi Majin peut être l'allié d'un chasseur, celui de Haz, ou rester neutre.
 (function (P) {
-const { now, shuffle, pick, clampN } = P.util;
+const { now, shuffle, pick, clampN, less, dropIn, dropKey } = P.util;
 const rnd = n => Math.floor(Math.random() * n), d6 = () => 1 + rnd(6);
 
 // ---------- Le plateau ----------
@@ -7935,7 +7935,7 @@ class ChasseRoom extends P.PartyRoom {
     for (let k = 0; k < 3; k++) this.newChest();
     if (this.cfg.haz === 'joueur') {
       const humans = this.seats.map((s, i) => i).filter(i => !this.isBot(i));
-      if (humans.length > 1) { st.phase = 'role'; st.deadline = now() + 15000; this.say('Qui veut jouer Haz, le prédateur des Zitoun ?'); return; }
+      if (humans.length > 1) return this.askHaz();
       return this.setHaz(humans[0]);
     }
     this.go();
@@ -7944,8 +7944,11 @@ class ChasseRoom extends P.PartyRoom {
     const st = this.st;
     st.hz = i; st.hunters = st.hunters.filter(x => x !== i); this.lastHaz = this.seats[i].pid;
     this.say(`${this.name(i)} devient Haz, le prédateur des Zitoun !`);
-    this.go();
+    if (!st.order) return this.go();
+    // Changement en pleine partie : il quitte les chasseurs et la partie continue
+    this.unqueue(i); this.nextTurn();
   }
+  askHaz() { const st = this.st; st.votes = {}; st.ev = st.mini = st.duel = st.res = null; st.moves = []; st.phase = 'role'; st.deadline = now() + 15000; this.say('Qui veut jouer Haz, le prédateur des Zitoun ?'); }
   pickHaz() {
     const st = this.st, humans = this.seats.map((s, i) => i).filter(i => !this.isBot(i));
     let c = humans.filter(i => st.votes[i] === 1);
@@ -7967,6 +7970,53 @@ class ChasseRoom extends P.PartyRoom {
   protected(i) { return this.st.king.k === 'joueur' && this.st.king.p === i; }
   gain(i, n) { this.st.z[i] += n; return n; }
   lose(i, n) { const x = Math.min(n, this.st.z[i]); this.st.z[i] -= x; return x; }
+
+  // ---------- Mode admin : exclusion, robots et réglages en pleine partie ----------
+  get minLive() { return this.st && this.st.hz >= 0 ? 2 : 1; }
+  clockKey() { return ['roll', 'move', 'event'].includes(this.st.phase) ? 'time' : null; }
+  // Retire un chasseur de l'ordre de jeu ; nextTurn() passera ensuite au bon joueur
+  unqueue(i) { const st = this.st, k = st.order.indexOf(i); if (k < 0) return; st.order.splice(k, 1); if (k <= st.oi) st.oi--; }
+  enqueue(i) { const st = this.st, k = st.order.lastIndexOf('h'); st.order.splice(k, 0, i); if (k <= st.oi) st.oi++; }
+  addSeat(i) {
+    const st = this.st, low = Math.min(...st.hunters.map(h => st.z[h]), 1e9);
+    st.z[i] = st.hunters.length ? low : 0; st.pos[i] = GATE; st.hurt[i] = 0; st.items[i] = []; st.laps[i] = 0;
+    st.hunters.push(i); if (st.order) this.enqueue(i);
+  }
+  dropSeat(i) {
+    const st = this.st, d = st.duel, skip = st.order && (st.who === i || (d && (d.a === i || d.b === i)));
+    if (st.order) this.unqueue(i);
+    this.seats.splice(i, 1);
+    for (const k of ['z', 'pos', 'hurt', 'items', 'laps']) st[k].splice(i, 1);
+    const L = w => typeof w === 'number' ? less(w, i) : w;
+    st.hunters = dropIn(st.hunters, i); if (st.order) st.order = st.order.map(L);
+    st.hz = st.hz === i ? -1 : less(st.hz, i); // Haz exclu : un robot prend sa suite
+    st.votes = dropKey(st.votes, i); st.who = L(st.who);
+    if (st.king.p === i) this.setKing('neutre'); else st.king.p = less(st.king.p, i);
+    st.traps = st.traps.filter(t => t.p !== i).map(t => ({ ...t, p: less(t.p, i) }));
+    if (d) { d.a = L(d.a); d.b = L(d.b); d.pick = Object.fromEntries(Object.entries(d.pick).map(([k, v]) => [/^\d+$/.test(k) ? less(+k, i) : k, v])); }
+    for (const [o, k] of [[st.ev, 'p'], [st.mini, 'p'], [st.res, 'w'], [st.walk, 'w'], [st.hit, 'v']]) if (o) o[k] = L(o[k]);
+    // Au Colisée, les rivaux proposés sont désignés par leur numéro
+    if (st.ev) st.ev.opts = st.ev.opts.filter(o => o.id !== 'j' + i).map(o => /^j\d+$/.test(o.id) ? { ...o, id: 'j' + less(+o.id.slice(1), i) } : o);
+    st.hit = st.bump = null;
+    if (st.phase === 'role') { if (this.seats.every((s, k) => this.absent(k) || k in st.votes)) this.pickHaz(); }
+    else if (skip) { st.dbl = false; this.nextTurn(); }
+  }
+  applyCfg(before) {
+    const st = this.st;
+    if (before.haz !== this.cfg.haz) {
+      if (this.cfg.haz === 'robot') {
+        if (st.phase === 'role') { st.deadline = 0; if (st.order) this.nextTurn(); else this.go(); }
+        else if (st.hz >= 0) {
+          const i = st.hz; st.hz = -1; this.addSeat(i);
+          this.say(`Un robot joue Haz maintenant : ${this.name(i)} devient chasseur.`);
+        }
+      } else if (st.hunters.length > 1) {
+        const humans = st.hunters.filter(i => !this.isBot(i));
+        if (humans.length > 1) this.askHaz(); else if (humans.length) this.setHaz(humans[0]);
+      }
+    }
+    if (st.phase !== 'role') this.checkWin();
+  }
 
   // ---------- Déroulement d'un tour ----------
   nextTurn() {
