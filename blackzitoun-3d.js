@@ -1,5 +1,5 @@
 // ---------- Black Zitoun en 3D : une terrasse au bord de la mer, la nuit, et des Zitoun autour de la table ----------
-C3.defs.blackzitoun = C => {
+J3.defs.blackzitoun = C => {
   const { T, G, M, Kit, glow } = C, scene = new T.Scene(), TAU = Math.PI * 2, CZ0 = -1.7;
   scene.background = C.tex(16, 512, (x, w, h) => { const g = x.createLinearGradient(0, 0, 0, h); [[0, '#0a1036'], [.45, '#27306e'], [.7, '#6b4a8c'], [.85, '#d9788a'], [1, '#ffb27a']].forEach(q => g.addColorStop(...q)); x.fillStyle = g; x.fillRect(0, 0, w, h); });
   scene.fog = new T.Fog('#2b2f66', 26, 70);

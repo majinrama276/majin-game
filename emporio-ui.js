@@ -110,6 +110,7 @@ function emPotShow(v) {
   const b = $('#empot'), i = EM.B.findIndex(c => c.t === 'pot'), el = emCellEl(i);
   if (b) b.textContent = emMoney(emPotOf(v));
   if (el) { el.innerHTML = emCellInner(v, i); EM.cellSig[i] = ''; }
+  K3.pot();
   if (EM.modal) emRenderModal(v);
 }
 function emCellInner(v, i) {
@@ -201,6 +202,7 @@ function emAnimate(v, m, delay) {
     const ce = emCellEl(i);
     if (ce) emFx(ce, k === steps.length - 1 ? 'land' : 'trail', k === steps.length - 1 ? 900 : 500);
   }, delay + k * per));
+  K3.walk(m.p, steps, delay, per, !!m.jump);
   const total = delay + steps.length * per + 80;
   setTimeout(() => { if (EM.anim[m.p] === m.id) EM.anim[m.p] = 0; if (V && V.game === 'emporio') emPlacePawns(V); }, total);
   return total;
@@ -553,7 +555,10 @@ function emFloat(i, a) {
   chip.appendChild(f); setTimeout(() => f.remove(), 1700);
 }
 // ---------- Effets visuels ----------
-function emCenterOf(el) { const r = el.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }
+function emCenterOf(el) {
+  // Vue 3D : la case (ou le château, qui sert de banque) est dans la scène
+  if (K3.on) { const q = el.classList.contains('emc') ? K3.at(+el.dataset.ci) : el.classList.contains('emlogo') ? K3.bank() : null; if (q) return q; }
+  const r = el.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; }
 function emFxLayer() { let l = document.getElementById('emfx'); if (!l) { l = document.createElement('div'); l.id = 'emfx'; document.body.appendChild(l); } return l; }
 // Des pièces qui volent d'un endroit à un autre (paiements, loyers, prêts)
 function emCoinFly(fromEl, toEl, n) {
@@ -585,7 +590,7 @@ function emBig(txt, cls) {
 }
 function emShowCard(v, cd) {
   const box = $('#emcard'); if (!box) return;
-  const castle = cd.s === 'castle';
+  const castle = cd.s === 'castle'; K3.card(cd);
   box.className = 'emcardov k-' + cd.k + (castle ? ' castle' : '');
   box.innerHTML = `<div class="emcardin"><div class="emcardback">${castle ? '🏰' : '🔮'}</div><div class="emcardfront"><b>${castle ? 'LE ROI MAJIN' : cd.k === 'event' ? 'DESTIN · ÉCONOMIE' : 'DESTIN'}</b><p>${esc(cd.t)}</p><small>pour ${emPName(v, cd.p)}</small></div></div>`;
   box.hidden = false; castle ? emSfx2('royal') : emSfx('card');
@@ -602,7 +607,7 @@ function emUpdate(v) {
   if (v.rollId !== EM.rollId) {
     const was = EM.rollId; EM.rollId = v.rollId;
     const anim = was && !reduce && !first;
-    if (anim) { delay = 1000; emSfx('dice'); $('#emdice').classList.remove('toss'); void $('#emdice').offsetWidth; $('#emdice').classList.add('toss'); }
+    if (anim) { delay = 1000; emSfx('dice'); K3.roll(v); $('#emdice').classList.remove('toss'); void $('#emdice').offsetWidth; $('#emdice').classList.add('toss'); }
     dice.forEach((d, k) => { emSetDie(d, v.dice[k] || 1, k, anim); d.classList.toggle('dbl', !!v.dice[0] && v.dice[0] === v.dice[1]); });
   } else if (first) dice.forEach((d, k) => emSetDie(d, v.dice[k] || (k ? 3 : 5), k, false));
   // Pions
@@ -635,6 +640,7 @@ function emUpdate(v) {
   // Effets des événements (après le déplacement du pion)
   if (fresh.length && !first) setTimeout(() => {
     for (const e of fresh) {
+      K3.event(e);
       if (e.k === 'cash') {
         emFloat(e.p, e.a);
         const amt = Math.abs(e.a), n = amt >= 300 ? 7 : amt >= 100 ? 4 : 2;
@@ -713,7 +719,7 @@ function emUpdate(v) {
   const ob = $('#emout');
   const outNow = !!(myP && myP.out && v.ph !== 'over');
   if (ob.hidden === outNow) { ob.hidden = !outNow; ob.innerHTML = outNow ? `<span>Tu es éliminé : tu peux regarder la fin de la partie.</span><button class="go" data-em="menu">Retour au menu</button>` : ''; }
-  if (v.ph === 'over' && !EM.lastOver && !first) { emSfx('win'); emConfetti(); }
+  if (v.ph === 'over' && !EM.lastOver && !first) { emSfx('win'); emConfetti(); if (!reduce) [0, 700, 1500].forEach(t => setTimeout(K3.win, t)); }
   EM.lastOver = v.ph === 'over';
   if (v.ph === 'name' && v.naming && v.naming.p === me && EM.namingFor !== v.naming.i) { EM.namingFor = v.naming.i; EM.draft = ''; setTimeout(() => { const i = $('#emname'); if (i) i.focus({ preventScroll: true }); }, 60); }
   if (v.ph !== 'name') EM.namingFor = -1;
@@ -817,7 +823,7 @@ PARTY_UI.emporio = {
       case 'trsend': { const tr = EM.tr; EM.modal = null; emRenderModal(V); return send({ a: tr.counter ? 'counter' : 'trade', to: tr.to, give: [...tr.give], get: [...tr.get], gc: tr.gc || 0, rc: tr.rc || 0 }); }
       case 'cards': EM.use = null; EM.modal = { t: 'cards' }; return emRenderModal(V);
       case 'usecard': { const k = +t.dataset.k, c = V.ps[me].hand[k], cd = EM.CARDS[c]; if (c === 'teleport') { EM.pickCell = { k }; EM.modal = null; emRenderModal(V); emUpdate(V); return emToast('Touche la case où tu veux te téléporter.'); } if (cd && cd.target) { EM.use = { k, c }; return emRenderModal(V); } EM.modal = null; emRenderModal(V); return send({ a: 'use', k }); }
-      case 'zoom': EM.zoom = !EM.zoom; $('#emroot').classList.toggle('zoom', EM.zoom); return setTimeout(() => emPlacePawns(V), 50);
+      case 'zoom': EM.zoom = !EM.zoom; $('#emroot').classList.toggle('zoom', EM.zoom); K3.zoom(); return setTimeout(() => emPlacePawns(V), 50);
       case 'usego': { const u = EM.use; EM.use = null; EM.modal = null; emRenderModal(V); return u && send({ a: 'use', k: u.k, t: +t.dataset.t }); }
       case 'useback': EM.use = null; return emRenderModal(V);
       case 'usenow': t.disabled = true; return send({ a: 'use', k: +t.dataset.k });

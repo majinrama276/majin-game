@@ -1,7 +1,7 @@
 // ---------- Jeux de cartes en 3D : base commune (Bar-Ratin, Black Zitoun, 8 Américain) ----------
 // Seul le décor change : les règles, les boutons et les réglages restent ceux de la version 2D.
 // Sans WebGL, ou si la bibliothèque ne se charge pas, la version 2D reste affichée.
-const C3 = (() => {
+const J3 = (() => {
   let T = null, state = 'off', R, cam, canvas, raf = 0, last = 0, clock = 0, slow = 0, mobile = false, glowTex, G, M;
   let cur = null, curId = '', host = null, view = null, W = 0, H = 0, lastSize = 0, base = [0, 0];
   const defs = {}, live = {}, ins = { t: 0, b: 0, l: 0 }, insNow = { t: 0, b: 0, l: 0, d: 0 }, mouse = { x: 0, y: 0, a: 0, b: 0, yaw: 0, y2: 0 };
@@ -238,6 +238,6 @@ const C3 = (() => {
 // Branche un jeu de soirée : même jeu, mêmes boutons, seul l'écran change
 function c3Party(id, main3) {
   const ui = PARTY_UI[id], main2 = ui.main;
-  ui.main = v => C3.on(id) ? main3(v, main2) : main2(v);
-  V3D.reg(id, { sync: v => { if (C3.on(id)) C3.show(id, $('#pstage'), v); }, stop: () => { if (C3.id === id) C3.hide(); } });
+  ui.main = v => J3.on(id) ? main3(v, main2) : main2(v);
+  V3D.reg(id, { sync: v => { if (J3.on(id)) J3.show(id, $('#pstage'), v); }, stop: () => { if (J3.id === id) J3.hide(); } });
 }

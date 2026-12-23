@@ -1,6 +1,6 @@
 // ---------- 8 Américain en 3D : une table dans le désert, au bord de la route ----------
 // Classique : coucher de soleil. Extrême : la nuit, néon rouge et flammes.
-C3.defs['8a'] = C => {
+J3.defs['8a'] = C => {
   const { T, G, M, Kit, glow } = C, scene = new T.Scene(), TAU = Math.PI * 2;
   const sky = L => C.tex(16, 512, (x, w, h) => { const g = x.createLinearGradient(0, 0, 0, h); L.forEach(q => g.addColorStop(...q)); x.fillStyle = g; x.fillRect(0, 0, w, h); });
   const MOOD = { classic: { sky: sky([[0, '#3b2a78'], [.3, '#a8437f'], [.5, '#f0745a'], [.62, '#ffb35c'], [1, '#ffd98a']]), fog: '#f09a6a', hemi: ['#ffd0a8', '#a0552e', 1.45], sun: ['#ffc88a', 2.3], sand: '#e0905a', lamp: 90 }, extreme: { sky: sky([[0, '#0a0620'], [.35, '#2a0f4a'], [.55, '#6d1746'], [.66, '#c8313a'], [1, '#ff7a3a']]), fog: '#4a1236', hemi: ['#b98aff', '#5a1f1a', 1.15], sun: ['#ff7a5a', 1.35], sand: '#8a4040', lamp: 190 } };
@@ -132,6 +132,6 @@ C3.defs['8a'] = C => {
   };
 };
 V3D.reg('8a', {
-  sync: v => { if (C3.on('8a')) C3.show('8a', document.querySelector('main'), v); },
-  stop: () => { if (C3.id === '8a') C3.hide(); document.querySelectorAll('main [data-c3]').forEach(e => { delete e.dataset.c3; e.classList.remove('c3tag'); ['left', 'top', 'visibility'].forEach(k => { e.style[k] = ''; }); }); document.querySelectorAll('#hand .card').forEach(c => { c.style.rotate = c.style.translate = ''; }); },
+  sync: v => { if (J3.on('8a')) J3.show('8a', document.querySelector('main'), v); },
+  stop: () => { if (J3.id === '8a') J3.hide(); document.querySelectorAll('main [data-c3]').forEach(e => { delete e.dataset.c3; e.classList.remove('c3tag'); ['left', 'top', 'visibility'].forEach(k => { e.style[k] = ''; }); }); document.querySelectorAll('#hand .card').forEach(c => { c.style.rotate = c.style.translate = ''; }); },
 });

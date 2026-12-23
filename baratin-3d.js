@@ -1,5 +1,5 @@
 // ---------- Bar-Ratin en 3D : cabaret de rats, néons roses et verres mystère ----------
-C3.defs.baratin = C => {
+J3.defs.baratin = C => {
   const { T, G, M, Kit, glow } = C, scene = new T.Scene(), TAU = Math.PI * 2;
   scene.background = new T.Color('#12060f'); scene.fog = new T.Fog('#1a0714', 20, 46);
   const FUR = ['#8d8792', '#a57a55', '#6d6a78', '#c9bfb2', '#7d5a44', '#9aa0ad'];

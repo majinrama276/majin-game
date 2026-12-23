@@ -1,0 +1,58 @@
+/* ---------- Kingdom et Cavalcade en 3D (seulement quand la vue 3D est choisie) ---------- */
+.p3canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:pan-y;cursor:grab;border-radius:inherit;z-index:0}
+.p3canvas:active{cursor:grabbing!important}
+/* Kingdom : les cases en 2D restent dans la page (cachées), seul leur affichage change */
+#emroot.on3d .emc,#emroot.on3d .empawns,#emroot.on3d .emdice,#emroot.on3d .emlogo{display:none!important}
+#k3tip{position:absolute;z-index:6;pointer-events:none;display:grid;gap:2px;max-width:220px;padding:8px 12px;border-radius:12px;background:#1d120cf2;border:2px solid #e0b52e;color:#fff6dc;font-size:13px;box-shadow:0 8px 20px #0008}
+#k3tip[hidden]{display:none}#k3tip b{font-size:14.5px;border-left:0 solid var(--qc,transparent)}#k3tip b[style]{border-left-width:8px;padding-left:7px;border-radius:3px}
+/* Ordinateur : la cité remplit l'écran, joueurs à gauche, actions à droite */
+#emroot.on3d:not(.port){position:relative;height:calc(100dvh - 158px);min-height:560px;grid-template-columns:206px minmax(0,1fr) clamp(300px,25vw,372px);grid-template-rows:auto minmax(0,1fr);gap:10px 12px;padding:14px;border-radius:24px;overflow:hidden;box-shadow:0 0 0 3px #e0b52e99,0 18px 50px #000a;background:#5d3f63;isolation:isolate}
+#emroot.on3d:not(.port) .emmid,#emroot.on3d:not(.port) .emboardwrap,#emroot.on3d:not(.port) .emboard{display:contents}
+#emroot.on3d:not(.port)>.emside{z-index:2;pointer-events:none}#emroot.on3d:not(.port)>.emside>*{pointer-events:auto}
+#emroot.on3d:not(.port)>.emside.left{grid-column:1;grid-row:1/3}
+#emroot.on3d:not(.port)>.emside.right{grid-column:3;grid-row:1}
+#emroot.on3d:not(.port) .emcenter{grid-column:3;grid-row:2;z-index:2;margin:0;position:static;align-self:stretch;overflow:auto;scrollbar-width:thin;padding:14px 14px 12px;border-radius:20px;background:linear-gradient(#fffaf0,#f1e4c6);box-shadow:0 0 0 3px #c9a227,0 14px 34px #000a}
+#emroot.on3d:not(.port) .emcenter::before{display:none}
+#emroot.on3d:not(.port) .emchip{background:#24150ee0;border-color:#ffffff2e;box-shadow:0 4px 12px #0006;border-left:5px solid var(--pc)}
+#emroot.on3d:not(.port) .emchip.on{border-color:#f3d36b;box-shadow:0 0 18px #f3d36b88}
+#emroot.on3d:not(.port) .emtools{grid-template-columns:repeat(auto-fit,minmax(42px,1fr))}
+#emroot.on3d:not(.port) .emtools button{justify-content:center;padding:9px 4px;margin:0;background:#24150ee6;position:relative;font-size:19px;box-shadow:0 3px 10px #0006}
+#emroot.on3d:not(.port) .emtools button.danger{background:#5a1620e6}
+#emroot.on3d:not(.port) .emtools span{display:none}#emroot.on3d:not(.port) .emtools em{position:absolute;top:-5px;right:-3px}
+#emroot.on3d:not(.port) .emhandbox{display:flex;flex-wrap:wrap;gap:5px}#emroot.on3d:not(.port) .emhandbox h4{display:none}#emroot.on3d:not(.port) .emmini{width:auto;font-size:12px;padding:5px 9px}
+#emroot.on3d:not(.port) .empions{grid-template-columns:repeat(4,1fr);gap:7px}#emroot.on3d:not(.port) .empion{font-size:30px}
+#emroot.on3d:not(.port) .emshop{grid-template-columns:1fr}#emroot.on3d:not(.port) .emchoice{grid-template-columns:1fr}
+#emroot.on3d:not(.port) .emtradebox{grid-template-columns:1fr}#emroot.on3d:not(.port) .emarrow{transform:rotate(90deg);justify-self:center}
+#emroot.on3d:not(.port) .emfeed{max-width:none}
+/* Cartes Destin et messages au milieu de la cité */
+#emroot.on3d:not(.port) .emcardov{inset:0 390px 0 220px;background:none;z-index:4}
+#emroot.on3d:not(.port) .emflash{top:18px;left:calc(50% - 80px);z-index:5;font-size:17px;padding:10px 24px}
+#emroot.on3d.tab{grid-template-columns:minmax(0,1fr) 300px;grid-template-rows:auto auto minmax(0,1fr)}
+#emroot.on3d.tab>.emside.left{grid-column:1/-1!important;grid-row:1!important}#emroot.on3d.tab>.emside.right{grid-column:2!important;grid-row:2!important}#emroot.on3d.tab .emcenter{grid-column:2!important;grid-row:3!important}
+#emroot.on3d.tab .emcardov{inset:60px 315px 0 0!important}
+body.v3d:has(#emroot.on3d) .emconf{z-index:5}
+html.pc body.v3d #partyview[data-g="emporio"]{max-width:none;padding:6px 18px 0}
+/* Téléphone : la cité en haut, le panneau d'actions dessous */
+#emroot.on3d.port .emboardwrap{position:relative;height:clamp(300px,50dvh,520px);border-radius:18px;overflow:hidden;box-shadow:0 0 0 2px #e0b52eaa,0 10px 26px #0009;background:#5d3f63;isolation:isolate;margin:0 -6px}
+#emroot.on3d.port .emboard{position:absolute;inset:0;display:block;width:auto;aspect-ratio:auto;padding:0;border:0;background:none;box-shadow:none;pointer-events:none;z-index:2;border-radius:0}
+#emroot.on3d.port .emcenter{position:absolute;inset:0;margin:0;padding:8px;background:none;box-shadow:none;border-radius:0;justify-content:flex-start;overflow:visible}
+#emroot.on3d.port .emcenter::before{display:none}
+#emroot.on3d.port .emfeed{margin-top:auto;background:#1d120cd9;color:#fff6dc;border-radius:12px;padding:4px 12px;max-width:94%}
+#emroot.on3d.port .empotbox{position:absolute;top:8px;right:8px;padding:2px 9px;font-size:0;box-shadow:0 2px 8px #0006}#emroot.on3d.port .empotbox b{font-size:12.5px}#emroot.on3d.port .empotbox::before{content:"💰 ";font-size:12.5px}
+#emroot.on3d.port .emevent{max-width:calc(100% - 92px);align-self:flex-start}
+#emroot.on3d.port .emcardov{background:#1d120c66}
+#emroot.on3d.port #k3tip{display:none}
+#emroot.on3d.port .emtools{grid-template-columns:repeat(8,1fr);gap:4px}
+/* Cavalcade : l'hippodrome remplit l'écran, le dé et les coups possibles sont posés dessus */
+#cv3root{position:relative;border-radius:24px;overflow:hidden;isolation:isolate;box-shadow:0 0 0 3px #ffd25a99,0 18px 50px #0008;background:#7cc6ea}
+html.pc body.v3d #partyview[data-g="chevaux"] #pmain:has(#cv3root){max-width:none;display:flex}html.pc #cv3root{flex:1;min-height:480px}
+#cv3top{position:absolute;z-index:2;left:16px;right:16px;top:14px;pointer-events:none}
+#cv3top .pchips{justify-content:flex-start;margin:0}#cv3top .cvchip{background:#2a1a0ee6;border:2px solid #ffffff2e;color:#fff;box-shadow:0 4px 12px #0005}#cv3top .cvchip.on{border-color:#ffd25a;box-shadow:0 0 16px #ffd25a99}
+#cv3side{position:absolute;z-index:2;right:16px;bottom:16px;width:230px;padding:14px;border-radius:20px;background:linear-gradient(#3b2412ee,#24150aee);box-shadow:0 0 0 2px #ffd25a99,0 12px 28px #0008}
+#cv3side .cvside{gap:9px}#cv3side .cvdie{width:84px;height:84px}#cv3side .go{width:100%}#cv3side .cvmoves{width:100%;display:grid;gap:7px}#cv3side .qrank{margin:0}
+#cv3side:empty{display:none}
+html.mobile #cv3root{overflow:visible;background:none;box-shadow:none;display:grid;gap:8px;border-radius:0}
+html.mobile #cv3stage{position:relative;height:clamp(290px,50dvh,560px);margin:0 -6px;border-radius:18px;overflow:hidden;box-shadow:0 0 0 2px #ffd25aaa,0 10px 26px #0007;background:#7cc6ea;isolation:isolate}
+html.pc #cv3stage{position:absolute;inset:0;border-radius:inherit}
+html.mobile #cv3top{position:static}html.mobile #cv3top .pchips{gap:5px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding:2px}html.mobile #cv3top .cvchip{flex:none;font-size:13px;padding:5px 10px}#cv3top{pointer-events:auto}html.mobile #cv3side{position:static;width:auto;padding:10px 12px}
+html.mobile #cv3side .cvside{display:grid;grid-template-columns:auto 1fr;grid-auto-flow:row;align-items:center;gap:6px 12px}html.mobile #cv3side .cvdie{width:64px;height:64px;grid-row:1/4}
