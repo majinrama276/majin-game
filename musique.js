@@ -35,7 +35,7 @@ const MUS = (() => {
     busy = true;
     // On ne garde que les morceaux du jeu en cours (Moon en a deux) pour ménager la mémoire
     if (!(w.startsWith('moon') && Object.keys(bufs).every(k => k.startsWith('moon')))) bufs = {};
-    fetch('musiques/' + w + '.mp3').then(r => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); })
+    fetch('musiques/' + w + '.mp3?v=' + LEN[w]).then(r => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); })
       .then(a => new Promise((ok, ko) => { ambCtx().decodeAudioData(a, ok, ko); })).then(b => { bufs[w] = b; busy = false; tick(); })
       .catch(e => { console.warn('Musique', w, e); setTimeout(() => { busy = false; }, 15000); });
   }
