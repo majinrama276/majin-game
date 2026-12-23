@@ -730,6 +730,7 @@ function render() {
   $('#suitdlg').hidden = !(V.ph === 'suit' && V.cp === me);
   renderGive(); renderOver(); renderTime();
   lastFull = fullKey();
+  V3D.draw(V);
 }
 
 // Colonne de droite (PC) : joueurs dans l'ordre du jeu, cartes, points des manches, journal et chat

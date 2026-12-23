@@ -57,6 +57,7 @@ function renderParty() {
   $('#pover').innerHTML = v.ph === 'over' ? (nextSet ? `<p class="pnext">Manche ${v.set.n + 1} / ${v.set.of} dans quelques secondes… Les points s’additionnent.</p>` : `<div class="row2">${isOwner ? '<button class="go" id="pagain">Rejouer</button>' + swBtn() : '<p>En attente de l’hôte : rejouer ou changer de jeu…</p>'}<button class="go alt" id="pmenu">Menu</button></div>`) : '';
   if (me < 0 && v.ph !== 'over') $('#psub').textContent = 'Tu regardes la partie : tu joueras à la prochaine manche.';
   renderPartyChat(); renderPartyTime();
+  V3D.draw(v);
 }
 // Mise à jour « en douceur » : on ne remplace que ce qui a changé (plus de cartes qui clignotent ni d'animations rejouées)
 function pMorph(el, html) { const t = document.createElement('div'); t.innerHTML = html; pMorphKids(el, t); }
