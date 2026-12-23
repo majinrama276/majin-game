@@ -132,3 +132,5 @@ html.mobile #czpanel.move .czopts{grid-template-columns:1fr 1fr;gap:5px}html.mob
 html.mobile #czroot.fin #czwrap,html.mobile #czroot.fin #czinfo,#czroot.fin #czinfo{display:none}html.mobile #czroot.fin #czpanel{position:static;max-height:none}
 @media (prefers-reduced-motion:reduce){.czchest,.cztarget,.cztok.turn .bob,.czres,.czclash{animation:none!important}}
 .czdefs{position:absolute;width:0;height:0}
+.czopt>span{min-width:0;overflow-wrap:anywhere}.czopt em{flex:none}
+.czopts.moves .czopt{padding:7px 8px;gap:4px}.czopts.moves .czopt b{font-size:14px}.czopts.moves .czopt em{font-size:14px}
