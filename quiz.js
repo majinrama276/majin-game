@@ -1,6 +1,6 @@
-// Majin Game · Quiz culture G : 10 questions, jusqu'à 10 points chacune (plus tu es rapide, plus tu gagnes), −5 si faux
+// Majin Game · Quiz culture G : 10 questions, de 10 points à 0 avec le chrono (seul le premier peut avoir 10), −5 si faux
 (function (P) {
-const { now, shuffle, norm, clean, clampN } = P.util;
+const { now, shuffle, norm, clean, clampN, dropIn, dropKey } = P.util;
 const LVL = { mix: 'Mélange', 1: 'Débutant', 2: 'Intermédiaire', 3: 'Expert' };
 const FMT = { mix: 'Mélange', qcm: 'Choix multiple', photo: 'Photos', txt: 'Réponse écrite' };
 const strip = h => String(h || '').replace(/<[^>]*>/g, '').replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#039;|&#39;/g, "'").replace(/\s+/g, ' ').trim().slice(0, 120);
@@ -36,6 +36,8 @@ function okText(w, acc) {
   const g = bare(w); if (!g) return false;
   return acc.some(a => { const t = bare(a); return g === t || (t.length >= 5 && lev(g, t) <= 1); });
 }
+// Part du chrono pendant laquelle 10 points restent possibles
+const GRACE = 0.25;
 class QuizRoom extends P.PartyRoom {
   constructor(code) { super(code, 'quiz'); this.used = new Set(); }
   get min() { return 1; }
@@ -83,47 +85,87 @@ class QuizRoom extends P.PartyRoom {
       return { t: 'txt', c: q[0], q: q[1], acc: q[2], note: q[3] || '' };
     });
   }
-  begin() {
-    const st = this.st, f = this.cfg.fmt;
-    let qs, photos = [];
-    const N = this.cfg.nq, nPh = Math.round(N * 0.4), nTx = Math.round(N * 0.2);
-    if (f === 'mix') { photos = this.pool('photo', Math.ceil(nPh * 1.6) + 2); qs = [...this.pool('qcm', N - nPh - nTx), ...this.pool('txt', nTx)]; }
-    else if (f === 'photo') { photos = this.pool('photo', Math.ceil(N * 1.6)); qs = []; }
-    else { qs = this.pool(f, N); }
-    st.n = -1; st.pts = this.seats.map(() => 0); st.ok = this.seats.map(() => 0); st.time = this.seats.map(() => 0);
+  // Prépare N questions selon les réglages (les photos se cherchent en ligne), puis appelle cb(questions)
+  make(N, cb) {
+    const f = this.cfg.fmt, nPh = Math.round(N * 0.4), nTx = Math.round(N * 0.2);
+    let qs = [], photos = [];
+    if (f === 'mix') { if (nPh) photos = this.pool('photo', Math.ceil(nPh * 1.6) + 2); qs = [...this.pool('qcm', N - nPh - nTx), ...this.pool('txt', nTx)]; }
+    else if (f === 'photo') photos = this.pool('photo', Math.ceil(N * 1.6));
+    else qs = this.pool(f, N);
     const want = f === 'mix' ? nPh : f === 'photo' ? N : 0;
+    let done = false;
     const finish = got => {
-      if (!this.st || this.st !== st || st.phase !== 'load') return;
+      if (done) return; done = true;
       const ph = photos.filter(p => got[p.w]).slice(0, want).map(p => Object.assign(p, got[p.w]));
       photos.filter(p => !ph.includes(p)).forEach(p => this.used.delete(p.id));
       qs = shuffle([...qs, ...ph]);
       if (qs.length < N) qs.push(...this.pool('qcm', N - qs.length));
-      st.qs = qs.slice(0, N);
-      this.say(`${N} questions. Bonne réponse : 10 points si tu réponds vite, puis de moins en moins (5 minimum). Mauvaise réponse : −5. Qui fera ${N * 10} ?`);
-      this.next(); this.after();
+      cb(qs.slice(0, N));
     };
+    if (want) wikiPhotos(photos.map(p => p.w)).then(finish, () => finish({})); else finish({});
+    return () => finish({});
+  }
+  begin() {
+    const st = this.st, zero = () => this.seats.map(() => 0);
+    st.n = -1; st.pts = zero(); st.ok = zero(); st.time = zero();
+    this.load();
+  }
+  load() {
+    const st = this.st, N = this.cfg.nq, tok = st.tok = (st.tok || 0) + 1;
     st.qs = [{ t: 'qcm', c: 'div', q: '', o: [] }];
-    st.phase = 'load'; st.deadline = now() + 9000; st.finishLoad = finish;
-    if (!want) return finish({});
-    wikiPhotos(photos.map(p => p.w)).then(finish, () => finish({}));
+    st.phase = 'load'; st.deadline = now() + 9000;
+    st.finishLoad = this.make(N, qs => this.whenLive(() => {
+      if (this.st !== st || st.phase !== 'load' || st.tok !== tok) return;
+      st.qs = qs;
+      this.say(`${N} questions. Les points descendent de 10 à 0 avec le chrono, et seul le premier à bien répondre peut avoir 10. Mauvaise réponse : −5.`);
+      this.next(); this.after();
+    }));
+  }
+  clockKey() { return this.st.phase === 'q' ? 'time' : null; }
+  // Nombre de questions, thème, niveau ou format changés en pleine partie : les questions suivantes sont refaites
+  applyCfg(before) {
+    const st = this.st, c = this.cfg;
+    const same = before.cat === c.cat && before.fmt === c.fmt && before.lvl === c.lvl;
+    if (same && before.nq === c.nq) return;
+    if (st.phase === 'load') return this.load();
+    const tok = st.tok = (st.tok || 0) + 1, cur = () => st.n + 1;
+    if (same && c.nq < st.qs.length) { st.qs = st.qs.slice(0, Math.max(cur(), c.nq)); return; }
+    const keep = same ? st.qs.length : cur();
+    if (c.nq <= keep) { st.qs = st.qs.slice(0, keep); return; }
+    this.make(c.nq - keep, qs => {
+      if (this.st !== st || st.tok !== tok || st.phase === 'over') return;
+      st.qs = [...st.qs.slice(0, Math.max(keep, cur())), ...qs].slice(0, Math.max(cur(), c.nq));
+      this.after();
+    });
+  }
+  dropSeat(i) {
+    const st = this.st;
+    this.seats.splice(i, 1);
+    for (const k of ['pts', 'ok', 'time']) st[k].splice(i, 1);
+    for (const k of ['ans', 'gain', 'good', 'tries', 'draft', 'at']) if (st[k]) st[k] = dropKey(st[k], i);
+    st.order = dropIn(st.order, i);
+    if (st.phase === 'q' && this.seats.length && this.seats.every((s, j) => st.ans[j] != null)) this.reveal();
   }
   dur() { const q = this.st.qs[this.st.n]; return (this.cfg.time + (q && (q.t === 'txt' || q.t === 'photo') ? 10 : q && q.t === 'pq' ? 3 : 0)) * 1000; }
+  // Points d'une bonne réponse après « spent » ms : 10 pendant un court délai (le temps de lire), puis de moins en moins
+  // jusqu'à 0 à la fin du chrono. À plusieurs, dès que quelqu'un a bien répondu, les autres ne peuvent plus avoir 10.
+  grace() { return this.dur() * GRACE; }
+  worth(spent) {
+    const d = this.dur(), g = this.grace(), taken = this.seats.length > 1 && Object.values(this.st.gain).some(x => x > 0);
+    const v = spent <= g ? 10 : Math.max(1, Math.min(10, Math.ceil(10 * (d - spent) / (d - g))));
+    return taken ? Math.min(9, v) : v;
+  }
   next() {
     const st = this.st;
     st.n++;
     if (st.n >= st.qs.length) return this.end();
-    st.phase = 'q'; st.ans = {}; st.gain = {}; st.tries = {}; st.draft = {}; st.at = {}; st.order = []; st.t0 = now(); st.deadline = now() + this.dur();
+    st.phase = 'q'; st.ans = {}; st.gain = {}; st.good = {}; st.tries = {}; st.draft = {}; st.at = {}; st.order = []; st.t0 = now(); st.deadline = now() + this.dur();
   }
   reveal() {
     const st = this.st;
-    if (this.seats.length > 1) {
-      // À plusieurs : classement des bonnes réponses par ordre d'arrivée (1er +10 … dernier +7)
-      const good = Object.keys(st.gain).filter(i => st.gain[i] > 0).sort((a, b) => (st.at[a] || 0) - (st.at[b] || 0));
-      const m = good.length;
-      good.forEach((i, k) => { st.gain[i] = m === 1 ? 10 : Math.round(10 - 3 * k / (m - 1)); });
-      st.order = good.map(Number);
-    }
-    for (const [i, g] of Object.entries(st.gain)) { st.pts[i] += g; if (g > 0) st.ok[i]++; }
+    // Bonnes réponses par ordre d'arrivée
+    if (this.seats.length > 1) st.order = Object.keys(st.gain).filter(i => st.good[i]).sort((a, b) => (st.at[a] || 0) - (st.at[b] || 0)).map(Number);
+    for (const [i, g] of Object.entries(st.gain)) { st.pts[i] += g; if (st.good[i]) st.ok[i]++; }
     st.phase = 'rev'; st.deadline = now() + (this.seats.length > 1 ? 8000 : 5000);
   }
   end() {
@@ -137,7 +179,7 @@ class QuizRoom extends P.PartyRoom {
   act(p, a) {
     const st = this.st;
     if (!st || st.phase !== 'q' || p < 0 || !a || st.ans[p] != null) return;
-    const q = st.qs[st.n], spent = now() - st.t0, left = Math.max(0, 1 - spent / this.dur());
+    const q = st.qs[st.n], spent = now() - st.t0;
     let good;
     if ((q.t === 'txt' || q.t === 'photo') && a.a === 'try') {
       // Validation automatique pendant la frappe : on ne garde que les bonnes réponses, sans pénalité
@@ -150,15 +192,16 @@ class QuizRoom extends P.PartyRoom {
     if (q.t === 'txt' || q.t === 'photo') { if (a.a !== 'txt') return; const w = clean(a.w, 40); if (!w) return; st.ans[p] = w; good = okText(w, q.acc); }
     else { if (a.a !== 'ans') return; const k = Number(a.k); if (!(k >= 0 && k < 4)) return; st.ans[p] = k; good = k === q.k; }
     st.time[p] += spent; st.at = st.at || {}; st.at[p] = spent;
-    st.gain[p] = good ? (left >= 0.6 ? 10 : 5 + Math.round(5 * left / 0.6)) : -5;
+    if (good) st.good[p] = 1;
+    st.gain[p] = good ? this.worth(spent) : -5;
     if (this.seats.every((s, i) => st.ans[i] != null)) this.reveal();
     this.after();
   }
-  timeout() { const st = this.st; if (st.phase === 'load') return st.finishLoad({}); if (st.phase === 'q') this.reveal(); else if (st.phase === 'rev') this.next(); }
+  timeout() { const st = this.st; if (st.phase === 'load') return st.finishLoad(); if (st.phase === 'q') this.reveal(); else if (st.phase === 'rev') this.next(); }
   view(seat) {
     const st = this.st, v = this.baseView(seat), q = st.qs[Math.max(0, Math.min(st.n, st.qs.length - 1))];
     const rev = st.phase === 'rev' || st.phase === 'over';
-    Object.assign(v, { multi: this.seats.length > 1, q: st.n + 1, total: st.qs.length, cat: P.QUIZ_CATS[q.c], qt: q.t, question: q.q, pic: q.pic || null, photo: q.src ? { src: q.src, credit: q.credit, page: q.page } : null, opts: q.o || null, pts: st.pts, ok: st.ok, cfg: this.cfg, dur: this.dur() });
+    Object.assign(v, { multi: this.seats.length > 1, q: st.n + 1, total: st.qs.length, cat: P.QUIZ_CATS[q.c], qt: q.t, question: q.q, pic: q.pic || null, photo: q.src ? { src: q.src, credit: q.credit, page: q.page } : null, opts: q.o || null, pts: st.pts, ok: st.ok, cfg: this.cfg, dur: this.dur(), grace: this.grace(), top: st.phase === 'q' ? this.worth(0) : 10 });
     v.pl.forEach((x, i) => { x.ans = st.ans && st.ans[i] != null ? 1 : 0; });
     if (rev) { v.note = q.note || ''; v.k = q.k; v.good = q.acc ? q.acc[0] : null; v.picks = st.ans; v.gain = st.gain; v.drafts = st.draft || {}; v.order = st.order || []; }
     if (st.phase === 'over') v.rank = st.rank;

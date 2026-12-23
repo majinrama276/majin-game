@@ -1,7 +1,7 @@
 // Majin Game · Bar-Ratin : jeu de bluff au comptoir. Pose tes cartes face cachée en annonçant le cocktail du jour…
 // ou crie « Baratin ! » si tu penses que le joueur d'avant ment. Le perdant boit un verre mystère (ou perd un jeton).
 (function (P) {
-const { now, shuffle, pick } = P.util;
+const { now, shuffle, pick, less, dropIn } = P.util;
 const BOTS = ['Robot Shaker', 'Robot Zeste', 'Robot Glaçon', 'Robot Paille', 'Robot Zitouns'];
 // Cartes : Citron, Cerise, Zitouns, et le Glaçon qui compte pour n'importe quel cocktail
 const KINDS = ['L', 'C', 'O'];
@@ -37,11 +37,48 @@ class BaratinRoom extends P.PartyRoom {
     st.alive = this.seats.map(() => true);
     st.lives = this.seats.map(() => this.cfg.lives);
     st.tray = this.seats.map(() => GLASSES);
-    st.look = this.seats.map((s, i) => (this.looks && s.pid && this.looks[s.pid]) || { h: (i * 3) % HATS, c: i % COLS });
+    st.look = this.seats.map((s, i) => (this.looks && s.pid && this.looks[s.pid]) || { h: (i * 3) % HATS, c: i % COLS }); st.rd = this.seats.map(() => 0);
     st.out = []; st.hist = []; st.dealId = 0; st.playId = 0; st.callId = 0; st.shotId = 0;
     st.turn = Math.floor(Math.random() * n);
     this.say(this.cfg.mode === 'verre' ? 'Bienvenue au Bar-Ratin ! Le perdant de chaque accusation boit un verre mystère : 6 verres, un seul Tord-Boyaux…' : `Bienvenue au Bar-Ratin ! Chacun a ${this.cfg.lives} jetons de confiance. Le dernier joueur encore à table gagne.`);
-    this.deal();
+    // Avant la première manche, chacun choisit son look ; la partie commence quand tout le monde est prêt
+    if (this.setNo > 1) return this.deal();
+    st.phase = 'look'; st.deadline = now() + 45000;
+    this.say('Choisissez votre look : la partie commence quand tout le monde est prêt.');
+  }
+  here(i) { const s = this.seats[i]; return !!s && s.k !== 'bot' && !!(this.players.find(p => p.pid === s.pid) || {}).online; }
+  after() {
+    const st = this.st;
+    if (st && st.phase === 'look' && !this.paused && this.seats.every((s, i) => !this.here(i) || st.rd[i])) this.deal();
+    return super.after();
+  }
+  get minLive() { return 2; }
+  clockKey() { return this.st.phase === 'play' ? 'time' : null; }
+  // Jetons changés en pleine partie : la différence s'ajoute (ou se retire) pour ceux encore à table
+  applyCfg(before) {
+    const st = this.st, d = this.cfg.lives - before.lives;
+    if (d) st.lives = st.lives.map((l, i) => st.alive[i] ? Math.max(1, l + d) : l);
+    if (st.phase === 'shot' && this.cfg.mode === 'jetons') this.punish();
+  }
+  addSeat() {
+    const st = this.st, i = this.seats.length - 1;
+    st.alive.push(true); st.lives.push(this.cfg.lives); st.tray.push(GLASSES); st.look.push({ h: (i * 3) % HATS, c: i % COLS }); st.rd.push(0);
+    if (st.hand) st.hand.push([]); // il reçoit ses cartes à la prochaine tournée
+  }
+  dropSeat(i) {
+    const st = this.st, was = st.alive[i];
+    const busy = was && ((st.phase === 'play' && (st.turn === i || (st.pile && st.pile.p === i))) || (st.reveal && ['reveal', 'shot', 'shotres'].includes(st.phase) && [st.reveal.by, st.reveal.who].includes(i)));
+    this.seats.splice(i, 1);
+    for (const k of ['alive', 'lives', 'tray', 'look', 'hand', 'rd']) if (st[k]) st[k].splice(i, 1);
+    st.out = dropIn(st.out, i); st.hist = st.hist.filter(x => x.p !== i).map(x => Object.assign(x, { p: less(x.p, i) }));
+    st.turn = less(st.turn, i) % Math.max(1, this.seats.length);
+    if (st.starter != null) st.starter = less(st.starter, i) % Math.max(1, this.seats.length);
+    if (st.pile) st.pile = st.pile.p === i ? null : Object.assign(st.pile, { p: less(st.pile.p, i) });
+    if (st.reveal) for (const k of ['by', 'who', 'loser']) st.reveal[k] = less(st.reveal[k], i);
+    if (st.shot) st.shot.p = less(st.shot.p, i);
+    const al = this.alive();
+    if (al.length <= 1 && this.seats.length > 1) return this.win(al[0]);
+    if (busy) { if (!st.alive[st.turn]) st.turn = this.nextFrom(st.turn).j; st.starter = null; this.deal(); }
   }
   alive() { return this.seats.map((s, i) => i).filter(i => this.st.alive[i]); }
   // Nouvelle tournée : nouvelles cartes et nouveau cocktail du jour
@@ -139,7 +176,9 @@ class BaratinRoom extends P.PartyRoom {
   act(p, a) {
     const st = this.st;
     if (!st || p < 0 || !a) return;
+    if (a.a === 'ready' && st.phase === 'look') { st.rd[p] = a.on === false ? 0 : 1; return this.after(); }
     if (a.a === 'look') {
+      if (st.phase !== 'look') return;
       const h = Math.round(+a.h), c = Math.round(+a.c);
       if (h >= 0 && h < HATS && c >= 0 && c < COLS) { st.look[p] = { h, c }; const s = this.seats[p]; if (s.pid) { this.looks = this.looks || {}; this.looks[s.pid] = st.look[p]; } }
       return this.after();
@@ -154,6 +193,7 @@ class BaratinRoom extends P.PartyRoom {
   }
   timeout() {
     const st = this.st;
+    if (st.phase === 'look') return this.deal();
     if (st.phase === 'deal') { const s = st.starter != null && st.alive[st.starter] ? st.starter : st.turn; st.starter = null; return this.toPlay(this.withCards(s) ? s : this.nextFrom(s).j, false); }
     if (st.phase === 'play') {
       this.say(`${this.name(st.turn)} hésite trop : le barman joue pour lui.`);
@@ -198,7 +238,7 @@ class BaratinRoom extends P.PartyRoom {
     const st = this.st, v = this.baseView(seat);
     const rev = st.phase === 'reveal' || st.phase === 'shot' || st.phase === 'shotres';
     Object.assign(v, {
-      cfg: this.cfg, alive: st.alive, lives: st.lives, tray: st.tray, look: st.look, turn: st.turn, cocktail: st.cocktail,
+      cfg: this.cfg, alive: st.alive, rd: st.rd, lives: st.lives, tray: st.tray, look: st.look, turn: st.phase === 'look' ? null : st.turn, cocktail: st.cocktail,
       counts: (st.hand || []).map(h => h.length), hand: seat >= 0 && st.hand ? st.hand[seat] : [],
       pile: st.pile ? { p: st.pile.p, n: st.pile.n, cards: rev && st.reveal ? st.reveal.cards : null } : null,
       claims: st.claims || 0, mustCall: st.mustCall, reveal: rev ? st.reveal : null, shot: st.phase === 'shot' || st.phase === 'shotres' ? st.shot : null,

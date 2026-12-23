@@ -49,6 +49,15 @@ function brConfetti() {
   let L = document.getElementById('brfx'); if (!L) { L = document.createElement('div'); L.id = 'brfx'; document.body.appendChild(L); }
   for (let k = 0; k < 40; k++) { const c = document.createElement('i'); c.className = 'brconf'; c.textContent = ['🍋', '🍒', '🫒', '🧊', '✨', '🥂'][k % 6]; c.style.cssText = `left:${Math.random() * 100}%;animation-delay:${Math.random() * .8}s;animation-duration:${1.8 + Math.random() * 1.4}s`; L.appendChild(c); setTimeout(() => c.remove(), 3600); }
 }
+// Avant la partie : chacun choisit son chapeau et sa couleur, et voit ceux des autres
+function brLookScreen(v) {
+  const team = v.pl.map((q, i) => `<div class="brlkp ${i === me ? 'mine' : ''} ${v.rd[i] || q.b ? 'ok' : ''}">${brAvatar(v, i)}<b>${esc(q.n)}</b><small>${v.rd[i] || q.b ? '✓ prêt' : 'choisit…'}</small></div>`).join('');
+  const mine = me >= 0 && v.look[me] ? `<div class="brlookbox"><div class="brlkbig">${brAvatar(v, me)}</div>
+      <p>Ton chapeau</p><div>${BR.HATS.map((h, k) => `<button class="brlk ${v.look[me].h === k ? 'on' : ''}" data-brh="${k}" aria-label="Chapeau ${k + 1}">${h}</button>`).join('')}</div>
+      <p>Ta couleur</p><div>${BR.COLS.map((c, k) => `<button class="brlk col ${v.look[me].c === k ? 'on' : ''}" data-brc="${k}" style="background:${c}" aria-label="Couleur ${k + 1}"></button>`).join('')}</div>
+      <button class="go" id="brready">${v.rd[me] ? 'Changer encore mon look' : '✅ Je suis prêt'}</button></div>` : '';
+  return `<div class="brbar brlooks"><div class="brneon">BAR<i>-</i>RATIN <span class="brrat">🐀</span></div>${mine}<div class="brlkteam">${team}</div></div>`;
+}
 PARTY_UI.baratin = {
   solo: true, soloLabel: 'Jouer contre des robots',
   cfgHTML: () => `${roundsField('l-brsets', 'Nombre de manches', [1, 3, 5], 20)}<div class="grid2">
@@ -68,10 +77,11 @@ PARTY_UI.baratin = {
     <li><b>Mode jetons</b> : le perdant perd un jeton de confiance. À zéro, il quitte la table.</li>
     <li>Si plus personne d’autre n’a de cartes, le joueur suivant <b>doit</b> accuser. Après chaque accusation, nouvelle tournée.</li>
     <li>Le <b>dernier joueur encore au comptoir</b> gagne la manche (3 points, puis 2 et 1).</li>
-    <li>Bouton « 🎩 Mon look » : choisis ton chapeau et ta couleur.</li></ul>`,
+    <li>Avant la première manche, chacun choisit son <b>chapeau</b> et sa <b>couleur</b>. La partie commence quand tout le monde est prêt.</li></ul>`,
   title: v => {
     const C = BR.K[v.cocktail] || BR.K.L;
     if (v.ph === 'over') return ['Fin de la soirée !', v.winner != null ? `${v.pl[v.winner].n} est le dernier au comptoir !` : ''];
+    if (v.ph === 'look') return ['Choisis ton look', me >= 0 && v.rd[me] ? 'Tu es prêt ! On attend les autres…' : 'La partie commence quand tout le monde est prêt.'];
     if (v.ph === 'deal') return ['Nouvelle tournée', `Cocktail du jour : ${C.e} ${C.n}`];
     if (v.ph === 'reveal') return ['« Baratin ! »', `${v.pl[v.reveal.by].n} accuse ${v.pl[v.reveal.who].n}…`];
     if (v.ph === 'shot') return ['Verre mystère', v.shot.p === me ? 'À toi de boire… courage !' : `${v.pl[v.shot.p].n} choisit un verre…`];
@@ -84,6 +94,7 @@ PARTY_UI.baratin = {
       const r = v.rank.map((i, k) => `<li class="${i === me ? 'mine' : ''}"><b>${k + 1}</b>${brAvatar(v, i)}<span>${esc(v.pl[i].n)}</span><em>${k === 0 ? '🏆 dernier au comptoir' : v.cfg.mode === 'verre' ? '🥴 sous la table' : '🪙 plus de jetons'}</em></li>`).join('');
       return `<div class="brbar over"><div class="brneon">BAR<i>-</i>RATIN <span class="brrat">🐀</span></div><ol class="qrank brrank">${r}</ol></div>`;
     }
+    if (v.ph === 'look') return brLookScreen(v);
     const C = BR.K[v.cocktail] || BR.K.L, rev = v.reveal;
     const seats = v.pl.map((q, i) => {
       const [x, y] = brSeatPos(v, i), dead = !v.alive[i];
@@ -113,12 +124,11 @@ PARTY_UI.baratin = {
       ? `<div class="brturnbar mine"><b>👉 C’est à toi de jouer !</b><span>${v.mustCall ? 'Tu dois crier « Baratin ! »' : v.pile ? 'Joue tes cartes ou crie « Baratin ! »' : 'Choisis 1 à 3 cartes'}</span><em class="ptimer"></em></div>`
       : `<div class="brturnbar">${brAvatar(v, v.turn)}<span>Au tour de <b>${esc(v.pl[v.turn].n)}</b>…</span></div>`;
     if (v.ph === 'shot' && v.shot.p === me) acts = `<div class="bracts"><button class="go brdrink" id="brdrink">🥃 Boire le verre</button></div>`;
-    const look = me >= 0 ? `<button class="go alt brlookbtn" id="brlook">🎩 Mon look</button>` : '';
-    const lookBox = pState.brlook ? `<div class="brlookbox"><p>Chapeau</p><div>${BR.HATS.map((h, k) => `<button class="brlk ${v.look[me].h === k ? 'on' : ''}" data-brh="${k}">${h}</button>`).join('')}</div><p>Couleur</p><div>${BR.COLS.map((c, k) => `<button class="brlk col ${v.look[me].c === k ? 'on' : ''}" data-brc="${k}" style="background:${c}" aria-label="Couleur ${k + 1}"></button>`).join('')}</div></div>` : '';
-    return `<div class="brbar"><div class="brneon">BAR<i>-</i>RATIN <span class="brrat">🐀</span></div><div class="brshelf"><span>🍾</span><span>🍸</span><span>🥂</span><span>🍹</span><span>🧉</span><span>🍶</span><span>🥃</span></div><div class="brroom">${table}</div></div><div class="brdock ${acts ? 'act' : ''}">${banner}${hand}${acts}</div><div class="brtools">${look}</div>${lookBox}`;
+    return `<div class="brbar"><div class="brneon">BAR<i>-</i>RATIN <span class="brrat">🐀</span></div><div class="brshelf"><span>🍾</span><span>🍸</span><span>🥂</span><span>🍹</span><span>🧉</span><span>🍶</span><span>🥃</span></div><div class="brroom">${table}</div></div><div class="brdock ${acts ? 'act' : ''}">${banner}${hand}${acts}</div>`;
   },
   tick: (v, l) => { const t = document.querySelector('.brturnbar .ptimer'); if (t) t.textContent = l == null ? '' : '⏱ ' + Math.ceil(l / 1000) + ' s'; },
   after: v => {
+    if (v.ph === 'look') { BR.seen.deal = v.dealId; return; }
     // Distribution des cartes
     if (v.dealId !== BR.seen.deal) {
       const first = BR.seen.deal < 0; BR.seen.deal = v.dealId;
@@ -177,7 +187,7 @@ PARTY_UI.baratin = {
     if (t.id === 'brplay' && (pState.brsel || []).length) { const cards = pState.brsel; pState.brsel = []; return send({ a: 'play', cards }); }
     if (t.id === 'brcall') return send({ a: 'call' });
     if (t.id === 'brdrink') { t.disabled = true; return send({ a: 'drink' }); }
-    if (t.id === 'brlook') { pState.brlook = !pState.brlook; return renderParty(); }
+    if (t.id === 'brready') return send({ a: 'ready', on: !V.rd[me] });
     if (t.dataset.brh != null) return send({ a: 'look', h: +t.dataset.brh, c: V.look[me].c });
     if (t.dataset.brc != null) return send({ a: 'look', h: V.look[me].h, c: +t.dataset.brc });
   },

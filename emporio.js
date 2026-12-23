@@ -1,10 +1,10 @@
 // Majin Game · Kingdom (ex-Emporio) : « Devenez le roi de la ville ! »
 // Plateau carré de 44 cases : 4 coins (Porte de la Cité, Oubliettes du H, Trésor collectif, Tribunal de Boomix)
 // et 10 cases par côté, toujours rangées pareil : rue, rue, Destin, rue, infrastructure, case spéciale, rue, taxe, rue, rue.
-// Cases spéciales : Le Resto, la Boutique du M, le Casino, le Château de Majin. Événements économiques globaux.
+// Cases spéciales : le Bar-Ratin, la Boutique du M, le Casino, le Château de Majin. Événements économiques globaux.
 // Enchères, échanges, abandon. Durée limitée : à la fin, la plus grosse fortune gagne.
 (function (P) {
-const { now, shuffle, pick, clean, norm } = P.util;
+const { now, shuffle, pick, clean, norm, less } = P.util;
 const N = 44, JAIL = 11, POT = 22, COURT = 33, START_CASH = 1500, SALARY = 200, BAIL = 50, RENAME = 50, NAME_MS = 90000, TRAVEL = 40, ESCAPE = 0.35, FINE = 100, MANIF = 50;
 const Q = [
   { n: 'Les Docks', c: '#2a9d8f', b: 50 },
@@ -16,23 +16,24 @@ const Q = [
   { n: 'La Haute Ville', c: '#c2385f', b: 200 },
   { n: 'Le Mont Impérial', c: '#1f3f8c', b: 200 },
 ];
-const S = (q, p, n) => ({ t: 'street', q, p, n });
+// Rue : quartier, prix, loyer du terrain nu (toujours plus haut d'une rue à la suivante), nom
+const S = (q, p, r, n) => ({ t: 'street', q, p, r, n });
 const D = { t: 'destin', n: 'Destin' };
 const I = (k, n) => ({ t: 'infra', k, n, p: 200 });
 const X = (k, n) => ({ t: 'tax', k, n });
 const BOARD = [
   { t: 'start', n: 'Porte de la Cité' },
   // En bas
-  S(0, 60, 'Quai des Mouettes'), S(0, 60, 'Rue des Cordages'), D, S(0, 80, 'Impasse du Phare'), I('rail', 'Relais du Levant'), { t: 'resto', n: 'Le Resto' }, S(1, 100, 'Rue des Épices'), X('fixed', 'Octroi de la Cité'), S(1, 100, 'Place aux Herbes'), S(1, 120, 'Rue du Pain Chaud'),
+  S(0, 60, 4, 'Quai des Mouettes'), S(0, 60, 6, 'Rue des Cordages'), D, S(0, 80, 8, 'Impasse du Phare'), I('rail', 'Relais du Levant'), { t: 'resto', n: 'Bar-Ratin' }, S(1, 100, 9, 'Rue des Épices'), X('fixed', 'Octroi de la Cité'), S(1, 100, 11, 'Place aux Herbes'), S(1, 120, 13, 'Rue du Pain Chaud'),
   { t: 'jail', n: 'Les Oubliettes du H' },
   // À gauche
-  S(2, 140, 'Allée des Tilleuls'), S(2, 140, 'Rue des Glycines'), D, S(2, 160, 'Square des Fontaines'), I('port', 'Port Impérial'), { t: 'shop', n: 'La Boutique du M' }, S(3, 180, 'Rue des Forgerons'), X('land', 'Taxe foncière'), S(3, 180, 'Passage des Tisserands'), S(3, 200, 'Cour des Potiers'),
+  S(2, 140, 14, 'Allée des Tilleuls'), S(2, 140, 16, 'Rue des Glycines'), D, S(2, 160, 18, 'Square des Fontaines'), I('port', 'Port Impérial'), { t: 'shop', n: 'La Boutique du M' }, S(3, 180, 19, 'Rue des Forgerons'), X('land', 'Taxe foncière'), S(3, 180, 21, 'Passage des Tisserands'), S(3, 200, 23, 'Cour des Potiers'),
   { t: 'pot', n: 'Trésor collectif' },
   // En haut
-  S(4, 220, 'Rue des Peintres'), S(4, 220, 'Place du Théâtre'), D, S(4, 240, 'Passage des Sculpteurs'), I('rail', 'Relais du Couchant'), { t: 'casino', n: 'Le Casino' }, S(5, 260, 'Allée des Bains'), X('luxe', 'Taxe de luxe'), S(5, 260, 'Rue des Sources'), S(5, 280, 'Place des Vapeurs'),
+  S(4, 220, 24, 'Rue des Peintres'), S(4, 220, 26, 'Place du Théâtre'), D, S(4, 240, 28, 'Passage des Sculpteurs'), I('rail', 'Relais du Couchant'), { t: 'casino', n: 'Le Casino' }, S(5, 260, 29, 'Allée des Bains'), X('luxe', 'Taxe de luxe'), S(5, 260, 31, 'Rue des Sources'), S(5, 280, 33, 'Place des Vapeurs'),
   { t: 'court', n: 'Tribunal de Boomix' },
   // À droite
-  S(6, 300, 'Boulevard des Consuls'), S(6, 300, 'Rue des Ambassades'), D, S(6, 320, 'Place de la Couronne'), I('air', 'Volière des Griffons'), { t: 'castle', n: 'Château de Majin' }, S(7, 350, 'Terrasse du Mont'), X('prestige', 'Taxe de prestige'), S(7, 370, 'Allée des Aigles'), S(7, 400, 'Avenue de l’Empereur'),
+  S(6, 300, 34, 'Boulevard des Consuls'), S(6, 300, 36, 'Rue des Ambassades'), D, S(6, 320, 39, 'Place de la Couronne'), I('air', 'Volière des Griffons'), { t: 'castle', n: 'Château de Majin' }, S(7, 350, 41, 'Terrasse du Mont'), X('prestige', 'Taxe de prestige'), S(7, 370, 45, 'Allée des Aigles'), S(7, 400, 50, 'Avenue de l’Empereur'),
 ];
 const LEVEL_X = [1, 5, 15, 40, 60];
 const BUILD_X = [1, 1.3, 1.65, 2.2];     // coût de la 1re, 2e, 3e villa puis du palais (× prix de base du quartier)
@@ -68,6 +69,7 @@ const CARDS = {
   sabotage: { n: 'Sabotage', d: 'Une propriété d’un adversaire ne rapporte plus rien pendant un tour de table.', p: 220, r: 'l', target: 'cell', bad: 1 },
   teleport: { n: 'Téléportation', d: 'Au lieu de lancer les dés, va directement sur la case de ton choix.', p: 260, r: 'l', target: 'cell' },
 };
+const BET_MIN = 10; // mise libre au Casino : de 10 écus à toute la caisse
 const RARITY = { c: 60, r: 30, l: 10 };
 const CASINO = [0, 2, 0, 0, 3, 0, 2, 0, 0, 2, 0, 5, 0, 2, 0, 0, 2, 0, 0, 2]; // la roue : 20 secteurs (gain = mise × valeur)
 const BOTS = ['Robot Baron', 'Robot Duchesse', 'Robot Consul', 'Robot Marquise', 'Robot Doge'];
@@ -75,7 +77,7 @@ const BOT_NAMES = ['Rue des Boulons', 'Avenue du Silicium', 'Impasse des Circuit
   'Allée des Engrenages', 'Rue de la Batterie', 'Quai des Câbles', 'Square du Wi-Fi', 'Passage des Pixels', 'Rue du Robot Rouillé',
   'Avenue des Algorithmes', 'Place des Diodes', 'Rue des Antennes', 'Boulevard du Bug', 'Allée de la Clé à Molette'];
 const streetsOf = q => BOARD.map((c, i) => c.t === 'street' && c.q === q ? i : -1).filter(i => i >= 0);
-const baseRent = i => Math.round(BOARD[i].p / 10);
+const baseRent = i => BOARD[i].r;
 const dice = () => 1 + Math.floor(Math.random() * 6);
 
 class EmporioRoom extends P.PartyRoom {
@@ -110,7 +112,7 @@ class EmporioRoom extends P.PartyRoom {
     st.loans = []; st.loanId = 0; st.ledger = []; st.loanReq = null; st.debt = null;
     st.trades = 0; st.tradeId = 0; st.event = null; st.strikes = {}; st.special = null; st.manif = null; st.block = null; st.usedDouble = 0;
     this.say('Choisissez vos pions !');
-    st.phase = 'pick'; st.deadline = now() + 30000; st.pickAt = now();
+    st.phase = 'pick'; st.deadline = now() + 45000; st.pickAt = now();
   }
   // ---------- Pions et ordre de jeu ----------
   pickPion(p, k) {
@@ -131,11 +133,43 @@ class EmporioRoom extends P.PartyRoom {
   }
   startPlay() {
     const st = this.st;
-    const [kind, n] = LIMITS[this.cfg.limit];
-    st.lim = { k: kind, n, endAt: kind === 'm' ? now() + n * 60000 : 0 };
+    st.beganAt = now(); this.setLimit();
     this.say(`${this.name(st.turn)} a fait le plus gros score : il commence ! ${this.limitText()}`);
     this.flash(`${this.name(st.turn)} commence !`, 'gold');
     this.toRoll();
+  }
+  // Durée de la partie : comptée depuis le début, même si elle est changée en cours de route
+  setLimit() { const [k, n] = LIMITS[this.cfg.limit]; this.st.lim = { k, n, endAt: k === 'm' ? this.st.beganAt + n * 60000 : 0 }; }
+  clockKey() { return ['roll', 'manage', 'buy', 'travel', 'shop', 'resto', 'casino', 'escape', 'manif', 'challenge'].includes(this.st.phase) ? 'time' : null; }
+  applyCfg(before) {
+    const st = this.st;
+    if (before.limit === this.cfg.limit || !st.lim) return;
+    this.setLimit();
+    const l = st.lim, last = (l.k === 'r' && st.round >= l.n) || (l.k === 'm' && now() >= l.endAt);
+    this.say(`Durée changée : ${this.limitText()}${last ? ' La partie s’arrête à la fin de ce tour de table !' : ''}`);
+    this.flash(last ? '⏳ Dernier tour de table !' : '⏳ ' + this.limitText(), 'gold');
+  }
+  addSeat() {
+    const st = this.st;
+    st.ps.push({ cash: START_CASH, pos: 0, jail: 0, out: 0, free: 0, pion: '', hand: [], loaded: 0, meal: 0, held: 0, noBuild: 0 });
+    if (st.phase === 'pick') return;
+    st.ps[st.ps.length - 1].pion = PIONS.find(x => !st.ps.some(q => q.pion === x));
+    if (st.order) st.order.push([dice(), dice()]);
+  }
+  get minLive() { return 2; }
+  // Joueur exclu : avant le premier lancer il disparaît, ensuite ses biens reviennent à la Cité et il sort du plateau
+  removeSeat(i) {
+    const st = this.st;
+    if (['pick', 'order'].includes(st.phase)) {
+      this.seats.splice(i, 1); st.ps.splice(i, 1);
+      if (st.phase === 'order') { st.order.splice(i, 1); st.first = less(st.first, i) % st.ps.length; st.turn = st.first; }
+      else if (st.ps.every(q => q.pion)) this.drawOrder();
+      return true;
+    }
+    if (st.debt && st.debt.p === i) { st.phase = st.debt.prev; st.deadline = now() + this.T(); st.debt = null; }
+    this.doAct(i, { a: 'quit' });
+    this.seats[i].gone = 1; st.ps[i].gone = 1;
+    return true;
   }
   limitText() { const l = this.st.lim; return l.k === 'r' ? `La partie dure ${l.n} tours.` : l.k === 'm' ? `La partie dure ${l.n} minutes.` : 'Partie jusqu’à la ruine (80 tours au maximum).'; }
   T() { return this.cfg.time * 1000; }
@@ -465,7 +499,7 @@ class EmporioRoom extends P.PartyRoom {
       const d = dice(), a = 25 * d;
       st.special = { k: 'resto', done: 1, work: d, a };
       this.give(p, a, 'work');
-      this.say(`${this.name(p)} fait le service au Resto : ${d} × 25 = ${a} écus de pourboires.`);
+      this.say(`${this.name(p)} fait le service au Bar-Ratin : ${d} × 25 = ${a} écus de pourboires.`);
     } else if (choice === 'eat') {
       if (pl.cash < 40) return false;
       this.pay(p, 40, 'pot'); pl.meal = 1;
@@ -514,7 +548,7 @@ class EmporioRoom extends P.PartyRoom {
   casino(p, bet) {
     const st = this.st, pl = st.ps[p];
     bet = Number(bet);
-    if (![50, 100, 200].includes(bet) || pl.cash < bet) return false;
+    if (!Number.isInteger(bet) || bet < BET_MIN || pl.cash < bet) return false;
     const seg = Math.floor(Math.random() * CASINO.length), mult = CASINO[seg];
     pl.cash -= bet; this.ev({ k: 'cash', p, a: -bet });
     const win = bet * mult;
@@ -752,22 +786,27 @@ class EmporioRoom extends P.PartyRoom {
     this.ev({ k: 'loan', p, a: amt });
     return true;
   }
-  askLoan(p, a) {
+  // Demander un prêt à un joueur, ou lui en proposer un (offer)
+  askLoan(p, a, offer) {
     const st = this.st, to = Number(a.to), amt = Math.round(+a.amt), rate = Math.round(+a.rate), rounds = Math.round(+a.rounds), hidden = a.hidden ? 1 : 0;
     if (!st.ps[to] || to === p || st.ps[to].out) return 'Choisis un joueur.';
     if (![100, 200, 300, 500, 800].includes(amt)) return 'Montant invalide.';
     if (![0, 10, 20, 40].includes(rate) || ![3, 5, 8].includes(rounds)) return 'Conditions invalides.';
-    if (st.ps[to].cash < amt) return `${this.name(to)} n’a pas assez d’écus.`;
-    st.loanReq = { from: to, to: p, amt, rate, rounds, hidden, due: Math.round(amt * (1 + rate / 100)), prev: st.phase };
+    const lender = offer ? p : to;
+    if (st.ps[lender].cash < amt) return offer ? 'Tu n’as pas assez d’écus.' : `${this.name(to)} n’a pas assez d’écus.`;
+    st.loanReq = { from: lender, to: offer ? to : p, by: p, amt, rate, rounds, hidden, due: Math.round(amt * (1 + rate / 100)), prev: st.phase };
     st.phase = 'loanreq'; st.deadline = now() + 30000;
-    if (!hidden) this.say(`${this.name(p)} demande un prêt de ${amt} écus à ${this.name(to)} (${rate} %, ${rounds} tours).`);
+    if (!hidden && offer) this.say(`${this.name(p)} propose un prêt de ${amt} écus à ${this.name(to)} (${rate} %, ${rounds} tours).`);
+    else if (!hidden) this.say(`${this.name(p)} demande un prêt de ${amt} écus à ${this.name(to)} (${rate} %, ${rounds} tours).`);
     return '';
   }
+  // Celui qui doit répondre : le prêteur pour une demande, l'emprunteur pour une proposition
+  loanJudge() { const r = this.st.loanReq; return r.by === r.from ? r.to : r.from; }
   closeLoanReq(ok) {
     const st = this.st, r = st.loanReq; if (!r) return;
     st.loanReq = null; st.phase = r.prev; st.deadline = now() + this.T();
     const hid = r.hidden ? [r.from, r.to] : null;
-    if (!ok || st.ps[r.from].cash < r.amt) { if (!r.hidden) this.say(`${this.name(r.from)} refuse de prêter.`); else this.tell(r.to, { t: 'error', msg: 'Prêt refusé.' }); return; }
+    if (!ok || st.ps[r.from].cash < r.amt) { if (r.hidden) this.tell(r.by, { t: 'error', msg: 'Prêt refusé.' }); else this.say(r.by === r.from ? `${this.name(r.to)} ne prend pas le prêt de ${this.name(r.from)}.` : `${this.name(r.from)} refuse de prêter.`); return; }
     const L = { id: ++st.loanId, from: r.from, to: r.to, amt: r.amt, rate: r.rate, due: r.due, until: st.round + r.rounds, hidden: r.hidden, bad: r.hidden || r.rate > LEGAL_RATE ? 1 : 0 };
     st.loans.push(L);
     st.ps[r.from].cash -= r.amt; this.ev({ k: 'cash', p: r.from, a: -r.amt, to: r.to }); this.give(r.to, r.amt, 'loan');
@@ -902,8 +941,8 @@ class EmporioRoom extends P.PartyRoom {
       case 'giveup': { if (st.phase !== 'debt' || st.debt.p !== p) return false; const to = st.ps[p].owe; st.ps[p].cash = 0; this.bankrupt(p, typeof to === 'number' ? to : 'bank'); if (st.phase !== 'over') this.endDebt(); return true; }
       // Prêts
       case 'bankloan': return (free && mine || (st.phase === 'debt' && st.debt.p === p)) && this.bankLoan(p, Math.round(+a.v));
-      case 'loanask': { if (!mine || !free || st.loanReq) return false; const err = this.askLoan(p, a); if (err) { this.tell(p, { t: 'error', msg: err }); return false; } return true; }
-      case 'loanok': if (st.phase !== 'loanreq' || st.loanReq.from !== p) return false; this.closeLoanReq(true); return true;
+      case 'loanask': case 'loanoffer': { if (!mine || !free || st.loanReq) return false; const err = this.askLoan(p, a, a.a === 'loanoffer'); if (err) { this.tell(p, { t: 'error', msg: err }); return false; } return true; }
+      case 'loanok': if (st.phase !== 'loanreq' || this.loanJudge() !== p) return false; this.closeLoanReq(true); return true;
       case 'loanno': if (st.phase !== 'loanreq' || (st.loanReq.from !== p && st.loanReq.to !== p)) return false; this.closeLoanReq(false); return true;
       case 'repay': return this.repay(p, Number(a.id));
       case 'trade': {
@@ -1070,7 +1109,7 @@ class EmporioRoom extends P.PartyRoom {
       return () => { const i = pick(want), step = a.bid < 100 ? 10 : a.bid < 300 ? 20 : 50; return this.bid(i, Math.min(this.botMaxBid(i, a.i), Math.max(10, a.bid + step))); };
     }
     if (st.phase === 'trade') return this.isBot(st.trade.to) ? () => { this.closeTrade(this.botLikesTrade(st.trade.to, st.trade)); return true; } : null;
-    if (st.phase === 'loanreq') { const r = st.loanReq; return this.isBot(r.from) ? () => { const q = st.ps[r.from]; this.closeLoanReq(q.cash - r.amt >= 350 && r.rate >= 10 && (r.hidden ? Math.random() < 0.5 : Math.random() < 0.75)); return true; } : null; }
+    if (st.phase === 'loanreq') { const r = st.loanReq; if (!this.isBot(this.loanJudge())) return null; if (r.by === r.from) return () => { this.closeLoanReq(!r.hidden && (st.ps[r.to].cash < 250 ? r.rate <= 20 : st.ps[r.to].cash < 700 && r.rate <= 10)); return true; }; return this.isBot(r.from) ? () => { const q = st.ps[r.from]; this.closeLoanReq(q.cash - r.amt >= 350 && r.rate >= 10 && (r.hidden ? Math.random() < 0.5 : Math.random() < 0.75)); return true; } : null; }
     if (st.phase === 'debt') return this.isBot(st.debt.p) ? () => { this.timeout(); return true; } : null;
     if (st.phase === 'name' && st.naming && this.isBot(st.naming.p)) return () => { this.botName(st.naming.p); return true; };
     if (this.isBot(st.turn) && st.phase !== 'name' && st.phase !== 'order') return () => this.botMove();
@@ -1101,13 +1140,13 @@ class EmporioRoom extends P.PartyRoom {
     if (st.phase === 'casino') return this.toManage();
     if (st.phase === 'trade') { this.say('Pas de réponse : l’échange est annulé.'); return this.closeTrade(false, true); }
     if (st.phase === 'manage') return this.endTurn();
-    if (st.phase === 'loanreq') { this.say('Pas de réponse : la demande de prêt est annulée.'); return this.closeLoanReq(false); }
+    if (st.phase === 'loanreq') { this.say('Pas de réponse : le prêt est annulé.'); return this.closeLoanReq(false); }
     if (st.phase === 'debt') { const d = st.debt.p; this.raise(d, 0); if (st.ps[d].cash < 0) { const to = st.ps[d].owe; st.ps[d].cash = 0; this.bankrupt(d, typeof to === 'number' ? to : 'bank'); } else this.say(`Temps écoulé : la Cité vend des biens de ${this.name(d)} pour couvrir sa dette.`); if (st.phase !== 'over') this.endDebt(); }
   }
   view(seat) {
     const st = this.st, v = this.baseView(seat), mine = seat >= 0 && seat === st.turn && ['roll', 'manage'].includes(st.phase);
     Object.assign(v, {
-      turn: st.turn, ps: st.ps.map((p, i) => ({ c: p.cash, pos: p.pos, j: p.jail, out: p.out, fr: p.free, pi: p.pion, nh: p.hand.length, ld: p.loaded ? 1 : 0, ml: p.meal, hd: p.held, nb: (p.noBuild || 0) >= st.round ? 1 : 0, aw: this.away(i) ? 1 : 0, hand: i === seat ? p.hand : undefined })),
+      turn: st.turn, ps: st.ps.map((p, i) => ({ c: p.cash, pos: p.pos, j: p.jail, out: p.out, gone: p.gone, fr: p.free, pi: p.pion, nh: p.hand.length, ld: p.loaded ? 1 : 0, ml: p.meal, hd: p.held, nb: (p.noBuild || 0) >= st.round ? 1 : 0, aw: this.away(i) ? 1 : 0, hand: i === seat ? p.hand : undefined })),
       cells: st.cells.map((c, i) => c ? [c.o, c.l, c.n, this.rent(i), this.struck(i) ? 1 : 0] : null), pot: st.pot, dice: st.dice, rollId: st.rollId, again: st.again,
       offer: st.offer, price: st.offer != null ? this.price(st.offer) : 0, naming: st.naming, travel: seat === st.turn ? st.travel : null, card: st.card, moved: st.moved, flash: st.flash, ev: st.ev,
       auc: st.auc ? { i: st.auc.i, bid: st.auc.bid, by: st.auc.by, pass: st.auc.pass } : null, trade: st.trade, order: st.order, first: st.first, round: st.round,
@@ -1193,6 +1232,6 @@ const CASTLE = [
 const pickW = list => { let r = Math.random() * list.reduce((s, x) => s + x.w, 0); for (const x of list) { r -= x.w; if (r <= 0) return x; } return list[list.length - 1]; };
 
 EmporioRoom.BOARD = BOARD; EmporioRoom.Q = Q; EmporioRoom.PIONS = PIONS; EmporioRoom.EVENTS = EVENTS; EmporioRoom.CARDS = CARDS; EmporioRoom.CASINO = CASINO; EmporioRoom.CASTLE = CASTLE;
-EmporioRoom.K = { N, JAIL, START_CASH, SALARY, BAIL, RENAME, NAME_MS, LEVEL_X, BUILD_X, NET_RENT, TRAVEL, ESCAPE, FINE, MANIF, BANK_RATE, BANK_ROUNDS };
+EmporioRoom.K = { N, JAIL, START_CASH, SALARY, BAIL, RENAME, NAME_MS, LEVEL_X, BUILD_X, NET_RENT, TRAVEL, ESCAPE, FINE, MANIF, BANK_RATE, BANK_ROUNDS, BET_MIN };
 P.games.emporio = EmporioRoom;
 })(typeof module !== 'undefined' && module.exports ? require('./party.js') : window.MajinParty);

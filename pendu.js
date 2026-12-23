@@ -1,6 +1,6 @@
 // Majin Game · Pendu à points : chacun son tour propose une lettre, ou le mot entier.
 (function (P) {
-const { now, clean, shuffle, norm, clampN } = P.util;
+const { now, clean, shuffle, norm, clampN, less } = P.util;
 const W = {
   animaux: 'ELEPHANT GIRAFE CROCODILE KANGOUROU HIPPOPOTAME RHINOCEROS PAPILLON ESCARGOT TORTUE DAUPHIN BALEINE REQUIN PIEUVRE MEDUSE PINGOUIN AUTRUCHE PERROQUET HIBOU CHOUETTE AIGLE ECUREUIL HERISSON LAPIN CHAMEAU DROMADAIRE GORILLE CHIMPANZE PANTHERE LEOPARD GUEPARD JAGUAR ZEBRE ANTILOPE GAZELLE SERPENT LEZARD CAMELEON GRENOUILLE COCCINELLE ABEILLE FOURMI SAUTERELLE ARAIGNEE SCORPION FLAMANT CYGNE CANARD POUSSIN MOUTON COCHON',
   pays: 'FRANCE MAROC ALGERIE TUNISIE SENEGAL ESPAGNE PORTUGAL ITALIE ALLEMAGNE BELGIQUE SUISSE ANGLETERRE IRLANDE ECOSSE GRECE TURQUIE EGYPTE BRESIL ARGENTINE MEXIQUE CANADA JAPON CHINE INDE RUSSIE AUSTRALIE NORVEGE SUEDE FINLANDE DANEMARK POLOGNE CROATIE CAMEROUN NIGERIA KENYA MADAGASCAR COLOMBIE PEROU CHILI VENEZUELA INDONESIE THAILANDE VIETNAM',
@@ -94,6 +94,15 @@ class PenduRoom extends P.PartyRoom {
     const st = this.st;
     if (st.phase === 'play') { this.gain(st.turn, -5); this.say(`${this.name(st.turn)} n’a pas joué à temps (−5).`); this.nextTurn(); }
     else if (st.phase === 'show') this.newWord();
+  }
+  clockKey() { return this.st.phase === 'play' ? 'time' : null; }
+  dropSeat(i) {
+    const st = this.st, mine = st.turn === i, n = this.seats.length - 1;
+    this.seats.splice(i, 1); st.pts.splice(i, 1);
+    st.turn = less(st.turn, i) % Math.max(1, n); st.first = less(st.first, i);
+    if (st.last) st.last = st.last.p === i ? null : Object.assign(st.last, { p: less(st.last.p, i) });
+    if (st.solved != null) { if (st.solved === i) { st.phase = 'show'; st.solved = null; } else st.solved = less(st.solved, i); }
+    if (mine && st.phase === 'play') st.deadline = now() + this.cfg.time * 1000;
   }
   end() {
     const st = this.st;
