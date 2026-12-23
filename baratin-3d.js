@@ -101,7 +101,7 @@ C3.defs.baratin = C => {
     if (heapDeal !== v.dealId) { heapDeal = v.dealId; heap = []; }
     if (seen.deal !== v.dealId) { if (seen.deal >= 0 && !look && !fresh) v.pl.forEach((q, i) => { if (v.alive[i]) for (let k = 0; k < 5; k++) deck.fly(null, C.down(0, .4, .5), hand(i), i * 70 + k * 120); }); seen.deal = v.dealId; }
     // Pile de cartes posées face cachée, puis retournées quand on crie « Baratin ! »
-    if (v.pile && !look && !over) { const k = v.dealId + '.' + v.playId; if (!heap.some(h => h.k === k)) heap.push({ k, p: v.pile.p, n: v.pile.n, r: heap.length * 1.37 }); }
+    if (v.pile && !look && !over) { const k = v.dealId + '.' + v.playId; const old = heap.find(h => h.k === k); if (old) old.n = v.pile.n; else heap.push({ k, p: v.pile.p, n: v.pile.n, r: heap.length * 1.37 }); }
     deck.begin();
     if (!look && !over) heap.slice(-5).forEach((h, q, L) => { const top = q === L.length - 1 && v.pile; for (let j = 0; j < h.n; j++) {
       const from = h.p === me ? mineHand(j) : hand(h.p), still = fresh;

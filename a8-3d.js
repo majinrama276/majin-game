@@ -27,7 +27,7 @@ C3.defs['8a'] = C => {
   // L'enseigne
   const post = new Kit(); post.add(G.cyl(.13, .16, 7.4, 10), '#5a3a4a', -1.5, 1.2, 0); post.add(G.cyl(.13, .16, 7.4, 10), '#5a3a4a', 1.5, 1.2, 0); post.add(G.box(5.3, 2.5, .26), '#2a1030', 0, 3.55, .05); post.add(G.box(5.5, .14, .32), '#f2c14e', 0, 4.84, .05); post.add(G.box(5.5, .14, .32), '#f2c14e', 0, 2.26, .05);
   const signs = {}, sg = new T.Group(); sg.add(post.mesh(M.lit)); sg.position.set(.6, -1.3, -7.6); scene.add(sg);
-  [['classic', [['8', '#ffb020', 230, 118, 132], ['AMÉRICAIN', '#ff4d6d', 88, 420, 96], ['CLASSIQUE', '#5de0ff', 60, 420, 192]]], ['extreme', [['8', '#ff2f3d', 230, 118, 132], ['AMÉRICAIN', '#ffb020', 88, 420, 96], ['EXTRÊME', '#ff2f3d', 78, 420, 196]]]].forEach(([k, p]) => { const n = C.neon(690, 264, p, .0076); n.position.set(0, 3.55, .22); sg.add(n); signs[k] = n; });
+  [['classic', [['8', '#ffb020', 210, 104, 134], ['AMÉRICAIN', '#ff4d6d', 66, 442, 96], ['CLASSIQUE', '#5de0ff', 56, 442, 186]]], ['extreme', [['8', '#ff2f3d', 210, 104, 134], ['AMÉRICAIN', '#ffb020', 66, 442, 96], ['EXTRÊME', '#ff2f3d', 64, 442, 188]]]].forEach(([k, p]) => { const n = C.neon(690, 264, p, .0076); n.position.set(0, 3.55, .22); sg.add(n); signs[k] = n; });
   const sunD = new T.Mesh(new T.CircleGeometry(6, 40), new T.MeshBasicMaterial({ color: '#ffe9a8', fog: false, toneMapped: false })); sunD.position.set(-7, 4.5, -72); scene.add(sunD); const sunG = glow('#ffb35c', 40, -7, 4.5, -71, .75); scene.add(sunG);
   const stp = []; for (let i = 0; i < 160; i++) stp.push((Math.random() - .5) * 130, 9 + Math.random() * 40, -75); const stg = new T.BufferGeometry(); stg.setAttribute('position', new T.Float32BufferAttribute(stp, 3)); const stars = new T.Points(stg, new T.PointsMaterial({ color: '#fff', size: .2, fog: false, transparent: true, opacity: .85 })); scene.add(stars);
   // Braseros (mode Extrême)
@@ -115,12 +115,12 @@ C3.defs['8a'] = C => {
     const H = [...$('#hand').children], m = (H.length - 1) / 2, st = Math.min(3.2, 26 / Math.max(1, H.length)); H.forEach((c, k) => { c.style.rotate = ((k - m) * st).toFixed(2) + 'deg'; c.style.translate = '0 ' + (Math.pow(Math.abs(k - m) * st, 2) * .1).toFixed(1) + 'px'; });
   }
   return {
-    scene, sync, get dock() { return v && v.ph === 'over' ? '#overdlg .box' : '#me'; }, top: m => m ? 104 : 54,
+    scene, sync, get dock() { return v && v.ph === 'over' ? '#overdlg .box' : '#me'; }, top: m => m ? 104 : 88,
     cam: () => {
       if (v.ph === 'over') return { fov: 32, look: [0, 1.5, 0], dir: [0, .24, 1], fit: [[-2.6, 0, .4], [2.6, 0, .4], [0, 3.5, .4], [0, -.2, .8]] };
       const f = [[-rx * .5, 0, rz + .2], [rx * .5, 0, rz + .2], [0, 1.9, -rz - .7]]; for (const i in S) if (S[i] && S[i].x != null && !S[i].me) f.push([S[i].x + Math.sign(S[i].x) * .6, 1.75, S[i].z]); return { fov: 34, look: [0, .35, -.1], dir: [0, tall ? .92 : .5, 1], fit: f };
     },
-    anchors: () => { if (v.ph === 'over') return {}; const A = { deck: [dk().x, S.dh + .05, 0], suit: [suitG.position.x, -.02, tall ? .75 : .85], pend: [px(), .5, -.75], status: [0, 0, rz * .8] }; v.pl.forEach((q, i) => { if (S[i] && !S[i].me) A['s' + i] = [S[i].x, 2.05, S[i].z]; }); return A; },
+    anchors: () => { if (v.ph === 'over') return {}; const A = { deck: [dk().x, S.dh + .05, 0], suit: [suitG.position.x, -.02, tall ? .75 : .85], pend: [dk().x + (tall ? .1 : .2), 0, tall ? 1.95 : 1.8], status: [0, 0, rz * .8] }; v.pl.forEach((q, i) => { if (S[i] && !S[i].me) A['s' + i] = [S[i].x, 2.05, S[i].z]; }); return A; },
     tick: (t, dt) => {
       const w = C.info.W / Math.max(1, C.info.H) < .85; if (tall !== w && C.info.W) sync(v, true);
       for (const i in who) { const r = who[i]; if (!r.visible) continue; C.moveActor(r, t, dt); if (r.halo.visible) r.halo.scale.setScalar(1 + Math.sin(t * 5) * .09); }
