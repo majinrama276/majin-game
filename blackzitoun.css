@@ -79,7 +79,7 @@ html.mobile .bztable{border-width:7px;padding:9px 4px;gap:7px;--cw:46px;border-r
 html.mobile .bzfelt{display:none}
 html.mobile .bzbank{grid-template-columns:1fr auto 1fr;align-items:center;width:100%;gap:8px}html.mobile .bzbank .bzname{justify-self:end}html.mobile .bzbank .bztot{justify-self:start;font-size:14px;padding:3px 9px}html.mobile .bzbank .bztot span{display:none}html.mobile .bzbank .bzname b{font-size:14px}html.mobile .bzbank .bzc+.bzc{margin-left:4px}html.mobile .bzbank .bzc+.bzc+.bzc{margin-left:calc(var(--cw)*-.46)}
 html.mobile .bzseats{justify-content:flex-start;overflow-x:auto;gap:5px;scrollbar-width:none;padding:2px}
-html.mobile .n1 .bzseats,html.mobile .n2 .bzseats,html.mobile .n3 .bzseats{justify-content:center}
+html.mobile .n1 .bzseats,html.mobile .n2 .bzseats,html.mobile .n3 .bzseats{justify-content:safe center}
 html.mobile .bzseats .bzseat{--cw:32px;flex:1 0 108px;max-width:180px;padding:5px 3px}
 html.mobile .bzseats .bzname{font-size:12.5px;flex-direction:column;flex-wrap:nowrap}html.mobile .bzhands{min-height:0}html.mobile .bzseats .bzhands{gap:5px}html.mobile .bzseats .bzinfo{font-size:12.5px;gap:2px 5px}html.mobile .bzseats .bztot{font-size:12px;padding:2px 7px}
 html.mobile .bzseats .bzres{font-size:11px;padding:4px 6px}
