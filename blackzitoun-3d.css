@@ -1,0 +1,15 @@
+/* ---------- Black Zitoun en 3D ---------- */
+.c3on #partyview[data-g="blackzitoun"] .bzdock{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);margin:0;width:min(680px,calc(100% - 20px));background:#1b210fe8;pointer-events:auto}
+.bz3 .c3tag{background:#12170aee;border-color:#d9a44188}.bz3 .c3tag.turn{background:#f0c96a;color:#241a08;border-color:#fff}
+.bz3 .c3chip.mine{background:#12170aee;border-color:#d9a441}.bz3 .c3chip.mine b{display:inline;margin-right:8px}.bz3 .c3chip.mine small{display:inline;font-size:15px;opacity:1}
+.c3hand{translate:-50% -50%;display:flex;align-items:center;gap:6px;padding:2px 10px;border-radius:999px;background:#12170af5;color:#f6efda;border:2px solid #f0c96a66;font-size:16px;z-index:3}
+.c3hand b{font-weight:900}.c3hand.on{background:#f0c96a;color:#241a08;border-color:#fff;box-shadow:0 0 18px #f0c96aaa}.c3hand.bust b{color:#ff9c8f}
+.c3hand.mine{font-size:21px;padding:3px 16px}.c3hand.bank{font-size:18px}.c3hand.bank small{font-size:13px;opacity:.85}
+.bz3 .bzres{font-size:14px;padding:4px 8px}.bz3 .mine .bzres{font-size:17px}
+.bz3 .c3panel{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);width:min(640px,calc(100% - 20px));max-height:56%;overflow:auto;border-radius:22px;scrollbar-width:thin}
+.bz3 .bztable.end{border-width:5px;background:#1b210fe8;padding:12px}.bz3 .bzlogo{display:none}
+html.mobile .c3hand{font-size:12.5px;padding:1px 7px;gap:4px;border-width:1px}html.mobile .c3hand.mine{font-size:17px;padding:2px 12px}html.mobile .c3hand.bank{font-size:14px}html.mobile .c3hand.bank small{font-size:11px}
+.bz3 small i{font-style:normal}html.mobile .bz3 .c3tag{max-width:84px;padding:1px 5px 2px}html.mobile .bz3 .c3tag b{font-size:11.5px}html.mobile .bz3 .c3tag small{font-size:11.5px}html.mobile .bz3 .c3tag i{display:none}
+.c3hand.bank{translate:-50% -100%}html.pc .c3hand.mine.solo{translate:-100% -50%}
+html.mobile .bz3 .bzres{font-size:11px;padding:3px 6px}html.mobile .bz3 .mine .bzres{font-size:14px}html.mobile .bz3 .c3chip.mine small{font-size:13px}
+html.mobile.c3on #partyview[data-g="blackzitoun"] .bzdock{bottom:6px;width:calc(100% - 12px)}

@@ -1,0 +1,21 @@
+/* ---------- Bar-Ratin en 3D ---------- */
+.br3 .brdock{position:absolute;left:0;right:0;bottom:0;margin:0;padding:0 14px 12px;background:linear-gradient(transparent,#14060fd9 45%);max-width:none}
+.br3 .brdock>*{max-width:900px;margin-left:auto;margin-right:auto}
+.br3 .brhand{background:none;box-shadow:none!important;padding:16px 8px 4px;gap:0;perspective:900px;flex-wrap:nowrap;margin-bottom:4px}
+.br3 .brpick{transform-origin:50% 130%;transform:rotateX(8deg) rotate(var(--fa,0deg));margin:0 -4px}
+.br3 .brpick:nth-child(1){--fa:-9deg}.br3 .brpick:nth-child(2){--fa:-4.5deg}.br3 .brpick:nth-child(4){--fa:4.5deg}.br3 .brpick:nth-child(5){--fa:9deg}
+.br3 .brpick:not(:disabled):hover{transform:rotate(var(--fa,0deg)) translateY(-10px)}
+.br3 .brpick.on{transform:rotate(var(--fa,0deg)) translateY(-24px) scale(1.05);z-index:2}
+.br3 .brc{box-shadow:0 10px 20px #000a}
+html.pc .br3 .brc{width:84px;height:118px}html.pc .br3 .brc b{font-size:42px}html.pc .br3 .brc small{font-size:14px}
+/* Le bandeau du haut dit déjà à qui est le tour, avec le chrono */
+.br3 .brturnbar{display:none}
+.br3 .c3panel{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);width:min(760px,calc(100% - 20px));max-height:62%;overflow:auto;border-radius:22px;scrollbar-width:thin}
+.br3 .c3panel .brbar{background:#1d0a17e8;border-radius:22px}.br3 .c3panel .brneon{display:none}
+.br3 .brlkbig,.br3 .brlkteam{display:none}.br3 .c3panel .brlooks{padding:4px 8px 8px}.br3 .brlookbox{max-width:none;background:none;margin:0;padding:6px}
+html.mobile .br3 .brlk{width:38px;height:38px;font-size:19px}html.mobile .br3 .brlookbox div{gap:4px;flex-wrap:nowrap}
+html.pc .br3 .brrank{grid-template-columns:1fr 1fr}
+html.mobile .br3 .brdock{padding:0 6px max(6px,env(safe-area-inset-bottom))}
+html.mobile .br3 .brhand{padding-top:12px}html.mobile .br3 .brc{width:62px;height:86px}
+html.mobile .br3 .c3panel{max-height:58%}
+@media (max-height:760px){html.pc .br3 .brc{width:66px;height:92px}html.pc .br3 .brc b{font-size:32px}}

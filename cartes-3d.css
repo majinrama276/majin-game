@@ -1,0 +1,30 @@
+/* ---------- Jeux de cartes en 3D : la scène remplit l'écran, les boutons restent posés dessus ---------- */
+.c3d{position:absolute;inset:0;width:100%;height:100%;display:none;border-radius:24px;touch-action:pan-y;animation:c3in .5s ease-out}
+@keyframes c3in{from{opacity:0}}
+.c3on #partyview[data-g="baratin"] .c3d[data-g="baratin"],.c3on #partyview[data-g="blackzitoun"] .c3d[data-g="blackzitoun"],.c3on body.in8 main>.c3d{display:block}
+.c3on #partyview:is([data-g="baratin"],[data-g="blackzitoun"]) #pstage{position:relative;overflow:hidden;padding:0;border-radius:24px}
+.c3on #partyview:is([data-g="baratin"],[data-g="blackzitoun"]) #pmain{position:relative;flex:1 1 0!important;min-height:0;max-width:none!important;display:block;height:100%}
+html.pc.c3on #partyview:is([data-g="baratin"],[data-g="blackzitoun"]) #pover:not(:empty){position:absolute;right:16px;top:14px;width:auto;max-width:460px;z-index:7;color:#fff;padding:8px 12px;border-radius:18px;background:#140812cc}
+.c3ui{position:absolute;inset:0;pointer-events:none}
+.c3ui :is(button,input,select,.c3keep){pointer-events:auto}
+[data-c3]{position:absolute;translate:-50% -100%;z-index:2;white-space:nowrap;text-align:center}
+.c3tag{padding:4px 12px 5px;border-radius:12px;background:#140812e0;color:#fff;border:2px solid #ffffff2e;box-shadow:0 4px 12px #0008;line-height:1.2;max-width:200px}
+.c3tag b{display:block;font-size:15px;overflow:hidden;text-overflow:ellipsis}.c3tag small{font-size:13px;font-weight:800;opacity:.92}
+.c3tag.turn{border-color:#ffd56b;background:#ffd56b;color:#2a0a1a;box-shadow:0 0 22px #ffd56baa}
+.c3tag.ok{border-color:#7bd88f}.c3tag.dead{opacity:.6}.c3tag.loser{border-color:#ff4d5e;box-shadow:0 0 20px #ff4d5e}
+.c3tag.accuser::before{content:"Baratin !";position:absolute;left:50%;bottom:calc(100% + 5px);transform:translateX(-50%);font:900 16px Nunito,system-ui,sans-serif;background:#fff;color:#c2185b;padding:4px 12px;border-radius:12px;animation:c3pop .4s cubic-bezier(.3,1.6,.5,1)}
+@keyframes c3pop{from{opacity:0;scale:.3}}
+.c3chip{translate:-50% 0;padding:4px 12px;border-radius:12px;background:#140812d9;color:#fff;border:2px solid var(--kc,#ffffff40);font-size:14px;font-weight:800;line-height:1.2}
+.c3chip small{display:block;font-size:11px;opacity:.85}.c3chip b{font-size:16px}
+.c3say{margin-top:-52px;padding:7px 14px;border-radius:16px;background:#fff;color:#2a0a1a;font:900 20px/1.1 Georgia,serif;box-shadow:0 6px 18px #0009;animation:c3pop .4s cubic-bezier(.3,1.6,.5,1);z-index:3}
+.c3say[data-c3="c"]{margin-top:-14px}
+.c3verdict{padding:8px 18px;border-radius:14px;background:#140812ee;color:#fff;font:400 24px/1.1 'Alfa Slab One',Georgia,serif;animation:c3pop .5s cubic-bezier(.3,1.6,.5,1) .5s both;z-index:4}
+.c3verdict.lie{color:#ff8a9a}.c3verdict.truth{color:#8dffb8}
+html.mobile .c3tag{padding:2px 7px 3px;border-radius:9px;max-width:106px}html.mobile .c3tag b{font-size:12.5px}html.mobile .c3tag small{font-size:12px}
+html.mobile .c3say{font-size:16px;padding:5px 10px;margin-top:-42px}html.mobile .c3verdict{font-size:19px;padding:6px 12px}html.mobile .c3chip{font-size:12px;padding:3px 8px}html.mobile .c3chip b{font-size:14px}
+/* Téléphone : tout tient dans l'écran, rien à faire défiler */
+html.mobile.c3on body.moon:has(#partyview:is([data-g="baratin"],[data-g="blackzitoun"]):not([hidden])){height:100dvh;overflow:hidden}
+html.mobile.c3on #partyview:is([data-g="baratin"],[data-g="blackzitoun"]):not([hidden]){flex:1;min-height:0;display:flex;flex-direction:column;gap:6px;padding:6px 6px 6px}
+html.mobile.c3on #partyview:is([data-g="baratin"],[data-g="blackzitoun"]) #pstage{flex:1;min-height:0;display:flex;flex-direction:column;border-radius:18px}
+html.mobile.c3on .c3d{border-radius:18px}
+html.mobile.c3on #partyview:is([data-g="baratin"],[data-g="blackzitoun"]) #pover:not(:empty){position:absolute;left:8px;right:8px;top:8px;z-index:7;color:#fff;padding:6px 10px;border-radius:14px;background:#140812cc}#partyview #pover p{margin:4px 0}

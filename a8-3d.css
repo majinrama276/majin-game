@@ -1,0 +1,39 @@
+/* ---------- 8 Américain en 3D : mêmes boutons, mêmes cartes en main, posés sur la scène ---------- */
+.c3on body.in8 main{position:relative}
+.c3on body.in8 main>.c3d{grid-column:1/2;grid-row:1/4;z-index:0}
+.c3on body.in8 :is(#opps,#mid,#center,#info){position:static;display:block;padding:0;margin:0}
+.c3on body.in8 :is(#pile,.opp .fan,#deck .card,#dir){display:none}
+.c3on body.in8 #mid{pointer-events:none}.c3on body.in8 #mid button{pointer-events:auto}
+.c3on body.in8 .opp.c3tag{min-width:0;padding:4px 12px 5px;background:#1c0f0ae6;border-color:#f2c14e66}
+.c3on body.in8 .opp.c3tag.on{background:#f2c14e;color:#2a1800;border-color:#fff;box-shadow:0 0 22px #ffd25aaa}.c3on body.in8 .opp.on :is(.ct,.tag,.tm,.opts){color:#2a1800}
+.c3on body.in8 .opp .nm{margin:0;font-size:15px}.c3on body.in8 .opp .ct{font-size:13px;color:#ffe9cf}.c3on body.in8 .opp.out{opacity:.8}
+.c3on body.in8 .opp .bub{top:auto;bottom:calc(100% + 6px);font-size:18px;padding:6px 14px;animation:c3pop .35s cubic-bezier(.3,1.6,.5,1)}
+.c3on body.in8 .opp .tm{position:absolute;right:-12px;top:-12px;background:#1c0f0a;color:#fff!important;border-radius:99px;padding:1px 8px}
+.c3on body.in8 #deck{position:absolute;translate:-50% -50%;width:112px;height:104px;margin:0;border-radius:14px;z-index:2}
+.c3on body.in8 #deck:not(:disabled):hover{background:#ffd25a2e;box-shadow:0 0 0 3px #ffd25a}
+.c3on body.in8 #deckn{bottom:-12px;left:50%;right:auto;translate:-50% 0;background:#1c0f0ae6;color:#fff;font-weight:900;font-size:15px;padding:1px 12px;border-radius:99px}
+.c3on body.in8 #suit{translate:-50% 0;display:flex;align-items:center;gap:7px;min-width:0;padding:3px 12px;border-width:3px;border-radius:12px;z-index:2}
+.c3on body.in8 #suit small{font-size:11px}.c3on body.in8 #suit span{font-size:24px;line-height:1}.c3on body.in8 #suit b{font-size:16px}
+.c3on body.in8 #pend{z-index:4;font:400 24px/1.1 'Alfa Slab One',Georgia,serif;padding:7px 18px;border-radius:14px;border:3px solid #fff;box-shadow:0 0 26px #ff2f4d;animation:c3pop .4s cubic-bezier(.3,1.6,.5,1)}
+.c3on body.in8 #status{translate:-50% -50%;z-index:3;background:#1c0f0ae0;padding:6px 18px;border-radius:999px;white-space:nowrap}
+.c3on body.in8 #status.mine{background:linear-gradient(135deg,#ffe27a,#ffb800);color:#2a1800}
+.c3on body.in8 #order{position:absolute;z-index:2;left:30px;top:22px;max-width:calc(100% - 24px);background:#1c0f0ad9;color:#ffe9cf;font-weight:700;padding:4px 12px;border-radius:99px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html.pc.c3on body.in8 #order{max-width:calc(100% - var(--side) - 80px)}.c3on body.in8 #order:empty{display:none}
+.c3on body.in8 #me{grid-column:1;grid-row:3;z-index:4;background:linear-gradient(transparent,#1c0a08c9 55%);border:0;border-radius:0 0 24px 24px;padding-top:0}
+.c3on body.in8 #mename{text-shadow:0 1px 4px #000}.c3on body.in8 #hand{padding-top:26px;padding-bottom:14px}
+.c3on body.in8 #hand .card{box-shadow:0 8px 18px #000a}.c3on body.in8 #hand .card.ok{box-shadow:0 0 0 3px var(--gold),0 8px 20px #000a}.c3on body.in8 #hand .card.sel{box-shadow:0 0 0 3px #fff,0 0 24px #ffd25a}
+html.pc.c3on body.in8 .c3d{height:calc(100% - 12px)}
+/* Téléphone */
+html.mobile.c3on body.in8{height:100dvh;overflow:hidden}
+html.mobile.c3on body.in8 main{padding:0;min-height:0;gap:0}html.mobile .c3on body.in8 .c3d,html.mobile.c3on body.in8 .c3d{border-radius:0}
+html.mobile.c3on body.in8 .opp.c3tag{padding:2px 8px 3px;max-width:122px}html.mobile.c3on body.in8 .opp .nm{font-size:12.5px;overflow:hidden}html.mobile.c3on body.in8 .opp .ct{font-size:12px}html.mobile.c3on body.in8 .opp .tag{display:none}html.mobile.c3on body.in8 .opp .seat{width:17px;height:17px;font-size:11px;margin:0;flex:none}
+html.mobile.c3on body.in8 .opp .bub{font-size:14px;padding:4px 9px}
+html.mobile.c3on body.in8 #deck{width:74px;height:76px}html.mobile.c3on body.in8 #deckn{font-size:13px;padding:0 9px}
+html.mobile.c3on body.in8 #suit{padding:2px 8px;border-width:2px;gap:4px}html.mobile.c3on body.in8 #suit small{display:none}html.mobile.c3on body.in8 #suit span{font-size:18px}html.mobile.c3on body.in8 #suit b{font-size:13px}
+html.mobile.c3on body.in8 #pend{font-size:18px;padding:5px 12px}html.mobile.c3on body.in8 #status{font-size:15px;padding:5px 14px;max-width:calc(100% - 12px);overflow:hidden;text-overflow:ellipsis}
+html.mobile.c3on body.in8 #order{left:6px;right:6px;top:6px;max-width:none;font-size:12px;padding:3px 10px;text-align:center}
+html.mobile.c3on body.in8 #log{position:absolute;z-index:1;left:6px;right:6px;top:34px;max-height:none;font-size:12px;line-height:1.35;text-align:center;color:#ffe9cf;background:#1c0f0ab3;border-radius:10px;padding:2px 8px}html.mobile.c3on body.in8 #log li:nth-last-child(n+3){display:none}
+/* Fin de manche : le gagnant danse au-dessus du classement */
+.c3on body.in8 #overdlg{background:linear-gradient(transparent 45%,#000a);place-items:end center;align-items:end;padding-bottom:18px}html.pc.c3on body.in8 #overdlg{padding-right:var(--side)}
+html.c3on body.in8:has(#overdlg:not([hidden])) :is(#me,#status,#pend,#suit,#deck,#order){visibility:hidden!important}
+.c3on body.in8 .opp .ct{white-space:nowrap}.c3on body.in8 .opp .ct b{display:inline}
