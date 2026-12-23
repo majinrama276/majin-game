@@ -151,7 +151,7 @@ const J3 = (() => {
     });
     // Deux noms ne se recouvrent jamais : celui du fond remonte
     const L = boxes.filter(b => b.el.classList.contains('c3tag')).sort((a, b) => b.y - a.y);
-    L.forEach((b, i) => { for (let k = 0; k < i; k++) { const o = L[k]; if (Math.abs(o.x - b.x) < o.w + b.w + 2 && b.y > o.y - o.h - 2 && b.y - b.h < o.y) b.y = o.y - o.h - 3; } b.y = Math.max(b.h + 2, b.y); });
+    L.forEach((b, i) => { for (let k = 0; k < i; k++) { const o = L[k]; if (Math.abs(o.x - b.x) < o.w + b.w + 2 && b.y > o.y - o.h - 2 && b.y - b.h < o.y) b.y = o.y - o.h - 3; } b.y = Math.max(b.h + 2 + (cur.tagTop ? cur.tagTop() : 0), b.y); });
     boxes.forEach(b => { b.el.style.left = (b.x + base[0]).toFixed(1) + 'px'; b.el.style.top = (b.y + base[1]).toFixed(1) + 'px'; b.el.style.visibility = ''; });
   }
 
@@ -227,6 +227,7 @@ const J3 = (() => {
   // Redessine l'écran en cours (bibliothèque prête, panne, ou bascule 3D / version classique)
   function again() {
     if (!V) return; if (!V.game) { render(); return; }
+    if (V.game === 'moon') { renderMoon(); return; }
     if (V.game === 'baratin' || V.game === 'blackzitoun') { pLastKey = ''; renderParty(); }
   }
   document.addEventListener('visibilitychange', kick); addEventListener('resize', () => { if (cur && shown()) { aim(true); kick(); } });
@@ -234,7 +235,7 @@ const J3 = (() => {
   document.addEventListener('pointerdown', e => { if (cur && host && host.contains(e.target) && !e.target.closest('button,input,a,select,.c3keep')) mouse.drag = e.clientX; });
   ['pointerup', 'pointercancel'].forEach(n => document.addEventListener(n, () => { mouse.drag = null; mouse.yaw = 0; }));
   const api = { on, show, hide, load, ready, want, kick, defs, Kit, tex, glow, neon, emoji, card, front, back, playing, Deck, up, down, set, to, wait, puff, ring, actor, moveActor, project, CW, CH,
-    quake: n => { shake = n; }, get id() { return curId; }, get mobile() { return mobile; }, get clock() { return clock; }, get state() { return state; }, get info() { return { W, H, ins: insNow, calls: R && R.info.render.calls, tris: R && R.info.render.triangles }; } };
+    quake: n => { shake = n; }, pick: (x, y) => cur && cur.at ? cur.at(x, y) : -1, get id() { return curId; }, get mobile() { return mobile; }, get clock() { return clock; }, get state() { return state; }, get info() { return { W, H, ins: insNow, calls: R && R.info.render.calls, tris: R && R.info.render.triangles }; } };
   return api;
 })();
 // Branche un jeu de soirée : même jeu, mêmes boutons, seul l'écran change

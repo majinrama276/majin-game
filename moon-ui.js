@@ -240,6 +240,7 @@ function renderMoon() {
   $('#mtabs').innerHTML = tabs.map(([k, n]) => `<button class="mtab ${k === mTab ? 'on' : ''}" data-mt="${k}">${n}</button>`).join('');
   renderMoonChat();
   renderMoonTime();
+  V3D.draw(v);
 }
 function renderMoonChat() {
   const box = $('#mchatlist');
