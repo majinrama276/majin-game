@@ -1,11 +1,14 @@
-// ---------- La Chasse aux Zitoun (plateau rond) ----------
-Object.assign(VNAME, { chasse: 'La Chasse aux Zitoun' });
+// ---------- Hunter of Zitoun (plateau rond) ----------
+Object.assign(VNAME, { chasse: 'Hunter of Zitoun' });
 Object.assign(VDESC, { chasse: 'Parcours l’île ronde, lance les dés, réussis des défis, ouvre les coffres et réunis assez de Zitoun… avant que Haz, leur prédateur, ne te les vole ! De 1 à 6 chasseurs. Haz est un robot ou l’un de vous.' });
 const CZG = window.MajinParty.CHASSE;
 const CZ = {
   COL: ['#ff5d5d', '#3fa7ff', '#ffd23f', '#b46bff', '#ff8a3d', '#27d3c3', '#ff7ac8'],
   FILL: { chemin: '#f3dca4', porte: '#ffd25a', jardin: '#8fd14f', brigands: '#e0673f', boutique: '#58b7ea', monstre: '#8c6bd1', defi: '#ff9f2e', colisee: '#f4b860', mystere: '#ff7ac0', fontaine: '#6fe0ee', bar: '#e8894a', taniere: '#5b2a86', chateau: '#ffd25a' },
-  LABEL: { porte: 'Village', colisee: 'Colisée', fontaine: 'Fontaine', bar: 'Bar-Ratin', taniere: 'Tanière' },
+  LABEL: { porte: 'Village', colisee: 'Colisée', fontaine: 'Fontaine', bar: 'Bar-Ratin', taniere: 'Tanière', jardin: 'Jardin', brigands: 'Brigands', boutique: 'Boutique', monstre: 'Monstre', defi: 'Défi', mystere: 'Mystère' },
+  // Une couleur et un numéro par route possible
+  ROUTE: ['#ff2f55', '#1f6fff', '#a02cf0', '#ff7a00', '#00a88f', '#d6219c', '#5a6b00', '#7a4a1c'],
+  GAIN: { chemin: 'Rien de spécial, juste de quoi avancer', porte: 'À l’abri de Haz', brigands: 'Danger : paie 2 ou bats-toi pour 4', boutique: 'Achète bouclier, bottes, potion ou piège', monstre: 'Combat : gagne jusqu’à 12, ou blessé', defi: 'Mini-jeu : gagne 5', colisee: 'Duel : gagne 4 ou plus', mystere: 'Surprise, bonne ou mauvaise', fontaine: 'À l’abri, soigne ou donne 1', bar: 'Parie 2 ou 5, ou bois un verre', taniere: 'Vole le butin de Haz s’il est sorti', chateau: 'Demande la protection du roi' },
   seen: {}, mini: {}, tip: -1,
 };
 const czZ = n => `${n} <svg class="czi" viewBox="-20 -22 40 44" aria-label="Zitoun"><use href="#cz-zit"/></svg>`;
@@ -60,8 +63,11 @@ function czBoard() {
   // Flèches : le sens de marche des chasseurs
   N.forEach((n, i) => n.to.forEach(j => {
     const a = N[i], b = N[j], big = i === CZG.CASTLE ? 0.62 : j === CZG.CASTLE ? 0.4 : 0.5, x = a.x + (b.x - a.x) * big, y = a.y + (b.y - a.y) * big, r = Math.atan2(b.y - a.y, b.x - a.x) * 180 / Math.PI;
-    g += `<path d="M-5-6L4 0-5 6" transform="translate(${x} ${y}) rotate(${r})" fill="none" stroke="#7a4a1c" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>`;
+    g += `<g transform="translate(${x} ${y}) rotate(${r})"><path class="czarrow" d="M-8-10L7 0-8 10-4 0Z" fill="#fff" stroke="#6b3a10" stroke-width="3.5" stroke-linejoin="round"/></g>`;
   }));
+  // Le sens de marche, écrit sur l'eau tout autour de l'île
+  [15, 105, 195, 285].forEach(a => { const [x, y] = P(486, a + 32); g += `<path d="M${P(486, a)}A486 486 0 0 1 ${P(486, a + 31)}" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" opacity=".9"/><path d="M-12-13L12 0-12 13Z" fill="#fff" transform="translate(${x} ${y}) rotate(${a + 32})"/>`; });
+  g += '<g id="czroutes"></g>';
   // Cases
   N.forEach((n, i) => {
     if (i === CZG.CASTLE) return;
@@ -72,7 +78,7 @@ function czBoard() {
   // Noms des grands lieux
   N.forEach(n => { const l = CZ.LABEL[n.k]; if (l) g += `<text class="czlab" x="${n.x}" y="${n.y + 57}">${l}</text>`; });
   g += '<text class="czlab big" x="500" y="586">Château de Majin</text>';
-  return `<svg class="czboard" viewBox="0 0 1000 1000" role="img" aria-label="Plateau de La Chasse aux Zitoun">${g}<g id="czdrops"></g><g id="cztargets"></g><g id="cztoks"></g><g id="czfxs"></g></svg>`;
+  return `<svg class="czboard" viewBox="0 0 1000 1000" role="img" aria-label="Plateau de Hunter of Zitoun">${g}<g id="czdrops"></g><g id="cztargets"></g><g id="cztoks"></g><g id="czfxs"></g></svg>`;
 }
 function czDie(n, on) {
   const D = [[], [[0, 0]], [[-1, -1], [1, 1]], [[-1, -1], [0, 0], [1, 1]], [[-1, -1], [1, -1], [-1, 1], [1, 1]], [[-1, -1], [1, -1], [0, 0], [-1, 1], [1, 1]], [[-1, -1], [1, -1], [-1, 0], [1, 0], [-1, 1], [1, 1]]][n] || [];
@@ -89,6 +95,7 @@ function czSpots(v) {
   return out;
 }
 function czDraw(v) {
+  CZ3.sync(v); if (CZ3.on) return;
   const N = CZG.NODES;
   let d = '';
   v.drops.forEach((n, i) => { if (n && !v.chests.includes(i)) d += `<g transform="translate(${N[i].x} ${N[i].y})" class="czdrop">${(n === 1 ? [[0, 0]] : n === 2 ? [[-9, 3], [9, -3]] : [[-11, 5], [11, 5], [0, -9]]).map(([x, y]) => `<use href="#cz-zit" transform="translate(${x} ${y}) scale(.78)"/>`).join('')}</g>`; });
@@ -98,7 +105,9 @@ function czDraw(v) {
   pMorph($('#czdrops'), ''); $('#czdrops').innerHTML = d;
   // Cases où je peux aller
   const mine = v.ph === 'move' && v.who === czMe(v) ? v.moves : [];
-  $('#cztargets').innerHTML = mine.map(m => { const n = N[m.to], c = m.to === CZG.CASTLE, prey = v.who === 'h' && czPrey(v, m.to); return `<circle class="cztarget ${prey ? 'prey' : ''}" data-pp="go" data-czgo="${m.to}" cx="${n.x}" cy="${n.y}" r="${c ? 98 : 42}" role="button" aria-label="Aller : ${CZG.PLACES[n.k].n}"/>`; }).join('');
+  const rts = czRoutes(v), from = N[v.who === 'h' ? v.hpos : v.pos[v.who]];
+  $('#czroutes').innerHTML = rts.slice().sort((a, b) => b.n - a.n).map(m => `<path class="czroute" d="M${from.x} ${from.y}${m.path.map(i => `L${N[i].x} ${N[i].y}`).join('')}" stroke="${m.col}" stroke-width="${10 + 26 * (1 - rts.filter(o => o.n > m.n || (o.n === m.n && o.k < m.k)).length / Math.max(1, rts.length))}"/>`).join('');
+  $('#cztargets').innerHTML = mine.map(m => { const n = N[m.to], c = m.to === CZG.CASTLE, prey = v.who === 'h' && czPrey(v, m.to); return `<circle class="cztarget ${prey ? 'prey' : ''}" data-pp="go" data-czgo="${m.to}" cx="${n.x}" cy="${n.y}" r="${c ? 98 : 42}" role="button" aria-label="Aller : ${CZG.PLACES[n.k].n}"/>`; }).join('') + rts.map(m => { const n = N[m.to], c = m.to === CZG.CASTLE; return `<g class="czbadge" data-pp="go" data-czgo="${m.to}" transform="translate(${n.x - (c ? 70 : 30)} ${n.y - (c ? 70 : 32)})"><circle r="23" fill="${m.col}" stroke="#fff" stroke-width="5"/><text y="9">${m.k}</text></g>`; }).join('');
   // Pions
   const S = czSpots(v), box = $('#cztoks'), want = [...v.hunters.map(String), 'h'];
   if (box.dataset.k !== want.join() + v.pl.map(p => p.n)) {
@@ -117,12 +126,36 @@ function czDraw(v) {
   $('#czcastle').style.setProperty('--kc', kc); $('#czkring').setAttribute('stroke', kc);
 }
 const czPrey = (v, at) => ['porte', 'fontaine', 'chateau'].includes(CZG.NODES[at].k) ? null : v.hunters.find(i => v.pos[i] === at && !v.hurt[i] && !(v.king.k === 'joueur' && v.king.p === i));
+// Routes numérotées : toutes celles d'un chasseur ; pour Haz, celles qui mènent à une proie ou au roi
+function czRoutes(v) {
+  if (v.ph !== 'move' || v.who !== czMe(v)) return [];
+  const L = v.who === 'h' ? v.moves.filter(m => czPrey(v, m.to) != null || m.to === CZG.CASTLE) : v.moves.slice();
+  return L.sort((a, b) => a.n - b.n || a.to - b.to).map((m, i) => ({ ...m, k: i + 1, col: CZ.ROUTE[i % CZ.ROUTE.length] }));
+}
+// Vers où part la route, en mots et avec une flèche
+function czWay(v, m) {
+  const N = CZG.NODES, a = N[v.who === 'h' ? v.hpos : v.pos[v.who]], b = N[m.to], r = Math.round(Math.atan2(b.y - a.y, b.x - a.x) * 180 / Math.PI);
+  const R = n => Math.hypot(n.x - 500, n.y - 500), d = R(b) - R(a), t = m.to === CZG.CASTLE ? 'au centre' : d < -60 ? 'vers le centre' : d > 60 ? 'vers le bord' : 'tout droit';
+  return { r, t };
+}
+const czNum = m => `<span class="cznum" style="background:${m.col}">${m.k}</span>`;
+const czArr = r => `<svg class="czway" viewBox="-14 -14 28 28" aria-hidden="true"><path d="M-11-4H1V-11L12 0 1 11V4H-11Z" transform="rotate(${r})" fill="#3d5f10"/></svg>`;
+const czIco = k => k === 'chateau' ? '<svg class="czico" viewBox="-75 -108 150 160"><use href="#cz-castle"/></svg>' : `<svg class="czico" viewBox="-26 -26 52 52"><circle r="25" fill="${CZ.FILL[k]}"/>${CZI[k] ? `<g transform="scale(.8)">${CZI[k]}</g>` : '<use href="#cz-zit" transform="scale(.9)"/>'}</svg>`;
 function czWalk(v) {
-  const w = v.walk, g = document.querySelector(`[data-czt="${w.w}"]`); if (!g || !g.animate || reduce) return;
+  const w = v.walk;
+  if (CZ3.on) { CZ3.walk(w); w.path.forEach((_, i) => setTimeout(() => czSfx(w.w === 'h' ? 'paw' : 'step'), i * 230)); return; }
+  const g = document.querySelector(`[data-czt="${w.w}"]`); if (!g || !g.animate || reduce) return;
   const N = CZG.NODES, pts = [w.from, ...w.path].map(i => [N[i].x, N[i].y - 8]); pts[pts.length - 1] = [+g.dataset.x, +g.dataset.y];
   const fr = []; pts.forEach(([x, y], i) => { fr.push({ transform: `translate(${x}px,${y}px)`, offset: i / (pts.length - 1) }); if (i < pts.length - 1) { const [a, b] = pts[i + 1]; fr.push({ transform: `translate(${(x + a) / 2}px,${(y + b) / 2 - 24}px) scale(1.12)`, offset: (i + .5) / (pts.length - 1) }); } });
   g.animate(fr, { duration: w.path.length * 230, easing: 'linear' });
   w.path.forEach((_, i) => setTimeout(() => czSfx(w.w === 'h' ? 'paw' : 'step'), i * 230));
+}
+// Gain ou perte qui s'envole au-dessus d'un personnage
+function czGain(v, S, w, txt, cls) {
+  const p = CZ3.on ? CZ3.project(w) : null; if (!CZ3.on) return czFloat(S[w][0], S[w][1] - 40, txt, cls); if (!p) return;
+  const d = document.createElement('div'); d.className = 'czpop ' + cls; d.innerHTML = `<b>${txt}</b><svg viewBox="-20 -22 40 44"><use href="#cz-zit"/></svg>`; d.style.left = p[0] + 'px'; d.style.top = p[1] + 'px';
+  $('#czwrap').appendChild(d); setTimeout(() => d.remove(), 1800);
+  if (!reduce) CZ3.burst(w, cls);
 }
 function czFloat(x, y, html, cls) {
   const L = $('#czfxs'); if (!L) return;
@@ -200,9 +233,11 @@ function czPanel(v) {
   const dice = v.dice ? `<div class="czdice">${v.dice.map(n => czDie(n)).join('')}</div>` : '';
   if (v.ph === 'move') {
     if (!my) return head(czFace(v, w), `${nm} choisit sa route`) + dice;
-    if (w === 'h') { const pr = v.moves.filter(m => czPrey(v, m.to) != null); return head(czFace(v, 'h'), 'Où vas-tu ?', pr.length ? 'Des proies sont à ta portée !' : 'Personne à portée. Touche une case qui brille.', 'bad') + dice + `<div class="czopts">${pr.map(m => { const i = czPrey(v, m.to); return czOpt(`data-czgo="${m.to}"`, `😈 Attaquer ${esc(v.pl[i].n)}`, `Il a ${v.z[i]} Zitoun`, 0, 0, 'main'); }).join('')}${v.moves.filter(m => m.to === CZG.CASTLE).map(m => czOpt(`data-czgo="${m.to}"`, '👑 Château de Majin', 'Demander son alliance')).join('')}</div>`; }
-    const ms = v.moves.slice().sort((a, b) => a.n - b.n);
-    return head(czFace(v, me), 'Choisis ta case', 'Sur le plateau ou ici :') + dice + `<div class="czopts moves">${ms.map(m => { const k = CZG.NODES[m.to].k, ch = v.chests.includes(m.to), p = CZG.PLACES[k]; return czOpt(`data-czgo="${m.to}"`, `${ch ? '🧰 Coffre' : p.n}`, `${m.n} case${m.n > 1 ? 's' : ''}${v.garden[m.to] != null ? ` · ${v.garden[m.to]} à cueillir` : ''}`, m.z ? '+' + m.z : 0); }).join('')}</div>`;
+    if (w === 'h') { const pr = v.moves.filter(m => czPrey(v, m.to) != null); return head(czFace(v, 'h'), 'Où vas-tu ?', pr.length ? 'Des proies sont à ta portée !' : 'Personne à portée. Touche une case qui brille.', 'bad') + dice + `<div class="czopts">${czRoutes(v).filter(m => m.to !== CZG.CASTLE).map(m => { const i = czPrey(v, m.to); return czOpt(`data-czgo="${m.to}"`, `${czNum(m)} Attaquer ${esc(v.pl[i].n)}`, `Il a ${v.z[i]} Zitoun`, 0, 0, 'main'); }).join('')}${czRoutes(v).filter(m => m.to === CZG.CASTLE).map(m => czOpt(`data-czgo="${m.to}"`, czNum(m) + ' Château de Majin', 'Demander son alliance')).join('')}</div>`; }
+    return head(czFace(v, me), 'Choisis ta route', 'Touche un numéro, ici ou sur le plateau.') + dice + `<div class="czmoves">${czRoutes(v).map(m => {
+      const k = CZG.NODES[m.to].k, ch = v.chests.includes(m.to), w = czWay(v, m), g = v.garden[m.to], riv = v.hunters.find(i => i !== me && v.pos[i] === m.to && v.z[i] > 0);
+      const what = ch ? 'Trésor… ou piège !' : g != null ? (g ? `Cueille ${g} Zitoun` : 'Déjà cueilli') : riv != null && !['porte', 'fontaine', 'chateau'].includes(k) ? `Prends 2 Zitoun à ${esc(v.pl[riv].n)}` : k === 'chemin' && m.z ? 'Ramasse les Zitoun en route' : CZ.GAIN[k];
+      return `<button class="czmove" data-czgo="${m.to}" data-k="${m.k}">${czNum(m)}${ch ? '<svg class="czico" viewBox="-22 -22 44 44"><use href="#cz-chest"/></svg>' : czIco(k)}<span><b>${ch ? 'Coffre' : CZG.PLACES[k].n}</b><small>${what}</small><small class="w">${czArr(w.r)} ${w.t} · ${m.n} case${m.n > 1 ? 's' : ''}</small></span>${m.z ? `<em>${czZ('+' + m.z)}</em>` : ''}</button>`; }).join('')}</div>`;
   }
   if (v.ph === 'walk') return head(czFace(v, w), my ? 'En route !' : `${nm} avance…`) + dice;
   return '';
@@ -254,7 +289,7 @@ function czRender(v) {
   let p = czPanel(v);
   if (v.ph === 'over' && v.rank) p = `<div class="czres ${v.winner === 'h' ? 'bad' : 'good'}"><span>${czFace(v, v.winner, 'xl')}</span><h3>${esc(czName(v, v.winner))} gagne !</h3><p>${v.winner === 'h' ? `Haz s’est régalé : ${v.loot} Zitoun volés.` : `${v.z[v.winner]} Zitoun réunis. Haz peut aller se rhabiller !`}</p></div><ol class="czrank">${v.rank.map((w, k) => `<li class="${w === czMe(v) ? 'mine' : ''}"><b>${k + 1}</b>${czFace(v, w)}<span>${esc(czName(v, w))}</span><em>${czZ(w === 'h' ? v.loot : v.z[w])}</em></li>`).join('')}</ol>`;
   pMorph($('#czpanel'), p); $('#czpanel').className = 'czcard' + (v.who === czMe(v) && v.who != null && ['roll', 'move', 'event'].includes(v.ph) ? ' my' : '') + (v.ph === 'move' ? ' move' : ''); $('#czroot').classList.toggle('fin', v.ph === 'over');
-  pMorph($('#czinfo'), CZ.tip >= 0 ? (() => { const x = CZG.PLACES[CZG.NODES[CZ.tip].k]; return `<b>${x.n}</b> · ${x.d}`; })() : 'Touche une case du plateau pour savoir à quoi elle sert.');
+  pMorph($('#czinfo'), `<p>${CZ.tip >= 0 ? (() => { const x = CZG.PLACES[CZG.NODES[CZ.tip].k]; return `<b>${x.n}</b> · ${x.d}`; })() : 'Avance dans le sens des flèches. Touche un lieu pour savoir à quoi il sert.'}</p><button id="czlegbtn">${CZ.leg ? '✕ Fermer' : '🗺️ Tous les lieux'}</button>${CZ.leg ? `<ul class="czleg">${Object.keys(CZG.PLACES).map(k => `<li>${czIco(k)}<span><b>${CZG.PLACES[k].n}</b><small>${CZG.PLACES[k].d}</small></span></li>`).join('')}</ul>` : ''}`);
   czFx(v);
 }
 // Animations et sons : seulement sur ce qui vient de changer
@@ -262,21 +297,26 @@ function czFx(v) {
   const s = CZ.seen, first = s.code !== v.pl.map(p => p.n).join() + v.set.n;
   const nw = k => { const id = k === 'roll' ? v.rollId : v[k] ? v[k].id : 0, x = id && id !== s[k]; s[k] = id; return x && !first; };
   s.code = v.pl.map(p => p.n).join() + v.set.n;
-  if (nw('roll')) { czSfx('dice'); if (!reduce) document.querySelectorAll('.czdice .czdie').forEach((d, i) => d.animate && d.animate([{ transform: 'rotate(-540deg) scale(.3)' }, { transform: 'rotate(20deg) scale(1.2)', offset: .75 }, { transform: 'none' }], { duration: 550 + i * 130, easing: 'ease-out' })); }
-  if (nw('walk')) czWalk(v);
+  if (nw('roll')) { czSfx('dice'); if (v.dice && !reduce) CZ3.roll(v.dice); if (!reduce) document.querySelectorAll('.czdice .czdie').forEach((d, i) => d.animate && d.animate([{ transform: 'rotate(-540deg) scale(.3)' }, { transform: 'rotate(20deg) scale(1.2)', offset: .75 }, { transform: 'none' }], { duration: 550 + i * 130, easing: 'ease-out' })); }
+  if (nw('walk')) {
+    czWalk(v);
+    // À l'arrivée, le nom du lieu s'affiche en grand
+    const w = v.walk, k = CZG.NODES[w.path[w.path.length - 1]].k;
+    if (w.w !== 'h' && k !== 'chemin' && v.ph === 'walk') setTimeout(() => { if (V && V.game === 'chasse' && V.walk && V.walk.id === w.id) czBig(`${czIco(k)}<b>${CZG.PLACES[k].n}</b>`, 'place'); }, w.path.length * 230);
+  }
   const S = czSpots(v), old = s.z, ol = s.loot; s.z = v.z.slice(); s.loot = v.loot;
   let up = 0, down = 0;
-  if (!first && old) v.hunters.forEach(i => { const d = v.z[i] - old[i]; if (!d) return; d > 0 ? up++ : down++; czFloat(S[i][0], S[i][1] - 40, (d > 0 ? '+' : '−') + Math.abs(d), d > 0 ? 'up' : 'down'); });
-  if (!first && ol != null && v.loot > ol) czFloat(S.h[0], S.h[1] - 46, '+' + (v.loot - ol), 'haz');
+  if (!first && old) v.hunters.forEach(i => { const d = v.z[i] - old[i]; if (!d) return; d > 0 ? up++ : down++; czGain(v, S, i, (d > 0 ? '+' : '−') + Math.abs(d), d > 0 ? 'up' : 'down'); });
+  if (!first && ol != null && v.loot > ol) czGain(v, S, 'h', '+' + (v.loot - ol), 'haz');
   if (nw('hit')) {
-    czSfx(v.hit.block ? 'clash' : 'haz'); const w = $('#czwrap');
-    if (!reduce) { w.classList.remove('quake'); void w.offsetWidth; w.classList.add('quake'); }
-    czBig(v.hit.block ? '🛡️ Bloqué !' : `<svg viewBox="-46 -48 92 92"><use href="#cz-haz"/></svg><b>${v.hit.v === me ? 'Haz t’attrape !' : 'Haz attaque !'}</b>`, v.hit.block ? 'good' : 'haz');
+    czSfx(v.hit.block ? 'clash' : 'haz'); const w = $('#czwrap'); if (!reduce) CZ3.attack(v);
+    if (!reduce && !CZ3.on) { w.classList.remove('quake'); void w.offsetWidth; w.classList.add('quake'); }
+    czBig(v.hit.block ? '🛡️ Bloqué !' : CZ3.on ? `<b>${v.hit.v === me ? 'Haz t’attrape !' : 'Haz attaque !'}</b>` : `<svg viewBox="-46 -48 92 92"><use href="#cz-haz"/></svg><b>${v.hit.v === me ? 'Haz t’attrape !' : 'Haz attaque !'}</b>`, v.hit.block ? 'good' : 'haz');
     if (v.hit.v === me && navigator.vibrate) try { navigator.vibrate([150, 60, 250]); } catch (e) {}
   } else if (up) czSfx('gain'); else if (down) czSfx('loss');
   const kk = v.king.id || 0; if (kk && kk !== s.king && !first) { czSfx('king'); czBig(v.king.k === 'haz' ? '👑 Majin aide Haz !' : v.king.k === 'neutre' ? '👑 Majin reste neutre' : `👑 Majin protège ${esc(v.pl[v.king.p].n)} !`, v.king.k === 'haz' ? 'haz' : 'good'); } s.king = kk;
   const cl = v.duel && v.duel.last ? v.duel.last.id : 0; if (cl && cl !== s.clash) czSfx('clash'); s.clash = cl;
-  if (v.ph === 'over' && s.ph !== 'over' && s.ph && !first) { if (v.winner === czMe(v)) czSfx('win'); else if (v.winner === 'h') czSfx('haz'); }
+  if (v.ph === 'over' && s.ph !== 'over' && s.ph && !first) { if (!reduce) [0, 700, 1500].forEach(t => setTimeout(() => CZ3.burst(v.winner, 'win'), t)); if (v.winner === czMe(v)) czSfx('win'); else if (v.winner === 'h') czSfx('haz'); }
   s.ph = v.ph;
 }
 PARTY_UI.chasse = {
@@ -290,7 +330,7 @@ PARTY_UI.chasse = {
   readCfg: () => ({ goal: readRounds('l-czgoal', 100, 50), sets: readRounds('l-czsets', 20, 1), haz: $('#l-czhaz').value, level: $('#l-czlv').value, bots: $('#l-czbots').value, time: +$('#l-cztime').value }),
   cfgText: c => `Premier à ${c.goal} Zitoun. Haz est joué par ${c.haz === 'joueur' ? 'un joueur' : 'un robot'}.`,
   rules: `<p>Sur l’île ronde, les Zitoun poussent partout. Réunis-en assez pour gagner… mais <b>Haz</b>, leur prédateur, te suit à la trace !</p>
-    <h4>Ton tour</h4><ul><li>Lance <b>2 dés</b> et avance avec le premier, le deuxième ou les deux. Suis les flèches et choisis ta route aux croisements.</li>
+    <h4>Ton tour</h4><ul><li>Lance <b>2 dés</b> et avance avec le premier, le deuxième ou les deux. Suis les flèches. Chaque route possible a un <b>numéro</b> et une couleur : le bouton te dit où elle mène et ce que tu gagnes.</li>
     <li>Tu ramasses tous les Zitoun sur ton passage. Un <b>double</b> fait rejouer. Chaque <b>tour complet</b> par le Village rapporte 3 Zitoun.</li>
     <li>Si tu t’arrêtes sur un autre chasseur, tu lui prends 2 Zitoun.</li></ul>
     <h4>Les lieux</h4><ul><li>🌿 <b>Jardins</b> : tu cueilles tout ce qui a poussé. 🧰 <b>Coffres</b> : ils changent de place, et certains mordent.</li>
@@ -305,12 +345,12 @@ PARTY_UI.chasse = {
   active: v => v.ph === 'duel' || v.ph === 'role' ? -1 : v.turn,
   myTurn: v => v.ph === 'role' ? v.vote == null : v.ph === 'duel' ? (czMe(v) === v.duel.a || czMe(v) === v.duel.b) && !v.duel.mine : ['roll', 'move', 'event', 'mini'].includes(v.ph) && v.who === czMe(v),
   title: v => {
-    if (v.ph === 'role') return ['La Chasse aux Zitoun', 'Qui sera Haz ?'];
+    if (v.ph === 'role') return ['Hunter of Zitoun', 'Qui sera Haz ?'];
     if (v.ph === 'over') return ['Fin de la chasse !', `${czName(v, v.winner)} gagne !`];
     return [me === v.hz && me >= 0 ? `Tu es Haz : vole ${v.hgoal} Zitoun` : `Premier à ${v.cfg.goal} Zitoun`, `Tour ${v.round} · ${v.who === czMe(v) ? 'à toi' : 'au tour de ' + czName(v, v.who)}`];
   },
   // Le plateau reste en place : on ne redessine que ce qui bouge
-  keepMain: () => { if (!$('#czroot')) { $('#pmain').innerHTML = `<div id="czroot"><svg class="czdefs" width="0" height="0" aria-hidden="true">${CZ_DEFS}</svg><div id="czteam"></div><div id="czwrap">${czBoard()}</div><div id="czside"><div id="czking"></div><div id="czpanel" class="czcard"></div><div id="czmini" class="czcard my" hidden></div><p id="czinfo"></p></div></div>`; $('#pmain').dataset.g = 'chasse'; CZ.seen = {}; CZ.mini = {}; CZ.tip = -1; } return true; },
+  keepMain: () => { if (!$('#czroot')) { $('#pmain').innerHTML = `<div id="czroot"><svg class="czdefs" width="0" height="0" aria-hidden="true">${CZ_DEFS}</svg><div id="czteam"></div><div id="czwrap">${czBoard()}</div><div id="czside"><div id="czking"></div><div id="czpanel" class="czcard"></div><div id="czmini" class="czcard my" hidden></div><div id="czinfo"></div></div></div>`; $('#pmain').dataset.g = 'chasse'; CZ.seen = {}; CZ.mini = {}; CZ.tip = -1; CZ.leg = false; CZ3.mount($('#czwrap'), () => { if (V && V.game === 'chasse' && $('#czroot')) czRender(V); }); } CZ3.kick(); return true; },
   main: () => '',
   after: v => czRender(v),
   click: t => {
@@ -332,6 +372,7 @@ PARTY_UI.chasse = {
       return;
     }
     if (t.id === 'czstop' && v.mini && !CZ.mini.done) { CZ.mini.done = 1; t.disabled = true; return send({ a: 'mini', x: CZ.mini.x }); }
+    if (t.id === 'czlegbtn') { CZ.leg = !CZ.leg; czRender(v); if (CZ.leg) $('#czinfo').scrollIntoView({ block: 'start', behavior: reduce ? 'auto' : 'smooth' }); return; }
     if (d.czn != null) { CZ.tip = +d.czn; return czRender(v); }
   },
 };
