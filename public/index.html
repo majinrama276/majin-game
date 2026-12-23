@@ -1548,6 +1548,99 @@ html.mobile body.in8 header h1,html.mobile body.moon header h1{font-size:0!impor
 html.mobile body.in8 header h1 b,html.mobile body.moon header h1 b{font-size:0;-webkit-text-stroke:0}
 html.mobile body.in8 header h1 small,html.mobile body.moon header h1 small{font-size:13px;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 html.mobile body.moon footer,html.mobile body.in8 footer{display:none}
+/* ---------- Black Zitoun : table en bois d'olivier, tapis olive, carreaux de zellige ---------- */
+#home .mode[data-game="blackzitoun"]{background:radial-gradient(ellipse 34px 26px at 88% 30%,#4a3a52 0 60%,#17111c 98%,transparent),radial-gradient(ellipse 26px 20px at 76% 78%,#b4c455 0 50%,#6d7d24 98%,transparent),linear-gradient(160deg,#46531f,#1d240e);text-shadow:0 1px 4px #000c}
+body.moon:has(#partyview[data-g="blackzitoun"]:not([hidden])){background:linear-gradient(#0c1f2ccc,#081019ee),url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='72' height='72'><rect width='72' height='72' fill='%23e8dfc8'/><path d='M36 4l9 18 19-8-8 19 16 3-16 3 8 19-19-8-9 18-9-18-19 8 8-19-16-3 16-3-8-19 19 8z' fill='%231f6f8b'/><path d='M36 20l5 11 11 5-11 5-5 11-5-11-11-5 11-5z' fill='%23d9a441'/><path d='M0 0h12L0 12zM72 0v12L60 0zM0 72V60l12 12zM72 72H60l12-12z' fill='%236d7d24'/></svg>") 0 0/72px;background-attachment:fixed}
+body:has(#partyview[data-g="blackzitoun"]:not([hidden])) header{background:#1d240e!important;box-shadow:0 3px 0 #d9a441!important}
+#partyview[data-g="blackzitoun"] .mpanel,#partyview[data-g="blackzitoun"] .mhead{background:#1b210ff2!important;border:1px solid #d9a44166!important}
+#partyview[data-g="blackzitoun"] #pphase,#partyview[data-g="blackzitoun"] #pscore b{color:#f0c96a}
+#partyview[data-g="blackzitoun"] #pscore li.mine{background:#d9a44122}
+#partyview[data-g="blackzitoun"] .mhead .moonic{border-radius:50%/50%;background:radial-gradient(ellipse at 34% 26%,#8d7a96,#2b2030 45%,#0e0a11);box-shadow:0 0 18px #d9a44155}
+#partyview[data-g="blackzitoun"] .go{background:linear-gradient(#93a83a,#667620);color:#fff}
+#partyview[data-g="blackzitoun"] .go.alt{background:#3a4419}
+#partyview[data-g="blackzitoun"] #pmain{display:flex;flex-direction:column;gap:0;min-width:0}
+.bzo{width:28px;height:22px;flex:none}.bzo .b{fill:var(--z,#8fa336);stroke:#0006;stroke-width:1}.bzo .s{fill:#fff;opacity:.38}.bzo .h{fill:#c8402f;opacity:.9}
+.bzo.z1{--z:#d8dba0}.bzo.z5{--z:#9db33c}.bzo.z10{--z:#33273a}.bzo.z25{--z:#8a3f6b}.bzo.z50{--z:#dba032}.bzo.z100{--z:#2b86a3}
+.bzo.z10 .h,.bzo.z25 .h{fill:#e9d9a8}
+.bzfly{position:fixed;left:0;top:0;z-index:90;pointer-events:none;filter:drop-shadow(0 3px 3px #0008)}
+.bztable{--cw:54px;position:relative;flex:1 0 auto;display:flex;flex-direction:column;align-items:center;justify-content:space-evenly;gap:8px;padding:14px 12px;color:#f6efda;border-radius:26px 26px 120px 120px/26px 26px 70px 70px;border:12px solid #8a5c2e;border-image:none;background:radial-gradient(ellipse 80% 70% at 50% 35%,#55652a,#333f18 65%,#232c10);box-shadow:inset 0 0 0 2px #e4b76a,inset 0 0 40px #0009,0 0 0 2px #4b2f14,0 14px 30px #000a}
+.bzbank{display:grid;justify-items:center;gap:4px}
+.bzbank .bzname b{font:400 17px/1 'Alfa Slab One',Georgia,serif;color:#f0c96a}
+.bzfelt{margin:0;display:flex;flex-wrap:wrap;justify-content:center;gap:2px 26px;font:400 14px/1.3 'Alfa Slab One',Georgia,serif;color:#f0c96a;opacity:.62;text-align:center}
+.bzcards{display:flex;justify-content:center;min-height:calc(var(--cw)*1.4)}
+.bzc{position:relative;display:block;flex:none;width:var(--cw);height:calc(var(--cw)*1.4);border-radius:calc(var(--cw)*.13);background:#fffaf0;color:#1c1a22;box-shadow:0 2px 5px #0009,inset 0 0 0 1px #0002;font-style:normal}
+.bzc+.bzc{margin-left:calc(var(--cw)*-.46)}
+.bzbank .bzc+.bzc{margin-left:6px}
+.bzc.red{color:#c0242f}
+.bzc b{position:absolute;left:8%;top:5%;font:900 calc(var(--cw)*.38)/1 Georgia,serif;letter-spacing:-1px}
+.bzc u{position:absolute;right:9%;bottom:4%;font-size:calc(var(--cw)*.56);line-height:1;text-decoration:none}
+.bzc.dos{background:radial-gradient(ellipse 34% 20% at 50% 50%,#33273a 96%,transparent),repeating-linear-gradient(45deg,#1f6f8b 0 5px,#185a72 5px 10px);box-shadow:0 2px 5px #0009,inset 0 0 0 3px #fffaf0}
+.bzc.vide{background:none;box-shadow:inset 0 0 0 2px #f0c96a44}
+.bzc.fresh{animation:bzdeal .5s cubic-bezier(.2,.8,.3,1) both}@keyframes bzdeal{from{opacity:0;transform:translate(180px,-190px) rotate(50deg)}30%{opacity:1}}
+.bzc.flip{animation:bzflip .5s ease-out both}@keyframes bzflip{from{transform:rotateY(90deg)}}
+.bztot{background:#12170af2;border-radius:999px;padding:3px 12px;font-size:15px;font-weight:900;white-space:nowrap}
+.bzbank .bztot{font-size:17px}.bztot.bust,.bzhand.bust .bztot{color:#ff9c8f}
+.bzbank.turn .bztot,.bzhand.on .bztot{background:#f0c96a;color:#241a08}
+.bzseats{display:flex;justify-content:center;gap:8px;width:100%;align-items:flex-start}
+.bzseat{flex:1 1 0;min-width:0;max-width:230px;display:grid;justify-items:center;align-content:start;gap:5px;padding:7px 5px;border-radius:16px;background:#0000002e}
+.bzseat.turn{background:#f0c96a24;box-shadow:0 0 0 2px #f0c96a}
+.bzseat.out{opacity:.5}
+.bzname{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:0 8px;max-width:100%;font-size:14px;line-height:1.3}
+.bzname>b{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bzname small{color:#ffb9a8;font-size:12px}
+.bzstack,.bzbet{display:inline-flex;align-items:center;gap:4px;font-weight:900;font-variant-numeric:tabular-nums}
+.bzstack .bzo{width:19px;height:15px}
+.bzpile{display:inline-flex}.bzpile .bzo{width:20px;height:16px}.bzpile .bzo+.bzo{margin-left:-11px}
+.bzhands{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 12px;min-height:calc(var(--cw)*1.4 + 30px);align-items:center}
+.bzseats .bzseat{--cw:42px}.bzseats .multi{--cw:32px}
+.bzhand{position:relative;display:grid;justify-items:center;gap:5px;border-radius:12px}
+.bzinfo{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:3px 8px;font-size:14px;min-height:26px}
+.bzseats .bztot{font-size:13px;padding:2px 9px}
+.multi .bzhand:not(.on){opacity:.75}.multi .bzhand.win,.multi .bzhand.bj{opacity:1}
+.bzwait{margin:0;font-size:14px;opacity:.9}
+.bzres{white-space:nowrap;font:400 14px/1 'Alfa Slab One',Georgia,serif;padding:5px 9px;border-radius:8px;background:#5b5f55;color:#fff;box-shadow:0 3px 8px #000a;animation:bzpop .35s cubic-bezier(.3,1.5,.5,1)}
+@keyframes bzpop{from{transform:scale(.3)}}
+.bztot.none{visibility:hidden}.ph-bet .bzhands{min-height:30px}
+.bzres.win{background:#4f8a2b}.bzres.bj{background:#f0c96a;color:#241a08}.bzres.lose,.bzres.bust{background:#a3302a}
+.bzme{width:100%;display:grid;justify-items:center}
+.bzme .bzseat{--cw:68px;max-width:620px;width:auto;min-width:min(300px,100%);padding:8px 18px;background:#0000003d}
+.bzme .multi{--cw:54px}.bzme .bzname{font-size:16px}.bzme .bzres{font-size:18px}
+.bzdock{position:sticky;bottom:0;z-index:6;width:100%;max-width:640px;margin:10px auto 0;padding:10px 14px max(10px,env(safe-area-inset-bottom));border-radius:18px;background:#1b210ffa;box-shadow:0 0 0 1px #d9a44166,0 -6px 18px #0006;color:#f6efda;display:grid;gap:8px;min-height:64px;align-content:center}
+.bzline{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px 12px;font-size:17px}
+.bzamount{display:inline-flex;align-items:center;gap:6px;font:400 24px/1 'Alfa Slab One',Georgia,serif;color:#f0c96a}
+.bzmini{min-height:36px;padding:5px 14px;border-radius:999px;border:1px solid #f0c96a77;background:none;color:#f0c96a;font:700 14px system-ui;cursor:pointer}.bzmini:disabled{opacity:.35}
+.bztray{display:flex;justify-content:center;gap:8px}
+.bzchip{flex:1 1 0;max-width:78px;min-height:58px;display:grid;justify-items:center;align-content:center;gap:1px;border:0;border-radius:14px;background:#ffffff14;color:#fff;font:800 15px system-ui;cursor:pointer}
+.bzchip:not(:disabled):hover{background:#ffffff2b}.bzchip:disabled{opacity:.3;cursor:default}.bzchip .bzo{width:34px;height:27px}.bzchip small{opacity:.8;font-size:12px}
+.bzacts{display:flex;gap:8px}.bzacts .go{flex:1 1 0;min-width:0;margin:0;padding:12px 6px;min-height:52px;font-size:18px;line-height:1.1}
+.bzacts .go small{display:block;font-size:11.5px;font-weight:600;margin-top:3px}
+#partyview[data-g="blackzitoun"] .bzacts .stand{background:linear-gradient(#b5443a,#86261f)}
+#partyview[data-g="blackzitoun"] .bzacts .more{background:linear-gradient(#e3b04a,#b9832a);color:#241a08}
+.bzacts .go:disabled{opacity:.5}
+.bzmsg{margin:0;text-align:center;font-size:16px}.bzmsg.big{font:400 23px/1.1 'Alfa Slab One',Georgia,serif}.bzmsg.win{color:#c3dc6a}.bzmsg.lose{color:#ff9c8f}
+.bzlogo{margin:0;font:400 clamp(30px,6vw,52px)/1 'Alfa Slab One',Georgia,serif;color:#120d15;-webkit-text-stroke:1px #f0c96a66}.bzlogo span{color:#c3d158;-webkit-text-stroke:0}
+.bztable.end{border-radius:26px}.bzrank{width:100%;max-width:560px}
+#partyview[data-g="blackzitoun"] .bzrank li{background:#12170acc}.bzrank li small{font-weight:600;opacity:.8;font-size:12px}.bzrank li span small{display:block}
+.bzrank em{display:inline-flex;align-items:center;gap:5px;color:#f0c96a;font-style:normal;white-space:nowrap}
+@media (max-height:820px){html.pc .bztable{--cw:48px;padding:8px 12px;gap:4px}html.pc .bzme .bzseat{--cw:56px;padding:5px 18px}html.pc .bzseats .bzseat{--cw:36px}html.pc .bzseats .multi{--cw:30px}html.pc .bzme .multi{--cw:46px}html.pc .bzfelt{font-size:12px}}
+html.pc .bzdock{max-width:760px}
+@media (min-height:900px) and (min-width:1300px){html.pc .bztable{--cw:82px}html.pc .bzme .bzseat{--cw:100px}html.pc .bzme .multi{--cw:76px}html.pc .bzseats .bzseat{--cw:58px}html.pc .bzseats .multi{--cw:44px}html.pc .bzfelt{font-size:18px}html.pc .bzname,html.pc .bzinfo{font-size:16px}html.pc .bzme .bzname{font-size:20px}html.pc .bzme .bztot{font-size:19px}}
+html.mobile .bztable{border-width:7px;padding:9px 4px;gap:7px;--cw:46px;border-radius:20px 20px 46px 46px}
+html.mobile .bzfelt{display:none}
+html.mobile .bzbank{grid-template-columns:1fr auto 1fr;align-items:center;width:100%;gap:8px}html.mobile .bzbank .bzname{justify-self:end}html.mobile .bzbank .bztot{justify-self:start;font-size:14px;padding:3px 9px}html.mobile .bzbank .bztot span{display:none}html.mobile .bzbank .bzname b{font-size:14px}html.mobile .bzbank .bzc+.bzc{margin-left:4px}html.mobile .bzbank .bzc+.bzc+.bzc{margin-left:calc(var(--cw)*-.46)}
+html.mobile .bzseats{justify-content:flex-start;overflow-x:auto;gap:5px;scrollbar-width:none;padding:2px}
+html.mobile .n1 .bzseats,html.mobile .n2 .bzseats,html.mobile .n3 .bzseats{justify-content:safe center}
+html.mobile .bzseats .bzseat{--cw:32px;flex:1 0 108px;max-width:180px;padding:5px 3px}
+html.mobile .bzseats .bzname{font-size:12.5px;flex-direction:column;flex-wrap:nowrap}html.mobile .bzhands{min-height:0}html.mobile .bzseats .bzhands{gap:5px}html.mobile .bzseats .bzinfo{font-size:12.5px;gap:2px 5px}html.mobile .bzseats .bztot{font-size:12px;padding:2px 7px}
+html.mobile .bzseats .bzres{font-size:11px;padding:4px 6px}
+html.mobile .bzme .bzseat{--cw:52px;padding:5px 10px}html.mobile .bzme .bzres{font-size:15px}html.mobile .bzme .multi{--cw:42px}
+html.mobile .bzdock{margin-top:8px;padding:8px 10px max(8px,env(safe-area-inset-bottom))}
+html.mobile .bztray{gap:5px}html.mobile .bzacts{gap:6px}html.mobile .bzacts .go{font-size:16px;min-height:50px;padding:7px 2px;border-radius:14px}html.mobile .bzacts .go small span{display:none}
+/* Mains séparées côte à côte, pour ne pas pousser mes cartes sous les boutons */
+html.mobile .bzseats .multi{--cw:28px;flex:1 0 168px;max-width:none}html.mobile .bzseats .multi .bzhands{flex-wrap:nowrap}html.mobile .bzseats .multi .bzinfo{flex-direction:column}
+/* Petit téléphone : pendant mon tour, seulement la banque et mes cartes */
+@media (max-height:600px){html.mobile .bztable.mine .bzseats{display:none}}
+@media (prefers-reduced-motion:reduce){.bzc.fresh,.bzc.flip,.bzres{animation:none}}
 /* ===================== La Chasse aux Zitoun : île ronde au crépuscule ===================== */
 #home .mode[data-game="chasse"]{background:radial-gradient(circle at 92% 97%,#d3ec62 0 15px,#4a7414 16px 19px,transparent 20px),radial-gradient(circle at 74% 101%,#d3ec62 0 10px,#4a7414 11px 14px,transparent 15px),linear-gradient(135deg,#3b1766,#8a3f7e 55%,#e58a4a)}
 body.moon:has(#partyview[data-g="chasse"]:not([hidden])){background:linear-gradient(#24104a 0%,#5a2a78 45%,#c25e6a 80%,#f0a05a 100%) fixed}
@@ -1863,6 +1956,7 @@ html.mobile #czroot.fin #czwrap,html.mobile #czroot.fin #czinfo,#czroot.fin #czi
     <button class="mode pa" data-game="memory"><b>Memory</b><span>Retourne les cartes et retrouve les paires. Seul, avec des robots ou à 8.</span></button>
     <button class="mode pa" data-game="bombe"><b>Patate chaude</b><span>Un mot avec la syllabe, vite, avant que la patate n’explose ! 1, 3 ou 5 vies.</span></button>
     <button class="mode pa" data-game="baratin"><b>Bar-Ratin 🐀</b><span>Nouveau ! Bluff au comptoir : pose tes cartes, mens avec aplomb et crie « Baratin ! ». 2 à 6 joueurs.</span></button>
+    <button class="mode pa" data-game="blackzitoun"><b>Black Zitoun</b><span>Nouveau ! Un blackjack où l’on mise des Zitoun contre la banque. 1 à 7 joueurs.</span></button>
   </div></section>
   <section class="hsec"><h3 class="sect">Jeux d’équipe</h3>
   <div class="modes">
@@ -7801,6 +7895,320 @@ P.games.baratin = BaratinRoom;
 P.BARATIN = { NAMES, HATS, COLS };
 })(typeof module !== 'undefined' && module.exports ? require('./party.js') : window.MajinParty);
 
+// Majin Game · Black Zitoun : un blackjack où l'on mise des Zitoun (monnaie du jeu, rien de réel).
+// Tout le monde joue contre la banque. Celui qui a le plus de Zitoun à la fin gagne la partie.
+(function (P) {
+const { now, shuffle, clampN, less } = P.util;
+const BOTS = ['Robot Picholine', 'Robot Kalamata', 'Robot Tapenade', 'Robot Noyau', 'Robot Pressoir', 'Robot Lucques'];
+const RANKS = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'], SUITS = ['H', 'S', 'D', 'C'];
+const DECKS = 6, MIN = 5, MAXH = 3;
+const SEAT = ['stack', 'debt', 'delta', 'bj', 'bet', 'lastBet', 'hands', 'pts']; // une valeur par joueur
+// ---------- Cartes : « 10H » = 10 de cœur ----------
+const rank = c => c.slice(0, -1);
+const val = c => { const r = rank(c); return r === 'A' ? 11 : 'JQK'.includes(r) ? 10 : +r; };
+// Total d'une main ; soft = un As compte encore pour 11
+function total(cards) {
+  let t = 0, a = 0;
+  for (const c of cards) { t += val(c); if (rank(c) === 'A') a++; }
+  while (t > 21 && a) { t -= 10; a--; }
+  return { t, soft: a > 0 };
+}
+const natural = h => h.c.length === 2 && !h.split && total(h.c).t === 21;
+// Conseil : la stratégie de base du blackjack (aussi utilisée par les robots)
+function advise(cards, up, canDouble, canSplit) {
+  const d = val(up), { t, soft } = total(cards), dbl = other => canDouble ? 'double' : other;
+  if (canSplit) {
+    const v = val(cards[0]);
+    if (v === 11 || v === 8) return 'split';
+    if (v === 9 && d <= 9 && d !== 7) return 'split';
+    if ((v === 7 || v === 3 || v === 2) && d <= 7) return 'split';
+    if (v === 6 && d <= 6) return 'split';
+    if (v === 4 && (d === 5 || d === 6)) return 'split';
+  }
+  if (soft) {
+    if (t >= 19) return 'stand';
+    if (t === 18) return d >= 3 && d <= 6 ? dbl('stand') : d <= 8 ? 'stand' : 'hit';
+    if ((t === 17 && d >= 3 && d <= 6) || (t >= 15 && t <= 16 && d >= 4 && d <= 6) || (t >= 13 && t <= 14 && d >= 5 && d <= 6)) return dbl('hit');
+    return 'hit';
+  }
+  if (t >= 17) return 'stand';
+  if (t >= 13) return d <= 6 ? 'stand' : 'hit';
+  if (t === 12) return d >= 4 && d <= 6 ? 'stand' : 'hit';
+  if ((t === 11 && d <= 10) || (t === 10 && d <= 9) || (t === 9 && d >= 3 && d <= 6)) return dbl('hit');
+  return 'hit';
+}
+
+class BlackZitounRoom extends P.PartyRoom {
+  constructor(code) { super(code, 'blackzitoun'); }
+  get min() { return 1; }
+  get max() { return 7; }
+  get chain() { return true; }
+  cleanCfg(c) {
+    return {
+      start: [50, 100, 200, 500].includes(+c.start) ? +c.start : 100,
+      hands: clampN(c.hands, 30, 10),
+      time: [15, 20, 30, 45].includes(+c.time) ? +c.time : 20,
+      rebuy: c.rebuy !== false,
+      help: c.help !== false,
+      bots: ['auto', '0', '1', '2', '3', '4', '5', '6'].includes(String(c.bots)) ? String(c.bots) : 'auto',
+    };
+  }
+  bots() {
+    const humans = this.players.filter(p => p.online).length;
+    const n = this.cfg.bots === 'auto' ? (humans === 1 ? 2 : 0) : +this.cfg.bots;
+    return BOTS.slice(0, Math.max(0, Math.min(this.max - humans, n)));
+  }
+  begin() {
+    const st = this.st, each = v => this.seats.map(() => v);
+    st.stack = each(this.cfg.start); st.debt = each(0); st.delta = each(0); st.bj = each(0);
+    st.bet = each(null); st.lastBet = each(0); st.hands = this.seats.map(() => []); st.pts = each(this.cfg.start);
+    st.dealer = []; st.shown = false; st.shoe = []; st.round = 0; st.turn = -1; st.hi = 0;
+    this.say(`Bienvenue à la table ! Chacun reçoit ${this.cfg.start} Zitoun. La partie dure ${this.cfg.hands} donne${this.cfg.hands > 1 ? 's' : ''}.`);
+    this.openBets();
+  }
+  online(i) { return this.isBot(i) || !!(this.players.find(p => p.pid === (this.seats[i] || {}).pid) || {}).online; }
+  // Points affichés : les Zitoun du joueur, mises en cours comprises, moins ce qu'il doit à la banque
+  sync() {
+    const st = this.st;
+    st.pts = this.seats.map((s, i) => st.stack[i] - st.debt[i] + (st.phase === 'bet' ? st.bet[i] || 0 : st.phase === 'pay' || st.phase === 'over' ? 0 : st.hands[i].reduce((n, h) => n + h.bet, 0)));
+  }
+  draw() {
+    const st = this.st;
+    if (!st.shoe.length) { for (let k = 0; k < DECKS; k++) for (const s of SUITS) for (const r of RANKS) st.shoe.push(r + s); shuffle(st.shoe); }
+    return st.shoe.pop();
+  }
+
+  // ---------- 1. Les mises ----------
+  openBets() {
+    const st = this.st;
+    st.round++; st.phase = 'bet'; st.turn = -1; st.hi = 0;
+    st.dealer = []; st.shown = false; st.bankbj = false;
+    st.hands = this.seats.map(() => []); st.delta = this.seats.map(() => 0);
+    if (st.shoe.length < DECKS * 13) st.shoe = []; // le sabot est remélangé au quart
+    this.seats.forEach((s, i) => {
+      if (st.stack[i] > 0 || !this.cfg.rebuy || st.debt[i]) return;
+      const n = Math.round(this.cfg.start / 2);
+      st.stack[i] = n; st.debt[i] = n;
+      this.say(`${this.name(i)} est à sec : la banque lui prête ${n} Zitoun, à rendre à la fin.`);
+    });
+    st.bet = this.seats.map((s, i) => st.stack[i] > 0 ? null : 0);
+    st.deadline = now() + (this.cfg.time + 5) * 1000;
+    this.sync(); this.checkBets();
+  }
+  placeBet(i, n) {
+    const st = this.st;
+    n = Math.floor(+n);
+    if (st.bet[i] !== null || !(n >= Math.min(MIN, st.stack[i]) && n <= st.stack[i])) return false;
+    st.bet[i] = n; st.lastBet[i] = n; st.stack[i] -= n;
+    if (!st.stack[i]) this.say(`${this.name(i)} mise tous ses Zitoun !`);
+    this.sync(); this.checkBets();
+    return true;
+  }
+  // On distribue dès que tous les joueurs présents ont misé
+  checkBets() { const st = this.st; if (st.phase === 'bet' && st.bet.every((b, i) => b !== null || !this.online(i))) this.deal(); }
+
+  // ---------- 2. La donne ----------
+  deal() {
+    const st = this.st;
+    st.bet = st.bet.map(b => b || 0);
+    const inn = this.seats.map((s, i) => i).filter(i => st.bet[i] > 0);
+    if (!inn.length) return this.nextRound();
+    for (const i of inn) st.hands[i] = [{ c: [], bet: st.bet[i], done: false }];
+    for (let k = 0; k < 2; k++) { for (const i of inn) st.hands[i][0].c.push(this.draw()); st.dealer.push(this.draw()); }
+    for (const i of inn) if (natural(st.hands[i][0])) { st.hands[i][0].done = true; st.bj[i]++; }
+    st.bankbj = total(st.dealer).t === 21;
+    st.phase = 'deal'; st.deadline = now() + (inn.length + 1) * 2 * 170 + 1300;
+    this.sync();
+  }
+
+  // ---------- 3. Chacun son tour ----------
+  next() {
+    const st = this.st;
+    // La banque a déjà un Black Zitoun : inutile de jouer, on la retourne tout de suite
+    if (!st.bankbj) for (let i = Math.max(0, st.turn); i < this.seats.length; i++) {
+      const k = st.hands[i].findIndex(h => !h.done);
+      if (k < 0) continue;
+      st.turn = i; st.hi = k; st.phase = 'play';
+      st.deadline = now() + (this.online(i) ? this.cfg.time * 1000 : 1500);
+      return;
+    }
+    st.turn = -1; st.phase = 'bank'; st.deadline = now() + 1500;
+  }
+  opts(i) {
+    const st = this.st, h = st.hands[i][st.hi], two = h.c.length === 2, rich = st.stack[i] >= h.bet;
+    return { double: two && rich, split: two && rich && st.hands[i].length < MAXH && val(h.c[0]) === val(h.c[1]) };
+  }
+  play(i, a) {
+    const st = this.st, h = st.hands[i][st.hi], o = this.opts(i);
+    if (a === 'stand') { h.done = true; this.next(); }
+    else if (a === 'hit' || (a === 'double' && o.double)) {
+      if (a === 'double') { st.stack[i] -= h.bet; h.bet *= 2; h.dbl = true; this.say(`${this.name(i)} double sa mise : ${h.bet} Zitoun.`); }
+      h.c.push(this.draw());
+      const t = total(h.c).t;
+      if (t > 21) this.say(`${this.name(i)} dépasse 21 (${t}).`);
+      if (t >= 21 || h.dbl) { h.done = true; this.next(); } else st.deadline = now() + this.cfg.time * 1000;
+    } else if (a === 'split' && o.split) {
+      const aces = rank(h.c[0]) === 'A', h2 = { c: [h.c.pop()], bet: h.bet, split: true, done: false };
+      st.stack[i] -= h.bet; h.split = true;
+      st.hands[i].splice(st.hi + 1, 0, h2);
+      // Deux As séparés ne reçoivent qu'une carte chacun
+      for (const x of [h, h2]) { x.c.push(this.draw()); x.done = aces || total(x.c).t === 21; }
+      this.say(`${this.name(i)} sépare sa paire et joue deux mains.`);
+      this.next();
+    } else return false;
+    this.sync();
+    return true;
+  }
+
+  // ---------- 4. La banque, puis les gains ----------
+  bankStep() {
+    const st = this.st, live = st.hands.some(l => l.some(h => total(h.c).t <= 21 && !natural(h)));
+    if (!st.shown) {
+      st.shown = true;
+      if (st.bankbj) this.say('La banque a un Black Zitoun !');
+    } else st.dealer.push(this.draw());
+    // Elle tire jusqu'à 17, sauf si plus aucune main n'est en jeu
+    st.deadline = now() + 1300;
+    if (total(st.dealer).t >= 17 || !live) st.bankDone = true;
+  }
+  settle() {
+    const st = this.st, d = total(st.dealer).t;
+    st.bankDone = false;
+    this.seats.forEach((s, i) => {
+      let back = 0, put = 0;
+      for (const h of st.hands[i]) {
+        const t = total(h.c).t, nat = natural(h);
+        h.res = t > 21 ? 'bust' : nat && !st.bankbj ? 'bj' : st.bankbj && !nat ? 'lose' : d > 21 || t > d ? 'win' : t === d ? 'push' : 'lose';
+        const ret = h.res === 'bj' ? h.bet + Math.ceil(h.bet * 1.5) : h.res === 'win' ? h.bet * 2 : h.res === 'push' ? h.bet : 0;
+        h.gain = ret - h.bet; back += ret; put += h.bet;
+      }
+      st.stack[i] += back; st.delta[i] = back - put;
+    });
+    if (d > 21) this.say(`La banque saute avec ${d} !`);
+    const won = this.seats.map((s, i) => i).filter(i => st.delta[i] > 0);
+    this.say(won.length ? 'Gains : ' + won.map(i => `${this.name(i)} +${st.delta[i]}`).join(', ') + '.' : 'Personne ne gagne cette donne.');
+    st.phase = 'pay'; st.deadline = now() + 6000;
+    this.sync();
+  }
+  nextRound() {
+    const st = this.st, n = this.seats.length;
+    const alive = this.seats.filter((s, i) => st.stack[i] > 0 || (this.cfg.rebuy && !st.debt[i])).length;
+    if (st.round >= this.cfg.hands || !alive || (n > 1 && alive < 2)) return this.end();
+    this.openBets();
+  }
+  end() {
+    const st = this.st, n = this.seats.length;
+    st.phase = 'pay'; this.sync();
+    const by = this.seats.map((s, i) => i).sort((a, b) => st.pts[b] - st.pts[a]);
+    // Ex aequo : même place et mêmes points
+    st.rank = by.map(i => ({ i, k: by.filter(j => st.pts[j] > st.pts[i]).length + 1 }));
+    if (n > 1) for (const r of st.rank) if (r.k <= 3) this.addScore(r.i, 4 - r.k);
+    const win = st.rank.filter(r => r.k === 1).map(r => this.name(r.i));
+    if (n > 1) this.say(`${win.length > 1 ? win.slice(0, -1).join(', ') + ' et ' + win[win.length - 1] : win[0]} ${win.length > 1 ? 'gagnent' : 'gagne'} avec ${st.pts[by[0]]} Zitoun !`);
+    else this.say(`Partie finie avec ${st.pts[0]} Zitoun.`);
+    st.turn = -1;
+    this.finish();
+  }
+
+  // ---------- Mode admin en pleine partie (crochets de party.js) ----------
+  get minLive() { return 1; } // on peut finir seul contre la banque
+  clockKey() { return ['bet', 'play'].includes(this.st.phase) ? 'time' : null; }
+  // Zitoun de départ changés : chacun reçoit (ou rend) la différence, sans descendre sous zéro
+  applyCfg(before) {
+    const st = this.st, d = this.cfg.start - before.start;
+    if (!d) return;
+    st.stack = st.stack.map(n => Math.max(0, n + d));
+    if (st.phase === 'bet') st.bet = st.bet.map((b, i) => b === null && !st.stack[i] ? 0 : b === 0 && st.stack[i] ? null : b);
+    this.sync();
+  }
+  // Un robot arrive : il mise tout de suite si les mises sont ouvertes, sinon à la donne suivante
+  addSeat() {
+    const st = this.st, n = this.cfg.start;
+    const init = { stack: n, pts: n, debt: 0, delta: 0, bj: 0, lastBet: 0, hands: [], bet: st.phase === 'bet' ? null : 0 };
+    for (const k of SEAT) st[k].push(init[k]);
+  }
+  dropSeat(i) {
+    const st = this.st, his = st.phase === 'play' && st.turn === i;
+    this.seats.splice(i, 1);
+    for (const k of SEAT) st[k].splice(i, 1);
+    st.turn = less(st.turn, i);
+    if (his) this.next(); // la main passe au joueur suivant
+  }
+  // Un absent ne bloque personne : la donne part sans lui, et son tour est écourté
+  after() {
+    const st = this.st;
+    if (st && !this.paused) {
+      if (st.phase === 'bet') this.checkBets();
+      else if (st.phase === 'play' && !this.online(st.turn)) st.deadline = Math.min(st.deadline, now() + 4000);
+    }
+    super.after();
+  }
+
+  // ---------- Déroulement ----------
+  act(p, a) {
+    const st = this.st;
+    if (!st || p < 0 || !a) return;
+    if (st.phase === 'bet' && a.a === 'bet') { if (this.placeBet(p, a.n)) this.after(); return; }
+    if (st.phase !== 'play' || p !== st.turn) return;
+    // hi et k : la main et le nombre de cartes que le joueur voyait (un double clic ne tire pas deux cartes)
+    if (a.hi !== st.hi || a.k !== st.hands[p][st.hi].c.length) return;
+    if (this.play(p, a.a)) this.after();
+  }
+  timeout() {
+    const st = this.st;
+    if (st.phase === 'bet') {
+      // Trop lent : mise minimale pour les présents, les absents passent la donne
+      this.seats.forEach((s, i) => { if (st.phase === 'bet' && st.bet[i] === null && this.online(i)) { this.say(`${this.name(i)} hésite : mise minimale.`); this.placeBet(i, Math.min(MIN, st.stack[i])); } });
+      this.checkBets();
+      return;
+    }
+    if (st.phase === 'deal') return this.next();
+    if (st.phase === 'play') { this.say(`${this.name(st.turn)} ne répond pas : il reste.`); return void this.play(st.turn, 'stand'); }
+    if (st.phase === 'bank') return st.bankDone ? this.settle() : this.bankStep();
+    if (st.phase === 'pay') return this.nextRound();
+  }
+  // Les robots suivent la stratégie de base avec quelques erreurs, et misent chacun à leur façon
+  botMove() {
+    const st = this.st;
+    if (st.phase === 'bet') {
+      const i = this.seats.findIndex((s, k) => this.isBot(k) && st.bet[k] === null);
+      if (i < 0) return false;
+      const style = [0.08, 0.15, 0.25][i % 3], n = Math.round(st.stack[i] * style * (0.6 + Math.random() * 0.9) / 5) * 5;
+      return this.placeBet(i, Math.min(st.stack[i], Math.max(MIN, n)));
+    }
+    if (st.phase !== 'play' || !this.isBot(st.turn)) return false;
+    const o = this.opts(st.turn), h = st.hands[st.turn][st.hi];
+    let a = advise(h.c, st.dealer[0], o.double, o.split);
+    const { t, soft } = total(h.c);
+    if (!soft && t >= 12 && t <= 16 && Math.random() < 0.15) a = a === 'hit' ? 'stand' : 'hit';
+    return this.play(st.turn, a);
+  }
+  schedule() {
+    clearTimeout(this.botTimer);
+    const st = this.st;
+    if (!st) return;
+    const bet = st.phase === 'bet' && this.seats.some((s, i) => this.isBot(i) && st.bet[i] === null);
+    if (!bet && !(st.phase === 'play' && this.isBot(st.turn))) return;
+    this.botTimer = setTimeout(() => { if (this.botMove()) this.after(); else this.schedule(); }, bet ? 500 + Math.random() * 700 : 1100 + Math.random() * 700);
+  }
+  view(seat) {
+    const st = this.st, v = this.baseView(seat), mine = st.phase === 'play' && seat === st.turn;
+    const cards = st.shown || !st.dealer.length ? st.dealer.slice() : [st.dealer[0], null]; // la 2e carte de la banque reste secrète
+    return Object.assign(v, {
+      cfg: this.cfg, round: st.round, turn: st.turn, hi: st.hi, stack: st.stack, debt: st.debt, bet: st.bet, delta: st.delta, bj: st.bj,
+      last: seat >= 0 ? st.lastBet[seat] : 0, minBet: MIN,
+      hands: st.hands.map(l => l.map(h => ({ c: h.c, bet: h.bet, dbl: h.dbl ? 1 : 0, done: h.done ? 1 : 0, bj: natural(h) ? 1 : 0, ...total(h.c), res: h.res || '', gain: h.gain || 0 }))),
+      bank: { c: cards, ...total(cards.filter(Boolean)), shown: st.shown ? 1 : 0, bj: st.shown && st.bankbj ? 1 : 0 },
+      opts: mine ? this.opts(seat) : null,
+      tip: mine && this.cfg.help ? advise(st.hands[seat][st.hi].c, st.dealer[0], this.opts(seat).double, this.opts(seat).split) : '',
+      rank: st.rank || null,
+    });
+  }
+}
+P.games.blackzitoun = BlackZitounRoom;
+P.BLACKZITOUN = { total, advise, val };
+})(typeof module !== 'undefined' && module.exports ? require('./party.js') : window.MajinParty);
+
 // Majin Game · La Chasse aux Zitoun : plateau rond à plusieurs chemins. Les chasseurs récoltent des Zitoun
 // (sentiers, jardins, coffres, défis, Colisée…) pendant que Haz, le prédateur des Zitoun, les poursuit, les vole et les blesse.
 // Haz est joué par un robot ou par un joueur. Le roi Majin peut être l'allié d'un chasseur, celui de Haz, ou rester neutre.
@@ -12505,6 +12913,181 @@ PARTY_UI.baratin = {
   },
 };
 
+// ---------- Black Zitoun (blackjack où l'on mise des Zitoun) ----------
+Object.assign(VNAME, { blackzitoun: 'Black Zitoun' });
+Object.assign(VDESC, { blackzitoun: 'Un blackjack où l’on mise des Zitoun ! Approche-toi de 21 sans dépasser, bats la banque et finis avec le plus gros bol de Zitoun. De 1 à 7 joueurs, robots possibles.' });
+const BZ = { seen: new Map(), round: -1, ph: '', bets: '', VALS: [100, 50, 25, 10, 5, 1] };
+// Une Zitoun : la couleur donne la valeur (1, 5, 10, 25, 50, 100)
+function bzO(n, cls) { return `<svg class="bzo z${n} ${cls || ''}" viewBox="0 0 40 32" aria-hidden="true"><ellipse class="b" cx="20" cy="17" rx="18" ry="13.5"/><ellipse class="s" cx="14" cy="10.5" rx="8" ry="3.2" transform="rotate(-16 14 10.5)"/><ellipse class="h" cx="32" cy="18" rx="3.6" ry="5"/></svg>`; }
+// Un tas de Zitoun pour une somme (5 au plus, les plus grosses d'abord)
+function bzPile(n) {
+  const out = []; let r = n;
+  for (const x of BZ.VALS) while (r >= x && out.length < 5) { out.push(x); r -= x; }
+  return `<span class="bzpile">${out.map(x => bzO(x)).join('')}</span>`;
+}
+const bzAnd = l => l.length > 1 ? l.slice(0, -1).join(', ') + ' et ' + l[l.length - 1] : l[0];
+const bzN = n => (n > 0 ? '+' : n < 0 ? '−' : '') + Math.abs(n);
+// Une carte arrive en volant du sabot la première fois qu'on la voit
+function bzCard(c, key, delay) {
+  const k = V.round + '|' + key + (c ? '' : '|dos'); let s = BZ.seen.get(k);
+  if (!s) { s = { t: Date.now(), d: delay || 0 }; BZ.seen.set(k, s); }
+  const flip = c && BZ.seen.has(k + '|dos'), isNew = !BZ.mute && Date.now() - s.t < s.d + 650;
+  const cls = isNew ? (flip ? 'flip' : 'fresh') : '', sty = isNew && s.d ? ` style="animation-delay:${s.d}ms"` : '';
+  if (!c) return `<i class="bzc dos ${cls}"${sty} aria-label="Carte cachée"></i>`;
+  const r = c.slice(0, -1), su = c.slice(-1), f = FACE[r] || r, sy = { H: '♥', D: '♦', S: '♠', C: '♣' }[su];
+  return `<i class="bzc ${'HD'.includes(su) ? 'red' : ''} ${cls}"${sty}><b>${f}</b><u>${sy}</u></i>`;
+}
+function bzTot(h) { return h.bj ? 'Black Zitoun' : h.t > 21 ? `${h.t} · trop !` : (h.soft && h.t < 21 && !h.done ? `${h.t - 10} ou ${h.t}` : h.t); }
+const BZ_RES = { win: 'Gagné', bj: 'Black Zitoun !', push: 'Égalité', lose: 'Perdu', bust: 'Perdu' };
+function bzHands(v, i, order) {
+  const n = v.hands.filter(l => l.length).length + 1;
+  return v.hands[i].map((h, k) => {
+    const on = v.ph === 'play' && v.turn === i && v.hi === k;
+    return `<div class="bzhand ${on ? 'on' : ''} ${h.t > 21 ? 'bust' : ''} ${h.res}"><div class="bzcards">${h.c.map((c, j) => bzCard(c, `${i}.${v.hands[i].length > 1 ? 's' + k : 0}.${j}`, v.ph === 'deal' ? (j * n + order) * 170 : 0)).join('')}</div>
+      <div class="bzinfo">${v.ph === 'deal' ? '' : `<b class="bztot">${bzTot(h)}</b>`}${h.res ? `<em class="bzres ${h.res}">${BZ_RES[h.res]}${h.gain ? ' ' + bzN(h.gain) : ''}</em>` : `<span class="bzbet">${bzPile(h.bet)}${h.bet}</span>`}</div></div>`;
+  }).join('');
+}
+function bzSeat(v, i, order) {
+  const q = v.pl[i], turn = v.ph === 'play' && v.turn === i, bet = v.bet[i], out = !v.stack[i] && !bet && !v.hands[i].length;
+  const wait = v.ph === 'bet' ? (out ? 'à sec' : bet === null ? (q.on ? 'réfléchit…' : 'absent') : `<span class="bzbet">${bzPile(bet)}${bet}</span>`) : v.hands[i].length ? '' : out ? 'à sec' : 'passe la donne';
+  return `<div class="bzseat ${i === me ? 'mine' : ''} ${turn ? 'turn' : ''} ${out ? 'out' : ''} ${v.hands[i].length > 1 ? 'multi' : ''}" data-bzs="${i}">
+    <div class="bzname"><b>${esc(q.n)}</b><span class="bzstack" title="Zitoun en réserve">${bzO(10)}${v.stack[i]}</span>${v.debt[i] ? `<small>doit ${v.debt[i]}</small>` : ''}</div>
+    <div class="bzhands">${bzHands(v, i, order)}${wait ? `<p class="bzwait">${wait}</p>` : ''}</div></div>`;
+}
+// Bandeau et boutons, toujours en bas de l'écran
+function bzDock(v) {
+  if (me < 0) return '';
+  const names = l => l.map(i => esc(v.pl[i].n)).join(', '), bet = v.bet[me];
+  if (v.ph === 'bet') {
+    if (bet === null) {
+      const max = v.stack[me], low = Math.min(v.minBet, max), n = pState.bzbet == null ? Math.min(max, v.last || 0) : pState.bzbet;
+      return `<div class="bzline"><b>Ta mise</b><span class="bzamount">${n ? bzPile(n) : ''}${n}</span><button type="button" class="bzmini" data-bzb="0" ${n ? '' : 'disabled'}>Effacer</button></div>
+        <div class="bztray">${[5, 10, 25, 50, 100].map(x => `<button type="button" class="bzchip" data-bzb="${x}" ${n + x <= max ? '' : 'disabled'} aria-label="Ajouter ${x} Zitoun">${bzO(x)}<b>${x}</b></button>`).join('')}<button type="button" class="bzchip all" data-bzb="all" aria-label="Tout miser"><b>Tout</b><small>${max}</small></button></div>
+        <div class="bzacts"><button type="button" class="go" id="bzok" ${n >= low ? '' : 'disabled'}>${n >= low ? `Miser ${n} Zitoun` : `Mise au moins ${low} Zitoun`}</button></div>`;
+    }
+    const w = v.bet.map((b, i) => b === null && v.pl[i].on ? i : -1).filter(i => i >= 0);
+    return `<p class="bzmsg">${bet ? `Mise posée : <b>${bet} Zitoun</b>.` : 'Tu n’as plus de Zitoun : tu regardes la fin de la partie.'}${w.length ? ` On attend ${names(w)}…` : ''}</p>`;
+  }
+  if (v.ph === 'play' && v.turn === me) {
+    const h = v.hands[me][v.hi], o = v.opts || {}, tip = pState.bztip && v.tip ? { hit: 'prends une carte', stand: 'reste', double: 'double ta mise', split: 'sépare ta paire' }[v.tip] : '';
+    return `<div class="bzline"><b>${v.hands[me].length > 1 ? `Main ${v.hi + 1} sur ${v.hands[me].length} : ` : 'Tu as '}${bzTot(h)}</b>${v.tip ? `<button type="button" class="bzmini" id="bztip">💡 ${tip ? 'Conseil : ' + tip : 'Un conseil ?'}</button>` : ''}</div>
+      <div class="bzacts"><button type="button" class="go hit" data-bza="hit">Carte</button><button type="button" class="go stand" data-bza="stand">Rester</button>${o.double ? `<button type="button" class="go more" data-bza="double">Doubler<small>+${h.bet}<span> Zitoun, 1 carte</span></small></button>` : ''}${o.split ? `<button type="button" class="go more" data-bza="split">Séparer<small>+${h.bet}<span> Zitoun, 2 mains</span></small></button>` : ''}</div>`;
+  }
+  if (v.ph === 'pay') {
+    const d = v.delta[me], bj = v.hands[me].some(h => h.res === 'bj'), nx = v.round < v.cfg.hands ? 'Prochaine donne' : 'Résultat final';
+    const txt = !v.hands[me].length ? 'Tu n’as pas joué cette donne.' : bj ? `Black Zitoun ! ${bzN(d)} Zitoun` : d > 0 ? `Gagné ! ${bzN(d)} Zitoun` : d < 0 ? `Perdu : ${bzN(d)} Zitoun` : 'Égalité : tu reprends ta mise.';
+    return `<p class="bzmsg big ${d > 0 ? 'win' : d < 0 ? 'lose' : ''}">${txt}</p><p class="bzmsg">${nx} dans <span class="bzsec"></span></p>`;
+  }
+  const t = v.ph === 'deal' ? 'Les cartes arrivent…' : v.ph === 'bank' ? 'La banque joue…' : v.turn >= 0 ? `Au tour de <b>${esc(v.pl[v.turn].n)}</b>…` : '';
+  return `<p class="bzmsg">${t}</p>`;
+}
+function bzSfx(kind) {
+  if (settings.sound === false) return;
+  try {
+    const c = ambCtx(), t = c.currentTime + .02, out = c.destination;
+    if (kind === 'card') tone(c, out, { f: 1000, f2: 320, t, d: .07, type: 'triangle', vol: .05 });
+    if (kind === 'olive') { tone(c, out, { f: 520, f2: 240, t, d: .08, vol: .09 }); tone(c, out, { f: 640, f2: 300, t: t + .07, d: .07, vol: .06 }); }
+    if (kind === 'win') [523, 659, 784].forEach((f, k) => tone(c, out, { f, t: t + k * .1, d: .2, type: 'triangle', vol: .07 }));
+    if (kind === 'bj') [523, 659, 784, 1047, 1319].forEach((f, k) => tone(c, out, { f, t: t + k * .1, d: .28, type: 'triangle', vol: .07 }));
+    if (kind === 'lose') tone(c, out, { f: 300, f2: 130, t, d: .4, type: 'triangle', vol: .08 });
+  } catch (e) {}
+}
+// Des Zitoun roulent d'un endroit à l'autre (mise, gain, perte)
+function bzRoll(from, to, n) {
+  if (reduce || !from || !to || !from.animate) return;
+  const a = from.getBoundingClientRect(), b = to.getBoundingClientRect(); if (!a.width || !b.width) return;
+  for (let k = 0; k < Math.min(7, Math.max(2, Math.ceil(n / 10))); k++) {
+    const e = document.createElement('div'); e.className = 'bzfly'; e.innerHTML = bzO([5, 10, 25][k % 3]); document.body.appendChild(e);
+    const x = a.left + a.width / 2 - 14, y = a.top + a.height / 2 - 11, X = b.left + b.width / 2 - 14, Y = b.top + b.height / 2 - 11, j = (k % 3 - 1) * 16;
+    e.animate([{ transform: `translate(${x}px,${y}px) rotate(0)` }, { transform: `translate(${(x + X) / 2 + j}px,${Math.min(y, Y) - 20 + j}px) rotate(200deg)`, offset: .5 }, { transform: `translate(${X}px,${Y}px) rotate(400deg)` }], { duration: 700, delay: k * 70, easing: 'ease-in-out', fill: 'both' }).onfinish = () => e.remove();
+    setTimeout(() => e.remove(), 2000);
+  }
+}
+PARTY_UI.blackzitoun = {
+  solo: true, soloLabel: 'Jouer contre la banque',
+  cfgHTML: () => `${roundsField('l-bzhands', 'Nombre de donnes', [5, 10, 15, 20], 30)}<div class="grid2">
+    <div class="row"><label for="l-bzstart">Zitoun au départ</label><select id="l-bzstart"><option value="50">50</option><option value="100">100</option><option value="200">200</option><option value="500">500</option></select></div>
+    <div class="row"><label for="l-bztime">Temps par tour</label><select id="l-bztime"><option value="15">15 s</option><option value="20">20 s</option><option value="30">30 s</option><option value="45">45 s</option></select></div>
+    <div class="row"><label for="l-bzbots">Robots</label><select id="l-bzbots"><option value="auto">Automatique</option><option value="0">Aucun</option>${[1, 2, 3, 4, 5, 6].map(n => `<option value="${n}">${n} robot${n > 1 ? 's' : ''}</option>`).join('')}</select></div>
+    ${roundsField('l-bzsets', 'Nombre de manches', [1, 3, 5], 20)}</div>
+    <label class="chk"><input type="checkbox" id="l-bzrebuy"> Deuxième chance : la banque prête une fois à ceux qui sont à sec</label>
+    <label class="chk"><input type="checkbox" id="l-bzhelp"> Bouton « Un conseil ? » pour les débutants</label>`,
+  fillCfg: c => { fillRounds('l-bzhands', c.hands || 10, [5, 10, 15, 20]); fillRounds('l-bzsets', c.sets || 1, [1, 3, 5]); $('#l-bzstart').value = c.start || 100; $('#l-bztime').value = c.time || 20; $('#l-bzbots').value = c.bots || 'auto'; $('#l-bzrebuy').checked = c.rebuy !== false; $('#l-bzhelp').checked = c.help !== false; },
+  readCfg: () => ({ hands: readRounds('l-bzhands', 30, 10), sets: readRounds('l-bzsets', 20, 1), start: +$('#l-bzstart').value, time: +$('#l-bztime').value, bots: $('#l-bzbots').value, rebuy: $('#l-bzrebuy').checked, help: $('#l-bzhelp').checked }),
+  cfgText: c => `${c.start} Zitoun au départ, ${c.hands} donne${c.hands > 1 ? 's' : ''}, ${c.time} s par tour.`,
+  rules: `<p>Un blackjack où l’on mise des <b>Zitoun</b> 🫒. Tout le monde joue contre <b>la banque</b>, et celui qui a le plus de Zitoun à la fin gagne.</p>
+    <ul><li><b>Le but :</b> avoir un total plus proche de <b>21</b> que la banque, sans dépasser 21.</li>
+    <li><b>Les cartes :</b> de 2 à 10, leur valeur. Valet, Dame et Roi valent 10. L’As vaut 1 ou 11, au mieux pour toi.</li>
+    <li><b>1. Mise</b> tes Zitoun (5 au minimum). Tu reçois 2 cartes. La banque aussi, mais une des siennes reste cachée.</li>
+    <li><b>2. À ton tour :</b> <b>Carte</b> pour en prendre une de plus, <b>Rester</b> pour t’arrêter. Au-dessus de 21, tu perds ta mise.</li>
+    <li><b>Doubler :</b> tu doubles ta mise et tu reçois une seule carte.</li>
+    <li><b>Séparer :</b> avec deux cartes de même valeur, tu mises une deuxième fois et tu joues deux mains (3 au maximum). Deux As séparés ne reçoivent qu’une carte chacun.</li>
+    <li><b>3. La banque</b> retourne sa carte et tire jusqu’à avoir au moins 17. Si elle dépasse 21, toutes les mains encore en jeu gagnent.</li>
+    <li><b>Les gains :</b> main gagnante, tu gagnes autant que ta mise. Égalité, tu reprends ta mise. <b>Black Zitoun</b> (un As et une carte qui vaut 10, dès le départ) : tu gagnes une fois et demie ta mise.</li>
+    <li><b>À sec ?</b> Avec la deuxième chance, la banque te prête une fois la moitié du départ. Ce prêt est retiré de ton total.</li>
+    <li>À la fin des donnes, les trois premiers marquent 3, 2 et 1 points.</li></ul>
+    <p class="note">Les Zitoun sont une monnaie pour rire : rien ne s’achète et rien ne se gagne en vrai.</p>`,
+  active: v => v.ph === 'play' ? v.turn : -1,
+  myTurn: v => (v.ph === 'play' && v.turn === me) || (v.ph === 'bet' && v.bet[me] === null),
+  title: v => {
+    const n = `Donne ${v.round} / ${Math.max(v.round, v.cfg.hands)}`;
+    if (v.ph === 'over') { const w = (v.rank || []).filter(r => r.k === 1).map(r => v.pl[r.i].n); return ['Fin de la partie', v.pl.length > 1 ? `${bzAnd(w)} ${w.length > 1 ? 'ont' : 'a'} le plus gros bol de Zitoun !` : `Tu finis avec ${v.pl[0].pt} Zitoun.`]; }
+    if (v.ph === 'bet') return [n, 'Faites vos mises !'];
+    if (v.ph === 'deal') return [n, 'Distribution des cartes'];
+    if (v.ph === 'play') return [n, v.turn === me ? 'À toi : une carte, ou tu restes ?' : `Au tour de ${v.pl[v.turn].n}`];
+    if (v.ph === 'bank') return [n, 'La banque joue'];
+    return [n, v.bank.bj ? 'Black Zitoun pour la banque !' : v.bank.t > 21 ? `La banque saute avec ${v.bank.t} !` : `La banque a ${v.bank.t}`];
+  },
+  main: v => {
+    if (v.ph === 'over' && v.rank) return `<div class="bztable end"><h2 class="bzlogo">Black <span>Zitoun</span></h2><ol class="qrank bzrank">${v.rank.map(r => { const d = v.pl[r.i].pt - v.cfg.start; return `<li class="${r.i === me ? 'mine' : ''}"><b>${r.k}</b><span>${esc(v.pl[r.i].n)}<small>${v.bj[r.i] ? `${v.bj[r.i]} Black Zitoun` : ''}${v.bj[r.i] && v.debt[r.i] ? ' · ' : ''}${v.debt[r.i] ? `prêt de ${v.debt[r.i]} rendu` : ''}</small></span><em>${bzPile(Math.max(0, v.pl[r.i].pt))}${v.pl[r.i].pt} <small>(${d ? bzN(d) : '='})</small></em></li>`; }).join('')}</ol></div>`;
+    // Arrivée en cours de donne : pas de vol de cartes déjà posées
+    BZ.mute = BZ.round !== v.round && v.ph !== 'bet' && v.ph !== 'deal';
+    if (BZ.round !== v.round) { BZ.round = v.round; BZ.seen.clear(); }
+    const inn = v.pl.map((p, i) => i).filter(i => v.hands[i].length), n = inn.length + 1;
+    const others = v.pl.map((p, i) => i).filter(i => i !== me);
+    const bank = v.bank, seat = i => bzSeat(v, i, Math.max(0, inn.indexOf(i)));
+    const cards = bank.c.length ? bank.c.map((c, j) => bzCard(c, 'b.' + j, v.ph === 'deal' ? (j * n + n - 1) * 170 : 0)).join('') : '<i class="bzc vide"></i><i class="bzc vide"></i>';
+    return `<div class="bztable n${others.length} ph-${v.ph} ${v.ph === 'play' && v.turn === me ? 'mine' : ''}"><div class="bzbank ${v.ph === 'bank' ? 'turn' : ''}"><div class="bzname"><b>La banque</b></div><div class="bzcards">${cards}</div><b class="bztot ${bank.t > 21 ? 'bust' : ''} ${v.ph === 'deal' || !bank.c.length ? 'none' : ''}">${v.ph === 'deal' || !bank.c.length ? '&nbsp;' : bank.bj ? 'Black Zitoun' : bank.t > 21 ? `${bank.t}<span> · elle saute !</span>` : bank.shown ? bank.t : `${bank.t} + ?`}</b></div>
+      <p class="bzfelt"><span>Black Zitoun paie 3 pour 2</span><span>La banque tire jusqu’à 17</span></p>
+      ${others.length ? `<div class="bzseats">${others.map(seat).join('')}</div>` : ''}${me >= 0 ? `<div class="bzme">${seat(me)}</div>` : ''}</div>
+      ${me >= 0 ? `<div class="bzdock">${bzDock(v)}</div>` : ''}`;
+  },
+  tick: (v, l) => { const t = document.querySelector('.bzsec'); if (t) t.textContent = Math.max(1, Math.ceil((l || 0) / 1000)) + ' s'; },
+  after: v => {
+    const seat = i => document.querySelector(`.bzseat[data-bzs="${i}"]`), bank = document.querySelector('.bzbank');
+    const count = v.hands.reduce((n, l) => n + l.reduce((m, h) => m + h.c.length, 0), 0) + v.bank.c.filter(Boolean).length;
+    if (!BZ.mute && BZ.ph) {
+      if (v.ph === 'deal' && BZ.ph === 'bet') for (let k = 0; k < Math.min(16, count + 1); k++) setTimeout(() => bzSfx('card'), k * 170);
+      else if (count > BZ.count && v.ph !== 'deal') bzSfx('card');
+      if (v.ph === 'bet' && BZ.ph === 'bet' && v.bet.some((b, i) => b && !BZ.bet[i])) bzSfx('olive');
+      if (v.ph === 'pay' && BZ.ph !== 'pay') {
+        v.delta.forEach((d, i) => { if (d > 0) bzRoll(bank, seat(i), d); else if (d < 0) bzRoll(seat(i), bank, -d); });
+        if (me >= 0 && v.hands[me].length) bzSfx(v.hands[me].some(h => h.res === 'bj') ? 'bj' : v.delta[me] > 0 ? 'win' : v.delta[me] < 0 ? 'lose' : 'olive');
+      }
+    }
+    BZ.ph = v.ph; BZ.count = count; BZ.bet = v.bet.slice();
+    // Téléphone : le joueur dont c'est le tour reste visible
+    if (v.ph === 'play' && BZ.turn !== v.turn) { const s = seat(v.turn), box = s && s.parentElement; if (box && box.scrollWidth > box.clientWidth) box.scrollTo({ left: s.offsetLeft - box.clientWidth / 2 + s.offsetWidth / 2, behavior: reduce ? 'auto' : 'smooth' }); }
+    BZ.turn = v.turn;
+  },
+  click: t => {
+    const v = V;
+    if (t.dataset.bzb != null && v.ph === 'bet' && v.bet[me] === null) {
+      const max = v.stack[me], n = pState.bzbet == null ? Math.min(max, v.last || 0) : pState.bzbet, b = t.dataset.bzb;
+      pState.bzbet = b === 'all' ? max : b === '0' ? 0 : Math.min(max, n + +b);
+      if (b !== '0') bzSfx('olive');
+      return renderParty();
+    }
+    if (t.id === 'bzok') { t.disabled = true; return send({ a: 'bet', n: pState.bzbet == null ? Math.min(v.stack[me], v.last || 0) : pState.bzbet }); }
+    if (t.id === 'bztip') { pState.bztip = !pState.bztip; return renderParty(); }
+    if (t.dataset.bza && v.turn === me && v.hands[me][v.hi]) {
+      document.querySelectorAll('[data-bza]').forEach(b => { b.disabled = true; }); // jusqu'à la réponse de l'hôte
+      pState.bztip = false;
+      return send({ a: t.dataset.bza, hi: v.hi, k: v.hands[me][v.hi].c.length });
+    }
+  },
+};
+
 // ---------- La Chasse aux Zitoun (plateau rond) ----------
 Object.assign(VNAME, { chasse: 'La Chasse aux Zitoun' });
 Object.assign(VDESC, { chasse: 'Parcours l’île ronde, lance les dés, réussis des défis, ouvre les coffres et réunis assez de Zitoun… avant que Haz, leur prédateur, ne te les vole ! De 1 à 6 chasseurs. Haz est un robot ou l’un de vous.' });
@@ -13125,7 +13708,7 @@ window.claude?.hot?.ready ? window.claude.hot.ready(boot) : boot(window.claude?.
 // =====================================================================
 let ADM = null; // { who, jwk } une fois le code vérifié
 // ---------- Mode test : des joueurs « test » dans des petits écrans pilotables (iframes) ----------
-const TB_GAMES = [['classic', '8 Américain Classique'], ['extreme', '8 Américain Extrême'], ['moon', 'Moon'], ['quiz', 'Quiz'], ['pendu', 'Pendu'], ['dessin', 'Dessine et devine'], ['intrus', 'L’Intrus'], ['bac', 'Petit Bac'], ['memory', 'Memory'], ['bombe', 'Patate chaude'], ['baratin', 'Bar-Ratin'], ['indics', 'Les Indics'], ['emporio', 'Kingdom'], ['chevaux', 'Cavalcade'], ['chasse', 'La Chasse aux Zitoun']];
+const TB_GAMES = [['classic', '8 Américain Classique'], ['extreme', '8 Américain Extrême'], ['moon', 'Moon'], ['quiz', 'Quiz'], ['pendu', 'Pendu'], ['dessin', 'Dessine et devine'], ['intrus', 'L’Intrus'], ['bac', 'Petit Bac'], ['memory', 'Memory'], ['bombe', 'Patate chaude'], ['baratin', 'Bar-Ratin'], ['blackzitoun', 'Black Zitoun'], ['indics', 'Les Indics'], ['emporio', 'Kingdom'], ['chevaux', 'Cavalcade'], ['chasse', 'La Chasse aux Zitoun']];
 let tbList = [], tbWant = 0, tbOpen = -1;
 function tbLaunch(g, n) {
   if (!readName()) { openHome(); return; }
