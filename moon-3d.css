@@ -1,0 +1,35 @@
+/* ---------- Moon en 3D : le village remplit l'écran, ma carte et les boutons sont posés dessus ---------- */
+.c3on #moonview.m3 .c3d[data-g="moon"]{display:block;z-index:0;border-radius:inherit}
+#moonview.m3 .mleft{position:relative;overflow:hidden;border-radius:24px;padding:12px;display:grid;grid-template-columns:minmax(0,430px) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto;gap:12px;align-content:stretch;background:#16234f;box-shadow:0 0 0 2px #cfd8ff40,0 16px 44px #0009;isolation:isolate}
+#moonview.m3 #mplayers{display:none}
+#moonview.m3 .mbanner{grid-column:1/-1;grid-row:1;z-index:3;justify-self:center;width:min(100%,760px);padding:8px 16px;box-shadow:0 8px 24px #0007}
+#moonview.m3 .mcardwrap{grid-column:1;grid-row:3;z-index:3;align-self:end;background:#0b1130e6;padding:10px 12px;box-shadow:0 8px 24px #0008}
+#moonview.m3 .mcard{width:84px;height:126px}
+#moonview.m3 #mrole{font-size:14.5px;line-height:1.3}#moonview.m3 #mextra{font-size:14px;margin-bottom:6px}#moonview.m3 #mextra:empty{display:none}
+#moonview.m3 #mactions{grid-column:2;grid-row:3;z-index:3;align-self:end;justify-self:end;width:min(100%,460px)}
+#moonview.m3 #mactions :is(p,.mchk){color:#eef1ff;background:#0b1130e6;border-radius:12px;padding:8px 12px;margin:0 0 8px}
+#moonview.m3 #mactions .go{margin:0;box-shadow:0 5px 0 #0005,0 10px 24px #0008}
+/* Étiquettes accrochées aux villageois */
+.m3tag{font-family:inherit;min-height:0;cursor:default;padding:3px 11px 4px;background:#0b1130e0;border-color:#cfd8ff33;overflow:visible}
+.m3tag .tags{display:flex;gap:3px;justify-content:center;flex-wrap:wrap;margin-top:2px}.m3tag .tg{font-size:11.5px;padding:0 7px}
+.m3tag i{font-style:normal}
+.m3tag.me{border-color:#8fd0ff}.m3tag.king{border-color:#ffd25a}.m3tag.off{opacity:.5}.m3tag.cand{border-color:#ffd25a;box-shadow:0 0 18px #ffd25a88}
+.m3tag.can{cursor:pointer;border-color:#fff6d8cc}.m3tag.can:hover{background:#24386b}
+.m3tag.sel{background:#ffd25a;color:#2a1c00;border-color:#fff}
+.m3tag.dead{opacity:.92;background:#1a1a2ce0}.m3tag.dead b{font-size:13px;opacity:.85}
+.m3tag:focus-visible{outline:3px solid #ffd25a;outline-offset:2px}
+.m3tag .mvotes{position:absolute;top:-13px;right:-11px;min-width:25px;height:25px;padding:0 6px;border-radius:99px;background:#f2c14e;color:#2a1e00;font-weight:900;font-size:14px;display:grid;place-items:center;box-shadow:0 2px 6px #0008}
+.m3tag .mdone{position:absolute;top:-11px;left:-10px;width:21px;height:21px;border-radius:50%;background:#2f9e6a;color:#fff;font-size:12px;display:grid;place-items:center;box-shadow:0 2px 6px #0008}
+html.pc #moonview.m3 .mleft{overflow:hidden;padding:12px}
+/* Téléphone : le village en grand, la carte et le bouton en bas, le chat juste dessous */
+html.mobile #moonview.m3{padding:6px;gap:8px}
+html.mobile #moonview.m3 .mhead{padding:7px 12px;gap:10px;border-radius:14px}html.mobile #moonview.m3 .mhead .moonic{width:30px;height:30px}html.mobile #moonview.m3 #mphase{font-size:18px}html.mobile #moonview.m3 #msub{font-size:13px;line-height:1.25}
+html.mobile #moonview.m3 .mleft{height:clamp(430px,calc(100dvh - 156px),900px);border-radius:18px;padding:8px;gap:8px;grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto auto}
+html.mobile #moonview.m3 .mbanner{padding:6px 10px;gap:8px;border-radius:14px}html.mobile #moonview.m3 .mbanner>span{font-size:22px}html.mobile #moonview.m3 .mbanner b{font-size:15px}html.mobile #moonview.m3 .mbanner small{font-size:11.5px;margin-top:1px}html.mobile #moonview.m3 .mbanner em{font-size:12px;padding:3px 8px}
+html.mobile #moonview.m3 .mcardwrap{padding:7px 9px;gap:9px;border-radius:14px}html.mobile #moonview.m3 .mcard{width:52px;height:78px}
+html.mobile #moonview.m3 #mrole{font-size:12.5px;margin-bottom:4px}html.mobile #moonview.m3 #mextra{font-size:12px;margin-bottom:4px}html.mobile #moonview.m3 #mreveal{min-height:32px;padding:4px 12px;font-size:13px}
+html.mobile #moonview.m3 #mactions{grid-column:1;grid-row:4;width:100%;justify-self:stretch}html.mobile #moonview.m3 #mactions:empty{display:none}html.mobile #moonview.m3 #mactions .go{padding:11px 14px;font-size:16px}
+html.mobile .m3tag{max-width:86px;padding:1px 6px 2px;border-radius:9px}html.mobile .m3tag b{font-size:12px}html.mobile .m3tag i{display:none}html.mobile .m3tag .tg{font-size:10.5px;padding:0 5px}html.mobile .m3tag .tags{gap:2px;margin-top:0}
+html.mobile .m3tag .mvotes{min-width:21px;height:21px;font-size:12px;top:-11px;right:-7px}html.mobile .m3tag .mdone{width:18px;height:18px;font-size:11px;left:-7px}
+#moonview.m3 #mactions .go:disabled{opacity:.82;background:#2a3566}
+html.mobile .m3many .m3tag{max-width:70px;padding:0 4px 1px}html.mobile .m3many .m3tag b{font-size:11px}html.mobile .m3many .m3tag .tg{font-size:9.5px;padding:0 4px}

@@ -16,7 +16,7 @@ const V3D = (() => {
   // Les joueurs de test de l'admin restent en 2D par défaut : plusieurs scènes 3D à la fois feraient ramer l'ordinateur
   const pref = g => { const x = (settings.v3d || {})[g]; return x == null ? !TB : !!x; };
   const use = g => can(g) && pref(g);
-  const visible = g => !!V && idOf(V) === g && (g === '8a' ? document.body.classList.contains('in8') : !$('#partyview').hidden);
+  const visible = g => !!V && idOf(V) === g && (g === '8a' ? document.body.classList.contains('in8') : !$(g === 'moon' ? '#moonview' : '#partyview').hidden);
   // Charge three.js une seule fois pour tous les jeux
   function load(ok, ko) {
     if (window.THREE) { lib = 'on'; return ok(window.THREE); }
@@ -47,6 +47,7 @@ const V3D = (() => {
   // Redessine tout l'écran du jeu
   function redraw(g) {
     if (g === '8a') return render();
+    if (g === 'moon') return renderMoon();
     pLastKey = ''; $('#pmain').innerHTML = ''; $('#pmain').dataset.g = ''; renderParty();
   }
   function set(g, on) { settings.v3d = { ...(settings.v3d || {}), [g]: !!on }; saveSettings(); if (!on) stop(); label(); if (visible(g)) redraw(g); document.dispatchEvent(new Event('vue3d')); }
