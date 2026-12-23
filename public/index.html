@@ -1936,6 +1936,7 @@ html.mobile.c3on body.in8 #log{position:absolute;z-index:1;left:6px;right:6px;to
 /* Fin de manche : le gagnant danse au-dessus du classement */
 .c3on body.in8 #overdlg{background:linear-gradient(transparent 45%,#000a);place-items:end center;align-items:end;padding-bottom:18px}html.pc.c3on body.in8 #overdlg{padding-right:var(--side)}
 html.c3on body.in8:has(#overdlg:not([hidden])) :is(#me,#status,#pend,#suit,#deck,#order){visibility:hidden!important}
+.c3on body.in8 .opp .ct{white-space:nowrap}.c3on body.in8 .opp .ct b{display:inline}
 
 /* ---------- Black Zitoun en 3D ---------- */
 .c3on #partyview[data-g="blackzitoun"] .bzdock{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);margin:0;width:min(680px,calc(100% - 20px));background:#1b210fe8;pointer-events:auto}
@@ -14420,7 +14421,7 @@ C3.defs['8a'] = C => {
       if (v.ph === 'over') return { fov: 32, look: [0, 1.5, 0], dir: [0, .24, 1], fit: [[-2.6, 0, .4], [2.6, 0, .4], [0, 3.5, .4], [0, -.2, .8]] };
       const f = [[-rx * .5, 0, rz + .2], [rx * .5, 0, rz + .2], [0, 1.9, -rz - .7]]; for (const i in S) if (S[i] && S[i].x != null && !S[i].me) f.push([S[i].x + Math.sign(S[i].x) * .6, 1.75, S[i].z]); return { fov: 34, look: [0, .35, -.1], dir: [0, tall ? .92 : .5, 1], fit: f };
     },
-    anchors: () => { if (v.ph === 'over') return {}; const A = { deck: [dk().x, S.dh + .05, 0], suit: [suitG.position.x, -.02, tall ? .75 : .85], pend: [px(), .5, -.75], status: [0, 0, rz + .75] }; v.pl.forEach((q, i) => { if (S[i] && !S[i].me) A['s' + i] = [S[i].x, 2.05, S[i].z]; }); return A; },
+    anchors: () => { if (v.ph === 'over') return {}; const A = { deck: [dk().x, S.dh + .05, 0], suit: [suitG.position.x, -.02, tall ? .75 : .85], pend: [px(), .5, -.75], status: [0, 0, rz * .8] }; v.pl.forEach((q, i) => { if (S[i] && !S[i].me) A['s' + i] = [S[i].x, 2.05, S[i].z]; }); return A; },
     tick: (t, dt) => {
       const w = C.info.W / Math.max(1, C.info.H) < .85; if (tall !== w && C.info.W) sync(v, true);
       for (const i in who) { const r = who[i]; if (!r.visible) continue; C.moveActor(r, t, dt); if (r.halo.visible) r.halo.scale.setScalar(1 + Math.sin(t * 5) * .09); }
