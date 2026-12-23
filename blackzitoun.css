@@ -86,6 +86,8 @@ html.mobile .bzseats .bzres{font-size:11px;padding:4px 6px}
 html.mobile .bzme .bzseat{--cw:52px;padding:5px 10px}html.mobile .bzme .bzres{font-size:15px}html.mobile .bzme .multi{--cw:42px}
 html.mobile .bzdock{margin-top:8px;padding:8px 10px max(8px,env(safe-area-inset-bottom))}
 html.mobile .bztray{gap:5px}html.mobile .bzacts{gap:6px}html.mobile .bzacts .go{font-size:16px;min-height:50px;padding:7px 2px;border-radius:14px}html.mobile .bzacts .go small span{display:none}
+/* Mains séparées côte à côte, pour ne pas pousser mes cartes sous les boutons */
+html.mobile .bzseats .multi{--cw:28px;flex:1 0 168px;max-width:none}html.mobile .bzseats .multi .bzhands{flex-wrap:nowrap}html.mobile .bzseats .multi .bzinfo{flex-direction:column}
 /* Petit téléphone : pendant mon tour, seulement la banque et mes cartes */
 @media (max-height:600px){html.mobile .bztable.mine .bzseats{display:none}}
 @media (prefers-reduced-motion:reduce){.bzc.fresh,.bzc.flip,.bzres{animation:none}}

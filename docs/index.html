@@ -7760,10 +7760,11 @@ P.BARATIN = { NAMES, HATS, COLS };
 // Majin Game · Black Zitoun : un blackjack où l'on mise des Zitoun (monnaie du jeu, rien de réel).
 // Tout le monde joue contre la banque. Celui qui a le plus de Zitoun à la fin gagne la partie.
 (function (P) {
-const { now, shuffle, clampN } = P.util;
+const { now, shuffle, clampN, less } = P.util;
 const BOTS = ['Robot Picholine', 'Robot Kalamata', 'Robot Tapenade', 'Robot Noyau', 'Robot Pressoir', 'Robot Lucques'];
 const RANKS = ['A', '2', '3', '4', '5', '6', '7', '8', '9', '10', 'J', 'Q', 'K'], SUITS = ['H', 'S', 'D', 'C'];
 const DECKS = 6, MIN = 5, MAXH = 3;
+const SEAT = ['stack', 'debt', 'delta', 'bj', 'bet', 'lastBet', 'hands', 'pts']; // une valeur par joueur
 // ---------- Cartes : « 10H » = 10 de cœur ----------
 const rank = c => c.slice(0, -1);
 const val = c => { const r = rank(c); return r === 'A' ? 11 : 'JQK'.includes(r) ? 10 : +r; };
@@ -7823,7 +7824,6 @@ class BlackZitounRoom extends P.PartyRoom {
     const st = this.st, each = v => this.seats.map(() => v);
     st.stack = each(this.cfg.start); st.debt = each(0); st.delta = each(0); st.bj = each(0);
     st.bet = each(null); st.lastBet = each(0); st.hands = this.seats.map(() => []); st.pts = each(this.cfg.start);
-    st.cfg = { ...this.cfg }; st.botCfg = this.cfg.bots;
     st.dealer = []; st.shown = false; st.shoe = []; st.round = 0; st.turn = -1; st.hi = 0;
     this.say(`Bienvenue à la table ! Chacun reçoit ${this.cfg.start} Zitoun. La partie dure ${this.cfg.hands} donne${this.cfg.hands > 1 ? 's' : ''}.`);
     this.openBets();
@@ -7953,7 +7953,6 @@ class BlackZitounRoom extends P.PartyRoom {
     this.sync();
   }
   nextRound() {
-    this.liveBots();
     const st = this.st, n = this.seats.length;
     const alive = this.seats.filter((s, i) => st.stack[i] > 0 || (this.cfg.rebuy && !st.debt[i])).length;
     if (st.round >= this.cfg.hands || !alive || (n > 1 && alive < 2)) return this.end();
@@ -7973,32 +7972,39 @@ class BlackZitounRoom extends P.PartyRoom {
     this.finish();
   }
 
-  // ---------- Réglages changés en pleine partie (admin) ----------
-  // Temps, Zitoun de départ, donnes, prêt et conseil : tout de suite. Robots : à la donne suivante.
-  liveCfg() {
-    const st = this.st, old = st.cfg, c = this.cfg;
-    if (!old || st.phase === 'over') return;
-    st.cfg = { ...c };
-    if (c.time !== old.time && (st.phase === 'bet' || st.phase === 'play')) st.deadline = now() + (c.time + (st.phase === 'bet' ? 5 : 0)) * 1000;
-    if (c.start !== old.start) {
-      // Chacun reçoit (ou rend) la différence, sans jamais descendre sous zéro
-      st.stack = st.stack.map(n => Math.max(0, n + c.start - old.start));
-      if (st.phase === 'bet') { st.bet = st.bet.map((b, i) => b === null && !st.stack[i] ? 0 : b === 0 && st.stack[i] ? null : b); this.checkBets(); }
-      this.sync();
-    }
+  // ---------- Mode admin en pleine partie (crochets de party.js) ----------
+  get minLive() { return 1; } // on peut finir seul contre la banque
+  clockKey() { return ['bet', 'play'].includes(this.st.phase) ? 'time' : null; }
+  // Zitoun de départ changés : chacun reçoit (ou rend) la différence, sans descendre sous zéro
+  applyCfg(before) {
+    const st = this.st, d = this.cfg.start - before.start;
+    if (!d) return;
+    st.stack = st.stack.map(n => Math.max(0, n + d));
+    if (st.phase === 'bet') st.bet = st.bet.map((b, i) => b === null && !st.stack[i] ? 0 : b === 0 && st.stack[i] ? null : b);
+    this.sync();
   }
-  liveBots() {
+  // Un robot arrive : il mise tout de suite si les mises sont ouvertes, sinon à la donne suivante
+  addSeat() {
+    const st = this.st, n = this.cfg.start;
+    const init = { stack: n, pts: n, debt: 0, delta: 0, bj: 0, lastBet: 0, hands: [], bet: st.phase === 'bet' ? null : 0 };
+    for (const k of SEAT) st[k].push(init[k]);
+  }
+  dropSeat(i) {
+    const st = this.st, his = st.phase === 'play' && st.turn === i;
+    this.seats.splice(i, 1);
+    for (const k of SEAT) st[k].splice(i, 1);
+    st.turn = less(st.turn, i);
+    if (his) this.next(); // la main passe au joueur suivant
+  }
+  // Un absent ne bloque personne : la donne part sans lui, et son tour est écourté
+  after() {
     const st = this.st;
-    if (st.botCfg === this.cfg.bots) return;
-    st.botCfg = this.cfg.bots;
-    const per = ['stack', 'debt', 'delta', 'bj', 'bet', 'lastBet', 'hands', 'pts'], want = this.bots();
-    for (let i = this.seats.length - 1; i >= 0; i--) if (this.isBot(i) && BOTS.includes(this.seats[i].name) && !want.includes(this.seats[i].name)) { this.seats.splice(i, 1); per.forEach(k => st[k].splice(i, 1)); }
-    for (const b of want) if (this.seats.length < this.max && !this.seats.some(s => s.name === b)) {
-      this.seats.push({ k: 'bot', name: b });
-      per.forEach(k => st[k].push(k === 'stack' || k === 'pts' ? this.cfg.start : k === 'hands' ? [] : 0));
+    if (st && !this.paused) {
+      if (st.phase === 'bet') this.checkBets();
+      else if (st.phase === 'play' && !this.online(st.turn)) st.deadline = Math.min(st.deadline, now() + 4000);
     }
+    super.after();
   }
-  after() { if (this.st) this.liveCfg(); super.after(); }
 
   // ---------- Déroulement ----------
   act(p, a) {
@@ -8022,14 +8028,6 @@ class BlackZitounRoom extends P.PartyRoom {
     if (st.phase === 'play') { this.say(`${this.name(st.turn)} ne répond pas : il reste.`); return void this.play(st.turn, 'stand'); }
     if (st.phase === 'bank') return st.bankDone ? this.settle() : this.bankStep();
     if (st.phase === 'pay') return this.nextRound();
-  }
-  leave(pl, forGood) {
-    super.leave(pl, forGood);
-    const st = this.st;
-    if (!st || st.phase === 'over') return;
-    if (st.phase === 'bet') this.checkBets();
-    else if (st.phase === 'play' && !this.online(st.turn)) st.deadline = Math.min(st.deadline, now() + 4000);
-    this.after();
   }
   // Les robots suivent la stratégie de base avec quelques erreurs, et misent chacun à leur façon
   botMove() {
